@@ -29,6 +29,39 @@ def pilot(monkeypatch):
     return module
 
 
+def server_manifest():
+    return dict(
+        kind="teacher_server_launch_configuration", created_at_utc="unit-session",
+        settings=dict(
+            model="mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+            revision="550e58fc944fce57739253a9a880b7615177acc5",
+            tokenizer="mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+            tokenizer_revision="550e58fc944fce57739253a9a880b7615177acc5",
+            served_model_name="pear-27b-nvfp4-550e58fc-low", quantization="modelopt_mixed",
+            weight_formats=["NVFP4", "FP8", "BF16"], linear_backend="auto", dtype="bfloat16",
+            max_model_len=10240, max_num_seqs=1, max_num_batched_tokens=1024,
+            cpu_offload_gb=0.0, gpu_memory_utilization=.93, enforce_eager=True,
+            limit_mm_per_prompt={"image": 4, "video": 0},
+            mm_processor_kwargs={"max_pixels": 262144}, mm_processor_cache_gb=0,
+            reasoning_parser="qwen3", generation_config="auto", speculative_decoding=False,
+            host="127.0.0.1", port=8000,
+        ),
+        installed_package_versions={
+            "vllm": "0.28.0", "torch": "2.13.0+cu130", "torchvision": "0.28.0+cu130",
+            "transformers": "5.10.4", "nvidia-cuda-nvcc": "13.0.88",
+            "nvidia-nvvm": "13.0.88", "nvidia-cuda-cccl": "13.0.85",
+        },
+        runtime_patches=[dict(
+            patch_id="ssr-opd-vllm-0.28.0-marlin-memory-v1",
+            vllm_version="0.28.0", status="patched",
+            after_sha256="ddf19d5377cf8cd12d4c8e9fa41c533fb45b5dc9341670c96943f4dba5835ea0",
+            current_sha256="ddf19d5377cf8cd12d4c8e9fa41c533fb45b5dc9341670c96943f4dba5835ea0",
+        )],
+        environment=dict(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+                         VLLM_USE_FLASHINFER_SAMPLER="0"),
+    )
+
+
 @pytest.fixture
 def setup(pilot, robot, tmp_path, monkeypatch):
     cfg = Config(
@@ -49,8 +82,7 @@ def setup(pilot, robot, tmp_path, monkeypatch):
     )
     config_path, server_path = tmp_path / "config.json", tmp_path / "server.json"
     pilot.write_json(config_path, asdict(cfg))
-    pilot.write_json(server_path, {"unit-test-only": True})
-    monkeypatch.setattr(pilot, "SERVER_SHA", pilot.digest(server_path))
+    pilot.write_json(server_path, server_manifest())
     reference = pilot.reference_module()
     teacher, requests = make_teacher(reference)
     teacher.model = pilot.MODEL_ALIAS
@@ -69,6 +101,7 @@ def setup(pilot, robot, tmp_path, monkeypatch):
     hashes = {"upstream/" + k: v for k, v in reference.UPSTREAM_SHA.items()}
     monkeypatch.setattr(pilot, "source_hashes", lambda *a: copy.deepcopy(hashes))
     args = SimpleNamespace(config=str(config_path), server_manifest=str(server_path),
+                           server_manifest_sha256=pilot.digest(server_path),
                            output=str(tmp_path / "output"), wall_seconds=600.,
                            hard_deadline_unix=time.time() + 900)
     return SimpleNamespace(args=args, teacher=teacher, requests=requests, hashes=hashes)
@@ -174,3 +207,51 @@ def test_private_reference_budget_does_not_change_bf16_runner(pilot):
     assert local.LIMITS["completion_tokens_per_request"] == 4096
     assert diagnose_pear_reference.LIMITS == before
     assert before["completion_tokens_per_request"] == 8192
+
+
+def test_restart_timestamp_requires_new_explicit_hash_but_not_code_changes(pilot, setup):
+    path = Path(setup.args.server_manifest)
+    value = json.loads(path.read_text())
+    value["created_at_utc"] = "new-unit-session"
+    pilot.write_json(path, value)
+    with pytest.raises(ValueError, match="explicitly supplied SHA256"):
+        pilot.validate_server_manifest(path, setup.args.server_manifest_sha256)
+    pilot.validate_server_manifest(path, pilot.digest(path))
+
+
+@pytest.mark.parametrize("field,value", [
+    ("model", "mit-han-lab/Qwen3.8-27B-PEAR"), ("revision", "wrong-revision"),
+    ("tokenizer_revision", "wrong-revision"), ("quantization", "other"),
+    ("weight_formats", ["BF16"]), ("max_model_len", 65536),
+    ("limit_mm_per_prompt", {"image": 2, "video": 0}), ("cpu_offload_gb", 6.0),
+    ("gpu_memory_utilization", .9), ("enforce_eager", False), ("linear_backend", "other"),
+    ("kv_cache_memory_bytes", 1000000000),
+])
+def test_wrong_server_profile_rejected_even_with_correct_explicit_hash(
+    pilot, setup, field, value,
+):
+    path = Path(setup.args.server_manifest)
+    manifest = json.loads(path.read_text())
+    manifest["settings"][field] = value
+    pilot.write_json(path, manifest)
+    setup.args.server_manifest_sha256 = pilot.digest(path)
+    with pytest.raises(ValueError):
+        pilot.run(setup.args)
+    assert not setup.requests
+
+
+@pytest.mark.parametrize("failure", ["runtime", "patch", "sampler"])
+def test_wrong_runtime_rejected_before_setup(pilot, setup, failure):
+    path = Path(setup.args.server_manifest)
+    manifest = json.loads(path.read_text())
+    if failure == "runtime":
+        manifest["installed_package_versions"]["vllm"] = "other"
+    elif failure == "patch":
+        manifest["runtime_patches"][0]["current_sha256"] = "0" * 64
+    else:
+        manifest["environment"]["VLLM_USE_FLASHINFER_SAMPLER"] = "1"
+    pilot.write_json(path, manifest)
+    setup.args.server_manifest_sha256 = pilot.digest(path)
+    with pytest.raises(ValueError):
+        pilot.run(setup.args)
+    assert not setup.requests

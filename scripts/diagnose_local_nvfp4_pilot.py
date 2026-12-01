@@ -15,6 +15,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -36,7 +37,23 @@ from ssr_opd.teacher_protocol import configured_parameters, sampling_kwargs, sam
 KIND = "unqualified-local-nvfp4-corrected-control-pilot-v1"
 MODEL_ID = "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4"
 MODEL_ALIAS = "pear-27b-nvfp4-550e58fc-low"
-SERVER_SHA = "fe6f830cc84838618d811eec5326b06c9cf11b3500bc1655fa8e630c001fe47c"
+SERVER_PROFILE = dict(
+    model=MODEL_ID, revision=REVISION, tokenizer=MODEL_ID, tokenizer_revision=REVISION,
+    served_model_name=MODEL_ALIAS, quantization="modelopt_mixed",
+    weight_formats=["NVFP4", "FP8", "BF16"], linear_backend="auto", dtype="bfloat16",
+    max_model_len=10240, max_num_seqs=1, max_num_batched_tokens=1024,
+    cpu_offload_gb=0.0, gpu_memory_utilization=0.93, enforce_eager=True,
+    limit_mm_per_prompt={"image": 4, "video": 0},
+    mm_processor_kwargs={"max_pixels": 262144}, mm_processor_cache_gb=0,
+    reasoning_parser="qwen3", generation_config="auto", speculative_decoding=False,
+    host="127.0.0.1", port=8000,
+)
+RUNTIME_VERSIONS = {
+    "vllm": "0.28.0", "torch": "2.13.0+cu130", "torchvision": "0.28.0+cu130",
+    "transformers": "5.10.4", "nvidia-cuda-nvcc": "13.0.88",
+    "nvidia-nvvm": "13.0.88", "nvidia-cuda-cccl": "13.0.85",
+}
+MARLIN_PATCH_SHA = "ddf19d5377cf8cd12d4c8e9fa41c533fb45b5dc9341670c96943f4dba5835ea0"
 REFERENCE_SHA = "5ac4b3b0e6b45254b187078e19dfa4c07fbbdd44feace1fb1b4c41d83498a324"
 REFERENCE_FIX_COMMIT = "fa15a42"
 LIMITS = dict(macro_requests=24, completion_tokens_per_request=4096, total_completion_tokens=32768)
@@ -67,6 +84,40 @@ def validate_config(config):
             or 0 not in config.train_trials or 0 in config.validation_trials
             or 0 in config.test_trials):
         raise ValueError("Local pilot sampling/revision/training split differs")
+
+
+def validate_server_manifest(path, expected_sha256):
+    if (not isinstance(expected_sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is None
+            or digest(path) != expected_sha256):
+        raise ValueError("Local server manifest differs from the explicitly supplied SHA256")
+    server = json.loads(Path(path).read_text())
+    settings = server.get("settings", {})
+    if server.get("kind") != "teacher_server_launch_configuration":
+        raise ValueError("Expected an explicit local server launch configuration")
+    for key, expected in SERVER_PROFILE.items():
+        actual = settings.get(key)
+        if type(actual) is not type(expected) or actual != expected:
+            raise ValueError(f"Local server differs from the pinned fast NVFP4 profile: {key}")
+    if settings.get("kv_cache_memory_bytes") is not None:
+        raise ValueError("Local server profile does not permit a separate KV allocation override")
+    if any(server.get("installed_package_versions", {}).get(k) != v
+           for k, v in RUNTIME_VERSIONS.items()):
+        raise ValueError("Local server runtime package versions differ")
+    patches = server.get("runtime_patches")
+    if (not isinstance(patches, list) or len(patches) != 1
+            or patches[0].get("patch_id") != "ssr-opd-vllm-0.28.0-marlin-memory-v1"
+            or patches[0].get("vllm_version") != "0.28.0"
+            or patches[0].get("status") != "patched"
+            or patches[0].get("after_sha256") != MARLIN_PATCH_SHA
+            or patches[0].get("current_sha256") != MARLIN_PATCH_SHA):
+        raise ValueError("Local server does not bind the reviewed Marlin runtime patch")
+    if any(server.get("environment", {}).get(k) != v for k, v in {
+        "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+        "VLLM_USE_FLASHINFER_SAMPLER": "0",
+    }.items()):
+        raise ValueError("Local server offline/sampler runtime settings differ")
+    return server
 
 
 def assert_payload(teacher, observation, payload, maximum):
@@ -167,8 +218,7 @@ def source_hashes(reference, pear_root):
 def setup(args):
     config = Config.load(args.config)
     validate_config(config)
-    if digest(args.server_manifest) != SERVER_SHA:
-        raise ValueError("Local server launch manifest differs from the pinned configuration")
+    validate_server_manifest(args.server_manifest, args.server_manifest_sha256)
     reference = reference_module()
     hashes = source_hashes(reference, config.pear_root)
     if any(hashes["upstream/" + k] != v for k, v in reference.UPSTREAM_SHA.items()):
@@ -186,7 +236,8 @@ def setup(args):
     )
     install_wire_audit(teacher)
     return config, reference, teacher, dict(
-        config_sha256=digest(args.config), server_manifest_sha256=SERVER_SHA,
+        config_sha256=digest(args.config), server_manifest_sha256=args.server_manifest_sha256,
+        server_profile=copy.deepcopy(SERVER_PROFILE),
         source_sha256=hashes, reference_fix_commit=REFERENCE_FIX_COMMIT,
         model_id=MODEL_ID, revision=REVISION, precision="official mixed NVFP4/FP8/BF16",
         sampling=SAMPLING, limits=LIMITS, context_limit=10240, image_limit=4,
@@ -199,7 +250,8 @@ def finish(output, report, reference, config, args, binding):
     report["source_unchanged"] = source_hashes(reference, config.pear_root) == binding[
         "source_sha256"]
     report["inputs_unchanged"] = (digest(args.config) == binding["config_sha256"]
-                                  and digest(args.server_manifest) == SERVER_SHA)
+                                  and digest(args.server_manifest)
+                                  == binding["server_manifest_sha256"])
     report["artifacts"] = {str(p.relative_to(output)): digest(p)
                            for p in sorted(output.rglob("*"))
                            if p.is_file() and p != output / "summary.json"}
@@ -291,7 +343,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("dry-validate", "run"))
-    for name in ("config", "server-manifest", "output"):
+    for name in ("config", "server-manifest", "server-manifest-sha256", "output"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--reference-root")
     parser.add_argument("--wall-seconds", type=float, default=600)
