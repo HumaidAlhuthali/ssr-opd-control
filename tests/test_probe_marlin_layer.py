@@ -1,6 +1,8 @@
 import importlib.util
+import sys
 from pathlib import Path
 
+import pytest
 import torch
 
 SPEC = importlib.util.spec_from_file_location(
@@ -36,3 +38,18 @@ def test_reference_applies_group_and_global_scales_without_input_quantization():
 
 def test_scalar_hash_retains_raw_scale_bits():
     assert probe.tensor_hash(torch.tensor(0.5)) != probe.tensor_hash(torch.tensor(1.0))
+
+
+def test_cpu_helpers_load_when_optional_checkpoint_dependency_is_absent(monkeypatch, tmp_path):
+    # Force the dev-only CI environment even if the local environment has VLM extras.
+    monkeypatch.setitem(sys.modules, "safetensors", None)
+    spec = importlib.util.spec_from_file_location("probe_without_safetensors", SPEC.origin)
+    without_optional = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(without_optional)
+    codes = without_optional.unpack_codes(torch.tensor([[0x32]], dtype=torch.uint8))
+    torch.testing.assert_close(codes, torch.tensor([[1.0, 1.5]], dtype=torch.float64))
+    monkeypatch.setattr(sys, "argv", ["probe", "--checkpoint", str(tmp_path),
+                                     "--output", str(tmp_path / "unused-report.json")])
+    with pytest.raises(ModuleNotFoundError, match="safetensors"):
+        without_optional.main()
+    assert not (tmp_path / "unused-report.json").exists()

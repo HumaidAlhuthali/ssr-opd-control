@@ -13,7 +13,6 @@ import time
 from pathlib import Path
 
 import torch
-from safetensors import safe_open
 
 LAYER = "model.language_model.layers.0.mlp.down_proj"
 SUFFIXES = ("weight", "weight_scale", "weight_scale_2", "input_scale")
@@ -85,6 +84,9 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("Refusing to overwrite an earlier numerical report")
+    # Checkpoint I/O is optional; importing the CPU numerical helpers needs only torch.
+    from safetensors import safe_open
+
     torch.set_num_threads(2)
     start = time.monotonic()
     index = json.loads((args.checkpoint / "model.safetensors.index.json").read_text())
