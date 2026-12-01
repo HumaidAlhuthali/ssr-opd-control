@@ -3,6 +3,8 @@
 Each invocation collects at most sixteen K=2 states under its deterministic student.
 Explicit continuation preserves Adam, Torch RNG, all K2 replay and the original
 eight K1 demos, with at most eight rounds / 64 total states / 1600 OPD updates.
+Offline --replay-only fits 1–100 saved-state updates without any encoder, teacher,
+or environment construction; its new-label/query/action counts remain zero.
 An optional fixed student prefix remains in one episode; early termination reports
 the query shortfall. Replay-only updates count toward the same 400-update round cap.
 The historical parent did not record Python/NumPy RNG; neither is used for action
@@ -292,7 +294,7 @@ def save_batch(output, name, student, optimizer, parent_state, data, rows, count
             round_index=prior["round_index"] + 1, round_counters=delta,
             lineage_counters={key: prior["lineage_counters"][key] + delta[key]
                               for key in COUNTERS},
-            physical_reset=True,
+            physical_reset=not provenance.get("replay_only", False),
             prefix_actions=provenance.get("executed_prefix_actions", 0),
             replay_updates=provenance.get("replay_updates_completed", 0),
             rng_scope="Torch CPU retained; historical Python/NumPy RNG was not recorded; "
@@ -362,8 +364,14 @@ def execute_prefix(env, student, output, count, trial, run_id, counters, provena
 def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batch=100,
         wall_seconds=1200, parent_checkpoint_sha256=None, trial_ids=(0,), *,
         continue_run=None, continue_checkpoint=None, continue_source_root=None,
-        continue_checkpoint_sha256=None, replay_updates=0, label_start_action=0):
-    if (type(labels) is not int or not 1 <= labels <= 16
+        continue_checkpoint_sha256=None, replay_updates=0, label_start_action=0,
+        replay_only=False):
+    if (type(replay_only) is not bool or (replay_only and (continue_run is None
+            or labels != 0 or label_start_action != 0
+            or type(replay_updates) is not int or not 1 <= replay_updates <= 100))):
+        raise ValueError("Offline replay requires pinned continuation, zero labels/prefix, "
+                         "and 1–100 replay updates")
+    if (type(labels) is not int or not (0 if replay_only else 1) <= labels <= 16
             or type(updates_per_batch) is not int or not 1 <= updates_per_batch <= 100
             or type(replay_updates) is not int or not 0 <= replay_updates <= 100
             or type(label_start_action) is not int or not 0 <= label_start_action <= 8
@@ -414,6 +422,8 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
     if continuing and config.to_dict() != parent_config.to_dict():
         raise ValueError("Continuation cannot change the teacher protocol or model configuration")
     trial_ids = validate_trial_ids(config, trial_ids)
+    if replay_only:
+        trial_ids = []  # No new training start is visited in this offline invocation.
     torch.set_num_threads(1)
     if continuing:
         torch.set_rng_state(state["rng_state"])
@@ -421,8 +431,7 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
     if continuing:
         # Copy bytes, never rewrite records or alias mutable parent files with hardlinks.
         shutil.copytree(Path(continue_run) / "archive", output / "archive")
-    helper, trace = bootstrap.online_helpers(), []
-    control = helper.control
+    trace = []
     initial_counters = counters.copy()
     provenance = dict(
         kind=KIND, **receipt, config=config.to_dict(), overrides=overrides or {},
@@ -447,6 +456,10 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
                           teacher_server_identity=stable_discovery(prior["teacher_server"]),
                           replay_updates=replay_updates, replay_updates_completed=0,
                           label_start_action=label_start_action, executed_prefix_actions=0)
+    if replay_only:
+        provenance.update(replay_only=True, teacher_server_check="inherited_no_live_check",
+                          teacher_weight_lineage=copy.deepcopy(
+                              state["provenance"].get("teacher_weight_lineage")))
     bootstrap.write_json(output / "initialization.json", provenance)
     save_batch(output, "initial", student, optimizer, state, data, rows, counters, provenance)
     teacher, env, error, cleanup_errors = None, None, None, []
@@ -460,146 +473,160 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
             last_checkpoint = "replay-000"
             save_batch(output, last_checkpoint, student, optimizer, state, data, rows,
                        counters, provenance)
-        encoder = bootstrap.make_encoder(config)
-        if encoder.manifest != state["encoder_manifest"]:
-            raise ValueError("Live encoder differs from immutable parent")
-        teacher = make_teacher(config)
-        teacher.client.timeout = min(config.teacher_timeout_seconds, deadline.remaining())
-        teacher.healthcheck()
-        if continuing and (teacher.request_manifest != prior["teacher_protocol"]
-                           or stable_discovery(teacher.manifest)
-                           != stable_discovery(prior["teacher_server"])):
-            raise ValueError("Continuation teacher protocol/server differs from the pinned parent")
-        correction_model = teacher.request_manifest["prompt_budget"]["model_id"]
-        correction_precision = {
-            "mit-han-lab/Qwen3.8-27B-PEAR": "BF16",
-            "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4": "NVFP4",
-        }.get(correction_model, "unknown")
-        provenance.update(
-            new_teacher_protocol=teacher.request_manifest, teacher_server_manifest=teacher.manifest,
-            teacher_weight_lineage=dict(
-                demonstration=dict(model=state["demonstration_provenance"]["source_model_id"],
-                                   revision=state["demonstration_provenance"]["source_revision"],
-                                   precision=state["demonstration_provenance"]["source_precision"]),
-                corrections=dict(model=correction_model, precision=correction_precision,
-                                 revision=teacher.request_manifest["prompt_budget"]["revision"],
-                                 server=teacher.manifest),
-                serving_weight_attestation=("server model metadata and pinned tokenizer; "
-                                           "not weight checksums"),
-            ),
-        )
-        if continuing:
-            provenance["teacher_server_identity"] = stable_discovery(teacher.manifest)
-        bootstrap.write_json(output / "manifest.json", provenance)
-        env = make_environment(config, encoder, output)
-        if continuing:
-            torch.set_rng_state(state["rng_state"])
-        observation, episode, episode_step = None, -1, 0
-        run_id = uuid.uuid4().hex
-        if label_start_action:
-            student.eval()
-            trial, episode, episode_step = trial_ids[0], 0, label_start_action
-            observation = execute_prefix(env, student, output, label_start_action, trial, run_id,
-                                         counters, provenance, deadline)
-            episodes.append(dict(episode=0, trial_id=trial, completed=False, success=False,
-                                 executed_actions=label_start_action))
-        settings = control.Settings()
-        for batch in range(math.ceil(labels / 4)):
-            student.eval()
-            for _ in range(min(4, labels - (counters["new_labels"]
-                                            - initial_counters["new_labels"]))):
-                deadline.remaining()
-                if observation is None:
-                    episode += 1
-                    episode_step = 0
-                    trial = trial_ids[episode % len(trial_ids)]
-                    observation = helper.fresh_observation(env, trial)
-                    episodes.append(dict(episode=episode, trial_id=trial, completed=False,
-                                         success=False, executed_actions=0))
-                before = copy.deepcopy(observation)
-                directory = bootstrap.fresh_directory(output / f"label-{len(rows):03d}")
-                payload = teacher.build_payload(before, 2)
-                bootstrap.write_json(directory / "request.json",
-                                     control.audit_request(payload, output))
-                bootstrap.write_json(directory / "observation-before.json",
-                                     control.audit_observation(before, output))
-                bootstrap.save_torch(directory / "features.pt",
-                                     torch.from_numpy(before.features.copy()))
-                requested, _ = student.act(before.features, deterministic=True)
-                encode_action(requested, clip=False)  # validate finite upstream macro
-                uid = f"{run_id}:episode-{episode}:step-{episode_step}"
-                record = dict(uid=uid, actor="student", trial_id=trial, batch=batch,
-                              policy_version=counters["updates"], action_selection="deterministic",
-                              executed_action=requested.tolist(), teacher_executed=False,
-                              execution_status="submitted_awaiting_confirmation")
-                trace.append(record)
-                control.write_json(output / "trace.json", trace)
-                deadline.remaining()
-                observation, done, success = execute_action(env, requested, "student")
-                counters["student_executed_actions"] += 1
-                episodes[-1]["executed_actions"] += 1
-                record.update(execution_status="confirmed", done=bool(done), success=bool(success))
-                control.write_json(output / "trace.json", trace)
-                bootstrap.write_json(directory / "observation-after.json",
-                                     control.audit_observation(observation, output))
-                helper.native_transition(before, observation, done, success)
-                teacher.client.timeout = min(config.teacher_timeout_seconds, deadline.remaining())
-                counters["teacher_queries"] += 1
-                record["teacher_query_started"] = True
-                control.write_json(output / "trace.json", trace)
-                actions, body = control.request_actions(teacher, payload, directory)
-                if actions.shape != (2, 7) or not np.isfinite(actions).all():
-                    raise ValueError("Every new state must retain exactly two finite PEAR samples")
-                metadata = dict(
-                    behavior="student", policy_version=counters["updates"], iteration=batch,
-                    episode_id=f"{run_id}:episode-{episode}", trial_id=trial, step=episode_step,
-                    suite=config.suite, task_id=config.task_id, teacher_model=config.teacher_model,
-                    teacher_samples=2, teacher_temperature=config.teacher_temperature,
-                    teacher_context_mode="one_transition",
-                    teacher_context_sha256=protocol_sha256(teacher.request_manifest),
-                    robot_action_contract="upstream", executed_action=requested.tolist(),
-                    action_selection="deterministic", success_after=bool(success),
-                    native_steps_after=observation.context["native_steps"],
-                    teacher_request_id=body.get("id"),
-                )
-                target = TeacherTarget("samples", actions)
-                archived = save_labeled_observation(
-                    output / "archive", uid, before, target, metadata,
-                    teacher_evidence=make_teacher_evidence(
-                        uid, before, payload, (directory / "response.txt").read_bytes(),
-                        json.loads((directory / "response-metadata.json").read_text()),
-                        teacher.request_manifest,
-                        dict(system=teacher.template, environment=teacher.environment),
-                        asdict(settings),
-                    ),
-                )
-                rows.append(dict(uid=uid, features=torch.from_numpy(before.features.copy()),
-                                 samples=torch.from_numpy(actions.copy()), metadata=metadata,
-                                 archive_record=str(archived["record"].relative_to(output)),
-                                 record_sha256=archived["record_sha256"]))
-                counters["new_labels"] += 1
-                record.update(label_validated=True, record_sha256=archived["record_sha256"])
-                control.write_json(output / "trace.json", trace)
-                print(json.dumps(dict(event="bounded_pear_correction", **counters)), flush=True)
-                episode_step += 1
-                if done:
-                    episodes[-1].update(completed=True, success=bool(success))
-                    observation = None
-                    if (label_start_action
-                            and counters["new_labels"] - initial_counters["new_labels"] < labels):
-                        targeted_episode_ended = True
-                        break  # Fit the valid shorter batch, but never reset to fill the quota.
-            update_steps(student, optimizer, data, rows, updates_per_batch, counters, deadline,
-                         diagnostics, provenance)
-            if source_hashes() != receipt["source_sha256"]:
-                raise ValueError("Runtime source changed during bounded OPD")
-            last_checkpoint = f"batch-{batch + 1:03d}"
-            save_batch(output, last_checkpoint, student, optimizer, state, data, rows,
-                       counters, provenance)
-            print(json.dumps(dict(event="bounded_pear_batch_saved", batch=batch + 1,
-                                  **counters)), flush=True)
-            if targeted_episode_ended:
-                break
+        if replay_only:
+            bootstrap.write_json(output / "manifest.json", provenance)
+        else:
+            helper = bootstrap.online_helpers()
+            control = helper.control
+            encoder = bootstrap.make_encoder(config)
+            if encoder.manifest != state["encoder_manifest"]:
+                raise ValueError("Live encoder differs from immutable parent")
+            teacher = make_teacher(config)
+            teacher.client.timeout = min(config.teacher_timeout_seconds, deadline.remaining())
+            teacher.healthcheck()
+            if continuing and (teacher.request_manifest != prior["teacher_protocol"]
+                               or stable_discovery(teacher.manifest)
+                               != stable_discovery(prior["teacher_server"])):
+                raise ValueError("Continuation teacher protocol/server "
+                                 "differs from the pinned parent")
+            correction_model = teacher.request_manifest["prompt_budget"]["model_id"]
+            correction_precision = {
+                "mit-han-lab/Qwen3.8-27B-PEAR": "BF16",
+                "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4": "NVFP4",
+            }.get(correction_model, "unknown")
+            provenance.update(
+                new_teacher_protocol=teacher.request_manifest,
+                teacher_server_manifest=teacher.manifest,
+                teacher_weight_lineage=dict(
+                    demonstration=dict(model=state["demonstration_provenance"]["source_model_id"],
+                                       revision=state["demonstration_provenance"]["source_revision"],
+                                       precision=state["demonstration_provenance"]["source_precision"]),
+                    corrections=dict(model=correction_model, precision=correction_precision,
+                                     revision=teacher.request_manifest["prompt_budget"]["revision"],
+                                     server=teacher.manifest),
+                    serving_weight_attestation=("server model metadata and pinned tokenizer; "
+                                               "not weight checksums"),
+                ),
+            )
+            if continuing:
+                provenance["teacher_server_identity"] = stable_discovery(teacher.manifest)
+            bootstrap.write_json(output / "manifest.json", provenance)
+            env = make_environment(config, encoder, output)
+            if continuing:
+                torch.set_rng_state(state["rng_state"])
+            observation, episode, episode_step = None, -1, 0
+            run_id = uuid.uuid4().hex
+            if label_start_action:
+                student.eval()
+                trial, episode, episode_step = trial_ids[0], 0, label_start_action
+                observation = execute_prefix(
+                    env, student, output, label_start_action, trial, run_id,
+                    counters, provenance, deadline)
+                episodes.append(dict(episode=0, trial_id=trial, completed=False, success=False,
+                                     executed_actions=label_start_action))
+            settings = control.Settings()
+            for batch in range(math.ceil(labels / 4)):
+                student.eval()
+                for _ in range(min(4, labels - (counters["new_labels"]
+                                                - initial_counters["new_labels"]))):
+                    deadline.remaining()
+                    if observation is None:
+                        episode += 1
+                        episode_step = 0
+                        trial = trial_ids[episode % len(trial_ids)]
+                        observation = helper.fresh_observation(env, trial)
+                        episodes.append(dict(episode=episode, trial_id=trial, completed=False,
+                                             success=False, executed_actions=0))
+                    before = copy.deepcopy(observation)
+                    directory = bootstrap.fresh_directory(output / f"label-{len(rows):03d}")
+                    payload = teacher.build_payload(before, 2)
+                    bootstrap.write_json(directory / "request.json",
+                                         control.audit_request(payload, output))
+                    bootstrap.write_json(directory / "observation-before.json",
+                                         control.audit_observation(before, output))
+                    bootstrap.save_torch(directory / "features.pt",
+                                         torch.from_numpy(before.features.copy()))
+                    requested, _ = student.act(before.features, deterministic=True)
+                    encode_action(requested, clip=False)  # validate finite upstream macro
+                    uid = f"{run_id}:episode-{episode}:step-{episode_step}"
+                    record = dict(uid=uid, actor="student", trial_id=trial, batch=batch,
+                                  policy_version=counters["updates"],
+                                  action_selection="deterministic",
+                                  executed_action=requested.tolist(), teacher_executed=False,
+                                  execution_status="submitted_awaiting_confirmation")
+                    trace.append(record)
+                    control.write_json(output / "trace.json", trace)
+                    deadline.remaining()
+                    observation, done, success = execute_action(env, requested, "student")
+                    counters["student_executed_actions"] += 1
+                    episodes[-1]["executed_actions"] += 1
+                    record.update(execution_status="confirmed", done=bool(done),
+                                  success=bool(success))
+                    control.write_json(output / "trace.json", trace)
+                    bootstrap.write_json(directory / "observation-after.json",
+                                         control.audit_observation(observation, output))
+                    helper.native_transition(before, observation, done, success)
+                    teacher.client.timeout = min(
+                        config.teacher_timeout_seconds, deadline.remaining())
+                    counters["teacher_queries"] += 1
+                    record["teacher_query_started"] = True
+                    control.write_json(output / "trace.json", trace)
+                    actions, body = control.request_actions(teacher, payload, directory)
+                    if actions.shape != (2, 7) or not np.isfinite(actions).all():
+                        raise ValueError("Every new state must retain "
+                                         "exactly two finite PEAR samples")
+                    metadata = dict(
+                        behavior="student", policy_version=counters["updates"], iteration=batch,
+                        episode_id=f"{run_id}:episode-{episode}", trial_id=trial, step=episode_step,
+                        suite=config.suite, task_id=config.task_id,
+                        teacher_model=config.teacher_model,
+                        teacher_samples=2, teacher_temperature=config.teacher_temperature,
+                        teacher_context_mode="one_transition",
+                        teacher_context_sha256=protocol_sha256(teacher.request_manifest),
+                        robot_action_contract="upstream", executed_action=requested.tolist(),
+                        action_selection="deterministic", success_after=bool(success),
+                        native_steps_after=observation.context["native_steps"],
+                        teacher_request_id=body.get("id"),
+                    )
+                    target = TeacherTarget("samples", actions)
+                    archived = save_labeled_observation(
+                        output / "archive", uid, before, target, metadata,
+                        teacher_evidence=make_teacher_evidence(
+                            uid, before, payload, (directory / "response.txt").read_bytes(),
+                            json.loads((directory / "response-metadata.json").read_text()),
+                            teacher.request_manifest,
+                            dict(system=teacher.template, environment=teacher.environment),
+                            asdict(settings),
+                        ),
+                    )
+                    rows.append(dict(uid=uid, features=torch.from_numpy(before.features.copy()),
+                                     samples=torch.from_numpy(actions.copy()), metadata=metadata,
+                                     archive_record=str(archived["record"].relative_to(output)),
+                                     record_sha256=archived["record_sha256"]))
+                    counters["new_labels"] += 1
+                    record.update(label_validated=True, record_sha256=archived["record_sha256"])
+                    control.write_json(output / "trace.json", trace)
+                    print(json.dumps(dict(event="bounded_pear_correction", **counters)), flush=True)
+                    episode_step += 1
+                    if done:
+                        episodes[-1].update(completed=True, success=bool(success))
+                        observation = None
+                        if (label_start_action
+                                and counters["new_labels"]
+                                - initial_counters["new_labels"] < labels):
+                            targeted_episode_ended = True
+                            break  # Fit the valid shorter batch, but never reset to fill the quota.
+                update_steps(student, optimizer, data, rows, updates_per_batch, counters, deadline,
+                             diagnostics, provenance)
+                if source_hashes() != receipt["source_sha256"]:
+                    raise ValueError("Runtime source changed during bounded OPD")
+                last_checkpoint = f"batch-{batch + 1:03d}"
+                save_batch(output, last_checkpoint, student, optimizer, state, data, rows,
+                           counters, provenance)
+                print(json.dumps(dict(event="bounded_pear_batch_saved", batch=batch + 1,
+                                      **counters)), flush=True)
+                if targeted_episode_ended:
+                    break
     except BaseException as exc:
         error = dict(type=type(exc).__name__, message=str(exc))
         raise
@@ -633,6 +660,8 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
             label_budget_shortfall=labels - (counters["new_labels"]
                                             - initial_counters["new_labels"]),
             targeted_episode_ended=targeted_episode_ended,
+            **(dict(replay_only=True, teacher_server_check="inherited_no_live_check")
+               if replay_only else {}),
             **(dict(continuation_version=2, round_index=prior["round_index"] + 1,
                     round_counters={key: counters[key] - initial_counters[key]
                                     for key in COUNTERS},
@@ -863,6 +892,13 @@ def _validate_prefix(run_dir, state, trials, base_updates):
 
 def _validate_round_rows(run_dir, rows, state, offset, base_updates):
     config, provenance = Config(**state["config"]), state["provenance"]
+    if provenance.get("replay_only", False):
+        if (rows or provenance["planned_trial_ids"] != []
+                or provenance["training_trial_ids"] != []
+                or (run_dir / "trace.json").exists() or (run_dir / "prefix-trace.json").exists()
+                or any(run_dir.glob("label-*")) or any(run_dir.glob("prefix-*"))):
+            raise ValueError("Offline replay cannot contain collection trials or native traces")
+        return
     trials = validate_trial_ids(config, provenance["planned_trial_ids"])
     if trials != provenance["training_trial_ids"]:
         raise ValueError("Continuation training-start plan differs")
@@ -960,10 +996,20 @@ def load_batch(run_dir, checkpoint, deadline):
     planned, prefix, replay_steps = (provenance["planned_labels"],
                                     provenance["label_start_action"], provenance["replay_updates"])
     prefix_done, replay_done = continuation["prefix_actions"], continuation["replay_updates"]
+    replay_only = provenance.get("replay_only", False)
+    if type(replay_only) is not bool or (replay_only and (
+            planned != 0 or prefix != 0 or not 1 <= replay_steps <= 100
+            or provenance.get("teacher_server_check") != "inherited_no_live_check"
+            or provenance["teacher_server_manifest"] != prior["teacher_server"]
+            or provenance.get("teacher_weight_lineage")
+            != parent_state["provenance"].get("teacher_weight_lineage")
+            or any(delta[key] != 0 for key in COUNTERS if key != "updates")
+            or delta["updates"] != replay_done)):
+        raise ValueError("Invalid offline replay provenance or zero-collection counters")
     if (any(type(state[key]) is not int or not 0 <= delta[key] <= (
         400 if key == "updates" else 24 if key == "student_executed_actions" else 16)
         for key in COUNTERS)
-            or type(planned) is not int or not 1 <= planned <= 16
+            or type(planned) is not int or not (0 if replay_only else 1) <= planned <= 16
             or type(prefix) is not int or not 0 <= prefix <= 8
             or type(replay_steps) is not int or not 0 <= replay_steps <= 100
             or type(prefix_done) is not int or not 0 <= prefix_done <= prefix
@@ -988,7 +1034,7 @@ def load_batch(run_dir, checkpoint, deadline):
             or continuation["round_index"] != prior["round_index"] + 1
             or not 2 <= continuation["round_index"] <= MAX_ROUNDS
             or 8 + lifetime["new_labels"] > 64 or lifetime["updates"] > 1600
-            or continuation["physical_reset"] is not True):
+            or continuation["physical_reset"] is not (not replay_only)):
         raise ValueError("Invalid per-round or cumulative continuation counters")
     replay = torch.load(run_dir / checkpoint / "data.pt", weights_only=True, map_location="cpu")
     rows, old = replay["corrections"], inherited["corrections"]
@@ -1193,6 +1239,8 @@ def main():
     continuation.add_argument("--labels", type=int, default=8)
     continuation.add_argument("--updates-per-batch", type=int, default=100)
     continuation.add_argument("--replay-updates", type=int, default=0)
+    continuation.add_argument("--replay-only", action="store_true",
+                              help="Fit saved replay only; requires zero labels and 1–100 updates")
     continuation.add_argument("--label-start-action", type=int, default=0)
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--run", required=True)
@@ -1234,7 +1282,8 @@ def main():
             continue_run=args.run, continue_checkpoint=args.checkpoint,
             continue_source_root=args.source_root,
             continue_checkpoint_sha256=args.checkpoint_sha256,
-            replay_updates=args.replay_updates, label_start_action=args.label_start_action)
+            replay_updates=args.replay_updates, label_start_action=args.label_start_action,
+            replay_only=args.replay_only)
     else:
         evaluate(args.run, args.checkpoint, args.output, args.max_actions, args.wall_seconds,
                  args.trials)

@@ -956,3 +956,144 @@ def test_reviewed_bootstrap_migration_pins_the_released_default_gain_control():
     pair = opd.REVIEWED_BOOTSTRAP_SOURCE_MIGRATION[name]
     assert pair["before"] == "434d5829a05ddf3654fc781f11d105fb28b22aa29589be3b2a1da4272a89f078"
     assert pair["after"] == bootstrap.sha256(opd.ROOT / name)
+
+
+def test_offline_replay_preserves_failed_query_accounting_and_never_constructs_resources(
+    continuation_plumbing, plumbing, robot, monkeypatch, tmp_path,
+):
+    parent, frozen = continuation_plumbing
+    control = opd.bootstrap.online_helpers().control
+    original_request = control.request_actions
+    calls = 0
+
+    def fail_third(*args):
+        nonlocal calls
+        calls += 1
+        result = original_request(*args)
+        if calls == 3:
+            raise ValueError("unit incomplete K2 pair")
+        return result
+
+    interrupted = tmp_path / "pending-carry-states"
+    with monkeypatch.context() as patch:
+        patch.setattr(control, "request_actions", fail_third)
+        with pytest.raises(ValueError, match="incomplete K2"):
+            continue_unit(parent, frozen, interrupted)
+    old = torch.load(interrupted / "interrupted/checkpoint.pt", weights_only=True)
+    old_data = torch.load(interrupted / "interrupted/data.pt", weights_only=True)
+    assert old["new_labels"] == 6 and old["teacher_queries"] == 7 and old["updates"] == 2
+    assert old["continuation"]["lineage_counters"]["teacher_queries"] == 7
+    robot.requests.clear()
+    requests = plumbing[3]
+    requests_before = len(requests)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Offline fitting must not construct encoder, teacher, native env, or helpers")
+
+    output = tmp_path / "offline"
+    with monkeypatch.context() as patch:
+        patch.setattr(opd, "make_teacher", forbidden)
+        patch.setattr(opd, "make_environment", forbidden)
+        patch.setattr(opd.bootstrap, "make_encoder", forbidden)
+        patch.setattr(opd.bootstrap, "online_helpers", forbidden)
+        continue_unit(interrupted, frozen, output, checkpoint="interrupted",
+                      replay_only=True, labels=0, replay_updates=3)
+        _, _, loaded, _ = opd.load_batch(output, "replay-000", opd.Deadline(120))
+        opd.load_batch(output, "initial", opd.Deadline(120))
+    assert len(requests) == requests_before and not robot.requests
+    initial = torch.load(output / "initial/checkpoint.pt", weights_only=True)
+    saved = torch.load(output / "replay-000/data.pt", weights_only=True)
+    assert opd._same(saved, old_data)
+    assert opd._same(initial["model"], old["model"])
+    assert opd._same(initial["optimizer"], old["optimizer"])
+    assert torch.equal(initial["rng_state"], old["rng_state"])
+    assert loaded["input_calibration"] == old["input_calibration"]
+    assert not opd._same(loaded["model"], old["model"])
+    for key in ("input_normalizer.mean", "input_normalizer.scale", "input_normalizer.fitted",
+                "fixed_action_std"):
+        assert torch.equal(loaded["model"][key], old["model"][key])
+    for key in ("new_labels", "teacher_queries", "student_executed_actions"):
+        assert loaded[key] == old[key]
+    assert loaded["updates"] == 5 and loaded["total_labels"] == 14
+    assert all(row["step"].item() == 5 for row in loaded["optimizer"]["state"].values())
+    continuation = loaded["continuation"]
+    assert continuation["round_index"] == 3 and continuation["physical_reset"] is False
+    assert continuation["round_counters"] == dict(
+        new_labels=0, teacher_queries=0, student_executed_actions=0, updates=3)
+    assert continuation["lineage_counters"]["teacher_queries"] == 7
+    assert continuation["lineage_counters"]["student_executed_actions"] == 7
+    assert continuation["lineage_counters"]["updates"] == 5
+    provenance = loaded["provenance"]
+    assert provenance["teacher_server_manifest"] == old["provenance"]["teacher_server_manifest"]
+    assert provenance["teacher_server_check"] == "inherited_no_live_check"
+    assert provenance["training_trial_ids"] == provenance["planned_trial_ids"] == []
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["completed"] and summary["episodes"] == [] and summary["replay_only"]
+    assert summary["last_checkpoint"] == "replay-000" and summary["teacher_queries"] == 7
+    assert all(row["replay_only"] for row in json.loads(
+        (output / "update-diagnostics.json").read_text()))
+    # Existing frozen evaluation path accepts the new mode; teacher is still forbidden.
+    monkeypatch.setattr(opd, "make_teacher", forbidden)
+    evaluation = opd.evaluate(output, "replay-000", tmp_path / "eval", max_actions=1,
+                              trial_ids=(0, 1, 2))
+    result = json.loads((evaluation / "summary.json").read_text())
+    assert result["requested_episodes"] == 3 and result["weights_unchanged"]
+    assert result["new_teacher_queries"] == result["optimizer_updates"] == 0
+
+
+@pytest.mark.parametrize("kwargs", [
+    dict(labels=1), dict(label_start_action=1), dict(replay_updates=0),
+    dict(replay_updates=101), dict(replay_updates=True), dict(labels=False),
+    dict(replay_only=1), dict(replay_only=False),
+])
+def test_offline_replay_rejects_inconsistent_modes_before_restore(
+    continuation_plumbing, monkeypatch, tmp_path, kwargs,
+):
+    parent, frozen = continuation_plumbing
+    monkeypatch.setattr(opd, "load_opd_parent", lambda *args: pytest.fail("No restore"))
+    options = dict(replay_only=True, labels=0, replay_updates=1)
+    options.update(kwargs)
+    with pytest.raises(ValueError):
+        continue_unit(parent, frozen, tmp_path / "forbidden", **options)
+    assert not (tmp_path / "forbidden").exists()
+
+
+def test_offline_replay_requires_opd_parent_not_warmstart(plumbing, tmp_path):
+    parent, *_ = plumbing
+    with pytest.raises(ValueError, match="pinned continuation"):
+        opd.run(parent, "unused", tmp_path / "forbidden", replay_only=True,
+                labels=0, replay_updates=1)
+
+
+@pytest.mark.parametrize("fault", [
+    "reset", "query", "label", "trace", "live_check", "raw_discovery", "trial",
+])
+def test_offline_replay_loader_rejects_rebound_false_collection_evidence(
+    continuation_plumbing, tmp_path, fault,
+):
+    parent, frozen = continuation_plumbing
+    output = continue_unit(parent, frozen, tmp_path / "offline", replay_only=True,
+                           labels=0, replay_updates=1)
+    directory = output / "replay-000"
+    state = torch.load(directory / "checkpoint.pt", weights_only=True)
+    if fault == "reset":
+        state["continuation"]["physical_reset"] = True
+    elif fault == "query":
+        state["teacher_queries"] += 1
+    elif fault == "label":
+        state["new_labels"] += 1
+    elif fault == "trace":
+        (output / "trace.json").write_text("[]")
+    elif fault == "live_check":
+        state["provenance"]["teacher_server_check"] = "live"
+    elif fault == "raw_discovery":
+        state["provenance"]["teacher_server_manifest"]["created"] += 1
+    else:
+        state["provenance"]["planned_trial_ids"] = [0]
+    torch.save(state, directory / "checkpoint.pt")
+    (directory / "integrity.json").unlink()
+    opd.bind_files(directory)
+    (output / "integrity.json").unlink()
+    opd.bind_files(output)
+    with pytest.raises(ValueError):
+        opd.load_batch(output, "replay-000", opd.Deadline(120))
