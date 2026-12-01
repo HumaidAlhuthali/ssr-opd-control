@@ -1,9 +1,9 @@
 # PEAR-to-vision robotics status
 
 **The frozen PEAR-supervised vision student has achieved native task success on
-2/3 observed training starts. The requested OPD + handoff project is still
+3/4 observed training starts (TRAIN0–3). The requested OPD + handoff project is still
 unfinished, and no long run has started.** One success is on the demonstrated
-TRAIN0 start; the other is on TRAIN2, without additional fitting. TRAIN1 failed.
+TRAIN0 start; the others are on TRAIN2 and TRAIN3, without additional fitting. TRAIN1 failed.
 These are training-split diagnostics, not held-out qualification or a breadth
 result. The numerical-teacher results below remain separate from this evidence.
 
@@ -48,6 +48,13 @@ action and a history-valid mask. Privileged object state, teacher reasoning and
 scripted task actions are not student inputs. The fitted mean per-axis XYZ error
 on the eight demonstration states is **0.003137861 cm** and gripper classification
 is **8/8 correct**. Those are training metrics only.
+
+The additional unchanged-checkpoint TRAIN3 control succeeded in **8 macros /
+120 native steps**, with no teacher queries or updates. This completes a matched
+TRAIN0/1/3 comparison: **warmstart 2/3 versus first OPD batch100 1/3**. TRAIN3
+regressed after OPD, so lower correction fitting error is not task improvement.
+Across all four warmstart training starts observed so far, success is 3/4; the
+separate held-out result remains 11/20.
 
 ### What changed after the first warmstart failed
 

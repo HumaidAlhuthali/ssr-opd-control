@@ -2,8 +2,8 @@
 
 **A real PEAR-supervised vision student now solves the demonstrated LIBERO task.**
 The frozen student placed cream cheese in the basket on TRAIN0 in **8 actions / 112
-native steps, with zero teacher assistance**. Across three training starts it
-succeeded on **2/3**, including one of two additional starts. This is a bounded
+native steps, with zero teacher assistance**. Across TRAIN0–3 it
+succeeded on **3/4**, including two of three additional starts. This is a bounded
 **single-action PEAR demonstration warmstart (K=1)**, not the new distributional
 OPD result. The full project remains unfinished: breadth, held-out qualification,
 the matched OPD comparison and useful PEAR/vision handoff remain unproven. No long
@@ -33,7 +33,7 @@ not receive privileged object poses or scripted task actions.
 | --- | --- | --- |
 | Original semantic gain 1.0 | Same 8 K=1 demonstrations / 400 | TRAIN0 failed at the full 280-step horizon |
 | Fixed semantic gain 0.05 | Same 8 K=1 demonstrations / 400 | TRAIN0 succeeded: 8 actions, 112 steps |
-| Gain 0.05, additional starts | No further labels or updates | TRAIN1 failed: 17 actions, 280 steps; TRAIN2 succeeded: 8 actions, 112 steps |
+| Gain 0.05, additional starts | No further labels or updates | TRAIN1 failed: 17 actions, 280 steps; TRAIN2 succeeded: 8 actions, 112 steps; TRAIN3 succeeded: 8 actions, 120 steps |
 
 The change reduces the standardized semantic blocks' input magnitude before
 fitting; it preserves the encoder, model architecture, RGB/proprioceptive scales
@@ -51,10 +51,13 @@ Its 95% Wilson lower bound is 0.3421, below the unchanged 0.6 handoff TRIAL gate
 NVFP4 teacher returned two samples at each of seven student-visited TRAIN1 states.
 The first four states received 100 updates, retaining the eight original K=1
 demonstrations. Correction fitting error fell **3.27 → 0.30 cm**, but frozen
-native evaluation succeeded only on TRAIN0; TRAIN1 and TRAIN3 failed. Those
-three starts differ from the warmstart's earlier TRAIN0/1/2 diagnostic.
+native evaluation succeeded only on TRAIN0; TRAIN1 and TRAIN3 failed. These
+starts are now matched to the unchanged warmstart: **2/3 before versus 1/3
+after OPD**, including a confirmed regression on TRAIN3.
 The final teacher request timed out within the 20-minute limit. Three additional
-validated recovery states are preserved but have not yet received updates.
+validated recovery states were preserved. A separate bounded continuation now
+fits all seven saved states, then queries four fresh student states after three
+student-only prefix actions. Its native results are pending.
 This is real OPD data and learning, **not demonstrated task improvement or a
 qualified handoff**. No gates have been weakened.
 [Bounded OPD evidence](docs/assets/pear-opd-local-train1-xhigh-summary.json).

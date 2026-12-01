@@ -116,7 +116,30 @@
   "limitations": [
     "This is a small corrective-learning diagnostic on one task, not a matched-budget OPD superiority result.",
     "Seven states have valid labels but only the first four were used by the completed optimizer batch.",
-    "Native TRAIN1/3 task success remains unproven; fitting scores are not task success.",
+    "Native batch100 TRAIN1/3 evaluations failed; the unchanged warmstart succeeded on TRAIN3, confirming a matched-start regression.",
     "NVFP4 correction teacher is distinct from the BF16 full-history demonstration teacher."
-  ]
+  ],
+  "matched_train_comparison": {
+    "trials": [
+      0,
+      1,
+      3
+    ],
+    "warmstart_success": [
+      true,
+      false,
+      true
+    ],
+    "batch100_success": [
+      true,
+      false,
+      false
+    ],
+    "regressed_trial_ids": [
+      3
+    ],
+    "improved_trial_ids": [],
+    "warmstart_train3_summary_sha256": "028827faf698f38d743b9db70907e67bf351122c0335b60b3f9ccc61c4084fbf",
+    "no_heldout_comparison": true
+  }
 }
