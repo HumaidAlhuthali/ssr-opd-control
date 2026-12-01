@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "case": {
+        "name": "before_carry",
+        "episode": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/bootstrap-opd-local-train1-approach-04-final-eval-train013/evaluation-deterministic-trial-3",
+        "suite": "libero_object",
+        "task_id": 1,
+        "trial_id": 3,
+        "format": "historical",
+        "target_object": "cream_cheese_1",
+        "native_success": false
+      },
+      "metrics": {
+        "native_success": false,
+        "native_steps": 280,
+        "initial_object_basket_xy_cm": 37.566894364767926,
+        "min_object_basket_xy_cm": 37.566894364767926,
+        "final_object_basket_xy_cm": 43.18342334556238,
+        "max_object_lift_cm": 10.342070379843376,
+        "bilateral_grasp_steps": 16,
+        "longest_bilateral_grasp_steps": 16,
+        "longest_lifted_grasp_steps": 12,
+        "sustained_lift_achieved": true,
+        "min_held_object_basket_xy_cm": 37.71539705337273,
+        "held_transport_progress_cm": -0.14850268860480687,
+        "first_close": {
+          "before_native_step": 43,
+          "after_native_step": 52,
+          "before_xy_gap_cm": 2.2936289295908017,
+          "before_abs_z_gap_cm": 1.5059554795098802,
+          "min_xy_gap_during_close_cm": 2.028799825991652,
+          "min_abs_z_gap_during_close_cm": 0.014141523753731337
+        },
+        "definitions": {
+          "lift_threshold_cm": 2,
+          "sustained_native_steps": 5,
+          "grasp": "Both robot fingerpad groups contact the target object's contact geoms",
+          "target_reference": "MuJoCo target-object body position",
+          "destination_reference": "MuJoCo basket body position",
+          "privileged_state_use": "Evaluation only; never supplied to student or PEAR"
+        }
+      },
+      "checked_macro_boundaries": 52,
+      "identical_camera_frames": 104,
+      "exact_physical_and_camera_replay": true,
+      "policy_or_teacher_calls": 0,
+      "no_training_data_generated": true
+    },
+    {
+      "case": {
+        "name": "after_carry",
+        "episode": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/bootstrap-opd-offline-carry-fit-06-final-eval-train013/evaluation-deterministic-trial-3",
+        "suite": "libero_object",
+        "task_id": 1,
+        "trial_id": 3,
+        "format": "historical",
+        "target_object": "cream_cheese_1",
+        "native_success": false
+      },
+      "metrics": {
+        "native_success": false,
+        "native_steps": 280,
+        "initial_object_basket_xy_cm": 37.566894364767926,
+        "min_object_basket_xy_cm": 1.3742102413580375,
+        "final_object_basket_xy_cm": 56.96752335162324,
+        "max_object_lift_cm": 37.24481969299948,
+        "bilateral_grasp_steps": 231,
+        "longest_bilateral_grasp_steps": 231,
+        "longest_lifted_grasp_steps": 226,
+        "sustained_lift_achieved": true,
+        "min_held_object_basket_xy_cm": 1.3742102413580375,
+        "held_transport_progress_cm": 36.19268412340989,
+        "first_close": {
+          "before_native_step": 44,
+          "after_native_step": 52,
+          "before_xy_gap_cm": 2.2577992591534395,
+          "before_abs_z_gap_cm": 1.047010309860528,
+          "min_xy_gap_during_close_cm": 2.1000369167665216,
+          "min_abs_z_gap_during_close_cm": 0.42242672232368167
+        },
+        "definitions": {
+          "lift_threshold_cm": 2,
+          "sustained_native_steps": 5,
+          "grasp": "Both robot fingerpad groups contact the target object's contact geoms",
+          "target_reference": "MuJoCo target-object body position",
+          "destination_reference": "MuJoCo basket body position",
+          "privileged_state_use": "Evaluation only; never supplied to student or PEAR"
+        }
+      },
+      "checked_macro_boundaries": 34,
+      "identical_camera_frames": 68,
+      "exact_physical_and_camera_replay": true,
+      "policy_or_teacher_calls": 0,
+      "no_training_data_generated": true
+    },
+    {
+      "case": {
+        "name": "known_success",
+        "episode": "/home/suraj-reddy/ssr-opd-control/runs/object1-stable-opd-20261201/validation-baseline-01/warmstart/trial-010",
+        "suite": "libero_object",
+        "task_id": 1,
+        "trial_id": 10,
+        "format": "modern",
+        "target_object": "cream_cheese_1",
+        "native_success": true
+      },
+      "metrics": {
+        "native_success": true,
+        "native_steps": 113,
+        "initial_object_basket_xy_cm": 35.78462347326579,
+        "min_object_basket_xy_cm": 0.373619174896753,
+        "final_object_basket_xy_cm": 1.3904516408718568,
+        "max_object_lift_cm": 23.829911903531826,
+        "bilateral_grasp_steps": 62,
+        "longest_bilateral_grasp_steps": 62,
+        "longest_lifted_grasp_steps": 58,
+        "sustained_lift_achieved": true,
+        "min_held_object_basket_xy_cm": 0.373619174896753,
+        "held_transport_progress_cm": 35.411004298369036,
+        "first_close": {
+          "before_native_step": 45,
+          "after_native_step": 53,
+          "before_xy_gap_cm": 1.3304427111967942,
+          "before_abs_z_gap_cm": 0.045032618149586784,
+          "min_xy_gap_during_close_cm": 1.2300744816993487,
+          "min_abs_z_gap_during_close_cm": 0.045032618149586784
+        },
+        "definitions": {
+          "lift_threshold_cm": 2,
+          "sustained_native_steps": 5,
+          "grasp": "Both robot fingerpad groups contact the target object's contact geoms",
+          "target_reference": "MuJoCo target-object body position",
+          "destination_reference": "MuJoCo basket body position",
+          "privileged_state_use": "Evaluation only; never supplied to student or PEAR"
+        }
+      },
+      "checked_macro_boundaries": 16,
+      "identical_camera_frames": 32,
+      "exact_physical_and_camera_replay": true,
+      "policy_or_teacher_calls": 0,
+      "no_training_data_generated": true
+    }
+  ],
+  "completed_epoch": 1796166930.5845814,
+  "teacher_queries": 0,
+  "optimizer_updates": 0,
+  "privileged_metrics_only": true
+}
