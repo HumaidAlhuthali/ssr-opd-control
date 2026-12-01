@@ -47,3 +47,8 @@ def test_expanded_baseline_cannot_read_final_starts(tmp_path):
     with pytest.raises(ValueError, match="declared Object tasks"):
         probe.expanded_baseline(dict(trial_ids=[40], suite_tasks=[["libero_object", 0],
                                ["libero_object", 6]]), tmp_path, 0, None)
+
+
+def test_cpu_probe_rejects_heldout_starts_before_loading_model(tmp_path):
+    with pytest.raises(ValueError, match="small TRAIN cases"):
+        probe.cpu_probe(dict(conditions=[["libero_object", 6, 25]]), tmp_path, 0, None)

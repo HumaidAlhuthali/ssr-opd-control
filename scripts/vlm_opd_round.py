@@ -281,7 +281,14 @@ def features(plan, output, deadline, base):
         metadata = copy.deepcopy(original["rows"][:8])
         for row, obs, target, _ in new_rows:
             base.remaining(deadline)
-            x.append(torch.from_numpy(encoder.encode(obs))[None])
+            encoded = torch.from_numpy(encoder.encode(obs))
+            selection = row["selection"]
+            if selection["size"] == size:
+                source = torch.load(Path(selection["turn_dir"]) / "features.pt",
+                                    map_location="cpu", weights_only=True)
+                if not torch.equal(encoded, source):
+                    raise ValueError("Own-policy features changed when re-encoding the exact state")
+            x.append(encoded[None])
             y.append(torch.from_numpy(target.values)[None])
             mask.append(torch.ones(1, 2, dtype=torch.bool))
             metadata.append(dict(uid=row["uid"], origin="current_on_policy_pool",
