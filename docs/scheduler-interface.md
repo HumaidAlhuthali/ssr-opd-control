@@ -39,12 +39,65 @@ Maintain these invariants when integrating:
 | Deliverable for the scheduler owner | Current state / remaining work |
 | --- | --- |
 | Inference and one-update APIs above, with tests | Implemented. `DistillationTrainer.update` is one complete optimizer step, not an interruptible GPU operation. |
-| Replay records with observation ID, collection policy version, behavior and target distribution | Implemented in `Example` / `ReplayBuffer`. A run-level unique-label ledger must also count any shared PEAR demonstration initialization once in each comparison arm; inherited-label comparison accounting is unfinished. |
-| Frozen checkpoint publication and handoff validation contract | Version-bound controller and validation interfaces implemented. Concurrent inference/learner snapshot publication still needs an integrated example and verification. |
+| Replay records with observation ID, collection policy version, behavior and target distribution | Implemented in `Example` / `ReplayBuffer`. The bounded `bootstrap_pear_opd.py` runner already counts its eight inherited PEAR demonstration states once, with cumulative labels = 8 + new unique states. A matched teacher-visited versus student-visited comparison with shared initialization and a verified ledger for both arms remains unfinished. |
+| Frozen checkpoint publication and handoff validation contract | Version-bound controller and validation interfaces implemented. `scripts/scheduler_integration_example.py` demonstrates private learner/inference copies, atomic publication at a control boundary, and fresh evidence binding, with synthetic CPU concurrency tests. Actual-device concurrent deployment is not validated by this example. |
 | A qualified PEAR vision checkpoint and exact evaluation configuration | Not available yet. Numerical/state checkpoints and training-row fitting scores are not substitutes. |
 | Device timing and memory profile | Full scheduler-ready profiling is unfinished. Provide encoder + head inference, one update, batch preparation, teacher round trip, dispatch, and peak GPU memory on the actual device. |
 | Runnable fixed-schedule integration baseline | Collect-then-update runner exists. Deadline-aware concurrent robotics integration and an end-to-end scheduler integration example remain unfinished. |
 | Evaluation contract | Compare fixed and adaptive scheduling at matched teacher-label and training-compute budgets, with handoff thresholds fixed and final test starts untouched. |
+
+## Snapshot publication example
+
+`scripts/scheduler_integration_example.py` is an integration seam, not an adaptive
+scheduler. It uses the real `Student.act` and `DistillationTrainer.update` APIs.
+It accepts CPU models only and has no teacher, simulator, GPU, or resource-policy
+calls. Its optional executable demonstration performs one synthetic update:
+
+```sh
+PYTHONPATH=src python scripts/scheduler_integration_example.py --synthetic-demo
+```
+
+The caller first loads and verifies its checkpoint using the existing bootstrap or
+OPD loader. Construct `SnapshotExchange` with that student, a fresh
+`HandoffController`, and its exact encoder/preprocessing/calibration contract. The
+example does not replace checkpoint provenance checks or establish qualification.
+Its content hash binds the model specification, every parameter and buffer, and
+the supplied contract; this hash is distinct from a serialized checkpoint-file
+hash. The encoder itself is outside this CPU feature-input example and must remain
+frozen and match the bound contract.
+
+The API has four stages:
+
+1. `begin_candidate(learning_rate=...)` makes a private learner copy of the current
+   version. `candidate.update(batch)` performs one complete optimizer step under
+   the learner lock; the caller supplies the batch and owns all selection policy.
+2. `candidate.seal()` makes another detached, frozen copy under the same lock.
+   Later updates to that learner cannot change the sealed candidate. Inference
+   snapshots expose predictions and version/hash identity, not mutable parameters.
+3. On the serialized control thread, keep `with exchange.control_step() as policy`
+   open from observation/feature binding through inference, arbitration, any
+   teacher wait, and command completion or explicit abort. `policy.act(features)`
+   returns a prediction tagged with its exact identity. Existing handoff rules
+   still determine whether any action may execute. Publishing within this scope,
+   from another thread, or from a candidate based on an older active version/hash
+   is rejected. Between scopes, `exchange.publish(sealed)` atomically installs the
+   new snapshot and calls `activate_policy(new_version)`, resetting handoff evidence
+   to STARTUP. A background `exchange.infer(...)` reader may finish on the old
+   immutable snapshot after publication; such a prediction is not dispatch authority.
+4. After verifying fresh, completed, student-only held-out evaluator artifacts for
+   the new snapshot, call `exchange.observe_validation(identity, result)`. Both the
+   hash and active version must match. This binding layer retains the controller's
+   original thresholds and provenance requirements; it does not verify evaluator
+   files itself, relabel old results, or carry qualification across updates.
+
+The concurrency tests hold a learner halfway through an optimizer mutation and
+hold an inference reader across publication. They verify that readers see a
+complete old or new snapshot, that stale/foreign candidates cannot publish, and
+that publication revokes old validation. They also cover normalization-buffer and
+contract isolation. Python's private attributes are an API convention, not a
+security boundary. The example does not implement durable checkpoint publication,
+crash recovery, cross-process synchronization, GPU stream/event fencing, or memory
+admission; a deployment integration must address those for its actual runtime.
 
 The device profile should report warmup procedure, sample counts, hardware and
 software versions, batch sizes, p50/p95/p99 durations and peak memory. GPU timings
