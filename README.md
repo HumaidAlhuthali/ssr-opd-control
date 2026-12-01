@@ -23,6 +23,21 @@ Shared initialization is now implemented; the matched comparison has not run.
 
 ## Current PEAR/vision status — December 1
 
+The latest **600-update distributional OPD checkpoint** is available as an
+[unqualified integration reference](docs/assets/pear-opd600-delivery/README.txt),
+with its exact head, fixed normalizer, external encoder contract and separate
+natural-risk support sidecar. It contains **21 K2 student-state labels plus eight
+K1 demonstrations**. Frozen CUDA-encoder/CPU-head evaluation scored **1/3 on
+TRAIN0/1/3**: TRAIN0 succeeded in 8 macros/111 native steps; TRAIN1 and TRAIN3
+reached the 280-step horizon. Both failures now grasp and lower the cream cheese into
+the basket, but never issue OPEN. There is no held-out or handoff qualification.
+
+CPU/GPU numerical parity does not ensure identical closed-loop trajectories.
+The next short experiment targets preserved GPU-native release states; it has
+not changed this published checkpoint. [Artifact and measured-result pins](
+docs/assets/pear-opd600-delivery/delivery.json) ·
+[Loading and scheduler handoff contract](docs/scheduler-interface.md#portable-opd600-integration-reference).
+
 The warmstart uses eight verified observations and eight actual actions from a
 successful BF16 PEAR full-history demonstration, then 400 likelihood updates.
 Its frozen SmolVLM-256M encoder supplies semantic features alongside two-camera
@@ -64,7 +79,7 @@ complete PEAR answer arrived in `reasoning` with empty `content`. A strict parse
 repair now accepts only unambiguous, complete terminal action JSON; the failed
 request was never imported retroactively.
 
-The latest completed lineage has **500 OPD updates, 17 K2 student-state labels
+The earlier completed lineage had **500 OPD updates, 17 K2 student-state labels
 plus eight inherited K1 demonstrations**. Its 37 collection macros were all
 student-controlled; 20 teacher requests include the preserved failed attempts.
 A fifth collection round retained two valid TRAIN3 carry states and stopped when
@@ -84,7 +99,7 @@ On the same 25 saved training states, NLL improves **−18.8021 → −19.1148**
 categorical gripper agreement improves **24/25 → 25/25**. Agreement compares the
 sign of the student command with retained teacher width signs, as the policy's
 categorical loss does. These are fitting metrics, not held-out accuracy.
-[Latest R5/R6 evidence](docs/assets/pear-opd-round6-summary.json) ·
+[R5/R6 evidence](docs/assets/pear-opd-round6-summary.json) ·
 [Actual before/after carry video](docs/assets/pear-opd400-vs500-carry.mp4) ·
 [Fourth-round evidence](docs/assets/pear-opd-round4-summary.json) ·
 [Second-round evidence](docs/assets/pear-opd-recovery-round2-summary.json).

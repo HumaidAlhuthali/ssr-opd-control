@@ -1,0 +1,15 @@
+{
+  "kind": "unqualified-pear-opd600-integration-delivery-v1",
+  "private_delivery_integrity_sha256": "2091cca4c51be7dcc7406c4132833d63e4ca2c414b81367c9307c32ad378f0cc",
+  "files": {
+    "README.txt": "952ede156f4d9db1d9a584c6c55907b0a08cf323ecc11b9161482c085c441813",
+    "candidate/head.pt": "e5b66c3dd50f6dc3db43121339b4687bc3ce5078555876eba99cf75369a4d66a",
+    "candidate/integrity.json": "d893175c782f3b5475cb3ad7b917ba8e1e26db941a6d4f3d854eef1bc2424c04",
+    "candidate/metadata.json": "1392cb1a2d80c131798abd860d282fed2c2b3e0f63294f284be5cc5785018cf9",
+    "candidate/student.pt2": "86bee81c1b343d8e53d4a29c9ff02fc8a85bd760232c25a7cffac40678f4f807",
+    "delivery.json": "55e922d4fcad47671dbe697361b2d9b306e3a51a32ad88a99d917ac530b73d46",
+    "natural-risk-support/integrity.json": "c02908ee8b9c55c96ceee77e8e10f93955c631c434e53c96fe3feaedfce10ddb",
+    "natural-risk-support/metadata.json": "7e2863b401d8d2e4aea9ef31ca532efc8a02eb8437a902148ff7fdcc793abf66",
+    "natural-risk-support/support.npz": "c48d4ee679a2fbe17d8ac4ac3171c60ce5f237de484c58dbe3b7565c91fb95b8"
+  }
+}

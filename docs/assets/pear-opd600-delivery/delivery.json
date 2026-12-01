@@ -1,0 +1,320 @@
+{
+  "kind": "unqualified-pear-opd600-integration-delivery-v1",
+  "status": "published_unqualified_integration_reference",
+  "publication_authorized": true,
+  "deployment_qualified": false,
+  "handoff_qualified": false,
+  "checkpoint_sha256": "609a1cef6cc632fbd3df32871c924b6f4165d50a693545639298b2ebfa95c3b5",
+  "candidate_integrity_sha256": "d893175c782f3b5475cb3ad7b917ba8e1e26db941a6d4f3d854eef1bc2424c04",
+  "support_integrity_sha256": "c02908ee8b9c55c96ceee77e8e10f93955c631c434e53c96fe3feaedfce10ddb",
+  "packaging_and_handoff_runtime": {
+    "commit": "f24006f772303508a8fa8ce215460abb264c07aa",
+    "runtime_manifest_sha256": "00768fa21f632b0c5bc3da62b21e55d18b9b04856cd4166a5c75eeb8de32992c",
+    "source_hashes": {
+      "src/ssr_opd/trainer.py": "cab0d26e9bf5bfa0140a3728543c97602c8b04a82d31390230dea8eb072d394c",
+      "src/ssr_opd/execution_history.py": "84cb9dab823595df15283d3c623434c1605d3ac4f60320ca07cf55c4c46826d6",
+      "src/ssr_opd/transition_history.py": "fe1b7049a8fe437437a3474632b1a039111bc281d1361527b3d8c1f4c0d927a6",
+      "scripts/bootstrap_pear_handoff.py": "c3df76300b8e57e246c973a2ba0046d69abacf94f0ae30ed4578ab25c46fe8c1",
+      "scripts/package_pear_candidate.py": "fd6ef31c56a30889d7c432bedfc60a3a4c2442adcf84a0232da348c5ab79cbfa"
+    },
+    "requirement": "Use this packaging and handoff runtime commit; the older training commit predates these portable APIs."
+  },
+  "training_source": {
+    "commit": "ba75696370ee5e15b1c4b35e2e31376e8b153815",
+    "snapshot_sha256": "836c41e83650ceb88345fd15e556894408717133ff9061a6964092e40724f751",
+    "run_integrity_sha256": "af398319ce08ad556aba700727043a8177246a8dc48433e2047a128077316753"
+  },
+  "artifact_scope": "Trainable action head and fixed normalizer; separate frozen external encoder required",
+  "head_parameters": 569408,
+  "external_encoder": {
+    "model_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+    "semantic_dim": 576,
+    "feature_dim": 4254,
+    "pooling": "last_nonpadding_token",
+    "camera_order": [
+      "agentview",
+      "wrist"
+    ],
+    "image_longest_edge": 512,
+    "image_splitting": false,
+    "image_color_mode": "RGB",
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "feature_order": [
+      "previous_observation",
+      "current_observation",
+      "previous_executed_action",
+      "history_valid"
+    ],
+    "state_encoding": "continuous",
+    "state_in_vlm_prompt": false,
+    "proprio_dim": 11,
+    "proprio_fields": [
+      "x/20",
+      "y/20",
+      "z/20",
+      "sin(roll)",
+      "sin(pitch)",
+      "sin(yaw)",
+      "cos(roll)",
+      "cos(pitch)",
+      "cos(yaw)",
+      "width/8",
+      "gripper_command"
+    ],
+    "spatial_side": 16,
+    "spatial_rgb": {
+      "enabled": true,
+      "flatten_order": "camera,height,width,RGB",
+      "normalization": "uint8 / 255",
+      "resize": "PIL bicubic",
+      "source": "same rotated camera images supplied to the VLM"
+    },
+    "prompt_template": {
+      "camera_text": [
+        "Robot agentview camera:",
+        "Robot wrist camera:"
+      ],
+      "content_order": [
+        "agentview_label",
+        "agentview_image",
+        "wrist_label",
+        "wrist_image",
+        "task_and_optional_state"
+      ],
+      "task_prefix": "Task: ",
+      "numeric_state_prefix": null,
+      "numeric_state_serialization": null,
+      "motion_suffix": "\nChoose the next robot motion to complete the task.",
+      "add_generation_prompt": true
+    },
+    "gripper_command": {
+      "source": "observation.context.gripper_command",
+      "required": true,
+      "range": [
+        -1,
+        1
+      ],
+      "semantics": "previous native actuator command: -1 close, +1 open; HOLD preserves it"
+    },
+    "observation_feature_dim": 2123,
+    "observation_feature_schema": "smolvlm-last-token-spatial-rgb-continuous-proprio-v4",
+    "observation_feature_order": [
+      "vlm_last_nonpadding_token",
+      "agentview_rgb",
+      "wrist_rgb",
+      "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+    ],
+    "history_mode": "one_transition",
+    "history": {
+      "schema": "pear-previous-executed-transition-v1",
+      "source": "validated observation.context.previous_transition",
+      "frame_order": [
+        "previous",
+        "current"
+      ],
+      "reset": "previous equals current; previous action is zero; history_valid is zero",
+      "confirmed": "previous raw observation and executed action; history_valid is one",
+      "action_fields": [
+        "x/20",
+        "y/20",
+        "z/20",
+        "roll/pi",
+        "pitch/pi",
+        "yaw/pi",
+        "gripper_width/8"
+      ],
+      "action_dim": 7,
+      "action_semantics": "confirmed raw upstream macro command; no future action",
+      "excluded": [
+        "actor",
+        "outcome",
+        "success",
+        "teacher_reasoning",
+        "object_state"
+      ]
+    },
+    "action_contract": "upstream",
+    "frozen": true,
+    "parameters": 256484928
+  },
+  "input_calibration": {
+    "kind": "continuous-history-v5-fixed-physical-v1",
+    "observations": 8,
+    "unique_observations": 8,
+    "min_scale": 0.05,
+    "rules": {
+      "semantic": "training mean and population std, floored at min_scale",
+      "rgb": {
+        "mean": 0.5,
+        "scale": 0.5
+      },
+      "xyz_div_20": {
+        "mean": "training calibration mean",
+        "scale": 1.0
+      },
+      "sin_cos_rpy": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "width_div_8": {
+        "mean": 0.5,
+        "scale": 0.5
+      },
+      "gripper_command": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "observation_statistics": "pooled current and valid previous training frames",
+      "previous_executed_action": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "history_valid": {
+        "mean": 0.0,
+        "scale": 1.0
+      }
+    },
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "semantic_dim": 576,
+    "spatial_side": 16,
+    "history_mode": "one_transition",
+    "observation_feature_dim": 2123,
+    "calibration_frames": 15,
+    "unique_frames": 8,
+    "shared_observation_transform": true,
+    "action_contract": "upstream",
+    "training_trial_ids": [
+      0
+    ],
+    "unique_training_trials": 1,
+    "production_calibration_eligible": false,
+    "semantic_gain": 0.05,
+    "semantic_gain_transform": {
+      "kind": "fixed-bootstrap-semantic-gain-v1",
+      "blocks_start_stop": [
+        [
+          0,
+          576
+        ],
+        [
+          2123,
+          2699
+        ]
+      ],
+      "rule": "semantic fitted scale divided by gain; fitted mean unchanged",
+      "estimated_from_data": false,
+      "fixed_before_optimization": true
+    }
+  },
+  "training": {
+    "parent_demonstration_updates": 400,
+    "on_policy_updates": 600,
+    "unique_demonstration_states": 8,
+    "demonstration_samples_per_state": 1,
+    "unique_on_policy_states": 21,
+    "teacher_samples_per_on_policy_state": 2,
+    "accepted_on_policy_samples": 42,
+    "total_unique_training_states": 29,
+    "training_trial_ids": [
+      0,
+      1,
+      3
+    ],
+    "cumulative_teacher_label_queries": 25,
+    "cumulative_student_collection_actions": 54,
+    "correction_teacher_lineage": "local official PEAR NVFP4; not BF16 teacher qualification",
+    "validation_or_test_labels_used": false
+  },
+  "native_evaluation": {
+    "checkpoint_sha256": "609a1cef6cc632fbd3df32871c924b6f4165d50a693545639298b2ebfa95c3b5",
+    "integrity_sha256": "5d98bd27577665e042638242333f12fb21b34ab8406425d10aa547ab0cefc62d",
+    "summary_sha256": "2d045e653dafe9cd0352271af82a5cee570056bdb57b338e3d6a973c9ad9c907",
+    "split": "training_diagnostics",
+    "trials": [
+      {
+        "trial_id": 0,
+        "success": true,
+        "macro_actions": 8,
+        "native_steps": 111
+      },
+      {
+        "trial_id": 1,
+        "success": false,
+        "macro_actions": 18,
+        "native_steps": 280
+      },
+      {
+        "trial_id": 3,
+        "success": false,
+        "macro_actions": 17,
+        "native_steps": 280
+      }
+    ],
+    "successes": 1,
+    "episodes": 3,
+    "teacher_queries": 0,
+    "teacher_actions": 0,
+    "optimizer_updates": 0,
+    "weights_unchanged": true,
+    "source_unchanged": true,
+    "runtime_override": {
+      "encoder_device": "CUDA RTX4090",
+      "head_device": "CPU",
+      "dtype": "float32",
+      "tf32": false,
+      "sdpa_backend": "math",
+      "configuration_identical_to_CPU": false
+    },
+    "same_checkpoint_CPU_native_comparison_available": false,
+    "heldout_validation": false
+  },
+  "portable_verification": {
+    "evidence_sha256": "3e8556ee374bdc20d4becbf2bc802b29e370786ff7f474b308d1919f441d0658",
+    "actual_unique_states": 29,
+    "maximum_arm_error_normalized": 0.0,
+    "exact_gripper": true,
+    "exact_head_and_normalizer_buffers": true,
+    "exact_support_bounds": true,
+    "loader_refit": false,
+    "decompressed_privacy_scan_passed": true,
+    "export_torch_version": "2.13.0+cpu",
+    "independent_load_torch_version": "2.15.0"
+  },
+  "natural_risk": {
+    "version": "pear-support-confirmed-empty-close-v1",
+    "support_rule": {
+      "range": "per-dimension min/max of unique raw TRAIN features",
+      "minimum_span": 0.1,
+      "margin_multiplier": 0.2,
+      "outside_fraction_threshold": 0.05,
+      "comparison": "strictly_greater"
+    },
+    "empty_close_rule": {
+      "previous_confirmed_raw_width": "negative",
+      "native_command": -1,
+      "gap_min_cm": 0.0,
+      "gap_max_cm": 0.5,
+      "history": "exact confirmed previous transition and execution history",
+      "persistent_latch": false
+    },
+    "admission_or_action_policy_included": false,
+    "threshold_calibration": false,
+    "live_autonomous_handoff_demonstrated": false
+  },
+  "excluded": [
+    "external encoder weights",
+    "optimizer state",
+    "raw observations or training rows",
+    "teacher credentials or endpoint",
+    "teacher reasoning",
+    "object poses",
+    "compute scheduler"
+  ],
+  "limitations": [
+    "TRAIN1 and TRAIN3 still fail at the horizon; this is not a qualified robot policy.",
+    "No checkpoint-bound held-out validation is claimed; the warmstart11of20 result is not transferable.",
+    "Support ranges and confirmed-empty-close signals do not confer admission, switch qualification or calibrated uncertainty.",
+    "A future R9 checkpoint must have a separate artifact and evaluation."
+  ]
+}

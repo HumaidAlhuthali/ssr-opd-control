@@ -84,6 +84,50 @@ recomputation, with no actual switch, teacher recovery, validation tuning or
 promotion. One successful trajectory without flags does not establish a false
 positive rate.
 
+## Portable OPD600 integration reference
+
+The [actual OPD600 delivery](assets/pear-opd600-delivery/README.txt) is an
+**unqualified integration reference** with 29 unique TRAIN states: eight K1 PEAR
+demonstrations and 21 K2 student-state corrections. It includes the raw trainable
+head, fixed normalizer, deterministic exported head and a separate portable
+natural-risk support sidecar. Encoder weights, optimizer state, raw observations
+and the compute scheduler are excluded.
+
+The [delivery record](assets/pear-opd600-delivery/delivery.json) pins checkpoint
+`609a1cef…`, frozen training commit `ba756963…`, and the distinct packaging/handoff
+runtime commit `f24006f…`. The older training commit predates the portable
+sidecar API. Use the pinned runtime or the publication checkout with identical
+verified runtime files; retain the bundle separately if checking out an older
+commit. The public inventory also preserves the original private-delivery hash.
+
+```python
+from scripts.package_pear_candidate import load_candidate
+from scripts.bootstrap_pear_handoff import NaturalRiskInputs
+
+student, metadata = load_candidate("docs/assets/pear-opd600-delivery/candidate")
+risk = NaturalRiskInputs.from_sidecar(
+    "docs/assets/pear-opd600-delivery/natural-risk-support",
+    "docs/assets/pear-opd600-delivery/candidate",
+)
+```
+
+Both head formats reproduce all 29 actual saved training states on Ubuntu and
+macOS with zero arm error and exact gripper decisions. The sidecar contains only
+float32 low/high feature bounds and provenance; it restores the existing support
+monitor without fitting. Its exact checkpoint, feature schema, source hashes,
+TRAIN-only accounting and confirmed-empty-close rule are verified. Use the same
+4,254-dimensional external encoder/history/action contract recorded in the head
+metadata. The support inputs do not alter admission, hysteresis or action
+authority, and do not demonstrate qualified handoff.
+
+Frozen CUDA-encoder/CPU-head evaluation scored **1/3 on TRAIN0/1/3**: success in
+8 macros/111 native steps on TRAIN0, then failures at 18/280 and 17/280. Both
+failures grasp and lower the cream cheese into the basket but never issue OPEN. No
+held-out validation is attached, and the warmstart's 11/20 result cannot transfer.
+CPU/GPU closed-loop divergence motivates the next staged release-state labels
+on preserved GPU-native observations; that future experiment does not modify
+this reference. Keep any later checkpoint, evidence and sidecar separate.
+
 ## Portable measured PEAR baseline
 
 The [candidate bundle](assets/pear-warmstart-candidate/) contains the actual

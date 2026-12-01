@@ -1,7 +1,7 @@
 # PEAR-to-vision robotics status
 
 **The PEAR demonstration warmstart achieved native task success on
-3/4 observed training starts (TRAIN0–3); the latest OPD checkpoint scores 1/3 on
+3/4 observed training starts (TRAIN0–3); the latest 600-update OPD checkpoint scores 1/3 on
 matched TRAIN0/1/3. The requested OPD + handoff project is still
 unfinished, and no long run has started.** The warmstart succeeded on demonstrated
 TRAIN0 and additional TRAIN2/3 without further fitting; TRAIN1 failed.
@@ -13,7 +13,45 @@ proprioception, actual PEAR samples and student-controlled OPD collection. The
 DAgger-first stage and compute scheduler remain outside this work. Shared PEAR
 demonstration initialization and handoff are in scope.
 
-## Latest bounded OPD continuation, December 1
+## 600-update OPD integration reference, December 1
+
+The [portable OPD600 reference](assets/pear-opd600-delivery/README.txt) contains
+the actual checkpoint
+`609a1cef6cc632fbd3df32871c924b6f4165d50a693545639298b2ebfa95c3b5`.
+It has **600 cumulative OPD updates, 21 K2 student-state labels and eight inherited
+K1 demonstrations**, or 29 unique TRAIN states. The 400 demonstration warmstart
+updates remain separate. Collection records preserve 25 teacher requests,
+including failed attempts, and 54 student-executed macros; teacher labels did
+not authorize teacher control actions.
+
+Frozen native evaluation used the pinned float32 CUDA encoder with a CPU head,
+math SDPA and TF32 disabled. All 55 recorded-state parity cases passed using
+this same 600-update head on both CPU and GPU features before native execution.
+The later trajectories are a runtime-specific result, not identical CPU replay.
+
+| TRAIN start | Outcome | Student macros | Native steps |
+| --- | --- | --- | --- |
+| 0 | Success | 8 | 111 |
+| 1 | Native-horizon failure | 18 | 280 |
+| 3 | Native-horizon failure | 17 | 280 |
+
+Both failing trajectories now grasp, lift and lower the cream cheese into the basket,
+but never issue OPEN. Overall success remains **1/3**. The next short experiment
+targets release supervision on the preserved GPU-native states, because CPU and
+GPU closed-loop trajectories can diverge despite tight saved-state parity. Those
+future labels and checkpoints are separate from this immutable reference.
+
+The package includes the head, fixed normalization and a separate range-only
+natural-risk sidecar; it excludes raw training observations, images, teacher
+credentials, optimizer state and the compute scheduler. Both head formats
+reproduce all 29 saved TRAIN features after relocation with **zero arm error and
+exact gripper decisions**. Head/normalizer buffers and support bounds match
+exactly without refitting. [Delivery evidence](assets/pear-opd600-delivery/delivery.json)
+pins the newer packaging/handoff runtime commit separately from the frozen
+training source. This is an **unqualified integration artifact**, not completed
+OPD improvement, held-out qualification or demonstrated autonomous handoff.
+
+## Earlier 500-update continuation, December 1
 
 The completed lineage has **500 OPD updates, 17 K2 student-state labels and
 eight inherited K1 demonstrations**, or 25 unique training states. All 37
@@ -101,7 +139,7 @@ independent guards confirmed its closure. No third allocation occurred. The SDK
 event-loop repair was tested only against existing closed resources; it does not
 establish a successful BF16 server or a BF16/NVFP4 comparison.
 
-[Latest R5/R6 counts, fit and native evidence](assets/pear-opd-round6-summary.json) ·
+[R5/R6 counts, fit and native evidence](assets/pear-opd-round6-summary.json) ·
 [Uncut native carry comparison](assets/pear-opd400-vs500-carry.mp4) ·
 [Video provenance and limitations](assets/pear-opd-carry-comparison-summary.json) ·
 [Fourth-round history](assets/pear-opd-round4-summary.json) ·
