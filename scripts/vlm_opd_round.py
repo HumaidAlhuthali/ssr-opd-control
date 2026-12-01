@@ -27,12 +27,13 @@ from ssr_opd.observation_archive import (
     make_teacher_evidence,
     save_labeled_observation,
 )
-from ssr_opd.pear import PearTeacher, decode_action, extract_choice_action_text
+from ssr_opd.pear import PearTeacher, decode_action, encode_action, extract_choice_action_text
 from ssr_opd.teacher_protocol import protocol_sha256
 from ssr_opd.transition_history import (
     EPISODE_KEY,
     PRIOR_KEY,
     confirmed_transition,
+    observation_binding,
     validate_transition_context,
 )
 from ssr_opd.types import Observation, TeacherTarget
@@ -72,11 +73,37 @@ def verified_state(base, row):
     after = json.loads((root / "after.json").read_text())
     action = json.loads((root / "action.json").read_text())
     checkpoint = torch.load(row["checkpoint"], map_location="cpu", weights_only=True)
-    if (row["trial_id"] not in (0, 1, 3) or before["native_step_limit"] != 280
-            or before["native_steps"] <= 0 or action["actor"] != "student"
-            or action["policy_checkpoint_sha256"] != base.sha(row["checkpoint"])
+    modern = row.get("provenance_schema") == "macro-handoff-v1"
+    if row.get("provenance_schema") not in (None, "macro-handoff-v1"):
+        raise ValueError("Unknown student provenance schema")
+    allowed_trials = range(10) if modern else (0, 1, 3)
+    actor = action.get("owner") if modern else action.get("actor")
+    policy = action.get("policy_id") if modern else action.get("policy_checkpoint_sha256")
+    if (row["trial_id"] not in allowed_trials or before["native_step_limit"] != 280
+            or before["native_steps"] <= 0 or actor != "student"
+            or policy != base.sha(row["checkpoint"])
             or checkpoint["source_sha256"] != base.source_hashes()):
         raise ValueError("State is not bound to a current student TRAIN rollout")
+    if modern:
+        models = dict(base.MODELS, **{"2.2b": (
+            "HuggingFaceTB/SmolVLM2-2.2B-Instruct", "be92141c8d0ceb98596a923c308ac2bbb4a7c466")})
+        manifest = checkpoint.get("encoder_manifest", {})
+        if (models.get(row.get("size")) != (manifest.get("model_id"), manifest.get("revision"))
+                or row.get("objective") != checkpoint["spec"]["objective"]):
+            raise ValueError("Selected model or objective differs from the actual parent")
+        episode = json.loads((root.parent / "summary.json").read_text())
+        if (row.get("suite") != "libero_object" or row.get("task_id") not in (0, 1, 6)
+                or episode.get("suite") != row["suite"]
+                or episode.get("task_id") != row["task_id"]
+                or episode.get("trial_id") != row["trial_id"]
+                or episode.get("checkpoint_sha256") != policy
+                or episode.get("complete") is not True or episode.get("teacher_macros") != 0
+                or episode.get("student_macros") != episode.get("macros")
+                or episode.get("native_step_limit") != 280
+                or (not episode.get("success") and episode.get("native_steps") != 280)):
+            raise ValueError("Source episode does not match the declared complete TRAIN task")
+        if action.get("observation_sha256") != observation_binding(before):
+            raise ValueError("Recorded student ticket belongs to a different observation")
     validate_transition_context(before, allow_unbounded_actions=True)
     expected = confirmed_transition(before, action["raw_macro"], after, "student",
                                     allow_unbounded_actions=True)
@@ -89,8 +116,15 @@ def verified_state(base, row):
     head.load_state_dict(checkpoint["model"], strict=True)
     with torch.inference_mode():
         actual = head.deterministic_action_tensor(feature[None])[0]
-    if not torch.equal(actual, torch.tensor(action["normalized"], dtype=actual.dtype)):
+    if (not modern and not torch.equal(actual, torch.tensor(action["normalized"],
+                                                           dtype=actual.dtype))):
         raise ValueError("Source action does not reproduce under the claimed student")
+    if encode_action(actual.numpy(), clip=False) != action["raw_macro"]:
+        raise ValueError("Executed macro does not reproduce under the claimed student")
+    if modern:
+        # Canonical training metadata only; never rewrite the native action record.
+        action = dict(action, actor=actor, normalized=actual.tolist(),
+                      policy_checkpoint_sha256=policy)
     uid = f"{before[EPISODE_KEY]}:native-{before['native_steps']}"
     return uid, Observation(feature.numpy(), before), after, action, checkpoint
 
@@ -156,7 +190,8 @@ def collect(plan, output, deadline, base):
                     iteration=1, episode_id=obs.context[EPISODE_KEY],
                     trial_id=selection["trial_id"],
                     step=int(Path(selection["turn_dir"]).name.split("-")[-1]),
-                    suite="libero_object", task_id=1, teacher_model=teacher.model,
+                    suite=selection.get("suite", "libero_object"),
+                    task_id=selection.get("task_id", 1), teacher_model=teacher.model,
                     teacher_samples=2, teacher_temperature=1.,
                     teacher_context_mode="one_transition",
                     teacher_context_sha256=protocol_sha256(teacher.request_manifest),
@@ -192,6 +227,30 @@ def collect(plan, output, deadline, base):
 
 def counts_as_list(counts):
     return [dict(size=k[0], objective=k[1], states=v) for k, v in sorted(counts.items())]
+
+
+def own_policy_subset(data, size, objective, parent):
+    """Retain demonstrations and corrections from this exact parent only."""
+    indices = []
+    own_count = 0
+    for index, row in enumerate(data["rows"]):
+        if row["origin"] == "teacher_demonstration":
+            indices.append(index)
+            continue
+        selection = row.get("selection", {})
+        if (selection.get("size"), selection.get("objective"), selection.get("checkpoint")) == (
+                size, objective, parent):
+            indices.append(index)
+            own_count += 1
+    if own_count == 0:
+        raise ValueError("Own-policy training requires corrections from the exact parent")
+    result = copy.deepcopy(data)
+    for key in ("features", "targets", "valid"):
+        result[key] = data[key][indices]
+    result["rows"] = [copy.deepcopy(data["rows"][i]) for i in indices]
+    result.update(current_student_on_policy_states=own_count, historical_replay_states=0,
+                  own_policy_only=True)
+    return result
 
 
 def features(plan, output, deadline, base):
@@ -248,10 +307,12 @@ def fit(plan, output, deadline, base):
     results = []
     for size, candidates in plan["parents"].items():
         data_path = plan["round_feature_files"][size]
-        data = torch.load(data_path, map_location="cpu", weights_only=True)
-        x, y, mask = data["features"], data["targets"], data["valid"]
+        all_data = torch.load(data_path, map_location="cpu", weights_only=True)
         for objective, parent in candidates.items():
             base.remaining(deadline)
+            data = (own_policy_subset(all_data, size, objective, parent)
+                    if plan.get("own_policy_only") is True else all_data)
+            x, y, mask = data["features"], data["targets"], data["valid"]
             state = torch.load(parent, map_location="cpu", weights_only=True)
             if (state["source_sha256"] != base.source_hashes()
                     or state["encoder_manifest"] != data["encoder_manifest"]
@@ -265,6 +326,10 @@ def fit(plan, output, deadline, base):
             torch.set_rng_state(state["rng"])
             directory = output / f"{size}-{objective}"
             directory.mkdir()
+            fit_data_path = data_path
+            if plan.get("own_policy_only") is True:
+                fit_data_path = directory / "own-policy-features.pt"
+                base.save_torch(fit_data_path, data)
             before = base.measure(head, x, y, mask)
             losses = []
             for step in range(updates):
@@ -278,7 +343,7 @@ def fit(plan, output, deadline, base):
                 losses.append(dict(update=step + 1, loss=float(loss.detach()),
                                    gradient_norm=float(norm)))
             saved = base.checkpoint(head, opt, data, updates=state["updates"] + updates,
-                         phase="fresh_student_state_OPD", data_path=data_path)
+                         phase="fresh_student_state_OPD", data_path=fit_data_path)
             saved.update(parent_sha256=base.sha(parent), new_updates=updates,
                 fresh_on_policy_states=data["current_student_on_policy_states"],
                 own_on_policy_states=sum(r.get("selection", {}).get("size") == size

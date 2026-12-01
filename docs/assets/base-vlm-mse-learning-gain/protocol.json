@@ -1,0 +1,43 @@
+{
+  "kind": "predeclared-PEAR-MSE-learning-gain-comparison-v1",
+  "created_utc": "2026-12-01T21:23:30.104311+00:00",
+  "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+  "objective": "mse",
+  "training_trial_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "locked_evaluation_trial_ids": [
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "task": {
+    "suite": "libero_object",
+    "task_id": 1,
+    "native_horizon": 280
+  },
+  "arms": [
+    "original_MSE400_warmstart",
+    "same_parent_plus50_PEARK2_and_demo_replay",
+    "same_parent_plus50_demo_replay_only"
+  ],
+  "instruction": "Report all30 planned outcomes. Keep failures. No final evaluation starts enter correction collection.",
+  "teacher_during_evaluation": false,
+  "new_teacher_queries": 0,
+  "continuation_updates": 50,
+  "note": "Existing correction pool has2own-policy states and6cross-student states. This is a replay-augmented DAgger-style MSE diagnostic, not pure current-policy-only collection.",
+  "success_criterion": "native LIBERO success",
+  "local_only": true,
+  "modal_allocation": false
+}

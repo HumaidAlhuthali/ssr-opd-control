@@ -1,0 +1,66 @@
+{
+  "kind": "predeclared-native-PEAR-learning-gain-test-v1",
+  "status": "design_fixed_before_final_evaluation; candidate_hashes_pending_development",
+  "claim": "PEAR corrections improve a frozen base-VLM student's unassisted native success over the same parent's equal-update demonstration-only continuation.",
+  "tasks": [
+    {"suite": "libero_object", "task_id": 1, "name": "cream cheese to basket"},
+    {"suite": "libero_object", "task_id": 0, "name": "alphabet soup to basket"},
+    {"suite": "libero_object", "task_id": 6, "name": "butter to basket"}
+  ],
+  "split": {
+    "train": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "development_validation": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+    "unused_buffer": [20, 21, 22, 23, 24],
+    "final_test": [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
+    "note": "Held out from these candidates' data and model selection. Do not describe them as never observed by any historical, unrelated experiment. Verify source lineage before freezing."
+  },
+  "cases_per_arm": 75,
+  "native_horizon": 280,
+  "success": "LIBERO's native task-success signal, with teacher assistance disabled",
+  "primary_comparisons": [
+    "MSE correction candidate versus same-parent equal-update demo replay",
+    "Distributional sample-NLL correction candidate versus same-parent equal-update demo replay"
+  ],
+  "comparison_conditions": {
+    "common_frozen_backbone_for_primary_tests": true,
+    "allowed_backbones": ["HuggingFaceTB/SmolVLM2-500M-Video-Instruct", "HuggingFaceTB/SmolVLM2-2.2B-Instruct"],
+    "backbone_selection": "Development data only; freeze one common backbone before any final rollout. Larger-model comparisons remain exploratory unless separately preregistered.",
+    "per_method_common_parent": true,
+    "per_method_equal_optimizer_update_count_and_settings": true,
+    "per_method_unchanged_normalization": true,
+    "equal_requested_PEARK2_state_budget_across_methods": true,
+    "corrections_from_each_parents_own_TRAIN_states": true,
+    "teacher_actions_during_evaluation": 0,
+    "optimizer_updates_during_evaluation": 0,
+    "same_initial_state_per_paired_case": true,
+    "all_cases_reported": true
+  },
+  "primary_analysis": {
+    "effect": "Paired success-rate difference: (improved cases - regressed cases) / 75",
+    "test": "One-sided exact McNemar: conditional Binomial(discordant, 0.5) upper tail for improved cases",
+    "multiplicity": "Holm correction across the two prespecified primary tests; familywise alpha 0.05",
+    "positive_claim": "Positive paired difference and Holm-adjusted p < 0.05",
+    "uncertainty": "Conservative 95% paired-difference interval: compute two 97.5% two-sided Clopper-Pearson intervals for probabilities of improvement and regression, then subtract endpoints. Bonferroni gives at least 95% joint coverage. Also report each arm's exact binomial interval and per-task counts.",
+    "all_discordant_pairs_reported": true,
+    "no_optional_stopping": true,
+    "no_retraining_or_checkpoint_selection_after_final_results": true,
+    "interpretation": "Evidence across starts for these fixed trained policies and these three tasks. This alone does not establish robustness across training seeds or unseen task families."
+  },
+  "power_assumptions": {
+    "improvement_probability": 0.25,
+    "regression_probability": 0.05,
+    "net_gain": 0.20,
+    "independent_pair_model": true,
+    "conservative_per_test_alpha": 0.025,
+    "cases": 75,
+    "exact_power": 0.887754,
+    "note": "Approximately 89% power under these assumptions; neither the effect size nor statistical significance is guaranteed. Task heterogeneity can change power."
+  },
+  "operational_rules": {
+    "freeze_before_test": ["checkpoint hashes", "parent/control hashes", "training-data lineage", "encoder and source hashes", "normalizer hashes", "action decoder", "teacher protocol", "native environment version", "case list", "analysis code"],
+    "runtime_errors": "Keep all attempted cases. Model/action errors count as failures. An independently identified infrastructure failure may be rerun once with the identical frozen case and recorded reason; preserve both attempts and report a failures-counted sensitivity analysis.",
+    "development_gate": "First establish genuine learning in short TRAIN/development probes. Do not spend final cases on visibly failing candidates.",
+    "cloud_total_cap_usd": 20,
+    "compute_scheduler": "Owned by another teammate; not implemented here."
+  }
+}

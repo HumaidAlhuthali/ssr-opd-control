@@ -14,7 +14,7 @@ import torch
 from PIL import Image
 
 from ssr_opd.pear import encode_action
-from ssr_opd.transition_history import confirmed_transition
+from ssr_opd.transition_history import confirmed_transition, observation_binding
 from ssr_opd.vlm_comparison import ConditionalMacroHead
 
 SPEC = importlib.util.spec_from_file_location(
@@ -46,6 +46,7 @@ def source(tmp_path):
     raw = encode_action(action, clip=False)
     checkpoint = tmp_path / "checkpoint.pt"
     torch.save(dict(model=head.state_dict(), spec=head.spec, updates=400,
+                    encoder_manifest=dict(model_id="unit", revision="revision"),
                     source_sha256={"unit": "pin"}), checkpoint)
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
     reset, before, after = make_context(0, 0), make_context(20, 1), make_context(25, 2)
@@ -59,7 +60,8 @@ def source(tmp_path):
         (tmp_path / f"{name}.json").write_text(json.dumps(value))
     torch.save(feature, tmp_path / "features.pt")
     row = dict(trial_id=1, turn_dir=str(tmp_path), checkpoint=str(checkpoint))
-    return SimpleNamespace(sha=sha, source_hashes=lambda: {"unit": "pin"}), row
+    return SimpleNamespace(sha=sha, source_hashes=lambda: {"unit": "pin"},
+                           MODELS={"500m": ("unit", "revision")}), row
 
 
 def edit(row, filename, mutate):
@@ -118,3 +120,66 @@ def test_no_teacher_request_for_unequal_comparison_budgets(tmp_path):
     rows.append(copy.deepcopy(rows[0]))
     with pytest.raises(ValueError, match="Equal selected-state"):
         round_module.collect(dict(states=rows), tmp_path, 0, None)
+
+
+@pytest.fixture
+def handoff_source(source):
+    base, row = source
+    root = Path(row["turn_dir"])
+    before = json.loads((root / "before.json").read_text())
+    action = json.loads((root / "action.json").read_text())
+    modern = dict(owner="student", policy_id=action["policy_checkpoint_sha256"],
+                  raw_macro=action["raw_macro"], observation_sha256=observation_binding(before))
+    (root / "action.json").write_text(json.dumps(modern))
+    row.update(provenance_schema="macro-handoff-v1", suite="libero_object", task_id=6,
+               trial_id=9, size="500m", objective="mse")
+    summary = dict(suite="libero_object", task_id=6, trial_id=9, complete=True, success=False,
+                   checkpoint_sha256=modern["policy_id"], teacher_macros=0, student_macros=10,
+                   macros=10, native_step_limit=280, native_steps=280)
+    (root.parent / "summary.json").write_text(json.dumps(summary))
+    return base, row
+
+
+def test_handoff_records_preserve_actual_task_and_reconstruct_action(handoff_source):
+    base, row = handoff_source
+    result = round_module.verified_state(base, row)
+    assert result[3]["actor"] == "student"
+    assert len(result[3]["normalized"]) == 7
+    assert "normalized" not in json.loads((Path(row["turn_dir"]) / "action.json").read_text())
+
+
+def test_handoff_record_cannot_relabel_a_validation_episode(handoff_source):
+    base, row = handoff_source
+    row["trial_id"] = 1
+    with pytest.raises(ValueError, match="complete TRAIN task"):
+        round_module.verified_state(base, row)
+
+
+def test_handoff_record_rejects_wrong_observation_ticket(handoff_source):
+    base, row = handoff_source
+    edit(row, "action.json", lambda a: a.update(observation_sha256="wrong"))
+    with pytest.raises(ValueError, match="different observation"):
+        round_module.verified_state(base, row)
+
+
+def test_corrections_cannot_claim_another_loss_family(handoff_source):
+    base, row = handoff_source
+    row["objective"] = "forward_kl"
+    with pytest.raises(ValueError, match="actual parent"):
+        round_module.verified_state(base, row)
+
+
+def test_own_policy_subset_excludes_other_losses_models_and_parents():
+    rows = [dict(origin="teacher_demonstration")]
+    for size, objective, parent in [("500m", "mse", "parent"), ("500m", "forward_kl", "parent"),
+                                  ("256m", "mse", "parent"), ("500m", "mse", "other")]:
+        rows.append(dict(origin="current_on_policy_pool", selection=dict(
+            size=size, objective=objective, checkpoint=parent)))
+    data = dict(rows=rows, features=torch.arange(5)[:, None], targets=torch.arange(5)[:, None],
+                valid=torch.ones(5, 1, dtype=torch.bool))
+    selected = round_module.own_policy_subset(data, "500m", "mse", "parent")
+    assert selected["features"].flatten().tolist() == [0, 1]
+    assert selected["current_student_on_policy_states"] == 1
+    assert len(data["rows"]) == 5
+    with pytest.raises(ValueError, match="exact parent"):
+        round_module.own_policy_subset(data, "500m", "mse", "missing")

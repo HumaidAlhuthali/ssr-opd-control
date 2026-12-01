@@ -25,6 +25,13 @@ from ssr_opd.vlm_comparison import equal_state_objective
 KIND = "base-vlm-learning-gain-training-probe-v1"
 
 
+def objective_for(plan):
+    objective = plan.get("objective", "forward_kl")
+    if objective not in ("mse", "forward_kl"):
+        raise ValueError("A fixed MSE or distributional objective is required")
+    return objective
+
+
 def module(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
     result = importlib.util.module_from_spec(spec)
@@ -33,11 +40,12 @@ def module(path, name):
 
 
 def check(plan):
+    objective_for(plan)
     base = module(Path(plan["base_code_root"]) / "scripts/vlm_distillation_experiment.py",
                   "_gain_base")
     if plan.get("kind") != KIND or plan.get("authorized") is not True:
         raise ValueError("Explicit bounded learning-gain plan required")
-    if plan["phase"] not in ("demo_control", "evaluate"):
+    if plan["phase"] not in ("demo_control", "evaluate", "expanded_baseline", "larger_prepare"):
         raise ValueError("Unknown probe phase")
     if not 60 <= plan["wall_seconds"] <= 1800:
         raise ValueError("Invalid probe duration")
@@ -62,9 +70,10 @@ def demo_control(plan, output, deadline, base):
     head, state = base.load_head(plan["warmstart"],
                                 SimpleNamespace(manifest=data["encoder_manifest"]))
     if (state["updates"] != 400 or state["phase"] != "demonstrations"
-            or state["spec"]["objective"] != "forward_kl"):
-        raise ValueError("Control starts from the unchanged400-update distributional warmstart")
-    if not all(r["origin"] == "teacher_demonstration" for r in data["rows"][:8]):
+            or state["spec"]["objective"] != objective_for(plan)):
+        raise ValueError("Control starts from the unchanged400-update same-objective warmstart")
+    if (len(data["rows"]) < 8
+            or not all(r["origin"] == "teacher_demonstration" for r in data["rows"][:8])):
         raise ValueError("Only the original eight demonstrations may enter the control")
     subset = copy.deepcopy(data)
     for key in ("features", "targets", "valid", "rows"):
@@ -105,7 +114,7 @@ def evaluate(plan, output, deadline, base):
     results = []
     for candidate, checkpoint in plan["candidates"].items():
         head, state = base.load_head(checkpoint, encoder)
-        if state["spec"]["objective"] != "forward_kl":
+        if state["spec"]["objective"] != objective_for(plan):
             raise ValueError("Do not change density family between causal comparison arms")
         for trial in plan["trial_ids"]:
             base.remaining(deadline)
@@ -119,6 +128,97 @@ def evaluate(plan, output, deadline, base):
             base.save(output / f"progress-{len(results):03d}.json", results)
     return dict(results=results, teacher_queries=0, optimizer_updates=0,
                 final_heldout_starts_evaluated=False)
+
+
+def expanded_baseline(plan, output, deadline, base):
+    if (plan["trial_ids"] != [0, 1, 3]
+            or plan["suite_tasks"] != [["libero_object", 0], ["libero_object", 6]]):
+        raise ValueError("Only the two declared Object tasks and TRAIN0/1/3 are allowed")
+    if set(plan["candidates"]) != {"mse", "forward_kl"}:
+        raise ValueError("Both unchanged warmstarts are required")
+    evidence_path = Path(plan["evidence_code_root"]) / "scripts/vlm_robot_evidence.py"
+    evidence = module(evidence_path, "_gain_expanded_evidence")
+    base.gpu_idle()
+    encoder = base.encoder_for(plan["models"]["500m"])
+    results = []
+    for objective, checkpoint in plan["candidates"].items():
+        head, state = base.load_head(checkpoint, encoder)
+        if (state["spec"]["objective"] != objective or state["updates"] != 400
+                or state["phase"] != "demonstrations"):
+            raise ValueError("Expanded baseline must use the preserved demonstration warmstart")
+        for suite, task in plan["suite_tasks"]:
+            for trial in plan["trial_ids"]:
+                base.remaining(deadline)
+                directory = output / objective / f"{suite}-{task}" / f"trial-{trial:03d}"
+                directory.mkdir(parents=True)
+                row = evidence.episode(plan, directory, deadline, base, encoder, head, checkpoint,
+                                       suite=suite, task=task, trial=trial)
+                row.update(candidate=objective, split="TRAIN", checkpoint_phase=state["phase"],
+                           checkpoint_updates=state["updates"])
+                results.append(row)
+                base.save(output / f"progress-{len(results):03d}.json", results)
+    return dict(results=results, teacher_queries=0, optimizer_updates=0,
+                final_heldout_starts_evaluated=False)
+
+
+def larger_prepare(plan, output, deadline, base):
+    """Encode the same raw demonstrations anew and initialize compatible heads."""
+    import numpy as np
+
+    from ssr_opd.types import Observation
+    from ssr_opd.vlm import FrozenVLMEncoder
+
+    model = plan["models"]["2.2b"]
+    if (model["model_id"], model["revision"]) != (
+            "HuggingFaceTB/SmolVLM2-2.2B-Instruct", "be92141c8d0ceb98596a923c308ac2bbb4a7c466"):
+        raise ValueError("Unreviewed larger VLM")
+    base.verify_files(model["asset_sha256"])
+    original = torch.load(plan["feature_file"], map_location="cpu", weights_only=True)
+    if not all(r["origin"] == "teacher_demonstration" for r in original["rows"][:8]):
+        raise ValueError("Only the original raw PEAR demonstrations may initialize the model")
+    base.gpu_idle()
+    torch.cuda.reset_peak_memory_stats()
+    encoder = FrozenVLMEncoder(model_id=model["path"], revision=model["revision"],
+        device="cuda", spatial_side=16, state_encoding="continuous",
+        history_mode="one_transition", action_contract="upstream")
+    encoder.manifest["model_id"] = model["model_id"]
+    if (encoder.manifest["semantic_dim"] != 2048
+            or encoder.manifest["parameters"] != 2246784880):
+        raise ValueError("Loaded larger model shape or parameter count differs from pinned assets")
+    encoded, rows, timings = [], [], []
+    for index, source in enumerate(original["rows"][:8]):
+        base.remaining(deadline)
+        path = Path(plan["raw_feature_root"]) / source["observation"]
+        if base.sha(path) != source["observation_sha256"]:
+            raise ValueError("Raw demonstration observation changed")
+        context = json.loads(path.read_text())
+        start = time.perf_counter()
+        encoded.append(torch.from_numpy(encoder.encode(Observation(np.zeros(1), context))))
+        timings.append(time.perf_counter()-start)
+        name = f"observations/{index:03d}.json"
+        base.save(output / name, context)
+        rows.append(dict(source, observation=name, observation_sha256=base.sha(output / name)))
+    data = dict(original, size="2.2b", features=torch.stack(encoded),
+        targets=original["targets"][:8], valid=original["valid"][:8], rows=rows,
+        encoder_manifest=encoder.manifest, asset_sha256=model["asset_sha256"],
+        current_student_on_policy_states=0, historical_replay_states=0)
+    path = output / "2.2b-features.pt"
+    base.save_torch(path, data)
+    profile = dict(encoder_manifest=copy.deepcopy(encoder.manifest),
+        median_encoding_seconds=float(np.median(timings[1:])), raw_encoding_seconds=timings,
+        peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(),
+        peak_cuda_reserved_bytes=torch.cuda.max_memory_reserved(),
+        fresh_features=True, no_cached_smaller_model_embeddings=True,
+        feature_file_sha256=base.sha(path))
+    base.save(output / "encoder-profile.json", profile)
+    del encoder
+    torch.cuda.empty_cache()
+    fit_directory = output / "fit-demo400"
+    fit_directory.mkdir()
+    result = base.fit(dict(feature_files={"2.2b": str(path)}, updates=400,
+                           training_data="demonstrations"), fit_directory, deadline)
+    return dict(profile=profile, fit=result, teacher_queries=0, native_actions=0,
+                initialization_only=True, learning_gain_claim=False)
 
 
 def main():

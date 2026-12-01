@@ -27,3 +27,23 @@ def test_demo_control_cannot_import_a_student_correction(monkeypatch, tmp_path):
     base = SimpleNamespace(load_head=lambda *a, **k: (None, state))
     with pytest.raises(ValueError, match="original eight demonstrations"):
         probe.demo_control(dict(feature_file="unit", warmstart="unit"), tmp_path, 0, base)
+
+
+def test_control_cannot_switch_loss_family_from_parent(monkeypatch, tmp_path):
+    monkeypatch.setattr(probe.torch, "load", lambda *a, **k: dict(encoder_manifest={}))
+    state = dict(updates=400, phase="demonstrations", spec=dict(objective="forward_kl"))
+    base = SimpleNamespace(load_head=lambda *a, **k: (None, state))
+    with pytest.raises(ValueError, match="same-objective"):
+        probe.demo_control(dict(feature_file="unit", warmstart="unit", objective="mse"),
+                           tmp_path, 0, base)
+
+
+def test_unknown_objective_rejected_before_loading_runtime():
+    with pytest.raises(ValueError, match="fixed MSE or distributional"):
+        probe.check(dict(objective="unknown"))
+
+
+def test_expanded_baseline_cannot_read_final_starts(tmp_path):
+    with pytest.raises(ValueError, match="declared Object tasks"):
+        probe.expanded_baseline(dict(trial_ids=[40], suite_tasks=[["libero_object", 0],
+                               ["libero_object", 6]]), tmp_path, 0, None)

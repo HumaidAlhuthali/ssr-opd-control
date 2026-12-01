@@ -5,6 +5,9 @@ round has not improved success.** A completed ten-start comparison scored
 **10/10 before OPD, 9/10 after OPD, and 9/10 after demonstration-only extra
 training**. The three originally published post-OPD demos still reproduce 3/3
 with teacher assistance disabled.
+The corresponding MSE comparison is also complete: **3/10 before corrections,
+1/10 after corrections, and 3/10 after demonstration-only extra training**.
+Neither method has demonstrated a reliable learning gain in these probes.
 The task is LIBERO Object1, putting the cream cheese in the basket. These are
 TRAIN0/1/3 demonstration runs, not held-out generalization or autonomous handoff
 qualification. This is a frozen vision-language backbone with a learned action
@@ -55,6 +58,23 @@ gain, and additional optimization alone also regresses on this small check.
 These are development results, not held-out generalization or evidence that
 MSE would fix the problem. [Complete comparison and audit](docs/assets/base-vlm-learning-gain/comparison-audit.json)
 · [Predeclared protocol](docs/assets/base-vlm-learning-gain/protocol.json).
+
+The matched 500M **MSE** comparison uses the same ten TRAIN starts and the same
+400+50-update design within its own loss family. Its warmstart succeeds on
+starts5/6/7, PEAR-correction continuation on start0, and demo-only continuation
+on starts0/5/7. All 727 recorded actions reproduce exactly; every unsuccessful
+episode reaches the full horizon. The earlier 0/3→1/3 MSE result is therefore
+not evidence that the new PEAR corrections caused that success: the demo-only
+control also succeeds on start0.
+[MSE comparison audit](docs/assets/base-vlm-mse-learning-gain/comparison-audit.json)
+· [MSE protocol](docs/assets/base-vlm-mse-learning-gain/protocol.json).
+
+The next pilot uses each parent's own failed TRAIN decisions, retaining the
+original PEAR demonstrations and equal-update controls. A separate
+[statistical protocol](docs/assets/base-vlm-learning-gain/statistical-protocol.json)
+reserves 75 task/start pairs for the final frozen comparison, with exact paired
+tests and correction for two primary hypotheses. Those final tests have not
+run; positive significance is not an achieved result or a guarantee.
 
 The 256M failed rollout closes above the object and then carries an empty
 gripper. Its saved demonstration fit remains good, but commands between those
