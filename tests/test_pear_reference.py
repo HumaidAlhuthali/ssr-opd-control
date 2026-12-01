@@ -88,6 +88,30 @@ def raw_action():
     )
 
 
+def test_enabled_contract_reaches_actual_reference_http(runner, robot, tmp_path):
+    from ssr_opd.teacher_control_contract import UPSTREAM_CONTROL_CONTRACT_TEXT
+
+    teacher, requests = make_teacher(runner)
+    teacher.control_contract = True
+    teacher.action_contract = "upstream"
+    teacher.context_mode = "one_transition"
+    teacher.history_turns = 0
+    teacher.build_payload = lambda observation, samples: PearTeacher.build_payload(
+        teacher, observation, samples,
+    )
+    result = runner.evaluate_episode(
+        robot, teacher, "one_transition", 0, tmp_path, time.monotonic() + 10,
+    )
+    assert result["success"] and len(requests) == 3
+    for request in requests:
+        assert request["n"] == 1
+        for message in request["messages"]:
+            if message["role"] == "user":
+                text = message["content"][0]["text"]
+                assert UPSTREAM_CONTROL_CONTRACT_TEXT in text
+                assert '"gripper_command": 1.0' in text
+
+
 def make_teacher(runner, *, finish="stop", counter_error=None, tokens=10, prompt_tokens=100):
     requests = []
 

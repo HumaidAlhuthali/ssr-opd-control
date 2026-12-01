@@ -124,6 +124,13 @@ def system_message(teacher, observation):
 
 
 def build_request(teacher, observation, mode, committed, maximum):
+    if mode == "one_transition" and getattr(teacher, "control_contract", False):
+        # The reference's historical reconstruction predates opt-in control
+        # observations. Use the real request path so a configured clarification
+        # cannot disappear between offline validation and the actual HTTP POST.
+        payload = teacher.build_payload(observation, 1)
+        payload["max_tokens"] = maximum
+        return payload
     system = system_message(teacher, observation)
     suffix = "\n\n" + REMINDER
     if mode == "full_history":
