@@ -49,9 +49,10 @@ successful warmstart yet.** Its evaluation and handoff checks remain separate;
 none of the production gates has been weakened. The first revised teacher-only pilot was stopped after an experimental runner
 bug omitted the gripper clarification from the actual HTTP request. That pilot
 is invalid for the revised protocol, not a teacher qualification failure. The
-request path is fixed and tested; a corrected pilot is pending. New student
-labels and updates remain zero. Frozen VAL10–29 evaluation is running, with no
-result yet.
+request path is fixed and tested. The corrected pilot verified the actual HTTP
+contract, executed five actions, then hit its finite time budget before completing
+the task. New student labels and updates remain zero. Frozen VAL10–29 evaluation
+is running, with no final result yet.
 
 ### Earlier PEAR diagnostics — separate lineages
 
@@ -72,12 +73,10 @@ one-transition label protocol.
 [Earlier failed student rollout](docs/assets/pear-v5-400-student-failed.mp4) ·
 [Historical teacher pilot](docs/assets/pear-one-transition-pilot-summary.json)
 
-One bounded B200 session is active, with a hard deadline of **08:19:48 UTC on
-December 1**. At the **08:10 UTC** snapshot, the invalid pilot is stopped and
-its corrected replacement is being prepared within the same session; new
-student OPD has not started. Conservative task reservations are
-now **$18.60**, within the $20 ceiling. The last completed provider usage report
-totals **$6.33111916**; this is not a final invoice.
+All six task cloud GPU sessions were confirmed closed at **08:20 UTC on December
+1**. Reported usage is **$8.55994670**, not a final invoice; conservative task
+reservations remain **$18.60**, below the $20 ceiling. Further teacher qualification
+uses the local 4090, with its NVFP4 teacher kept separate from BF16 evidence.
 [Detailed robotics status](docs/robotics-status.md).
 
 ## Separate numerical-teacher diagnostics

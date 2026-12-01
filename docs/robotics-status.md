@@ -87,22 +87,28 @@ omitted the gripper clarification from the actual HTTP request. Its output is
 invalid as evidence for the revised protocol, not a failed qualification of
 that protocol. No new student labels or updates were collected. The request path
 is fixed with an end-to-end HTTP regression test; 110 focused tests pass. A
-corrected pilot is pending within the same bounded GPU session. The successful
+corrected pilot verified all five successful HTTP requests, executed five actions
+over 61 native steps, and then aborted when the sixth request timed out near its
+finite deadline. It remains incomplete and unqualified. The successful
 full-history demonstration does not qualify this different label protocol.
 Frozen unassisted evaluation on VAL10–29 is now running; no result is available. PEAR/vision handoff
 remains unqualified and unproven. A teacher-assisted episode cannot be reported
 as student-only success, and synthetic switching tests cannot supply native
 qualification evidence.
 
-A bounded B200 session started at **07:59:48 UTC on December 1**, with a hard
-20-minute deadline at **08:19:48 UTC**. At the **08:10 UTC** snapshot, server
-health and the same pinned BF16 manifest are verified. The invalid pilot is
-stopped and a corrected replacement is being prepared within that unchanged
-deadline. New student OPD has not started.
-Its $3.55 reservation brings conservative task reservations from $15.05 to
-**$18.60**, below the $20 task ceiling. The last completed provider report totals
-**$6.33111916**, not a final invoice; it does not include a final closeout of this
-new active session.
+The bounded B200 session closed by its **08:19:48 UTC on December 1** hard
+deadline. Provider inventory and terminal checks confirmed all six cloud GPU
+sessions closed at 08:20 UTC. Its $3.55 reservation leaves total conservative
+reservations at **$18.60**, below the $20 ceiling. Nonoverlapping reported usage
+was **$8.55994670** at closeout; it is not a finalized invoice. No new student OPD
+run occurred during this session.
+
+Local NVFP4 qualification continues separately. A serving audit found that six
+GB of CPU offloading reduced generation to about two tokens/second. The same
+checkpoint's previously verified zero-offload, .93 GPU allocation, four-image,
+10240-token profile has been restored: 19.75 GiB of weights and 1.11 GiB of KV
+cache fit the 4090. Historical steady generation was about 30.8 tokens/second;
+new task competence still requires its own native result.
 
 ## Planned PEAR comparison
 

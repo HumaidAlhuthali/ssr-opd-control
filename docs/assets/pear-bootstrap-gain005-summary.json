@@ -232,7 +232,7 @@
     "max_new_states": 16,
     "max_updates": 400,
     "distributional_opd_result_available": false,
-    "teacher_protocol_v2": "first_pilot_invalid_stopped_corrected_pilot_pending",
+    "teacher_protocol_v2": "corrected_wire_verified_finite_pilot_incomplete",
     "pilot_runner_issue": {
       "issue": "Actual HTTP request omitted the opted-in gripper clarification.",
       "invalid_for_revised_protocol": true,
@@ -243,7 +243,8 @@
       "request_path_fixed": true,
       "end_to_end_http_regression_added": true,
       "focused_tests_passed": 110,
-      "corrected_pilot_status": "pending"
+      "corrected_pilot_status": "five_actions_61_native_steps_then_timeout_incomplete",
+      "student_training_authorized": false
     }
   },
   "handoff": {
@@ -255,17 +256,19 @@
     "prior_reconciled_reservations_usd": 15.05,
     "new_20_minute_b200_reservation_usd": 3.55,
     "current_reserved_usd": 18.6,
-    "session_status": "active_invalid_pilot_stopped_corrected_pilot_pending",
+    "session_status": "all_six_cloud_gpu_sessions_confirmed_closed",
     "session_created_utc": "2026-12-01T07:59:48Z",
     "hard_session_deadline_utc": "2026-12-01T08:19:48Z",
-    "revised_teacher_pilot_started": false,
+    "revised_teacher_pilot_started": true,
     "new_student_opd_started": false,
-    "last_completed_provider_report_usd": 6.33111916,
+    "last_completed_provider_report_usd": 8.5599467,
     "final_invoice_verified": false,
     "active_session_final_usage_included": false,
-    "status_snapshot_utc": "2026-12-01T08:10:00Z",
+    "status_snapshot_utc": "2026-12-01T08:20:00Z",
     "teacher_health_verified": true,
-    "same_pinned_bf16_manifest_verified": true
+    "same_pinned_bf16_manifest_verified": true,
+    "all_task_gpus_confirmed_closed": true,
+    "provider_usage_not_final_invoice": true
   },
   "video": {
     "file": "pear-bootstrap-gain005-student-success.mp4",
