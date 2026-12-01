@@ -2,22 +2,27 @@
 
 import base64
 import hashlib
+import importlib.util
 import io
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from scripts.smolvla_native_worker import (
-    CAMERAS,
-    NativeSimulation,
-    native_actions,
-    raw_images,
-    raw_state,
-    validate_reset,
+SPEC = importlib.util.spec_from_file_location(
+    "smolvla_native_worker", Path(__file__).parents[1] / "scripts/smolvla_native_worker.py"
 )
+worker = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(worker)
+CAMERAS = worker.CAMERAS
+NativeSimulation = worker.NativeSimulation
+native_actions = worker.native_actions
+raw_images = worker.raw_images
+raw_state = worker.raw_state
+validate_reset = worker.validate_reset
 
 
 def observation(step=0):
