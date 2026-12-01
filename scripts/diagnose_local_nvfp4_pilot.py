@@ -4,6 +4,8 @@ dry-validate reads archived observations and runs the offline tokenizer only.
 run attempts TRAIN0 using the unchanged reference evaluator and exact raw upstream
 macros. Both paths enforce the corrected one-transition gripper context. No
 student, labels, optimizer, cloud allocation or scripted task actions are used.
+The historical medium4096 profile remains the default (600 seconds maximum).
+xhigh7000 is an explicit alternative with a 900-second and 49152-output-token cap.
 """
 
 from __future__ import annotations
@@ -20,8 +22,9 @@ import signal
 import subprocess
 import sys
 import time
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from types import MappingProxyType
 
 from diagnose_teacher_control import audit_request, digest, write_json
 
@@ -61,16 +64,49 @@ SAMPLING = dict(temperature=1., top_p=.95, top_k=-1, repetition_penalty=1.,
                 reasoning_effort="medium", enable_thinking=True, preserve_thinking=True)
 
 
+@dataclass(frozen=True)
+class PilotProfile:
+    name: str
+    reasoning_effort: str
+    completion_tokens_per_request: int
+    total_completion_tokens: int
+    wall_seconds_maximum: int
+
+
+PROFILES = MappingProxyType({
+    "medium4096": PilotProfile("medium4096", "medium", 4096, 32768, 600),
+    "xhigh7000": PilotProfile("xhigh7000", "xhigh", 7000, 49152, 900),
+})
+
+
+def profile_for(name="medium4096"):
+    if not isinstance(name, str) or name not in PROFILES:
+        raise ValueError("Choose the explicit medium4096 or xhigh7000 pilot profile")
+    return PROFILES[name]
+
+
+def profile_limits(profile):
+    return dict(macro_requests=24,
+                completion_tokens_per_request=profile.completion_tokens_per_request,
+                total_completion_tokens=profile.total_completion_tokens)
+
+
+def profile_sampling(profile):
+    return {**SAMPLING, "reasoning_effort": profile.reasoning_effort}
+
+
 def canonical_sha(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
                                     allow_nan=False).encode()).hexdigest()
 
 
-def validate_config(config):
+def validate_config(config, profile_name="medium4096"):
+    profile = profile_for(profile_name)
     expected = dict(
         environment="pear_libero", suite="libero_object", task_id=1, max_steps=280,
         teacher_url="http://127.0.0.1:8000/v1", teacher_model=MODEL_ALIAS,
-        teacher_samples=2, teacher_max_tokens=4096, teacher_context_limit=10240,
+        teacher_samples=2, teacher_max_tokens=profile.completion_tokens_per_request,
+        teacher_context_limit=10240,
         teacher_context_mode="one_transition", teacher_history_turns=0,
         teacher_control_contract=True, robot_action_contract="upstream",
         vlm_history_mode="one_transition",
@@ -79,7 +115,8 @@ def validate_config(config):
            for k, v in expected.items()):
         raise ValueError("Local pilot requires the pinned corrected NVFP4 TRAIN0 protocol")
     if (configured_parameters(config, require_explicit=True)
-            != sampling_parameters(max_tokens=4096, **SAMPLING)
+            != sampling_parameters(max_tokens=profile.completion_tokens_per_request,
+                                   **profile_sampling(profile))
             or Path(config.teacher_tokenizer_snapshot).name != REVISION
             or 0 not in config.train_trials or 0 in config.validation_trials
             or 0 in config.test_trials):
@@ -120,10 +157,11 @@ def validate_server_manifest(path, expected_sha256):
     return server
 
 
-def assert_payload(teacher, observation, payload, maximum):
+def assert_payload(teacher, observation, payload, maximum, profile_name="medium4096"):
+    profile = profile_for(profile_name)
     expected = teacher.build_payload(observation, 1)
     expected["max_tokens"] = maximum
-    if not 1 <= maximum <= 4096 or payload != expected:
+    if not 1 <= maximum <= profile.completion_tokens_per_request or payload != expected:
         raise ValueError("Reference request differs from the configured PEAR control payload")
     contexts = [observation.context]
     if observation.context["previous_transition"] is not None:
@@ -147,7 +185,7 @@ def assert_payload(teacher, observation, payload, maximum):
                 output_cap_override=maximum != teacher.parameters["max_tokens"])
 
 
-def reference_module():
+def reference_module(profile_name="medium4096"):
     """Isolated module constants; no changes to the BF16 runner or its import state."""
     path = Path(__file__).with_name("diagnose_pear_reference.py")
     if digest(path) != REFERENCE_SHA:
@@ -155,14 +193,15 @@ def reference_module():
     spec = importlib.util.spec_from_file_location("_local_nvfp4_reference", path)
     reference = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(reference)
-    reference.LIMITS = copy.deepcopy(LIMITS)
+    reference.LIMITS = profile_limits(profile_for(profile_name))
     build, request = reference.build_request, reference.request_actions
 
     def checked_build(teacher, observation, mode, committed, maximum):
         if mode != "one_transition":
             raise ValueError("Local pilot only permits one-transition context")
         payload = build(teacher, observation, mode, committed, maximum)
-        teacher._pilot_audit = assert_payload(teacher, observation, payload, maximum)
+        teacher._pilot_audit = assert_payload(
+            teacher, observation, payload, maximum, profile_name)
         return payload
 
     def checked_request(teacher, payload, directory):
@@ -216,10 +255,11 @@ def source_hashes(reference, pear_root):
 
 
 def setup(args):
+    profile = profile_for(getattr(args, "profile", "medium4096"))
     config = Config.load(args.config)
-    validate_config(config)
+    validate_config(config, profile.name)
     validate_server_manifest(args.server_manifest, args.server_manifest_sha256)
-    reference = reference_module()
+    reference = reference_module(profile.name)
     hashes = source_hashes(reference, config.pear_root)
     if any(hashes["upstream/" + k] != v for k, v in reference.UPSTREAM_SHA.items()):
         raise ValueError("Local pilot upstream prompt/environment/controller sources differ")
@@ -229,18 +269,20 @@ def setup(args):
         raise ValueError("Offline counter does not bind the local NVFP4 model/revision")
     teacher = PearTeacher(
         config.teacher_url, config.teacher_model, config.pear_root, samples=2,
-        max_tokens=4096, temperature=config.teacher_temperature,
-        reasoning_effort="medium", **sampling_kwargs(config), context_mode="one_transition",
+        max_tokens=profile.completion_tokens_per_request, temperature=config.teacher_temperature,
+        reasoning_effort=profile.reasoning_effort, **sampling_kwargs(config),
+        context_mode="one_transition",
         prompt_budget=counter, action_contract="upstream", student_history_mode="one_transition",
         control_contract=True, timeout=600,
     )
     install_wire_audit(teacher)
     return config, reference, teacher, dict(
         config_sha256=digest(args.config), server_manifest_sha256=args.server_manifest_sha256,
-        server_profile=copy.deepcopy(SERVER_PROFILE),
+        server_profile=copy.deepcopy(SERVER_PROFILE), profile=asdict(profile),
         source_sha256=hashes, reference_fix_commit=REFERENCE_FIX_COMMIT,
         model_id=MODEL_ID, revision=REVISION, precision="official mixed NVFP4/FP8/BF16",
-        sampling=SAMPLING, limits=LIMITS, context_limit=10240, image_limit=4,
+        sampling=profile_sampling(profile), limits=profile_limits(profile),
+        context_limit=10240, image_limit=4,
         serving_weight_attestation=(
             "pinned launch configuration and model metadata, not weight hashes"),
     )
@@ -274,7 +316,10 @@ def dry_validate(args):
         report["observation_source"] = dataset.provenance
         for index in (0, 4, 7):
             observation = dataset.records[index].observation
-            payload = reference.build_request(teacher, observation, "one_transition", [], 4096)
+            payload = reference.build_request(
+                teacher, observation, "one_transition", [],
+                binding["profile"]["completion_tokens_per_request"],
+            )
             counted = teacher.prompt_budget.validate(payload)
             write_json(output / f"request-{index}.json", audit_request(payload, output))
             report["rows"].append(dict(index=index, uid=dataset.records[index].uid,
@@ -285,9 +330,11 @@ def dry_validate(args):
 
 
 def run(args):
+    profile = profile_for(getattr(args, "profile", "medium4096"))
     if (type(args.wall_seconds) not in (int, float) or not math.isfinite(args.wall_seconds)
-            or not 0 < args.wall_seconds <= 600 or not math.isfinite(args.hard_deadline_unix)):
-        raise ValueError("Local pilot requires a finite deadline and at most 600 seconds")
+            or not 0 < args.wall_seconds <= profile.wall_seconds_maximum
+            or not math.isfinite(args.hard_deadline_unix)):
+        raise ValueError("Local pilot requires a finite deadline within its explicit profile cap")
     allowance = min(args.wall_seconds, args.hard_deadline_unix - time.time())
     if allowance <= 0:
         raise ValueError("Local pilot deadline has expired")
@@ -343,6 +390,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("dry-validate", "run"))
+    parser.add_argument("--profile", choices=tuple(PROFILES), default="medium4096")
     for name in ("config", "server-manifest", "server-manifest-sha256", "output"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--reference-root")
@@ -350,14 +398,16 @@ def main():
     parser.add_argument("--hard-deadline-unix", type=float)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    profile = profile_for(args.profile)
     if args.mode == "dry-validate":
         if not args.reference_root:
             parser.error("dry-validate requires --reference-root")
         report = dry_validate(args)
     else:
         if (args.hard_deadline_unix is None or not math.isfinite(args.hard_deadline_unix)
-                or not math.isfinite(args.wall_seconds) or not 0 < args.wall_seconds <= 600):
-            parser.error("run requires a finite hard deadline and 0 < wall-seconds <= 600")
+                or not math.isfinite(args.wall_seconds)
+                or not 0 < args.wall_seconds <= profile.wall_seconds_maximum):
+            parser.error("run requires a finite hard deadline within the selected profile wall cap")
         allowance = min(args.wall_seconds, args.hard_deadline_unix - time.time())
         if allowance <= 0:
             parser.error("hard deadline expired")
@@ -371,7 +421,8 @@ def main():
                 process.wait()
                 if Path(args.output).is_dir():
                     write_json(Path(args.output) / "watchdog-timeout.json", dict(
-                        kind=KIND, completed=False, process_group_killed=True,
+                        kind=KIND, profile=asdict(profile),
+                        completed=False, process_group_killed=True,
                         pilot_success=False, qualification_evidence=False))
                 raise SystemExit(2)
         report = run(args)

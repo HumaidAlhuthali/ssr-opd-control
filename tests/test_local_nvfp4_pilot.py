@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import sys
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -25,6 +26,7 @@ def pilot(monkeypatch):
     spec = importlib.util.spec_from_file_location("_local_pilot_test",
                                                 folder / "diagnose_local_nvfp4_pilot.py")
     module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
     spec.loader.exec_module(module)
     return module
 
@@ -255,3 +257,97 @@ def test_wrong_runtime_rejected_before_setup(pilot, setup, failure):
     with pytest.raises(ValueError):
         pilot.run(setup.args)
     assert not setup.requests
+
+
+def xhigh_setup(pilot, setup):
+    path = Path(setup.args.config)
+    config = json.loads(path.read_text())
+    config.update(teacher_reasoning_effort="xhigh", teacher_max_tokens=7000)
+    pilot.write_json(path, config)
+    setup.args.profile, setup.args.wall_seconds = "xhigh7000", 900.
+    setup.args.hard_deadline_unix = time.time() + 1000
+    setup.teacher.parameters = sampling_parameters(
+        max_tokens=7000, **pilot.profile_sampling(pilot.profile_for("xhigh7000")))
+
+
+def test_xhigh_profile_is_explicit_and_preserves_same_control_protocol(pilot, setup, robot):
+    xhigh_setup(pilot, setup)
+    report = pilot.run(setup.args)
+    assert report["pilot_success"] and robot.commands == [raw_action()] * 3
+    assert report["binding"]["profile"] == dict(
+        name="xhigh7000", reasoning_effort="xhigh", completion_tokens_per_request=7000,
+        total_completion_tokens=49152, wall_seconds_maximum=900,
+    )
+    assert report["binding"]["limits"] == dict(
+        macro_requests=24, completion_tokens_per_request=7000, total_completion_tokens=49152)
+    assert all(p["max_tokens"] == 7000 and p["n"] == 1
+               and p["chat_template_kwargs"]["reasoning_effort"] == "xhigh"
+               for p in setup.requests)
+    assert not report["qualification_evidence"] and report["training_updates"] == 0
+
+
+def test_default_profile_remains_exactly_historical_medium_limits(pilot, setup):
+    report = pilot.run(setup.args)
+    assert report["binding"]["sampling"] == pilot.SAMPLING
+    assert report["binding"]["limits"] == pilot.LIMITS
+    assert report["binding"]["profile"]["name"] == "medium4096"
+    assert report["binding"]["profile"]["wall_seconds_maximum"] == 600
+
+
+@pytest.mark.parametrize("failure", ["implicit", "wrong_tokens", "wall", "unknown"])
+def test_unreviewed_profile_mix_rejected_before_teacher_posts(pilot, setup, failure):
+    xhigh_setup(pilot, setup)
+    if failure == "implicit":
+        del setup.args.profile
+        setup.args.wall_seconds = 600.
+    elif failure == "wrong_tokens":
+        path = Path(setup.args.config)
+        config = json.loads(path.read_text())
+        config["teacher_max_tokens"] = 4096
+        pilot.write_json(path, config)
+    elif failure == "wall":
+        setup.args.wall_seconds = 901.
+    else:
+        setup.args.profile = "xhigh_arbitrary"
+    with pytest.raises(ValueError):
+        pilot.run(setup.args)
+    assert not setup.requests
+
+
+def test_xhigh_total_token_cap_is_exact_and_never_executes_an_extra_action(pilot, setup, robot):
+    xhigh_setup(pilot, setup)
+    robot.success_after = 100
+
+    def transport(request):
+        payload = json.loads(request.content)
+        setup.requests.append(payload)
+        return httpx.Response(200, json=dict(choices=[dict(
+            index=0, finish_reason="stop", message=dict(role="assistant", reasoning="unit only",
+                content="```json\n" + json.dumps(raw_action()) + "\n```"))],
+            usage=dict(prompt_tokens=100, completion_tokens=payload["max_tokens"])))
+
+    setup.teacher.client._transport = httpx.MockTransport(transport)
+    report = pilot.run(setup.args)
+    assert not report["pilot_success"]
+    episode = report["episodes"][0]
+    assert episode["truncated"] and episode["termination_reason"] == "completion_token_limit"
+    assert episode["completion_tokens"] == 49152
+    assert len(setup.requests) == len(robot.commands) == 8
+    assert [p["max_tokens"] for p in setup.requests] == [7000] * 7 + [152]
+    assert episode["execution_uncertain"] is False
+
+
+def test_xhigh_inexact_completion_token_count_never_executes(pilot, setup, robot):
+    xhigh_setup(pilot, setup)
+
+    def transport(request):
+        setup.requests.append(json.loads(request.content))
+        return httpx.Response(200, json=dict(choices=[dict(
+            index=0, finish_reason="stop", message=dict(role="assistant",
+                content="```json\n" + json.dumps(raw_action()) + "\n```"))],
+            usage=dict(prompt_tokens=100, completion_tokens=7001)))
+
+    setup.teacher.client._transport = httpx.MockTransport(transport)
+    report = pilot.run(setup.args)
+    assert report["episodes"][0]["aborted"] and not robot.commands
+    assert len(setup.requests) == 1
