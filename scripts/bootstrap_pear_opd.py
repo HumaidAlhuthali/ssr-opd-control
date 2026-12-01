@@ -1,4 +1,4 @@
-"""Bounded TRAIN0 PEAR corrections from an immutable demonstration warmstart.
+"""Bounded TRAIN-only PEAR corrections from an immutable demonstration warmstart.
 
 This diagnostic inherits eight K=1 demonstration rows and collects at most sixteen
 K=2 states under its deterministic student. It never executes a teacher sample,
@@ -166,6 +166,17 @@ def live_config(parent, overrides):
     return config
 
 
+def validate_trial_ids(config, trial_ids):
+    if (not isinstance(trial_ids, (tuple, list)) or not 1 <= len(trial_ids) <= 3
+            or any(type(trial) is not int for trial in trial_ids)
+            or len(set(trial_ids)) != len(trial_ids)
+            or not set(trial_ids) <= set(config.train_trials)
+            or set(trial_ids).intersection(config.validation_trials)
+            or set(trial_ids).intersection(config.test_trials)):
+        raise ValueError("Select 1–3 distinct TRAIN starts, disjoint from validation and test")
+    return list(trial_ids)
+
+
 def state_mean_nll(student, data, rows):
     """Uniform over unique states; average K inside each new state's loss."""
     total = -student.distribution(data["features"]).log_prob(data["actions"]).sum()
@@ -249,7 +260,7 @@ def save_batch(output, name, student, optimizer, parent_state, data, rows, count
 
 
 def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batch=100,
-        wall_seconds=1200, parent_checkpoint_sha256=None):
+        wall_seconds=1200, parent_checkpoint_sha256=None, trial_ids=(0,)):
     if (type(labels) is not int or not 1 <= labels <= 16
             or type(updates_per_batch) is not int or not 1 <= updates_per_batch <= 100):
         raise ValueError("At most 16 new states / 100 updates per four-state batch are allowed")
@@ -263,6 +274,7 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
             and receipt["parent_binding"]["files"]["checkpoint.pt"] != parent_checkpoint_sha256):
         raise ValueError("Parent checkpoint differs from explicitly pinned warmstart SHA256")
     config = live_config(parent_config, overrides or {})
+    trial_ids = validate_trial_ids(config, trial_ids)
     torch.manual_seed(config.seed)
     torch.set_num_threads(1)
     optimizer = torch.optim.Adam(student.parameters(), lr=config.learning_rate)
@@ -276,7 +288,8 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
         parent_config=parent_config.to_dict(), planned_labels=labels, samples_per_new_state=2,
         label_batch=4, updates_per_batch=updates_per_batch,
         planned_updates=math.ceil(labels / 4) * updates_per_batch, wall_seconds=wall_seconds,
-        action_selection="deterministic", training_trial_ids=[0],
+        action_selection="deterministic", training_trial_ids=trial_ids,
+        planned_trial_ids=trial_ids, calibration_training_trial_ids=[0],
         optimizer_initialization="fresh Adam; parent warmstart optimizer is not inherited",
         replay_objective=("mean over unique states of within-state mean sample "
                           "negative log likelihood"),
@@ -326,8 +339,9 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
                 if observation is None:
                     episode += 1
                     episode_step = 0
-                    observation = helper.fresh_observation(env, 0)
-                    episodes.append(dict(episode=episode, trial_id=0, completed=False,
+                    trial = trial_ids[episode % len(trial_ids)]
+                    observation = helper.fresh_observation(env, trial)
+                    episodes.append(dict(episode=episode, trial_id=trial, completed=False,
                                          success=False, executed_actions=0))
                 before = copy.deepcopy(observation)
                 directory = bootstrap.fresh_directory(output / f"label-{len(rows):03d}")
@@ -341,7 +355,7 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
                 requested, _ = student.act(before.features, deterministic=True)
                 encode_action(requested, clip=False)  # validate finite upstream macro
                 uid = f"{run_id}:episode-{episode}:step-{episode_step}"
-                record = dict(uid=uid, actor="student", trial_id=0, batch=batch,
+                record = dict(uid=uid, actor="student", trial_id=trial, batch=batch,
                               policy_version=counters["updates"], action_selection="deterministic",
                               executed_action=requested.tolist(), teacher_executed=False,
                               execution_status="submitted_awaiting_confirmation")
@@ -365,7 +379,7 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
                     raise ValueError("Every new state must retain exactly two finite PEAR samples")
                 metadata = dict(
                     behavior="student", policy_version=counters["updates"], iteration=batch,
-                    episode_id=f"{run_id}:episode-{episode}", trial_id=0, step=episode_step,
+                    episode_id=f"{run_id}:episode-{episode}", trial_id=trial, step=episode_step,
                     suite=config.suite, task_id=config.task_id, teacher_model=config.teacher_model,
                     teacher_samples=2, teacher_temperature=config.teacher_temperature,
                     teacher_context_mode="one_transition",
@@ -435,6 +449,8 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
         sources_unchanged = source_hashes() == receipt["source_sha256"]
         bootstrap.write_json(output / "summary.json", dict(
             kind=KIND, **counters, inherited_unique_labels=8, total_unique_labels=8 + len(rows),
+            planned_trial_ids=trial_ids,
+            observed_trial_ids=sorted({row["metadata"]["trial_id"] for row in rows}),
             validated_teacher_sample_actions=2 * len(rows),
             requested_teacher_sample_actions=2 * counters["teacher_queries"],
             teacher_executed_actions=0,
@@ -487,6 +503,10 @@ def load_batch(run_dir, checkpoint, deadline):
             or state.get("long_run_authorized") is not False):
         raise ValueError("Batch source/model/provenance differs from verified parent")
     rows = replay["corrections"]
+    config = live_config(Config(**provenance["parent_config"]), provenance["overrides"])
+    trial_ids = validate_trial_ids(config, provenance.get("planned_trial_ids", [0]))
+    if provenance.get("training_trial_ids", trial_ids) != trial_ids:
+        raise ValueError("Collection trial provenance differs from its declared plan")
     if (state["kind"] != KIND or type(state["new_labels"]) is not int
             or not 0 <= state["new_labels"] <= 16 or state["new_labels"] != len(rows)
             or state["total_labels"] != 8 + len(rows)
@@ -504,6 +524,7 @@ def load_batch(run_dir, checkpoint, deadline):
     if (data["records"] != demo["records"]
             or data["demonstration_provenance"] != demo["demonstration_provenance"]):
         raise ValueError("Inherited demonstration provenance changed")
+    previous = None
     for row in rows:
         record_path = (Path("archive/observations")
                        / (hashlib.sha256(row["uid"].encode()).hexdigest() + ".json"))
@@ -517,9 +538,34 @@ def load_batch(run_dir, checkpoint, deadline):
         if (not np.array_equal(observation.features, row["features"].numpy())
                 or not np.array_equal(target.values, row["samples"].numpy())
                 or metadata != row["metadata"] or row["samples"].shape != (2, 7)
-                or metadata["behavior"] != "student" or metadata["trial_id"] != 0
+                or metadata["behavior"] != "student" or metadata["trial_id"] not in trial_ids
                 or metadata["policy_version"] > state["updates"]):
             raise ValueError("Replay row differs from exact student-owned HTTP archive")
+        # Every reset cycles the declared TRAIN plan; labels preserve actual episode order.
+        run_id, separator, number = metadata["episode_id"].rpartition(":episode-")
+        if not separator or not run_id or not number.isdecimal():
+            raise ValueError("Invalid correction episode identity")
+        episode = int(number)
+        step = metadata["step"]
+        if (row["uid"] != f"{metadata['episode_id']}:step-{step}"
+                or metadata["trial_id"] != trial_ids[episode % len(trial_ids)]
+                or observation.context["native_steps"] >= metadata["native_steps_after"]):
+            raise ValueError("Correction episode/trial/native-step accounting differs")
+        current = dict(run_id=run_id, episode=episode, step=step,
+                       native_after=metadata["native_steps_after"],
+                       done=(metadata["success_after"] or metadata["native_steps_after"]
+                             >= observation.context["native_step_limit"]))
+        if previous is None:
+            valid = episode == step == observation.context["native_steps"] == 0
+        elif episode == previous["episode"]:
+            valid = (not previous["done"] and step == previous["step"] + 1
+                     and observation.context["native_steps"] == previous["native_after"])
+        else:
+            valid = (previous["done"] and episode == previous["episode"] + 1
+                     and step == observation.context["native_steps"] == 0)
+        if not valid or (previous is not None and run_id != previous["run_id"]):
+            raise ValueError("Correction episode order or reset accounting differs")
+        previous = current
     for key in ("input_normalizer.mean", "input_normalizer.scale", "input_normalizer.fitted",
                 "fixed_action_std"):
         if not torch.equal(state["model"][key], parent_state["model"][key]):
@@ -529,19 +575,19 @@ def load_batch(run_dir, checkpoint, deadline):
     if any(not torch.isfinite(value).all() for value in student.state_dict().values()):
         raise ValueError("Nonfinite OPD checkpoint")
     student.eval()
-    config = live_config(Config(**provenance["parent_config"]), provenance["overrides"])
     if config.to_dict() != state["config"] or state["config"] != provenance["config"]:
         raise ValueError("Batch live configuration differs from declared teacher overrides")
     return student, config, state, binding["files"]["checkpoint.pt"]
 
 
-def evaluate(run_dir, checkpoint, output, max_actions=220, wall_seconds=1200):
+def evaluate(run_dir, checkpoint, output, max_actions=220, wall_seconds=1200, trial_ids=(0,)):
     if Path(output).exists():
         raise FileExistsError("Use a fresh frozen evaluation directory")
     if type(max_actions) is not int or not 1 <= max_actions <= 220:
-        raise ValueError("Frozen TRAIN0 diagnostic allows at most 220 actions")
+        raise ValueError("Frozen TRAIN diagnostic allows at most 220 actions")
     deadline = Deadline(wall_seconds)
     student, config, state, digest = load_batch(run_dir, checkpoint, deadline)
+    trial_ids = validate_trial_ids(config, trial_ids)
     sources = source_hashes()
     encoder = bootstrap.make_encoder(config)
     if encoder.manifest != state["encoder_manifest"]:
@@ -549,7 +595,7 @@ def evaluate(run_dir, checkpoint, output, max_actions=220, wall_seconds=1200):
     output = bootstrap.fresh_directory(output)
     bootstrap.write_json(output / "manifest.json", dict(
         kind=KIND, checkpoint_sha256=digest, checkpoint=checkpoint,
-        source_sha256=sources, trial_ids=[0], action_selection="deterministic",
+        source_sha256=sources, trial_ids=trial_ids, action_selection="deterministic",
         config=config.to_dict(), max_actions=max_actions, wall_seconds=wall_seconds,
         qualification_evidence=False, long_run_authorized=False,
     ))
@@ -560,7 +606,7 @@ def evaluate(run_dir, checkpoint, output, max_actions=220, wall_seconds=1200):
         deadline.remaining()
         # Reuse the established actor-labelled, native-termination/video evaluator.
         results = bootstrap.online_helpers().evaluate_student(
-            env, student, config, [0], "deterministic", output, max_actions,
+            env, student, config, trial_ids, "deterministic", output, max_actions,
         )
     except BaseException as exc:
         error = dict(type=type(exc).__name__, message=str(exc))
@@ -575,7 +621,7 @@ def evaluate(run_dir, checkpoint, output, max_actions=220, wall_seconds=1200):
         sources_unchanged = sources == source_hashes()
         bootstrap.write_json(output / "summary.json", dict(
             kind=KIND, episodes=results, successes=sum(row["success"] for row in results),
-            requested_episodes=1, new_teacher_queries=0, optimizer_updates=0,
+            requested_episodes=len(trial_ids), new_teacher_queries=0, optimizer_updates=0,
             weights_unchanged=unchanged, source_unchanged=sources_unchanged,
             error=error, cleanup_error=cleanup_error, video_recordings=env.recordings,
             qualification_evidence=False, long_run_authorized=False,
@@ -602,6 +648,7 @@ def main():
     evaluation.add_argument("--max-actions", type=int, default=220)
     for command in (train, evaluation):
         command.add_argument("--output", required=True)
+        command.add_argument("--trials", type=int, nargs="+", default=[0])
         command.add_argument("--wall-seconds", type=int, default=1200)
         command.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -628,9 +675,10 @@ def main():
         overrides = (json.loads(Path(args.teacher_overrides).read_text())
                      if args.teacher_overrides else {})
         run(args.parent, args.parent_source_root, args.output, overrides, args.labels,
-            args.updates_per_batch, args.wall_seconds, args.parent_checkpoint_sha256)
+            args.updates_per_batch, args.wall_seconds, args.parent_checkpoint_sha256, args.trials)
     else:
-        evaluate(args.run, args.checkpoint, args.output, args.max_actions, args.wall_seconds)
+        evaluate(args.run, args.checkpoint, args.output, args.max_actions, args.wall_seconds,
+                 args.trials)
 
 
 if __name__ == "__main__":

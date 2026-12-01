@@ -389,3 +389,100 @@ def test_cli_watchdog_kills_entire_worker_group(monkeypatch, tmp_path):
     assert commands[0][0][-1] == "--worker"
     assert killed == [(12345, opd.signal.SIGKILL)]
     assert json.loads((output / "watchdog-timeout.json").read_text())["process_group_killed"]
+
+
+@pytest.mark.parametrize("trials", [(10,), (40,), (0, 10), (), (0, 0), (0, 1, 2, 3), (True,)])
+def test_collection_rejects_non_training_or_ambiguous_start_plan(plumbing, monkeypatch,
+                                                                tmp_path, trials):
+    parent, *_ = plumbing
+    monkeypatch.setattr(opd.bootstrap, "make_encoder", lambda _: pytest.fail("No encoder load"))
+    with pytest.raises(ValueError, match="distinct TRAIN starts"):
+        opd.run(parent, "unused", tmp_path / "forbidden", trial_ids=trials)
+    assert not (tmp_path / "forbidden").exists()
+
+
+def test_collection_cycles_actual_training_starts_and_preserves_calibration(plumbing, robot,
+                                                                          tmp_path):
+    parent, _, _, _, _, _ = plumbing
+    original = robot._rpc
+
+    def shorter_episode(request):
+        result = original(request)
+        result["native_step_limit"] = 14
+        result["done"] = result["native_steps"] >= 14
+        return result
+
+    robot._rpc = shorter_episode
+    output = opd.run(parent, "unused", tmp_path / "train12", labels=5, updates_per_batch=1,
+                     trial_ids=(1, 2))
+    reset_trials = [request["trial_id"] for request in robot.requests
+                    if request["command"] == "reset"]
+    assert reset_trials == [1, 2, 1]
+    trace = json.loads((output / "trace.json").read_text())
+    assert [row["trial_id"] for row in trace] == [1, 1, 2, 2, 1]
+    student, _, state, _ = opd.load_batch(output, "batch-002", opd.Deadline(120))
+    assert state["provenance"]["planned_trial_ids"] == [1, 2]
+    assert state["input_calibration"]["training_trial_ids"] == [0]
+    assert student.input_normalizer.calibration_metadata["production_calibration_eligible"] is False
+    for trial, row in zip([1, 1, 2, 2, 1], trace, strict=True):
+        _, _, metadata = load_labeled_observation(output / "archive", row["uid"],
+                                                  require_teacher_evidence=True)
+        assert metadata["trial_id"] == trial and metadata["behavior"] == "student"
+    assert state["new_labels"] == 5 and state["updates"] == 2
+
+
+def test_batch_rejects_rebound_plan_that_disagrees_with_collected_trial(plumbing, tmp_path):
+    parent, *_ = plumbing
+    output = opd.run(parent, "unused", tmp_path / "train1", labels=1, updates_per_batch=1,
+                     trial_ids=(1,))
+    directory = output / "batch-001"
+    state = torch.load(directory / "checkpoint.pt", weights_only=True)
+    state["provenance"]["planned_trial_ids"] = [0]
+    state["provenance"]["training_trial_ids"] = [0]
+    torch.save(state, directory / "checkpoint.pt")
+    (directory / "integrity.json").unlink()
+    opd.bind_files(directory)
+    with pytest.raises(ValueError, match="student-owned HTTP archive"):
+        opd.load_batch(output, "batch-001", opd.Deadline(120))
+
+
+def test_legacy_missing_trial_plan_defaults_to_train0(plumbing, tmp_path):
+    parent, *_ = plumbing
+    output = opd.run(parent, "unused", tmp_path / "legacy", labels=1, updates_per_batch=1)
+    directory = output / "batch-001"
+    state = torch.load(directory / "checkpoint.pt", weights_only=True)
+    del state["provenance"]["planned_trial_ids"]
+    torch.save(state, directory / "checkpoint.pt")
+    (directory / "integrity.json").unlink()
+    opd.bind_files(directory)
+    _, _, loaded, _ = opd.load_batch(output, "batch-001", opd.Deadline(120))
+    assert loaded["new_labels"] == 1
+    assert loaded["input_calibration"]["training_trial_ids"] == [0]
+
+
+@pytest.mark.parametrize("trials", [(10,), (40,), (0, 0), (0, 1, 2, 3)])
+def test_frozen_evaluation_rejects_validation_test_and_invalid_plans(plumbing, monkeypatch,
+                                                                   tmp_path, trials):
+    parent, *_ = plumbing
+    output = opd.run(parent, "unused", tmp_path / "opd", labels=1, updates_per_batch=1)
+    monkeypatch.setattr(opd.bootstrap, "make_encoder", lambda _: pytest.fail("No encoder load"))
+    with pytest.raises(ValueError, match="distinct TRAIN starts"):
+        opd.evaluate(output, "batch-001", tmp_path / "forbidden", trial_ids=trials)
+    assert not (tmp_path / "forbidden").exists()
+
+
+def test_separate_frozen_evaluation_uses_requested_training_controls(plumbing, robot,
+                                                                  monkeypatch, tmp_path):
+    parent, _, _, requests, _, _ = plumbing
+    output = opd.run(parent, "unused", tmp_path / "train1", labels=1, updates_per_batch=1,
+                     trial_ids=(1,))
+    robot.requests.clear()
+    monkeypatch.setattr(opd, "make_teacher", lambda _: pytest.fail("Evaluation has no teacher"))
+    evaluation = opd.evaluate(output, "batch-001", tmp_path / "controls", max_actions=1,
+                              trial_ids=(0, 1, 2))
+    summary = json.loads((evaluation / "summary.json").read_text())
+    assert summary["requested_episodes"] == 3
+    assert [row["trial_id"] for row in summary["episodes"]] == [0, 1, 2]
+    assert [r["trial_id"] for r in robot.requests if r["command"] == "reset"] == [0, 1, 2]
+    assert len(requests) == 1 and summary["new_teacher_queries"] == 0
+    assert summary["weights_unchanged"] and summary["optimizer_updates"] == 0
