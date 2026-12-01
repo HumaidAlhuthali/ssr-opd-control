@@ -1,0 +1,329 @@
+{
+  "kind": "portable-pear-action-head-candidate-v1",
+  "status": "unqualified_candidate",
+  "deployment_qualified": false,
+  "handoff_qualified": false,
+  "artifact_scope": "action_head_with_external_frozen_encoder",
+  "encoder_weights_included": false,
+  "optimizer_state_included": false,
+  "scheduler_included": false,
+  "source": {
+    "checkpoint_sha256": "8b6025a254c82df261b355b5f1df0be648703239413d097e24c7b05545066f46",
+    "source_snapshot_sha256": "836c41e83650ceb88345fd15e556894408717133ff9061a6964092e40724f751",
+    "source_base_commit": "ba75696370ee5e15b1c4b35e2e31376e8b153815",
+    "training_features_file_sha256": "1906640b399fcc75baca087245725f56c699db2087b3eb4ddb940f5029807310",
+    "export_api_sha256": "ba2513da549105b4b895fb0b22d465da1aa4745350418e3e3674a4c8d09a87a3",
+    "exporter_sha256": "fd6ef31c56a30889d7c432bedfc60a3a4c2442adcf84a0232da348c5ab79cbfa",
+    "runtime_source_hashes": {
+      "src/ssr_opd/__init__.py": "6a922ae031e04587fe8c7ac95c8da394c19b0732ff5114ab582be6dd2690fd6c",
+      "src/ssr_opd/async_teacher.py": "ce65378ac800d2649fb2d042596a1897de111bc5808ea58d35baaee5a900edd9",
+      "src/ssr_opd/cli.py": "934f6807ac832d78d564c9b6e21dada6e6ed89a919a9963915b3ad1fdd643a37",
+      "src/ssr_opd/config.py": "5d986b22ba1fcc55f00d2146dfef662a8aa61b7a3c007d1b3a215b4e25cd63ce",
+      "src/ssr_opd/covariance_annealing.py": "11dfe80603717cca442901fa52e3e1fc84fba266242b8f36884fdfb5451567cb",
+      "src/ssr_opd/diagnostic_continuation.py": "630d2a28557d0e4904a98b717b2a48b370bf441ff4e27e74052040cd5db9503b",
+      "src/ssr_opd/envs.py": "f75bbd288f8bb27cd386e72a6ad6fc7e5a0d6ca0e7f2ae345a96a99f439c01ef",
+      "src/ssr_opd/execution_history.py": "84cb9dab823595df15283d3c623434c1605d3ac4f60320ca07cf55c4c46826d6",
+      "src/ssr_opd/experiment.py": "78426c79a6561d6031dfcc8b0b5959776ccb3eb82970f94126424a02f010401b",
+      "src/ssr_opd/export.py": "ba2513da549105b4b895fb0b22d465da1aa4745350418e3e3674a4c8d09a87a3",
+      "src/ssr_opd/feature_normalization.py": "1e2b6eb9772f42ba0a249bf803e8c74a56e64e98a3f9c305bffb3d54d87a709b",
+      "src/ssr_opd/gaussian_opd.py": "7eabcf371c52de06e024f0437ac518b18acabed3e0fee317e96c672bd6f7c8e0",
+      "src/ssr_opd/handoff.py": "732071279f4161f00a37e8cb55d67a497773865bf3f438246ec7295913c503a6",
+      "src/ssr_opd/handoff_runtime.py": "b51ec4bda972898cf31c4bfe46d5d8e9f4b5e69bec8c0b4be4a44b7e91201063",
+      "src/ssr_opd/hybrid_distribution.py": "3c1480402f6c64d1de39534038162b615aee20f6a7d5eada0e820770ae91bf45",
+      "src/ssr_opd/losses.py": "adf26ad5e64622669b1d3005902592abb55792b911c2904a7b60d058d9cff7d6",
+      "src/ssr_opd/metrics.py": "c4bbd659d900216f887b3f9c36c43a3920e3b05bef17b521e29c293cb901e462",
+      "src/ssr_opd/observation_archive.py": "025905007ee1bf6ee75cb96fd2ee58470c7d1af6ccde7030f895a0a04e73727e",
+      "src/ssr_opd/pear.py": "53a40610a73ab8b34c73be8e21775853ae6f0f8fa917ef00fb375c6183baf935",
+      "src/ssr_opd/pear_demonstrations.py": "883b81221a2e69a72ca7095e14d05db400dab891bbba2354805cc331bf1ad53e",
+      "src/ssr_opd/policy.py": "b9b188d0146b27d2d74c2e9dc4d5181b8a4d40bfb97f75748812649948a23b76",
+      "src/ssr_opd/replay.py": "87d99bd7f0e94a3e37aa861e835e0a03db34011aa55bfbebd6660cb7845253fd",
+      "src/ssr_opd/replay_identity.py": "403f4a3978b37c7411dc5c9104d0b0e0e81ad012d0d1128939a03cc9537ad098",
+      "src/ssr_opd/robot_rollout.py": "f9e3a0036f34f3537c4715a85e2c5996e787d04b0132d163a99ae61ae34966a4",
+      "src/ssr_opd/robot_sim.py": "53eb41f57057d343e061c0eba4017f08316e4b45babaee3e3061d54ac3bc7393",
+      "src/ssr_opd/robotics_preflight.py": "ae49be9f559c2002b19ae5c0f08a016551fe5aa4fc9bd420c30d008830745ea8",
+      "src/ssr_opd/sim_worker.py": "fe0eeb0f508fbc0cb0adbc6713f2607d3953c89e9ed0a848a18c14c46a53a897",
+      "src/ssr_opd/simple_handoff_demo.py": "b0f6a6d4d4648244d6f36d9ae6294f4cedf37e0215d82901c267f73d06e8b919",
+      "src/ssr_opd/simple_handoff_eval.py": "c80084ad2d6a30a20ed875288c61d6e8f1c169a942783b735f1cfdcc5aceef34",
+      "src/ssr_opd/simple_libero.py": "14f1481b6aa33bcf195c959f568704ea0ed45d7c417c4c13b13c27621ed2398f",
+      "src/ssr_opd/simple_libero_worker.py": "f4f747d33e86f21b2dac372d31b6238400fdcf72daf5b49f2be75d44a1d626c5",
+      "src/ssr_opd/teacher_actions.py": "47d238178f99468b1d840f1ee3a18ccc31bf7569a5860b6c2e340167de360dad",
+      "src/ssr_opd/teacher_control_contract.py": "081aa788c91a341af116b2d084a8631045a0a61eaf2f5fc59ed9e2b2808cb37e",
+      "src/ssr_opd/teacher_prompt_budget.py": "9661ab908535e29dc0f60386e2afed83f809a749745ef8f4f46cf3ff51e18c87",
+      "src/ssr_opd/teacher_protocol.py": "fa3ccb8f4ebe6942ad7734aa5d591369de0f23ff7d39f4c3cc52dd9d642c7d02",
+      "src/ssr_opd/teacher_server.py": "ef82e1f229e20874ad160d8a8f7c24758c94a987f9632c3442a9e5e01332902e",
+      "src/ssr_opd/trainer.py": "cab0d26e9bf5bfa0140a3728543c97602c8b04a82d31390230dea8eb072d394c",
+      "src/ssr_opd/transition_history.py": "fe1b7049a8fe437437a3474632b1a039111bc281d1361527b3d8c1f4c0d927a6",
+      "src/ssr_opd/types.py": "3b58fac717cdf91a535ceb0fae03274cee42eee91fb154762a68cebb26792632",
+      "src/ssr_opd/vision_conditioning.py": "ef968ab0f6f9dd1cc950e43ef03a57d8c93e95ad048016f948d0d09646fc198d",
+      "src/ssr_opd/vlm.py": "e8a2d125e25752b7ca3868d6b6aab44e27ab822a4f7028ed56d7b9eef13b59ba"
+    },
+    "training_lineage": {
+      "kind": "pear-separated-gripper600-sibling-ablation-v1",
+      "ordinary_OPD_continuation": false,
+      "inherited_parent_updates": 600,
+      "separate_gripper_updates": 100,
+      "frozen_arm_and_mixture": true,
+      "new_architecture": true,
+      "dedicated_training_script_sha256": "e667b6b5f0f394d7f647104d48baa5a72b2a9ccd049a8ccf8c006f886c793f25",
+      "conversion_sha256": "d115c358dbce2e3f165325889ed5dfe351004fc92ebb15a148b2cbbd290d1eef",
+      "staged_label_source_snapshot_sha256": "dad5f3cc2e82810154464dca104ea859130b6e11021f5fc86d91a69b7cc48227",
+      "strict_loader_report_sha256": "33e5a613c594395dc8d811b2f2ff632c0c03c64385abd9f37a4a8ae14786194f"
+    },
+    "packaging_runtime_commit": "89bcf6364a27111ac892dcec14bff1e142a1eb35",
+    "private_adapter_sha256": "a2e40c7c939fca779d5ef74ae36b1b8c653169e19a9a24df1bf0bf6600f688df"
+  },
+  "validation": {
+    "verified": false,
+    "reason": "No held-out qualification attached to this private export"
+  },
+  "external_encoder": {
+    "model_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+    "semantic_dim": 576,
+    "feature_dim": 4254,
+    "pooling": "last_nonpadding_token",
+    "camera_order": [
+      "agentview",
+      "wrist"
+    ],
+    "image_longest_edge": 512,
+    "image_splitting": false,
+    "image_color_mode": "RGB",
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "feature_order": [
+      "previous_observation",
+      "current_observation",
+      "previous_executed_action",
+      "history_valid"
+    ],
+    "state_encoding": "continuous",
+    "state_in_vlm_prompt": false,
+    "proprio_dim": 11,
+    "proprio_fields": [
+      "x/20",
+      "y/20",
+      "z/20",
+      "sin(roll)",
+      "sin(pitch)",
+      "sin(yaw)",
+      "cos(roll)",
+      "cos(pitch)",
+      "cos(yaw)",
+      "width/8",
+      "gripper_command"
+    ],
+    "spatial_side": 16,
+    "spatial_rgb": {
+      "enabled": true,
+      "flatten_order": "camera,height,width,RGB",
+      "normalization": "uint8 / 255",
+      "resize": "PIL bicubic",
+      "source": "same rotated camera images supplied to the VLM"
+    },
+    "prompt_template": {
+      "camera_text": [
+        "Robot agentview camera:",
+        "Robot wrist camera:"
+      ],
+      "content_order": [
+        "agentview_label",
+        "agentview_image",
+        "wrist_label",
+        "wrist_image",
+        "task_and_optional_state"
+      ],
+      "task_prefix": "Task: ",
+      "numeric_state_prefix": null,
+      "numeric_state_serialization": null,
+      "motion_suffix": "\nChoose the next robot motion to complete the task.",
+      "add_generation_prompt": true
+    },
+    "gripper_command": {
+      "source": "observation.context.gripper_command",
+      "required": true,
+      "range": [
+        -1,
+        1
+      ],
+      "semantics": "previous native actuator command: -1 close, +1 open; HOLD preserves it"
+    },
+    "observation_feature_dim": 2123,
+    "observation_feature_schema": "smolvlm-last-token-spatial-rgb-continuous-proprio-v4",
+    "observation_feature_order": [
+      "vlm_last_nonpadding_token",
+      "agentview_rgb",
+      "wrist_rgb",
+      "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+    ],
+    "history_mode": "one_transition",
+    "history": {
+      "schema": "pear-previous-executed-transition-v1",
+      "source": "validated observation.context.previous_transition",
+      "frame_order": [
+        "previous",
+        "current"
+      ],
+      "reset": "previous equals current; previous action is zero; history_valid is zero",
+      "confirmed": "previous raw observation and executed action; history_valid is one",
+      "action_fields": [
+        "x/20",
+        "y/20",
+        "z/20",
+        "roll/pi",
+        "pitch/pi",
+        "yaw/pi",
+        "gripper_width/8"
+      ],
+      "action_dim": 7,
+      "action_semantics": "confirmed raw upstream macro command; no future action",
+      "excluded": [
+        "actor",
+        "outcome",
+        "success",
+        "teacher_reasoning",
+        "object_state"
+      ]
+    },
+    "action_contract": "upstream",
+    "frozen": true,
+    "parameters": 256484928
+  },
+  "input_calibration": {
+    "kind": "continuous-history-v5-fixed-physical-v1",
+    "observations": 8,
+    "unique_observations": 8,
+    "min_scale": 0.05,
+    "rules": {
+      "semantic": "training mean and population std, floored at min_scale",
+      "rgb": {
+        "mean": 0.5,
+        "scale": 0.5
+      },
+      "xyz_div_20": {
+        "mean": "training calibration mean",
+        "scale": 1.0
+      },
+      "sin_cos_rpy": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "width_div_8": {
+        "mean": 0.5,
+        "scale": 0.5
+      },
+      "gripper_command": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "observation_statistics": "pooled current and valid previous training frames",
+      "previous_executed_action": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "history_valid": {
+        "mean": 0.0,
+        "scale": 1.0
+      }
+    },
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "semantic_dim": 576,
+    "spatial_side": 16,
+    "history_mode": "one_transition",
+    "observation_feature_dim": 2123,
+    "calibration_frames": 15,
+    "unique_frames": 8,
+    "shared_observation_transform": true,
+    "action_contract": "upstream",
+    "training_trial_ids": [
+      0
+    ],
+    "unique_training_trials": 1,
+    "production_calibration_eligible": false,
+    "semantic_gain": 0.05,
+    "semantic_gain_transform": {
+      "kind": "fixed-bootstrap-semantic-gain-v1",
+      "blocks_start_stop": [
+        [
+          0,
+          576
+        ],
+        [
+          2123,
+          2699
+        ]
+      ],
+      "rule": "semantic fitted scale divided by gain; fitted mean unchanged",
+      "estimated_from_data": false,
+      "fixed_before_optimization": true
+    }
+  },
+  "model_spec": {
+    "feature_dim": 4254,
+    "action_dim": 7,
+    "kind": "samples",
+    "hidden": 128,
+    "components": 4,
+    "image_side": 0,
+    "gripper_mode": "categorical",
+    "feature_normalization": "standardize",
+    "min_action_std": 0.001,
+    "mean_initialization": "zero",
+    "initial_action_std": [
+      0.25,
+      0.25,
+      0.25,
+      0.001,
+      0.001,
+      0.001
+    ],
+    "covariance_mode": "fixed",
+    "fixed_action_std": [
+      0.25,
+      0.25,
+      0.25,
+      0.001,
+      0.001,
+      0.001
+    ],
+    "separate_gripper_body": true
+  },
+  "head_parameter_count": 1130560,
+  "torch_version": "2.13.0+cpu",
+  "dtype": "float32",
+  "device": "cpu",
+  "input": "Raw encoder features [batch, feature_dim]; fixed normalization is inside the head",
+  "action_selection": "highest mixture-logit component, then its categorical gripper argmax",
+  "output": "Unclipped normalized XYZ/RPY and exact gripper {-1 close,0 hold,+1 open}",
+  "macro_units": {
+    "xyz_cm_per_unit": 20,
+    "rpy_radians_per_unit": 3.141592653589793,
+    "gripper_width_command_cm_per_unit": 8,
+    "gripper_sign": "close/hold/open; upstream HOLD preserves actuator command"
+  },
+  "raw_head_load": "torch.load(head.pt, weights_only=True) plus matching public Student kernels",
+  "inference_load": "torch.export.load(student.pt2).module()",
+  "qualification_note": "Saved-feature parity is not native task, handoff or latency evidence",
+  "parity": {
+    "source": "all actual saved TRAIN features; no generated parity inputs",
+    "observations": 31,
+    "features_sha256": "8ee1506914039ec79c08ab8703f6ef0891cc139ff6200610ff896aa97c5bb12a",
+    "batch_sizes": [
+      1,
+      3,
+      31
+    ],
+    "exact_gripper_match": true,
+    "arm_atol_normalized": 1e-06,
+    "maximum_arm_error_normalized": 0.0,
+    "maximum_xyz_tolerance_cm": 2e-05,
+    "reloaded_artifacts": [
+      "head.pt",
+      "student.pt2"
+    ],
+    "source_actor_unchanged": true
+  },
+  "artifact_bytes": {
+    "head.pt": 4570609,
+    "student.pt2": 5121979
+  }
+}

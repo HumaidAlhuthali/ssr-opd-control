@@ -1,17 +1,16 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-**A real PEAR-supervised vision student now solves the demonstrated LIBERO task.**
-The frozen student placed cream cheese in the basket on TRAIN0 in **8 actions / 112
-native steps, with zero teacher assistance**. Across TRAIN0–3 it
-succeeded on **3/4**, including two of three additional starts. This is a bounded
-**single-action PEAR demonstration warmstart (K=1)**, not the new distributional
-OPD result. The full project remains unfinished: breadth, held-out qualification,
-the matched label-budget comparison and useful PEAR/vision handoff remain unproven. No long
-run has started.
+**The published PEAR/vision student scores 2/3 on TRAIN0/1/3 and 5/20 on
+held-out VAL10–29.** It is a separate-gripper sibling of the distributional OPD600
+student: the learned arm path stays fixed while 100 updates fit an independent
+gripper branch to the same 31 TRAIN observations. The held-out success rate is
+**25%**, below the unchanged handoff admission gate. The requested project remains
+unfinished: multi-task breadth, qualified autonomous handoff and the matched
+label-budget comparison are unproven. No long run has started.
 
-[Actual successful student video](docs/assets/pear-bootstrap-gain005-student-success.mp4) ·
-[Measured milestone summary](docs/assets/pear-bootstrap-gain005-summary.json) ·
-[Evidence and limitations](docs/robotics-status.md#successful-pear-demonstration-warmstart-december-1)
+[Actual successful TRAIN1 rollout](docs/assets/pear-opd-separated-gripper-delivery/student-train1-success.mp4) ·
+[Loadable head, support sidecar and exact source](docs/assets/pear-opd-separated-gripper-delivery/README.txt) ·
+[Measured results and artifact pins](docs/assets/pear-opd-separated-gripper-delivery/delivery.json)
 
 The requested project is **real PEAR teacher → vision student distributional
 on-policy distillation and handoff in LIBERO + MuJoCo**. Skip the DAgger-first
@@ -23,7 +22,29 @@ Shared initialization is now implemented; the matched comparison has not run.
 
 ## Current PEAR/vision status — December 1
 
-The latest **700-update distributional OPD experiment still scores 1/3** on
+The [separated-gripper integration reference](docs/assets/pear-opd-separated-gripper-delivery/README.txt)
+contains the actual **1,130,560-parameter head**, its unchanged fixed normalizer,
+the external frozen encoder contract and a separate support sidecar. It retains
+**eight K1 PEAR demonstrations and 23 K2 student-state labels**, counted as 31
+unique observations. This is an explicit architecture change and sibling of the
+ordinary 700-update experiment, not a silent continuation or a new teacher.
+
+Frozen CUDA-encoder/CPU-head evaluation succeeded on TRAIN0 in 8 macros/111 native
+steps and TRAIN1 in 10/131; TRAIN3 failed at 23/280. The learned OPEN command now
+arrives at the basket, but on TRAIN3 it accompanies a backward arm motion and the
+cream cheese falls outside. Across the fixed held-out starts, **5/20 succeeded** and all
+15 failures reached the 280-step horizon. There were no teacher actions,
+optimizer updates, timeouts or truncations in either evaluation.
+
+The 95% Wilson lower bound is **0.11186**, below the unchanged **0.6** TRIAL gate;
+the exact-runtime controller remains `teacher_startup`. The package is an
+**unqualified integration reference**, not handoff admission. Its
+[experimental source ZIP](docs/assets/pear-opd-separated-gripper-delivery/experimental-source.zip)
+contains the exact reviewed conversion/training scripts and tests; raw training
+records and private ancestry are omitted. A separate zero-update conditional-OPEN
+candidate is outside this published artifact and its results.
+
+The preceding ordinary **700-update distributional OPD experiment scored 1/3** on
 TRAIN0/1/3. Two fresh PEAR K2 pairs labeled preserved states from the current
 600-update GPU student; 100 ordinary likelihood updates fitted all **31 states**
 (23 K2 corrections plus eight K1 demonstrations). The saved basket observation
@@ -35,9 +56,8 @@ succeeded in 8 macros/114 native steps; TRAIN1 and TRAIN3 failed at the full
 280-step horizon. There were no teacher actions or updates during evaluation.
 [Measured 700-update result](docs/assets/pear-opd700-summary.json) ·
 [Actual 600 versus 700 TRAIN3 video—both fail](docs/assets/pear-opd600-vs700.mp4).
-No held-out validation or long run follows this failed test. A separate short
-experiment is being prepared to retain the learned arm policy while updating
-the gripper decision; it has no result yet.
+That ordinary full-head checkpoint did not proceed to held-out validation or a
+long run. The separated-gripper sibling and its own validation are reported above.
 
 The immutable **600-update checkpoint** remains available as an
 [unqualified integration reference](docs/assets/pear-opd600-delivery/README.txt),
@@ -49,7 +69,7 @@ reached the 280-step horizon. Both failures now grasp and lower the cream cheese
 the basket, but never issue OPEN. There is no held-out or handoff qualification.
 
 CPU/GPU numerical parity does not ensure identical closed-loop trajectories.
-The 700-update experiment has not changed this published checkpoint.
+Later experiments have not changed this published checkpoint.
 [Artifact and measured-result pins](
 docs/assets/pear-opd600-delivery/delivery.json) ·
 [Loading and scheduler handoff contract](docs/scheduler-interface.md#portable-opd600-integration-reference).
@@ -104,7 +124,7 @@ replay fit** consumed those saved labels without any new teacher or robot calls,
 retaining the model initialization, Adam state, RNG, replay and calibration.
 
 The correction changed the saved carry-state prediction from OPEN to HOLD. In the
-actual frozen TRAIN3 rollout, the student now grasps, lifts and carries the carton
+actual frozen TRAIN3 rollout, the student now grasps, lifts and carries the cream cheese
 to the basket area without the previous premature drop. It then keeps moving
 instead of placing and releasing. Overall TRAIN0/1/3 remains **1/3**, compared with
 **2/3 for the unchanged warmstart**: TRAIN0 succeeds in 8 macros/111 native steps;

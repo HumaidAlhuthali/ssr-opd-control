@@ -1,0 +1,17 @@
+{
+  "kind": "public-separated-gripper-delivery-integrity-v1",
+  "private_delivery_integrity_sha256": "e47d11902e3222938eb5c2b8371ae2bc9a025d2201d9f7678d305fe9f4cc0966",
+  "files": {
+    "README.txt": "6b526bb800d5a14d806c11e2a2df206c786367258ebe2d89825ae61404bbdbdd",
+    "candidate/head.pt": "0f0ecff7e6d7dc0c03be28886df588471006c69b19be2c5781b3bf6bbb05c5b6",
+    "candidate/integrity.json": "29b620ddfb8f08f85a9a38053babf3a7ff1815a1590a46fe0ae41e7c60f2a52b",
+    "candidate/metadata.json": "014300d67a8eeaf2cfad31e6300c17f284a0f4b2580aa983f5d6250621b66b49",
+    "candidate/student.pt2": "96b1bb82037056fe0a926fffb431573f9afab8f74230a7abc321b858bece356b",
+    "delivery.json": "549c3db9df8064e6b5136d5f77bb5448dbaf56bb0d54d032170bd824fa4a1fad",
+    "experimental-source.zip": "0b9b74cd292b17ab43e6e023539576e51cd0768ec6c6acd7405689d2ac79698a",
+    "natural-risk-support/integrity.json": "79a4d68fa23dbc8f0c77cf29cc7170473c63e8b8e842d937a09488a23f1976b1",
+    "natural-risk-support/metadata.json": "7acdb920cb7f494dfde022cca0683bbfac4f0a03d75fdbf82d23da60719eefb6",
+    "natural-risk-support/support.npz": "c3ac6297e027c4364dbebe5bffdbc943871a0b78280e741354759c14d513c288",
+    "student-train1-success.mp4": "5183b37add2367aec2a5ab66f42ba3857c990d607c983c79ecfc18a4ed7a2282"
+  }
+}

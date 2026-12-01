@@ -1,0 +1,699 @@
+{
+  "kind": "public-separated-gripper-pear-integration-delivery-v1",
+  "status": "unqualified_integration_reference",
+  "publication_authorized": true,
+  "deployment_qualified": false,
+  "handoff_qualified": false,
+  "checkpoint_sha256": "8b6025a254c82df261b355b5f1df0be648703239413d097e24c7b05545066f46",
+  "candidate_integrity_sha256": "29b620ddfb8f08f85a9a38053babf3a7ff1815a1590a46fe0ae41e7c60f2a52b",
+  "support_integrity_sha256": "79a4d68fa23dbc8f0c77cf29cc7170473c63e8b8e842d937a09488a23f1976b1",
+  "packaging_and_handoff_runtime": {
+    "commit": "89bcf6364a27111ac892dcec14bff1e142a1eb35",
+    "runtime_manifest_sha256": "428ba2837d2265961a760ce5ddc932b8ee4e4560f38c9fd1494104029dbc71b4",
+    "source_hashes": {
+      "src/ssr_opd/trainer.py": "cab0d26e9bf5bfa0140a3728543c97602c8b04a82d31390230dea8eb072d394c",
+      "src/ssr_opd/execution_history.py": "84cb9dab823595df15283d3c623434c1605d3ac4f60320ca07cf55c4c46826d6",
+      "src/ssr_opd/transition_history.py": "fe1b7049a8fe437437a3474632b1a039111bc281d1361527b3d8c1f4c0d927a6",
+      "scripts/bootstrap_pear_handoff.py": "033738cbe07d65a5e2242c6146457cbb9f9bb11a277d5e3632dece6e56cfd4fc",
+      "scripts/package_pear_candidate.py": "fd6ef31c56a30889d7c432bedfc60a3a4c2442adcf84a0232da348c5ab79cbfa"
+    },
+    "requirement": "Load with this exact packaging and handoff runtime; the older training kernels alone do not identify the portable support API."
+  },
+  "training_source": {
+    "core_commit": "ba75696370ee5e15b1c4b35e2e31376e8b153815",
+    "core_snapshot_sha256": "836c41e83650ceb88345fd15e556894408717133ff9061a6964092e40724f751",
+    "staged_label_source_commit": "03ee6770aef1759150de16e3a00222a9e2cf3c47",
+    "staged_label_source_snapshot_sha256": "dad5f3cc2e82810154464dca104ea859130b6e11021f5fc86d91a69b7cc48227",
+    "dedicated_experimental_script_sha256": "e667b6b5f0f394d7f647104d48baa5a72b2a9ccd049a8ccf8c006f886c793f25",
+    "conversion_sha256": "d115c358dbce2e3f165325889ed5dfe351004fc92ebb15a148b2cbbd290d1eef",
+    "candidate_preparation_sha256": "ead589d07de96680b3d7af57fd5fda2eb20b43c6f5fcfd26f065d1955baa65f0",
+    "closed_loader_report_sha256": "33e5a613c594395dc8d811b2f2ff632c0c03c64385abd9f37a4a8ae14786194f",
+    "private_export_adapter_sha256": "a2e40c7c939fca779d5ef74ae36b1b8c653169e19a9a24df1bf0bf6600f688df",
+    "run_integrity_sha256": "ef042e6612a6a065d1669672f118f7220c0598b250bb54f761d91905b0d2228a",
+    "reviewable_source_bundle": "experimental-source.zip"
+  },
+  "artifact_scope": "Trainable action head and unchanged fixed normalizer; external frozen encoder required",
+  "head_parameters": 1130560,
+  "external_encoder": {
+    "model_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+    "semantic_dim": 576,
+    "feature_dim": 4254,
+    "pooling": "last_nonpadding_token",
+    "camera_order": [
+      "agentview",
+      "wrist"
+    ],
+    "image_longest_edge": 512,
+    "image_splitting": false,
+    "image_color_mode": "RGB",
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "feature_order": [
+      "previous_observation",
+      "current_observation",
+      "previous_executed_action",
+      "history_valid"
+    ],
+    "state_encoding": "continuous",
+    "state_in_vlm_prompt": false,
+    "proprio_dim": 11,
+    "proprio_fields": [
+      "x/20",
+      "y/20",
+      "z/20",
+      "sin(roll)",
+      "sin(pitch)",
+      "sin(yaw)",
+      "cos(roll)",
+      "cos(pitch)",
+      "cos(yaw)",
+      "width/8",
+      "gripper_command"
+    ],
+    "spatial_side": 16,
+    "spatial_rgb": {
+      "enabled": true,
+      "flatten_order": "camera,height,width,RGB",
+      "normalization": "uint8 / 255",
+      "resize": "PIL bicubic",
+      "source": "same rotated camera images supplied to the VLM"
+    },
+    "prompt_template": {
+      "camera_text": [
+        "Robot agentview camera:",
+        "Robot wrist camera:"
+      ],
+      "content_order": [
+        "agentview_label",
+        "agentview_image",
+        "wrist_label",
+        "wrist_image",
+        "task_and_optional_state"
+      ],
+      "task_prefix": "Task: ",
+      "numeric_state_prefix": null,
+      "numeric_state_serialization": null,
+      "motion_suffix": "\nChoose the next robot motion to complete the task.",
+      "add_generation_prompt": true
+    },
+    "gripper_command": {
+      "source": "observation.context.gripper_command",
+      "required": true,
+      "range": [
+        -1,
+        1
+      ],
+      "semantics": "previous native actuator command: -1 close, +1 open; HOLD preserves it"
+    },
+    "observation_feature_dim": 2123,
+    "observation_feature_schema": "smolvlm-last-token-spatial-rgb-continuous-proprio-v4",
+    "observation_feature_order": [
+      "vlm_last_nonpadding_token",
+      "agentview_rgb",
+      "wrist_rgb",
+      "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+    ],
+    "history_mode": "one_transition",
+    "history": {
+      "schema": "pear-previous-executed-transition-v1",
+      "source": "validated observation.context.previous_transition",
+      "frame_order": [
+        "previous",
+        "current"
+      ],
+      "reset": "previous equals current; previous action is zero; history_valid is zero",
+      "confirmed": "previous raw observation and executed action; history_valid is one",
+      "action_fields": [
+        "x/20",
+        "y/20",
+        "z/20",
+        "roll/pi",
+        "pitch/pi",
+        "yaw/pi",
+        "gripper_width/8"
+      ],
+      "action_dim": 7,
+      "action_semantics": "confirmed raw upstream macro command; no future action",
+      "excluded": [
+        "actor",
+        "outcome",
+        "success",
+        "teacher_reasoning",
+        "object_state"
+      ]
+    },
+    "action_contract": "upstream",
+    "frozen": true,
+    "parameters": 256484928
+  },
+  "input_calibration": {
+    "kind": "continuous-history-v5-fixed-physical-v1",
+    "observations": 8,
+    "unique_observations": 8,
+    "min_scale": 0.05,
+    "rules": {
+      "semantic": "training mean and population std, floored at min_scale",
+      "rgb": {
+        "mean": 0.5,
+        "scale": 0.5
+      },
+      "xyz_div_20": {
+        "mean": "training calibration mean",
+        "scale": 1.0
+      },
+      "sin_cos_rpy": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "width_div_8": {
+        "mean": 0.5,
+        "scale": 0.5
+      },
+      "gripper_command": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "observation_statistics": "pooled current and valid previous training frames",
+      "previous_executed_action": {
+        "mean": 0.0,
+        "scale": 1.0
+      },
+      "history_valid": {
+        "mean": 0.0,
+        "scale": 1.0
+      }
+    },
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "semantic_dim": 576,
+    "spatial_side": 16,
+    "history_mode": "one_transition",
+    "observation_feature_dim": 2123,
+    "calibration_frames": 15,
+    "unique_frames": 8,
+    "shared_observation_transform": true,
+    "action_contract": "upstream",
+    "training_trial_ids": [
+      0
+    ],
+    "unique_training_trials": 1,
+    "production_calibration_eligible": false,
+    "semantic_gain": 0.05,
+    "semantic_gain_transform": {
+      "kind": "fixed-bootstrap-semantic-gain-v1",
+      "blocks_start_stop": [
+        [
+          0,
+          576
+        ],
+        [
+          2123,
+          2699
+        ]
+      ],
+      "rule": "semantic fitted scale divided by gain; fitted mean unchanged",
+      "estimated_from_data": false,
+      "fixed_before_optimization": true
+    }
+  },
+  "model_spec": {
+    "feature_dim": 4254,
+    "action_dim": 7,
+    "kind": "samples",
+    "hidden": 128,
+    "components": 4,
+    "image_side": 0,
+    "gripper_mode": "categorical",
+    "feature_normalization": "standardize",
+    "min_action_std": 0.001,
+    "mean_initialization": "zero",
+    "initial_action_std": [
+      0.25,
+      0.25,
+      0.25,
+      0.001,
+      0.001,
+      0.001
+    ],
+    "covariance_mode": "fixed",
+    "fixed_action_std": [
+      0.25,
+      0.25,
+      0.25,
+      0.001,
+      0.001,
+      0.001
+    ],
+    "separate_gripper_body": true
+  },
+  "training": {
+    "kind": "separate-gripper sibling from600",
+    "new_architecture": true,
+    "ordinary_OPD_continuation": false,
+    "parent_checkpoint_sha256": "609a1cef6cc632fbd3df32871c924b6f4165d50a693545639298b2ebfa95c3b5",
+    "full700_checkpoint_is_label_container_not_weight_parent": true,
+    "original_shared_demo_updates": 400,
+    "inherited_OPD_optimizer_steps": 600,
+    "new_gripper_only_updates": 100,
+    "arm_body_mixture_parameters_frozen": true,
+    "normalizer_and_covariance_unchanged": true,
+    "initial31_training_and43_recorded_distributions_and_actions_bitwise_equal_parent": true,
+    "postfit74_arm_and_mixture_outputs_bitwise_unchanged": true,
+    "unique_demonstration_K1_states": 8,
+    "unique_student_K2_states": 23,
+    "accepted_student_samples": 46,
+    "total_unique_training_states": 31,
+    "training_trial_ids": [
+      0,
+      1,
+      3
+    ],
+    "retained_teacher_query_count": 27,
+    "retained_student_collection_macros": 54,
+    "new_teacher_queries": 0,
+    "new_native_actions": 0,
+    "new_labels": 0,
+    "validation_or_test_features_used": false,
+    "raw_head_trainability": "Head payload stores parameters and buffers, not optimizer or requires_grad policy. Reapply the declared frozen-arm scope if continuing this specific experiment."
+  },
+  "native_evaluation": {
+    "checkpoint_sha256": "8b6025a254c82df261b355b5f1df0be648703239413d097e24c7b05545066f46",
+    "integrity_sha256": "575e093a1451b597959b23c70c9a4b4f2b6681ff9141210560324ce26234bf49",
+    "summary_sha256": "3102e46e624419c24c0ed9f30300ba5b04261864e898670f7a71d9517e772040",
+    "split": "TRAIN diagnostics",
+    "successes": 2,
+    "episodes": 3,
+    "trials": [
+      {
+        "trial_id": 0,
+        "success": true,
+        "executed_actions": 8,
+        "native_steps": 111,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 1,
+        "success": true,
+        "executed_actions": 10,
+        "native_steps": 131,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 3,
+        "success": false,
+        "executed_actions": 23,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      }
+    ],
+    "teacher_queries": 0,
+    "teacher_actions": 0,
+    "optimizer_updates": 0,
+    "weights_unchanged": true,
+    "source_unchanged": true,
+    "runtime_override": {
+      "encoder_device": "cuda:0",
+      "head_device": "cpu",
+      "dtype": "float32",
+      "tf32": false,
+      "sdpa_backend": "math",
+      "runtime_proof_sha256": "6e9653e89bd68a0b7e8e04083d7ad6531bb67fd9e1ad55da3e4b5372719efb97"
+    },
+    "preflight_same_candidate_cases": 43,
+    "preflight_parent600_arm_only_checked": true,
+    "heldout_validation": false,
+    "qualification_evidence": false
+  },
+  "portable_verification": {
+    "evidence_sha256": "b6c151837b9d7a9a9a551f98a471a88d9d9787dbb3512e33bf11a7423ea96bf2",
+    "actual_unique_states": 31,
+    "batch_sizes": [
+      1,
+      3,
+      31
+    ],
+    "maximum_normalized_arm_error": 0.0,
+    "exact_gripper": true,
+    "exact_head_and_normalizer_buffers": true,
+    "exact_support_bounds": true,
+    "loader_refit": false,
+    "decompressed_privacy_scan_passed": true,
+    "export_torch_version": "2.13.0+cpu",
+    "independent_load_torch_version": "2.15.0"
+  },
+  "natural_risk": {
+    "version": "pear-support-confirmed-empty-close-v1",
+    "support_rule": {
+      "range": "per-dimension min/max of unique raw TRAIN features",
+      "minimum_span": 0.1,
+      "margin_multiplier": 0.2,
+      "outside_fraction_threshold": 0.05,
+      "comparison": "strictly_greater"
+    },
+    "empty_close_rule": {
+      "previous_confirmed_raw_width": "negative",
+      "native_command": -1,
+      "gap_min_cm": 0.0,
+      "gap_max_cm": 0.5,
+      "history": "exact confirmed previous transition and execution history",
+      "persistent_latch": false
+    },
+    "admission_or_action_policy_included": false,
+    "threshold_calibration": false,
+    "live_autonomous_handoff_demonstrated": false
+  },
+  "excluded": [
+    "external encoder weights",
+    "optimizer state",
+    "raw observations or training rows",
+    "teacher credentials or endpoint",
+    "teacher reasoning",
+    "object poses",
+    "compute scheduler"
+  ],
+  "limitations": [
+    "TRAIN0/1/3 scores 2/3; TRAIN3 opens at the basket rim and drops the object outside while backing away.",
+    "Frozen VAL10–29 scores 5/20 on initial states of the same task, not multi-task breadth.",
+    "The unchanged runtime-bound gate remains teacher_startup; no handoff admission or live autonomous handoff is demonstrated.",
+    "The independent arm/gripper architecture and 100-step gripper-only fit are distinct from the ordinary full700 experiment.",
+    "The simultaneous conditional-OPEN modular experiment is a separate candidate; no result is attributed to this artifact.",
+    "No deployment qualification, completed-project claim, matched-label-budget comparison or compute scheduler."
+  ],
+  "private_delivery_integrity_sha256": "e47d11902e3222938eb5c2b8371ae2bc9a025d2201d9f7678d305fe9f4cc0966",
+  "private_delivery_record_sha256": "2c6df3a8d3bf6d3ad7a1eac3765c93775cf93540034b386c8dc9b954e70bee59",
+  "experimental_source_bundle": {
+    "path": "experimental-source.zip",
+    "sha256": "0b9b74cd292b17ab43e6e023539576e51cd0768ec6c6acd7405689d2ac79698a",
+    "deterministic_zip": true,
+    "exact_original_source_bytes": true,
+    "source_files": {
+      "experiment.py": "e667b6b5f0f394d7f647104d48baa5a72b2a9ccd049a8ccf8c006f886c793f25",
+      "conversion.py": "d115c358dbce2e3f165325889ed5dfe351004fc92ebb15a148b2cbbd290d1eef",
+      "test_conversion.py": "2c9b6c002b9c8fe6f762e778d7825b0712f16b605e886a4591b0b9aa83cc59c4"
+    },
+    "raw_data_or_private_plan_included": false,
+    "standalone_training_reproduction": false
+  },
+  "heldout_validation": {
+    "checkpoint_sha256": "8b6025a254c82df261b355b5f1df0be648703239413d097e24c7b05545066f46",
+    "split": "validation",
+    "task": "LIBERO cream cheese into basket",
+    "planned_trial_ids": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "successes": 5,
+    "episodes": 20,
+    "success_rate": 0.25,
+    "wilson95_lower_bound": 0.11186005278940306,
+    "unchanged_student_trial_admission_lower_bound": 0.6,
+    "controller_phase_after_evidence": "teacher_startup",
+    "student_trial_admitted": false,
+    "teacher_queries": 0,
+    "teacher_actions": 0,
+    "optimizer_updates": 0,
+    "aborted_episodes": 0,
+    "truncated_episodes": 0,
+    "incomplete_episodes": 0,
+    "failed_episodes_at_native_horizon": 15,
+    "native_step_limit": 280,
+    "weights_sources_inputs_unchanged": true,
+    "runtime_contract": {
+      "kind": "pear-dense-cuda-inference-runtime-v1",
+      "encoder_device": "cuda:0",
+      "head_device": "cpu",
+      "dtype": "float32",
+      "tf32": false,
+      "sdpa_backend": "math",
+      "action_selection": "deterministic",
+      "runtime_proof_sha256": "6e9653e89bd68a0b7e8e04083d7ad6531bb67fd9e1ad55da3e4b5372719efb97",
+      "source_snapshot_sha256": "836c41e83650ceb88345fd15e556894408717133ff9061a6964092e40724f751",
+      "encoder_contract_sha256": "7de9c49dc8898c9b6ff7931c4f06218ff7251f508b2a2caa76bfef0a0068fa7e"
+    },
+    "runtime_contract_sha256": "55e07f90ed61762a1bead1a00eef0455bf345408290ef7b3a14db9a54ef73b92",
+    "runtime_consumer_commit": "89bcf6364a27111ac892dcec14bff1e142a1eb35",
+    "runtime_consumer_source_sha256": "033738cbe07d65a5e2242c6146457cbb9f9bb11a277d5e3632dece6e56cfd4fc",
+    "validation_integrity_sha256": "daeb2763e8adc67420a855d01f44e6dd696bfb488c7aef6e6d8b9da2bff7b500",
+    "independent_audit_sha256": "e8ac047e7e952ff50aae32c748bc7c2560d67ebf8f3478ed83f2f0cda9aeb224",
+    "independent_audit_integrity_sha256": "de8a4f509aebf0d410ee9ba2c6e263e9909bc9dc67aee1adac9f1504b0d299b9",
+    "gate_assessment_sha256": "4d51008a152410b0430f708f053ed9c5e6d4ddef5939d5108842d9dcb3b10b8a",
+    "preflight_same_candidate_cases": 43,
+    "trials": [
+      {
+        "trial_id": 10,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 31,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 11,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 30,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 12,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 29,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 13,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 25,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 14,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 32,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 15,
+        "success": true,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 7,
+        "native_steps": 88,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 16,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 26,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 17,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 39,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 18,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 30,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 19,
+        "success": true,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 9,
+        "native_steps": 112,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 20,
+        "success": true,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 9,
+        "native_steps": 115,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 21,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 38,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 22,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 17,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 23,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 21,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 24,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 28,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 25,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 34,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 26,
+        "success": true,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 8,
+        "native_steps": 106,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 27,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 30,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 28,
+        "success": false,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 30,
+        "native_steps": 280,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 29,
+        "success": true,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "execution_uncertain": false,
+        "executed_actions": 8,
+        "native_steps": 117,
+        "termination_reason": "success"
+      }
+    ]
+  },
+  "published_video": {
+    "path": "student-train1-success.mp4",
+    "sha256": "5183b37add2367aec2a5ab66f42ba3857c990d607c983c79ecfc18a4ed7a2282",
+    "trial_id": 1,
+    "split": "TRAIN diagnostic",
+    "success": true,
+    "student_macros": 10,
+    "native_steps": 131,
+    "teacher_actions": 0,
+    "source_evaluation_integrity_sha256": "575e093a1451b597959b23c70c9a4b4f2b6681ff9141210560324ce26234bf49",
+    "unmodified_original_video": true
+  },
+  "artifact_scope_notes": [
+    "Candidate and support inner bundles are byte-identical to the reviewed private delivery.",
+    "The later runtime-bound VAL result is recorded in this outer delivery; immutable inner validation metadata remains unchanged and grants no qualification.",
+    "Portable loading does not restore optimizer state or the frozen-parameter policy.",
+    "The previous public OPD600 reference and private original are unchanged."
+  ]
+}

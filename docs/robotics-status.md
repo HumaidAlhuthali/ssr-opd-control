@@ -1,17 +1,71 @@
 # PEAR-to-vision robotics status
 
-**The PEAR demonstration warmstart achieved native task success on
-3/4 observed training starts (TRAIN0–3); the latest 700-update OPD checkpoint scores 1/3 on
-matched TRAIN0/1/3. The requested OPD + handoff project is still
-unfinished, and no long run has started.** The warmstart succeeded on demonstrated
-TRAIN0 and additional TRAIN2/3 without further fitting; TRAIN1 failed.
-These are training-split diagnostics, not held-out qualification or a breadth
-result. The numerical-teacher results below remain separate from this evidence.
+**The published separated-gripper PEAR/vision candidate scores 2/3 on TRAIN0/1/3
+and 5/20 on held-out VAL10–29. It is not handoff-qualified.** The prior ordinary
+700-update checkpoint scored 1/3 on the matched TRAIN starts; the K1 warmstart
+had succeeded on 3/4 observed TRAIN0–3 starts. These are distinct candidates and
+experiments. The requested OPD + handoff project remains unfinished, and no long
+run has started. Numerical-teacher diagnostics below remain separate evidence.
 
 The intended setup is LIBERO/MuJoCo, camera observations, measured robot
 proprioception, actual PEAR samples and student-controlled OPD collection. The
 DAgger-first stage and compute scheduler remain outside this work. Shared PEAR
 demonstration initialization and handoff are in scope.
+
+## Separated-gripper integration reference, December 1
+
+The [published bundle](assets/pear-opd-separated-gripper-delivery/README.txt)
+contains exact checkpoint
+`8b6025a254c82df261b355b5f1df0be648703239413d097e24c7b05545066f46`,
+its portable action head, fixed normalizer and external encoder contract, plus a
+separate natural-risk support sidecar. It preserves the older public OPD600
+reference. The [outer delivery record](assets/pear-opd-separated-gripper-delivery/delivery.json)
+binds both native evaluations and the exact inference runtime.
+
+This explicit architecture change starts from OPD600 and copies its learned body
+into an independent gripper branch. The original arm/body/mixture parameters,
+normalizer and covariance remain frozen. Only the gripper branch receives 100
+ordinary state-mean marginal-NLL updates on the same **31 unique TRAIN states:
+eight K1 demonstrations and 23 K2 corrections**. No new labels, teacher calls or
+native actions are collected for this fit. Inherited Adam moments are mapped by
+parameter name and head-row slice. The head has **1,130,560 parameters**, of which
+562,700 were trainable in this fit. Initial distributions/actions match OPD600
+bitwise on 31 training and 43 recorded inputs; all 74 arm outputs and mixture
+logits remain bitwise unchanged after fitting. This is a sibling of full700,
+not ordinary OPD continuation, and the original 400 K1 warmstart steps remain
+separate from its inherited 600 OPD steps and 100 new gripper-only steps.
+
+| Frozen separated-gripper evaluation | Outcome | Student macros | Native steps |
+| --- | --- | --- | --- |
+| TRAIN0 | Success | 8 | 111 |
+| TRAIN1 | Success | 10 | 131 |
+| TRAIN3 | Native-horizon failure | 23 | 280 |
+| VAL10–29 | 5/20 successes; 15 horizon failures | All student-controlled | 280-step limit per episode |
+
+[Actual successful TRAIN1 video](assets/pear-opd-separated-gripper-delivery/student-train1-success.mp4).
+On TRAIN3, the student reaches the recorded release state and now opens, but
+its simultaneous backward arm motion leaves the cream cheese at the basket rim; it
+falls outside. Gripper fitting improved this local behavior without solving
+arm/release coordination or generalization.
+
+Both evaluations used the exact dense float32 CUDA encoder/CPU-head runtime,
+math SDPA and TF32 disabled. Each passed all 43 same-candidate saved/fresh feature
+checks before simulation. There were no teacher actions, optimizer updates,
+execution errors, timeouts or truncated episodes. Validation starts 15, 19, 20,
+26 and 29 succeeded; all other planned starts reached the full horizon. The
+**95% Wilson lower bound is 0.111860**, below the unchanged **0.6** student-TRIAL
+gate. The independently verified runtime-bound consumer remains
+**`teacher_startup`**. No warmstart/CPU evidence is borrowed, and no VAL or TEST
+features entered this fit. These are initial states of one cream-cheese task,
+not breadth across tasks.
+
+The [source ZIP](assets/pear-opd-separated-gripper-delivery/experimental-source.zip)
+contains byte-identical reviewed `experiment.py`, `conversion.py` and focused
+tests with a deterministic inventory. It omits private plans, original ancestry
+and training records, so source review and portable inference are available;
+standalone reconstruction of the measured training run is not. The raw head
+payload also omits the optimizer and parameter-freezing policy. A separate
+zero-update conditional-OPEN candidate is not part of this delivery.
 
 ## 700-update staged OPD result, December 1
 
@@ -52,10 +106,10 @@ turn4 state, with substantial mixture-weight margins. A near-tie decoder change
 is therefore unsupported. The update changed the trajectory enough that its
 saved-state release correction did not transfer.
 
-The next bounded experiment separates the gripper update from the learned arm
-policy. It is a new architecture/lineage with no result yet. Held-out evaluation,
-handoff qualification, breadth and the matched-label-budget comparison remain
-unfinished; no longer training run is authorized by this result.
+The completed separated-gripper sibling is reported above with its own held-out
+evaluation. Its result does not alter this full700 checkpoint. Qualified handoff,
+breadth and the matched-label-budget comparison remain unfinished; this result
+does not authorize a longer training run.
 
 ## 600-update OPD integration reference, December 1
 
@@ -148,7 +202,7 @@ queries, updates, aborts or truncation:
 | TRAIN1 | Native-horizon failure | 30 | 280 |
 | TRAIN3 | Native-horizon failure | 17 | 280 |
 
-TRAIN3 now closes around the carton, lifts it with a measured 4.2 cm finger gap,
+TRAIN3 now closes around the cream cheese, lifts it with a measured 4.2 cm finger gap,
 and carries it above the basket. Original camera frames confirm the object is
 held. The prior OPD400 actor opened and dropped it at the first carry turn; the
 new actor retains HOLD there. At native step 87 it is at robot-base
@@ -170,7 +224,7 @@ The fresh proprioception-gain ablation remains rejected: gain 10 scored 1/3 vers
 the original 2/3 on matched starts, despite exact gain 1 tensor reproduction and
 tight fitting of the same eight demonstrations. Its diagnostic action replay
 matched all 37 macros, 280 task steps and original camera pixels; neither fingerpad
-ever contacted the target carton. Privileged contact readings were used only for
+ever contacted the target cream cheese. Privileged contact readings were used only for
 failure analysis, never as features, labels or action inputs.
 [Paired ablation evidence](assets/pear-proprio-gain-ablation-summary.json).
 

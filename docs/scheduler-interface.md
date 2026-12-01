@@ -41,7 +41,7 @@ Maintain these invariants when integrating:
 | Inference and one-update APIs above, with tests | Implemented. `DistillationTrainer.update` is one complete optimizer step, not an interruptible GPU operation. |
 | Replay records with observation ID, collection policy version, behavior and target distribution | Implemented in `Example` / `ReplayBuffer`. The bounded `bootstrap_pear_opd.py` runner already counts its eight inherited PEAR demonstration states once, with cumulative labels = 8 + new unique states. A matched teacher-visited versus student-visited comparison with shared initialization and a verified ledger for both arms remains unfinished. |
 | Frozen checkpoint publication and handoff validation contract | Version-bound controller and validation interfaces implemented. `scripts/scheduler_integration_example.py` demonstrates private learner/inference copies, atomic publication at a control boundary, and fresh evidence binding, with synthetic CPU concurrency tests. Actual-device concurrent deployment is not validated by this example. |
-| Portable PEAR vision checkpoint and exact evaluation configuration | The measured K1 baseline bundle below is available with its 11/20 validation record. A qualified or OPD-improved PEAR checkpoint is not available yet. |
+| Portable PEAR vision checkpoint and exact evaluation configuration | The separated-gripper reference below is loadable with its 2/3 TRAIN and 5/20 exact-runtime VAL record; the older K1 and OPD600 artifacts remain available. No candidate is handoff-qualified. |
 | Device timing and memory profile | Recorded CPU and RTX 4090 encoder/head measurements, accelerator memory, CPU replay/update costs and observed teacher HTTP round trips are available below. Concurrent contention and observation-to-dispatch timing remain unmeasured. |
 | Runnable fixed-schedule integration baseline | Collect-then-update runner exists. Deadline-aware concurrent robotics integration and an end-to-end scheduler integration example remain unfinished. |
 | Evaluation contract | Compare fixed and adaptive scheduling at matched teacher-label and training-compute budgets, with handoff thresholds fixed and final test starts untouched. |
@@ -84,6 +84,68 @@ recomputation, with no actual switch, teacher recovery, validation tuning or
 promotion. One successful trajectory without flags does not establish a false
 positive rate.
 
+## Portable separated-gripper integration reference
+
+The [reviewed delivery](assets/pear-opd-separated-gripper-delivery/README.txt)
+contains checkpoint `8b6025a2…`, with a **1,130,560-parameter action head** and an
+external frozen SmolVLM-256M encoder. The head and support files are exact copies
+of the reviewed private export; the new outer
+[delivery record](assets/pear-opd-separated-gripper-delivery/delivery.json)
+adds its completed runtime-bound validation. The original public OPD600 package
+is unchanged.
+
+```python
+from scripts.package_pear_candidate import load_candidate
+from scripts.bootstrap_pear_handoff import NaturalRiskInputs
+
+student, metadata = load_candidate(
+    "docs/assets/pear-opd-separated-gripper-delivery/candidate"
+)
+risk = NaturalRiskInputs.from_sidecar(
+    "docs/assets/pear-opd-separated-gripper-delivery/natural-risk-support",
+    "docs/assets/pear-opd-separated-gripper-delivery/candidate",
+)
+```
+
+Use packaging/handoff runtime commit `89bcf636…` or the publication checkout with
+identical verified runtime files. The exact raw feature contract remains 4,254
+dimensions with previous/current camera features, measured proprioception and
+confirmed previous action. The normalizer includes fixed semantic gain 0.05.
+Portable loading and support restoration perform no fitting. All 31 saved TRAIN
+inputs reproduce with zero arm error and exact gripper decisions after relocation;
+this artifact check is distinct from robot success.
+
+This is an explicit separate-gripper architecture and training scope. It copies
+the OPD600 body for a new gripper branch, retains mapped Adam moments and fits
+only that branch for 100 ordinary NLL steps on **eight K1 plus 23 K2 states**.
+The inherited arm/body/mixture, calibration and covariance stay frozen. Labels
+are counted once, and this fit adds no teacher requests or robot collection.
+The [exact experimental source](assets/pear-opd-separated-gripper-delivery/experimental-source.zip)
+is reviewable, but its omitted private ancestry/data are required to rerun the
+original experiment. It is not supported as an ordinary OPD continuation.
+
+The raw portable head stores parameters and buffers, **not optimizer state or a
+`requires_grad` policy**. If continuing this specific experiment, independently
+restore its bound optimizer and freeze the arm/body/mixture again; loading the
+bundle alone does not perform either step. The snapshot/publication example
+below remains an integration pattern, not authorization to train every returned
+parameter or publish a newly trained version without fresh evidence.
+
+Measured dense CUDA-encoder/CPU-head performance is **2/3 on TRAIN0/1/3** and
+**5/20 on fixed VAL10–29**, with no teacher control or learner updates. TRAIN3
+opens while backing away at the basket rim and drops the cream cheese outside. The
+95% Wilson lower bound **0.11186** is below the unchanged **0.6** TRIAL threshold;
+the controller stays **`teacher_startup`**. The sidecar supplies only existing
+TRAIN-range and confirmed-empty-close risk inputs; it does not grant action
+authority, calibrated uncertainty or successful handoff.
+
+The validation consumer rejects these CUDA results in the legacy CPU handoff
+path. A CUDA executor must independently establish the exact runtime contract
+before passing it as `expected_runtime`; it cannot copy that expectation from
+the evidence. This delivery does not include a live qualified CUDA handoff or a
+compute scheduler. The separate conditional-OPEN modular candidate and its
+results do not transfer to this checkpoint.
+
 ## Portable OPD600 integration reference
 
 The [actual OPD600 delivery](assets/pear-opd600-delivery/README.txt) is an
@@ -124,9 +186,9 @@ Frozen CUDA-encoder/CPU-head evaluation scored **1/3 on TRAIN0/1/3**: success in
 8 macros/111 native steps on TRAIN0, then failures at 18/280 and 17/280. Both
 failures grasp and lower the cream cheese into the basket but never issue OPEN. No
 held-out validation is attached, and the warmstart's 11/20 result cannot transfer.
-CPU/GPU closed-loop divergence motivates the next staged release-state labels
-on preserved GPU-native observations; that future experiment does not modify
-this reference. Keep any later checkpoint, evidence and sidecar separate.
+CPU/GPU closed-loop divergence motivated the later staged release-state labels
+on preserved GPU-native observations; those experiments did not modify this
+reference. Keep later checkpoints, evidence and sidecars separate.
 
 ## Portable measured PEAR baseline
 

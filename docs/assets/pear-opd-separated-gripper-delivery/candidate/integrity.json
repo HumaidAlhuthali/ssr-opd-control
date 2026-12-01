@@ -1,0 +1,8 @@
+{
+  "kind": "portable-pear-action-head-candidate-v1",
+  "files": {
+    "head.pt": "0f0ecff7e6d7dc0c03be28886df588471006c69b19be2c5781b3bf6bbb05c5b6",
+    "student.pt2": "96b1bb82037056fe0a926fffb431573f9afab8f74230a7abc321b858bece356b",
+    "metadata.json": "014300d67a8eeaf2cfad31e6300c17f284a0f4b2580aa983f5d6250621b66b49"
+  }
+}
