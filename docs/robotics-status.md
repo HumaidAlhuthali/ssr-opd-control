@@ -102,6 +102,8 @@ event-loop repair was tested only against existing closed resources; it does not
 establish a successful BF16 server or a BF16/NVFP4 comparison.
 
 [Latest R5/R6 counts, fit and native evidence](assets/pear-opd-round6-summary.json) ·
+[Uncut native carry comparison](assets/pear-opd400-vs500-carry.mp4) ·
+[Video provenance and limitations](assets/pear-opd-carry-comparison-summary.json) ·
 [Fourth-round history](assets/pear-opd-round4-summary.json) ·
 [Second-round history](assets/pear-opd-recovery-round2-summary.json) ·
 [Measured handoff signal limitations](scheduler-interface.md#handoff-package-and-readiness)

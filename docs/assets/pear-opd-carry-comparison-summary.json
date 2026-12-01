@@ -1,0 +1,39 @@
+{
+  "kind": "actual-opd-carry-comparison-media-v1",
+  "inputs": [
+    {
+      "run": "bootstrap-opd-local-train1-approach-04-final-eval-train013",
+      "relative_video": "videos/reset-002/trial-3.mp4",
+      "video_sha256": "1e12352b2eb67b909d087c314580c7aa840719a8546d06aa85a20c6116c9955b",
+      "checkpoint_sha256": "09dafe41b518a15551e81e2800348fd384c5bb7b76d3694296e6d8a21fb8c2fa",
+      "native_steps": 280,
+      "teacher_queries": 0,
+      "success": false
+    },
+    {
+      "run": "bootstrap-opd-offline-carry-fit-06-final-eval-train013",
+      "relative_video": "videos/reset-002/trial-3.mp4",
+      "video_sha256": "782448ea6f4386fba1c7814b981df06a8a4814b78a612c095012abd39e0cb591",
+      "checkpoint_sha256": "9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f",
+      "native_steps": 280,
+      "teacher_queries": 0,
+      "success": false
+    }
+  ],
+  "frames": 281,
+  "fps": 20,
+  "duration_seconds": 14.05,
+  "synchronized_by": "native simulator step including initialframe",
+  "source_frames": "Both uncut original1024x512 videos preserved atnative resolution; onlylabelmargins added",
+  "inference_wall_time_shown": false,
+  "teacher_control_actions": 0,
+  "new_native_actions": 0,
+  "new_teacher_queries": 0,
+  "qualification_evidence": false,
+  "task_improvement_demonstrated": false,
+  "render_source_sha256": "0075ce1dd1b9712df53de1a5785be65df623d9d9fef8f3d4e28ca8003430d530",
+  "video_sha256": "fba1ae8428fe756474076ce4e7bbe42c9b93c4aae65ea322cab9ce8191733c09",
+  "poster_sha256": "2f897a978d37bb5c20b567c1ccd4bb99ffe47fc03c63f6e731285078e9a38496",
+  "encoding": "Decoded original videos re-encoded to H264 with label margins; no image resizing, cuts, frame interpolation or generated robot content.",
+  "poster_published": false
+}

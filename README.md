@@ -85,6 +85,7 @@ categorical gripper agreement improves **24/25 → 25/25**. Agreement compares t
 sign of the student command with retained teacher width signs, as the policy's
 categorical loss does. These are fitting metrics, not held-out accuracy.
 [Latest R5/R6 evidence](docs/assets/pear-opd-round6-summary.json) ·
+[Actual before/after carry video](docs/assets/pear-opd400-vs500-carry.mp4) ·
 [Fourth-round evidence](docs/assets/pear-opd-round4-summary.json) ·
 [Second-round evidence](docs/assets/pear-opd-recovery-round2-summary.json).
 
