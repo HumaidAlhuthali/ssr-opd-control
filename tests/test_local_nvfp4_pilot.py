@@ -351,3 +351,134 @@ def test_xhigh_inexact_completion_token_count_never_executes(pilot, setup, robot
     report = pilot.run(setup.args)
     assert report["episodes"][0]["aborted"] and not robot.commands
     assert len(setup.requests) == 1
+
+
+def thinking_setup(pilot, setup):
+    xhigh_setup(pilot, setup)
+    setup.args.profile, setup.args.wall_seconds = "xhigh_budget6000", 600.
+
+
+@pytest.mark.parametrize("name,maximum", [("medium4096", 4096), ("xhigh7000", 7000)])
+def test_existing_profiles_preserve_exact_configured_wire_and_reduced_caps(
+    pilot, setup, robot, name, maximum,
+):
+    if name == "xhigh7000":
+        xhigh_setup(pilot, setup)
+    observation = robot.reset(0)
+    reference = pilot.reference_module(name)
+    original_parameters = copy.deepcopy(setup.teacher.parameters)
+    for cap in (maximum, 152):
+        expected = setup.teacher.build_payload(observation, 1)
+        expected["max_tokens"] = cap
+        payload = reference.build_request(setup.teacher, observation, "one_transition", [], cap)
+        assert json.dumps(payload) == json.dumps(expected)
+        assert "thinking_token_budget" not in payload
+    assert setup.teacher.parameters == original_parameters
+    assert pilot.profile_request_extras(pilot.profile_for(name)) == {}
+
+
+def test_thinking_profile_actual_wire_and_parser_provenance(pilot, setup, robot):
+    thinking_setup(pilot, setup)
+    original_parameters = copy.deepcopy(setup.teacher.parameters)
+    report = pilot.run(setup.args)
+    assert report["pilot_success"] and report["teacher_http_posts"] == 3
+    assert robot.commands == [raw_action()] * 3
+    assert report["binding"]["profile"]["wall_seconds_maximum"] == 600
+    assert report["binding"]["limits"] == dict(
+        macro_requests=24, completion_tokens_per_request=7000, total_completion_tokens=49152)
+    protocol = report["binding"]["request_protocol"]
+    assert protocol["version"] == pilot.THINKING_BUDGET_PROTOCOL
+    assert protocol["request_extras"] == {"thinking_token_budget": 6000}
+    assert protocol["effective_request_parameters"] == dict(
+        n=1, **original_parameters, thinking_token_budget=6000)
+    assert protocol["configured_request_parameters"] == dict(n=1, **original_parameters)
+    assert protocol["nominal_nonthinking_token_allowance"] == 1000
+    assert setup.teacher.parameters == original_parameters
+    output = Path(setup.args.output)
+    assert json.loads((output / "pilot-request-protocol.json").read_text()) == protocol
+    for index, payload in enumerate(setup.requests):
+        assert payload["max_tokens"] == 7000 and payload["thinking_token_budget"] == 6000
+        assert payload["n"] == 1 and payload["chat_template_kwargs"]["reasoning_effort"] == "xhigh"
+        directory = output / "one_transition/trial-0" / f"turn-{index:03d}"
+        assert json.loads((directory / "request-body.json").read_bytes()) == payload
+        assert json.loads((directory / "request-protocol.json").read_text()) == protocol
+        assert json.loads((directory / "action-parsing.json").read_text()) == dict(
+            version=pilot.PEAR_ACTION_PARSING_VERSION, choice_sources=["content"])
+    assert not report["qualification_evidence"] and report["training_updates"] == 0
+
+
+def test_thinking_profile_refuses_partial_request_before_http(pilot, setup, robot):
+    thinking_setup(pilot, setup)
+    robot.success_after = 100
+
+    def transport(request):
+        payload = json.loads(request.content)
+        setup.requests.append(payload)
+        return httpx.Response(200, json=dict(choices=[dict(
+            index=0, finish_reason="stop", message=dict(role="assistant",
+                content="```json\n" + json.dumps(raw_action()) + "\n```"))],
+            usage=dict(prompt_tokens=100, completion_tokens=payload["max_tokens"])))
+
+    setup.teacher.client._transport = httpx.MockTransport(transport)
+    report = pilot.run(setup.args)
+    episode = report["episodes"][0]
+    assert episode["truncated"] and not episode["aborted"]
+    assert episode["termination_reason"] == "completion_token_budget_cannot_fund_full_request"
+    assert episode["completion_tokens"] == 49000
+    assert report["teacher_http_posts"] == episode["teacher_requests"] == 7
+    assert len(setup.requests) == len(robot.commands) == 7
+    assert all(p["max_tokens"] == 7000 and p["thinking_token_budget"] == 6000
+               for p in setup.requests)
+    unissued = Path(setup.args.output) / "one_transition/trial-0/turn-007/request-body.json"
+    assert not unissued.exists()
+
+
+@pytest.mark.parametrize("remaining", [1, 6000, 6999, 7000])
+def test_thinking_profile_requires_full_final_answer_room(pilot, setup, robot, remaining):
+    thinking_setup(pilot, setup)
+    reference = pilot.reference_module("xhigh_budget6000")
+    observation = robot.reset(0)
+    if remaining == 7000:
+        payload = reference.build_request(
+            setup.teacher, observation, "one_transition", [], remaining)
+        assert payload["thinking_token_budget"] == 6000 and payload["max_tokens"] == 7000
+    else:
+        with pytest.raises(reference.DiagnosticLimit, match="cannot_fund_full_request"):
+            reference.build_request(setup.teacher, observation, "one_transition", [], remaining)
+    assert not setup.requests
+
+
+def test_thinking_profile_wall_cap_rejected_before_setup(pilot, setup):
+    thinking_setup(pilot, setup)
+    setup.args.wall_seconds = 601.
+    with pytest.raises(ValueError, match="finite deadline"):
+        pilot.run(setup.args)
+    assert not setup.requests
+
+
+@pytest.mark.parametrize("value", [None, 5999])
+def test_thinking_wire_extension_tampering_fails_before_transport(
+    pilot, setup, robot, monkeypatch, value,
+):
+    thinking_setup(pilot, setup)
+    original_setup = pilot.setup
+
+    def changed(args):
+        cfg, reference, teacher, binding = original_setup(args)
+        original_post = teacher.client.post
+
+        def post(url, **kwargs):
+            body = copy.deepcopy(kwargs["json"])
+            if value is None:
+                body.pop("thinking_token_budget")
+            else:
+                body["thinking_token_budget"] = value
+            return original_post(url, **{**kwargs, "json": body})
+
+        teacher.client.post = post
+        return cfg, reference, teacher, binding
+
+    monkeypatch.setattr(pilot, "setup", changed)
+    report = pilot.run(setup.args)
+    assert report["episodes"][0]["aborted"]
+    assert not setup.requests and not robot.commands

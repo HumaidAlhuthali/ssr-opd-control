@@ -6,6 +6,8 @@ macros. Both paths enforce the corrected one-transition gripper context. No
 student, labels, optimizer, cloud allocation or scripted task actions are used.
 The historical medium4096 profile remains the default (600 seconds maximum).
 xhigh7000 is an explicit alternative with a 900-second and 49152-output-token cap.
+xhigh_budget6000 separately caps thinking at 6000 of 7000 completion tokens and
+wall time at 600 seconds. It never sends a reduced completion allowance.
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ from types import MappingProxyType
 from diagnose_teacher_control import audit_request, digest, write_json
 
 from ssr_opd.config import Config
-from ssr_opd.pear import PearLibero, PearTeacher
+from ssr_opd.pear import PEAR_ACTION_PARSING_VERSION, PearLibero, PearTeacher
 from ssr_opd.teacher_control_contract import (
     UPSTREAM_CONTROL_CONTRACT_TEXT,
     UPSTREAM_OBSERVATION_PREFIX,
@@ -76,12 +78,14 @@ class PilotProfile:
 PROFILES = MappingProxyType({
     "medium4096": PilotProfile("medium4096", "medium", 4096, 32768, 600),
     "xhigh7000": PilotProfile("xhigh7000", "xhigh", 7000, 49152, 900),
+    "xhigh_budget6000": PilotProfile("xhigh_budget6000", "xhigh", 7000, 49152, 600),
 })
+THINKING_BUDGET_PROTOCOL = "local-nvfp4-xhigh-thinking6000-completion7000-v1"
 
 
 def profile_for(name="medium4096"):
     if not isinstance(name, str) or name not in PROFILES:
-        raise ValueError("Choose the explicit medium4096 or xhigh7000 pilot profile")
+        raise ValueError(f"Choose an explicit pilot profile: {', '.join(PROFILES)}")
     return PROFILES[name]
 
 
@@ -93,6 +97,27 @@ def profile_limits(profile):
 
 def profile_sampling(profile):
     return {**SAMPLING, "reasoning_effort": profile.reasoning_effort}
+
+
+def profile_request_extras(profile):
+    """An opt-in wire extension, never a mutation of PearTeacher or OPD config."""
+    return {"thinking_token_budget": 6000} if profile.name == "xhigh_budget6000" else {}
+
+
+def request_protocol(teacher, profile):
+    return dict(
+        version=THINKING_BUDGET_PROTOCOL,
+        configured_request_parameters=dict(n=1, **teacher.parameters),
+        request_extras=profile_request_extras(profile),
+        effective_request_parameters=dict(n=1, **teacher.parameters,
+                                          **profile_request_extras(profile)),
+        completion_budget_policy="require_full_configured_request_before_http",
+        nominal_nonthinking_token_allowance=1000,
+        allowance_caveat=("7000 minus 6000; forced reasoning-boundary tokens and parser "
+                          "accounting can reduce final-answer room; "
+                          "valid output is not guaranteed"),
+        action_parsing_version=PEAR_ACTION_PARSING_VERSION,
+    )
 
 
 def canonical_sha(value):
@@ -161,8 +186,11 @@ def assert_payload(teacher, observation, payload, maximum, profile_name="medium4
     profile = profile_for(profile_name)
     expected = teacher.build_payload(observation, 1)
     expected["max_tokens"] = maximum
+    expected.update(profile_request_extras(profile))
     if not 1 <= maximum <= profile.completion_tokens_per_request or payload != expected:
         raise ValueError("Reference request differs from the configured PEAR control payload")
+    if profile_request_extras(profile) and maximum != profile.completion_tokens_per_request:
+        raise ValueError("Thinking-budget profile requires its full completion allowance")
     contexts = [observation.context]
     if observation.context["previous_transition"] is not None:
         contexts.insert(0, observation.context["previous_transition"]["before"])
@@ -193,13 +221,17 @@ def reference_module(profile_name="medium4096"):
     spec = importlib.util.spec_from_file_location("_local_nvfp4_reference", path)
     reference = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(reference)
-    reference.LIMITS = profile_limits(profile_for(profile_name))
+    profile = profile_for(profile_name)
+    reference.LIMITS = profile_limits(profile)
     build, request = reference.build_request, reference.request_actions
 
     def checked_build(teacher, observation, mode, committed, maximum):
         if mode != "one_transition":
             raise ValueError("Local pilot only permits one-transition context")
+        if profile_request_extras(profile) and maximum < profile.completion_tokens_per_request:
+            raise reference.DiagnosticLimit("completion_token_budget_cannot_fund_full_request")
         payload = build(teacher, observation, mode, committed, maximum)
+        payload.update(profile_request_extras(profile))
         teacher._pilot_audit = assert_payload(
             teacher, observation, payload, maximum, profile_name)
         return payload
@@ -209,6 +241,12 @@ def reference_module(profile_name="medium4096"):
             raise ValueError("Actual HTTP payload changed after configuration parity check")
         teacher._pilot_turn_dir = directory
         write_json(directory / "request-parity.json", teacher._pilot_audit)
+        if profile_request_extras(profile):
+            protocol = request_protocol(teacher, profile)
+            if {k: payload[k] for k in protocol["effective_request_parameters"]} != protocol[
+                    "effective_request_parameters"]:
+                raise ValueError("Effective request parameters differ from the archived profile")
+            write_json(directory / "request-protocol.json", protocol)
         return request(teacher, payload, directory)
 
     reference.build_request, reference.request_actions = checked_build, checked_request
@@ -276,7 +314,7 @@ def setup(args):
         control_contract=True, timeout=600,
     )
     install_wire_audit(teacher)
-    return config, reference, teacher, dict(
+    binding = dict(
         config_sha256=digest(args.config), server_manifest_sha256=args.server_manifest_sha256,
         server_profile=copy.deepcopy(SERVER_PROFILE), profile=asdict(profile),
         source_sha256=hashes, reference_fix_commit=REFERENCE_FIX_COMMIT,
@@ -286,6 +324,9 @@ def setup(args):
         serving_weight_attestation=(
             "pinned launch configuration and model metadata, not weight hashes"),
     )
+    if profile_request_extras(profile):
+        binding["request_protocol"] = request_protocol(teacher, profile)
+    return config, reference, teacher, binding
 
 
 def finish(output, report, reference, config, args, binding):
@@ -346,6 +387,8 @@ def run(args):
         server=json.loads(Path(args.server_manifest).read_text()),
         requested_wall_seconds=args.wall_seconds, effective_wall_seconds=allowance,
         hard_deadline_unix=args.hard_deadline_unix))
+    if "request_protocol" in binding:
+        write_json(output / "pilot-request-protocol.json", binding["request_protocol"])
     report = dict(kind=KIND, mode="actual_local_teacher_pilot", binding=binding, episodes=[],
                   training_updates=0, collected_student_labels=0, pilot_success=False,
                   qualification_evidence=False, student_labels_authorized=False,
