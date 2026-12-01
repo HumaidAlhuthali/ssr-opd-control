@@ -617,16 +617,28 @@ def test_continuation_rejects_source_archive_or_protocol_changes_before_collecti
     assert len(requests) == before and not (tmp_path / "forbidden").exists()
 
 
-def test_continuation_eight_round_ceiling_is_not_a_loop(continuation_plumbing, tmp_path):
+def test_continuation_twelve_invocation_ceiling_is_not_a_loop(
+    continuation_plumbing, monkeypatch, tmp_path,
+):
     parent, frozen = continuation_plumbing
-    for number in range(2, 9):
-        parent = continue_unit(parent, frozen, tmp_path / f"round{number}", labels=1,
-                               updates_per_batch=1)
-        state = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
-        assert state["continuation"]["round_index"] == number
-    with pytest.raises(ValueError, match="eight rounds"):
-        continue_unit(parent, frozen, tmp_path / "round9", labels=1, updates_per_batch=1)
-    assert not (tmp_path / "round9").exists()
+    assert opd.MAX_ROUNDS == 12
+    original = opd.load_opd_parent
+    prior_round = 11
+
+    def at_attempt_boundary(*args):
+        values = original(*args)
+        values[-1]["continuation_parent"]["round_index"] = prior_round
+        return values
+
+    monkeypatch.setattr(opd, "load_opd_parent", at_attempt_boundary)
+    output = continue_unit(parent, frozen, tmp_path / "round12", labels=1, updates_per_batch=1)
+    state = torch.load(output / "batch-001/checkpoint.pt", weights_only=True)
+    assert state["continuation"]["round_index"] == 12
+    assert state["continuation"]["round_counters"]["updates"] == 1
+    prior_round = 12
+    with pytest.raises(ValueError, match="twelve invocations"):
+        continue_unit(parent, frozen, tmp_path / "round13", labels=1, updates_per_batch=1)
+    assert not (tmp_path / "round13").exists()
 
 
 @pytest.mark.parametrize("counter,value", [("new_labels", 56), ("updates", 1600)])
@@ -1120,3 +1132,241 @@ def test_new_thinking_budget_does_not_authorize_continuation_overrides_or_source
     monkeypatch.setattr(opd, "source_hashes", lambda: {name: bootstrap.sha256(opd.ROOT / name)})
     with pytest.raises(ValueError, match="exact reviewed parser repair"):
         opd.verify_continuation_source(tmp_path, saved)
+
+
+def _rewrite_unit_json(path, value):
+    """Explicit corruption/resealing in disposable unit fixtures only."""
+    Path(path).write_text(json.dumps(value, indent=2) + "\n")
+
+
+@pytest.fixture
+def thinking_transition_plumbing(plumbing, monkeypatch, tmp_path):
+    """Synthetic sealed diagnostic and old-source seam; never a real qualification."""
+    warmstart, _, _, requests, *_ = plumbing
+    current = opd.source_hashes()
+    frozen = tmp_path / "thinking-old-source"
+    old = current.copy()
+    for name in current:
+        target = frozen / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(opd.ROOT / name, target)
+        if name in opd.REVIEWED_THINKING_SOURCE_MIGRATION:
+            with target.open("a") as stream:
+                stream.write("\n# Synthetic old source, never executable production evidence.\n")
+            old[name] = bootstrap.sha256(target)
+    _rewrite_unit_json(frozen / "snapshot-manifest.json", dict(files=old))
+    with monkeypatch.context() as patch:
+        patch.setattr(opd, "source_hashes", lambda: old)
+        parent = opd.run(warmstart, "unused", tmp_path / "thinking-parent", labels=4,
+                         updates_per_batch=2, overrides=dict(teacher_max_tokens=7000))
+    monkeypatch.setattr(opd, "REVIEWED_THINKING_SOURCE_MIGRATION", {
+        name: dict(before=old[name], after=current[name])
+        for name in opd.REVIEWED_THINKING_SOURCE_MIGRATION
+    })
+
+    def frozen_validator(run_dir, checkpoint, frozen_root, timeout):
+        # Execute the existing loader while exposing the synthetic frozen source map.
+        with monkeypatch.context() as patch:
+            if Path(run_dir) == parent:
+                patch.setattr(opd, "source_hashes", lambda: old)
+            _, cfg, state, digest = opd.load_batch(run_dir, checkpoint, opd.Deadline(120))
+        return dict(checkpoint_sha256=digest, config=cfg.to_dict(),
+                    source_sha256=state["provenance"]["source_sha256"],
+                    model_spec=state["model_spec"], encoder_manifest=state["encoder_manifest"],
+                    input_calibration=state["input_calibration"])
+
+    monkeypatch.setattr(opd, "frozen_opd_validation", frozen_validator)
+    state = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
+    baseline = requests[0]
+    prep, run, audit = [tmp_path / name for name in ("diag-prep", "diag-run", "diag-audit")]
+    for path in (prep, run, audit):
+        path.mkdir()
+    (prep / "server-binding").mkdir()
+    _rewrite_unit_json(prep / "baseline-request.json", baseline)
+    _rewrite_unit_json(prep / "request-binding.json", {"unit": "wire-delta"})
+    _rewrite_unit_json(prep / "server-binding/server-manifest.json", {"unit": "server"})
+    _rewrite_unit_json(run / "request-body.json", dict(baseline, thinking_token_budget=6000))
+    content = "```json\n" + json.dumps(encode_action(np.zeros(7))) + "\n```"
+    _rewrite_unit_json(run / "response.bin", dict(model=baseline["model"], choices=[
+        dict(index=i, finish_reason="stop", message=dict(content=content)) for i in range(2)]))
+    _rewrite_unit_json(run / "summary.json", dict(
+        completed=True, whole_k2_parse_valid=True, started_http_posts=1,
+        http=dict(status_code=200), source_unchanged=True,
+        native_actions=0, optimizer_updates=0, imported_training_labels=0))
+    proof = dict(source_recorded_state=dict(
+        run_integrity_sha256=bootstrap.sha256(parent / "integrity.json")),
+        source_snapshot_sha256=bootstrap.sha256(frozen / "snapshot-manifest.json"))
+    before = state["provenance"]["new_teacher_protocol"]
+    config = opd.Config(**state["config"])
+    after_config = opd.Config(**dict(config.to_dict(), teacher_thinking_token_budget=6000))
+    counts = {key: state[key] for key in opd.COUNTERS}
+    receipt = dict(
+        kind=opd.THINKING_TRANSITION_KIND,
+        parent=dict(checkpoint_sha256=bootstrap.sha256(parent / "batch-001/checkpoint.pt"),
+                    integrity_sha256=bootstrap.sha256(parent / "integrity.json"),
+                    batch_integrity_sha256=bootstrap.sha256(parent / "batch-001/integrity.json"),
+                    counters=counts, lineage_counters=counts.copy(), round_index=1,
+                    snapshot_sha256=bootstrap.sha256(frozen / "snapshot-manifest.json")),
+        source_before=old, source_after=current,
+        config_before_sha256=opd.protocol_sha256(config.to_dict()),
+        config_after_sha256=opd.protocol_sha256(after_config.to_dict()),
+        protocol_before=before, protocol_after=dict(before, thinking_token_budget=6000),
+        diagnostic=dict(audit_root=str(audit), run_root=str(run), preparation_root=str(prep)))
+    reference = dict(path=str(tmp_path / "transition.json"), sha256="")
+
+    def reseal():
+        # Only unit tests may substitute the independently pinned diagnostic digest.
+        for root, name in ((run, "integrity.json"), (prep, "preparation-integrity.json")):
+            files = {str(p.relative_to(root)): bootstrap.sha256(p)
+                     for p in root.rglob("*") if p.is_file() and p.name != name}
+            _rewrite_unit_json(root / name, dict(files=files))
+        for field, path in {
+            "diagnostic_integrity_sha256": run / "integrity.json",
+            "preparation_integrity_sha256": prep / "preparation-integrity.json",
+            "summary_sha256": run / "summary.json", "request_sha256": run / "request-body.json",
+            "response_sha256": run / "response.bin",
+            "baseline_request_sha256": prep / "baseline-request.json",
+            "request_binding_sha256": prep / "request-binding.json",
+            "server_manifest_sha256": prep / "server-binding/server-manifest.json",
+        }.items():
+            proof[field] = bootstrap.sha256(path)
+        _rewrite_unit_json(audit / "transition-evidence.json", proof)
+        monkeypatch.setattr(opd, "THINKING_DIAGNOSTIC_SHA256",
+                            bootstrap.sha256(audit / "transition-evidence.json"))
+        _rewrite_unit_json(Path(reference["path"]), receipt)
+        reference["sha256"] = bootstrap.sha256(Path(reference["path"]))
+
+    reseal()
+    return dict(parent=parent, frozen=frozen, receipt=receipt, reference=reference,
+                reseal=reseal, run=run, prep=prep, audit=audit, old=old, current=current)
+
+
+def test_receipt_only_sampler_transition_preserves_parent_and_mixed_contract_replay(
+    thinking_transition_plumbing, plumbing, tmp_path,
+):
+    unit = thinking_transition_plumbing
+    _, _, _, requests, *_ = plumbing
+    parent, frozen = unit["parent"], unit["frozen"]
+    old = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
+    old_data = torch.load(parent / "batch-001/data.pt", weights_only=True)
+    output = continue_unit(parent, frozen, tmp_path / "migrated", labels=4,
+                           thinking_transition=unit["reference"])
+    initial = torch.load(output / "initial/checkpoint.pt", weights_only=True)
+    final = torch.load(output / "batch-001/checkpoint.pt", weights_only=True)
+    data = torch.load(output / "batch-001/data.pt", weights_only=True)
+    for key in ("model", "optimizer", "rng_state", "input_calibration", "encoder_manifest"):
+        assert opd._same(initial[key], old[key])
+    assert {k: initial[k] for k in opd.COUNTERS} == {k: old[k] for k in opd.COUNTERS}
+    assert opd._same(data["demonstrations"], old_data["demonstrations"])
+    assert opd._same(data["corrections"][:4], old_data["corrections"])
+    assert final["new_labels"] == 8 and final["teacher_queries"] == 8 and final["updates"] == 4
+    assert final["input_calibration"] == old["input_calibration"]
+    assert final["provenance"]["diagnostic_labels_imported"] == 0
+    assert all("thinking_token_budget" not in x for x in requests[:4])
+    assert all(x["thinking_token_budget"] == 6000 for x in requests[4:])
+    assert len(requests) == 8  # The diagnostic response was neither queried nor inserted here.
+    assert initial["provenance"]["teacher_server_check"] == "pending_live_check"
+    assert final["provenance"]["teacher_server_check"] == "live_checked"
+    for name in ("initial", "batch-001"):
+        _, cfg, _, _ = opd.load_batch(output, name, opd.Deadline(120))
+        assert cfg.teacher_thinking_token_budget == 6000
+    evaluation = opd.evaluate(output, "batch-001", tmp_path / "evaluation", max_actions=1)
+    assert json.loads((evaluation / "summary.json").read_text())["new_teacher_queries"] == 0
+
+
+@pytest.mark.parametrize("fault", [
+    "budget", "protocol_extra", "config_extra", "checkpoint", "receipt_extra", "source_extra",
+    "source_partial", "source_hash", "response_length", "response_malformed", "response_missing",
+    "diagnostic_model", "diagnostic_actions", "diagnostic_labels", "diagnostic_http",
+    "diagnostic_request", "evidence_changed",
+])
+def test_sampler_transition_rejects_unreviewed_changes_before_any_resource(
+    thinking_transition_plumbing, monkeypatch, tmp_path, fault,
+):
+    u = thinking_transition_plumbing
+    r = u["receipt"]
+    if fault == "budget":
+        r["protocol_after"]["thinking_token_budget"] = 5999
+    elif fault == "protocol_extra":
+        r["protocol_after"]["temperature"] = .9
+    elif fault == "config_extra":
+        r["config_after_sha256"] = "0" * 64
+    elif fault == "checkpoint":
+        r["parent"]["checkpoint_sha256"] = "0" * 64
+    elif fault == "receipt_extra":
+        r["allow_arbitrary_source"] = True
+    elif fault.startswith("source_"):
+        sources = u["current"].copy()
+        name = "src/ssr_opd/policy.py" if fault == "source_extra" else "src/ssr_opd/config.py"
+        sources[name] = u["old"][name] if fault == "source_partial" else "0" * 64
+        monkeypatch.setattr(opd, "source_hashes", lambda: sources)
+        r["source_after"] = sources
+    elif fault.startswith("response_") or fault == "diagnostic_model":
+        path = u["run"] / "response.bin"
+        value = json.loads(path.read_text())
+        if fault == "response_length":
+            value["choices"][0]["finish_reason"] = "length"
+        elif fault == "response_malformed":
+            value["choices"][0]["message"]["content"] = "no action"
+        elif fault == "response_missing":
+            value["choices"].pop()
+        else:
+            value["model"] = "different-model"
+        _rewrite_unit_json(path, value)
+    elif fault == "diagnostic_request":
+        path = u["run"] / "request-body.json"
+        value = json.loads(path.read_text())
+        value["temperature"] = .9
+        _rewrite_unit_json(path, value)
+    elif fault.startswith("diagnostic_"):
+        path = u["run"] / "summary.json"
+        value = json.loads(path.read_text())
+        if fault == "diagnostic_actions":
+            value["native_actions"] = 1
+        elif fault == "diagnostic_labels":
+            value["imported_training_labels"] = 1
+        else:
+            value["http"]["status_code"] = 500
+        _rewrite_unit_json(path, value)
+    u["reseal"]()
+    if fault == "evidence_changed":
+        (u["run"] / "response.bin").write_text("changed after review")
+    for name in ("make_teacher", "make_environment"):
+        monkeypatch.setattr(opd, name, lambda *a: pytest.fail("No teacher/environment allowed"))
+    monkeypatch.setattr(bootstrap, "make_encoder", lambda *a: pytest.fail("No encoder allowed"))
+    with pytest.raises(ValueError):
+        continue_unit(u["parent"], u["frozen"], tmp_path / "forbidden",
+                      thinking_transition=u["reference"])
+    assert not (tmp_path / "forbidden").exists()
+
+
+@pytest.mark.parametrize("kwargs", [dict(replay_updates=1), dict(replay_only=True),
+                                    dict(overrides={"teacher_temperature": 1.})])
+def test_sampler_transition_rejects_prefit_offline_and_generic_overrides(
+    thinking_transition_plumbing, tmp_path, kwargs,
+):
+    u = thinking_transition_plumbing
+    with pytest.raises(ValueError, match="without prefit"):
+        continue_unit(u["parent"], u["frozen"], tmp_path / "forbidden",
+                      thinking_transition=u["reference"], **kwargs)
+
+
+def test_sampler_transition_cannot_be_repeated_or_rewrite_inherited_rows(
+    thinking_transition_plumbing, tmp_path,
+):
+    u = thinking_transition_plumbing
+    output = continue_unit(u["parent"], u["frozen"], tmp_path / "migrated", labels=1,
+                           thinking_transition=u["reference"])
+    _, cfg, state, _ = opd.load_batch(output, "batch-001", opd.Deadline(120))
+    with pytest.raises(ValueError, match="repeated"):
+        opd.thinking_transition_config(
+            cfg, state["provenance"]["continuation_parent"], u["receipt"])
+    data = torch.load(output / "batch-001/data.pt", weights_only=True)
+    data["corrections"][0]["samples"][0, 0] += .1
+    torch.save(data, output / "batch-001/data.pt")
+    (output / "batch-001/integrity.json").unlink()
+    opd.bind_files(output / "batch-001")
+    (output / "integrity.json").unlink()
+    opd.bind_files(output)
+    with pytest.raises(ValueError, match="changed inherited"):
+        opd.load_batch(output, "batch-001", opd.Deadline(120))

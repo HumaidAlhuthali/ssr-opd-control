@@ -2,7 +2,7 @@
 
 Each invocation collects at most sixteen K=2 states under its deterministic student.
 Explicit continuation preserves Adam, Torch RNG, all K2 replay and the original
-eight K1 demos, with at most eight rounds / 64 total states / 1600 OPD updates.
+eight K1 demos, with at most twelve invocations / 64 total states / 1600 OPD updates.
 Offline --replay-only fits 1–100 saved-state updates without any encoder, teacher,
 or environment construction; its new-label/query/action counts remain zero.
 An optional fixed student prefix remains in one episode; early termination reports
@@ -44,7 +44,7 @@ from ssr_opd.observation_archive import (
     make_teacher_evidence,
     save_labeled_observation,
 )
-from ssr_opd.pear import PearTeacher, encode_action
+from ssr_opd.pear import PearTeacher, decode_action, encode_action, extract_choice_action_text
 from ssr_opd.policy import Student
 from ssr_opd.teacher_protocol import context_kwargs, protocol_sha256, sampling_kwargs
 from ssr_opd.transition_history import raw_observation, validate_transition_context
@@ -59,7 +59,7 @@ SPEC.loader.exec_module(bootstrap)
 KIND = "bounded-demonstration-initialized-pear-opd-v1"
 COUNTERS = ("new_labels", "teacher_queries", "student_executed_actions", "updates")
 RUNNER = "scripts/bootstrap_pear_opd.py"
-MAX_ROUNDS = 8
+MAX_ROUNDS = 12
 PARENT_FILES = ("manifest.json", "training-data.pt", "initial-checkpoint.pt", "checkpoint.pt",
                 "update-diagnostics.json", "summary.json")
 # These are the reviewed request/archive clarification and bootstrap-loader changes.
@@ -92,6 +92,21 @@ REVIEWED_BOOTSTRAP_SOURCE_MIGRATION = {
         before="434d5829a05ddf3654fc781f11d105fb28b22aa29589be3b2a1da4272a89f078",
         after="f6135e18438ffaef31789b88fcd18dfa10fe888d1d434dff215a1eaea70b45b3"),
 }
+# This is a sampler change, not a parser-only repair. It needs a separately pinned
+# receipt and the completed, immutable one-POST diagnostic; generic overrides stay closed.
+REVIEWED_THINKING_SOURCE_MIGRATION = {
+    "src/ssr_opd/config.py": dict(
+        before="2f74f0a7456700f7491b1de74974cc8d3d211db55b6a994f998390a66e8f7f2e",
+        after="5d986b22ba1fcc55f00d2146dfef662a8aa61b7a3c007d1b3a215b4e25cd63ce"),
+    "src/ssr_opd/pear.py": dict(
+        before="24dc560420542af31fd495445dbf2183eef6070d232650c7abf5d3f0116c2314",
+        after="53a40610a73ab8b34c73be8e21775853ae6f0f8fa917ef00fb375c6183baf935"),
+    "src/ssr_opd/teacher_protocol.py": dict(
+        before="542feeeac20bb48e9443f11d49fac7fd19635353a87f16f2e5ee6c57aea2f975",
+        after="fa3ccb8f4ebe6942ad7734aa5d591369de0f23ff7d39f4c3cc52dd9d642c7d02"),
+}
+THINKING_DIAGNOSTIC_SHA256 = "f2ea22ea5e80e18645a19cd09fcf4e264958f120e68ed0ff5cae7e29298d8045"
+THINKING_TRANSITION_KIND = "reviewed-pear-thinking-budget-none-to-6000-v1"
 OVERRIDES = {
     "teacher_url", "teacher_model", "teacher_tokenizer_snapshot", "teacher_tokenizer_python",
     "teacher_timeout_seconds", "teacher_max_tokens", "teacher_temperature", "teacher_top_p",
@@ -201,6 +216,106 @@ def live_config(parent, overrides):
     bootstrap.validate_config(config)
     if config.teacher_history_turns != 0 or config.teacher_context_mode != "one_transition":
         raise ValueError("Corrections require one confirmed visual transition, without reasoning")
+    return config
+
+
+def _pinned_json(path, digest):
+    path = Path(path)
+    if (path.is_symlink() or not isinstance(digest, str) or len(digest) != 64
+            or bootstrap.sha256(path) != digest):
+        raise ValueError("Thinking-budget evidence checksum mismatch")
+    return json.loads(path.read_text())
+
+
+def _pinned_inventory(root, name, digest):
+    root = Path(root)
+    binding = _pinned_json(root / name, digest)
+    for relative, expected in binding["files"].items():
+        if Path(relative).is_absolute() or ".." in Path(relative).parts:
+            raise ValueError("Thinking-budget evidence path escapes its root")
+        path = root / relative
+        if path.is_symlink() or bootstrap.sha256(path) != expected:
+            raise ValueError("Thinking-budget evidence inventory changed")
+    return binding
+
+
+def read_thinking_transition(reference):
+    """Validate an explicit receipt; no discovery, inference, or training here.
+
+    The receipt pins full source maps, the parent binding, config hashes and both
+    request contracts. Diagnostic paths name immutable run/preparation/audit roots.
+    The diagnostic response is never turned into a replay label.
+    """
+    if not isinstance(reference, dict) or set(reference) != {"path", "sha256"}:
+        raise ValueError("Thinking-budget transition needs its receipt path and SHA256")
+    receipt = _pinned_json(reference["path"], reference["sha256"])
+    if set(receipt) != {
+        "kind", "parent", "source_before", "source_after", "config_before_sha256",
+        "config_after_sha256", "protocol_before", "protocol_after", "diagnostic",
+    } or receipt["kind"] != THINKING_TRANSITION_KIND:
+        raise ValueError("Unknown thinking-budget transition receipt")
+    diagnostic = receipt["diagnostic"]
+    if set(diagnostic) != {"audit_root", "run_root", "preparation_root"}:
+        raise ValueError("Thinking-budget diagnostic needs all three immutable roots")
+    audit, run, prep = (Path(diagnostic[key]) for key in (
+        "audit_root", "run_root", "preparation_root"))
+    proof = _pinned_json(audit / "transition-evidence.json", THINKING_DIAGNOSTIC_SHA256)
+    _pinned_inventory(run, "integrity.json", proof["diagnostic_integrity_sha256"])
+    _pinned_inventory(prep, "preparation-integrity.json", proof["preparation_integrity_sha256"])
+    summary = _pinned_json(run / "summary.json", proof["summary_sha256"])
+    request = _pinned_json(run / "request-body.json", proof["request_sha256"])
+    response = _pinned_json(run / "response.bin", proof["response_sha256"])
+    baseline = _pinned_json(prep / "baseline-request.json", proof["baseline_request_sha256"])
+    _pinned_json(prep / "request-binding.json", proof["request_binding_sha256"])
+    _pinned_json(prep / "server-binding/server-manifest.json", proof["server_manifest_sha256"])
+    before, after = receipt["protocol_before"], receipt["protocol_after"]
+    if ("thinking_token_budget" in before or after != dict(before, thinking_token_budget=6000)
+            or "thinking_token_budget" in baseline
+            or request != dict(baseline, thinking_token_budget=6000)
+            or baseline.get("n") != 2 or baseline.get("max_tokens") != 7000
+            or baseline.get("chat_template_kwargs", {}).get("enable_thinking") is not True
+            or any(before.get(key) != value for key, value in baseline.items()
+                   if key not in ("n", "messages"))):
+        raise ValueError("Thinking-budget transition changes more than absent-to-6000")
+    if (not summary.get("completed") or not summary.get("whole_k2_parse_valid")
+            or summary.get("started_http_posts") != 1 or summary.get("http", {}).get(
+                "status_code") != 200 or not summary.get("source_unchanged")
+            or any(summary.get(key) != 0 for key in (
+                "native_actions", "optimizer_updates", "imported_training_labels"))
+            or response.get("model") != before["model"]
+            or receipt["parent"]["integrity_sha256"]
+            != proof["source_recorded_state"]["run_integrity_sha256"]
+            or receipt["parent"]["snapshot_sha256"] != proof["source_snapshot_sha256"]):
+        raise ValueError("Thinking-budget diagnostic or parent evidence differs")
+    choices = response.get("choices", [])
+    if (len(choices) != 2 or any(type(choice.get("index")) is not int for choice in choices)
+            or sorted(choice["index"] for choice in choices) != [0, 1]):
+        raise ValueError("Thinking-budget diagnostic requires the entire indexed K2 response")
+    for choice in choices:
+        text, source = extract_choice_action_text(choice)
+        decode_action(text)
+        if source != "content":
+            raise ValueError("Reviewed thinking-budget diagnostic requires completed content")
+    return receipt
+
+
+def thinking_parent_binding(prior):
+    return {key: prior[key] for key in (
+        "checkpoint_sha256", "integrity_sha256", "batch_integrity_sha256", "counters",
+        "lineage_counters", "round_index",
+    )} | {"snapshot_sha256": prior["source_migration"]["snapshot_sha256"]}
+
+
+def thinking_transition_config(parent, prior, receipt):
+    if (parent.teacher_thinking_token_budget is not None
+            or prior["teacher_protocol"] != receipt["protocol_before"]
+            or thinking_parent_binding(prior) != receipt["parent"]
+            or protocol_sha256(parent.to_dict()) != receipt["config_before_sha256"]):
+        raise ValueError("Thinking-budget transition is repeated or has the wrong parent")
+    config = Config(**dict(parent.to_dict(), teacher_thinking_token_budget=6000))
+    if protocol_sha256(config.to_dict()) != receipt["config_after_sha256"]:
+        raise ValueError("Thinking-budget transition changes another configuration field")
+    bootstrap.validate_config(config)
     return config
 
 
@@ -365,7 +480,11 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
         wall_seconds=1200, parent_checkpoint_sha256=None, trial_ids=(0,), *,
         continue_run=None, continue_checkpoint=None, continue_source_root=None,
         continue_checkpoint_sha256=None, replay_updates=0, label_start_action=0,
-        replay_only=False):
+        replay_only=False, thinking_transition=None):
+    transition = read_thinking_transition(thinking_transition) if thinking_transition else None
+    if transition and (continue_run is None or replay_only or replay_updates or overrides):
+        raise ValueError("Thinking-budget migration requires fresh continuation without prefit "
+                         "or generic overrides")
     if (type(replay_only) is not bool or (replay_only and (continue_run is None
             or labels != 0 or label_start_action != 0
             or type(replay_updates) is not int or not 1 <= replay_updates <= 100))):
@@ -387,6 +506,7 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
         student, parent_config, state, replay, receipt = load_opd_parent(
             continue_run, continue_checkpoint, continue_source_root,
             continue_checkpoint_sha256, deadline,
+            **({"thinking_transition": thinking_transition} if transition else {}),
         )
         data, rows = replay["demonstrations"], replay["corrections"]
         counters = {key: state[key] for key in COUNTERS}
@@ -395,7 +515,8 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
                 or 8 + prior["lineage_counters"]["new_labels"] + labels > 64
                 or prior["lineage_counters"]["updates"]
                 + math.ceil(labels / 4) * updates_per_batch + replay_updates > 1600):
-            raise ValueError("Continuation exceeds eight rounds / 64 total states / 1600 updates")
+            raise ValueError("Continuation exceeds twelve invocations / 64 total states / "
+                             "1600 updates")
         optimizer = validate_optimizer(
             student, state["optimizer"], state["updates"], parent_config.learning_rate,
         ).optimizer
@@ -419,7 +540,9 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
             and receipt["parent_binding"]["files"]["checkpoint.pt"] != parent_checkpoint_sha256):
         raise ValueError("Parent checkpoint differs from explicitly pinned warmstart SHA256")
     config = live_config(parent_config, overrides or {})
-    if continuing and config.to_dict() != parent_config.to_dict():
+    if transition:
+        config = thinking_transition_config(parent_config, prior, transition)
+    elif continuing and config.to_dict() != parent_config.to_dict():
         raise ValueError("Continuation cannot change the teacher protocol or model configuration")
     trial_ids = validate_trial_ids(config, trial_ids)
     if replay_only:
@@ -428,6 +551,12 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
     if continuing:
         torch.set_rng_state(state["rng_state"])
     output = bootstrap.fresh_directory(output)
+    if transition:
+        copied = output / "thinking-budget-transition.json"
+        shutil.copyfile(thinking_transition["path"], copied)
+        thinking_transition = dict(path=str(copied.resolve()), sha256=thinking_transition["sha256"])
+        if read_thinking_transition(thinking_transition) != transition:
+            raise ValueError("Thinking-budget receipt changed during initialization")
     if continuing:
         # Copy bytes, never rewrite records or alias mutable parent files with hardlinks.
         shutil.copytree(Path(continue_run) / "archive", output / "archive")
@@ -456,6 +585,13 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
                           teacher_server_identity=stable_discovery(prior["teacher_server"]),
                           replay_updates=replay_updates, replay_updates_completed=0,
                           label_start_action=label_start_action, executed_prefix_actions=0)
+    if transition:
+        provenance.update(thinking_budget_transition=thinking_transition,
+                          new_teacher_protocol=transition["protocol_after"],
+                          teacher_server_check="pending_live_check",
+                          sampler_lineage="inherited rows retain original request contracts; "
+                                          "new rows use explicit thinking_token_budget=6000",
+                          diagnostic_labels_imported=0)
     if replay_only:
         provenance.update(replay_only=True, teacher_server_check="inherited_no_live_check",
                           teacher_weight_lineage=copy.deepcopy(
@@ -484,11 +620,13 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
             teacher = make_teacher(config)
             teacher.client.timeout = min(config.teacher_timeout_seconds, deadline.remaining())
             teacher.healthcheck()
-            if continuing and (teacher.request_manifest != prior["teacher_protocol"]
+            if continuing and (teacher.request_manifest != provenance["new_teacher_protocol"]
                                or stable_discovery(teacher.manifest)
                                != stable_discovery(prior["teacher_server"])):
                 raise ValueError("Continuation teacher protocol/server "
                                  "differs from the pinned parent")
+            if transition:
+                provenance["teacher_server_check"] = "live_checked"
             correction_model = teacher.request_manifest["prompt_budget"]["model_id"]
             correction_precision = {
                 "mit-han-lab/Qwen3.8-27B-PEAR": "BF16",
@@ -711,7 +849,7 @@ def _closed_binding(directory):
     return binding
 
 
-def verify_continuation_source(frozen_root, saved_sources):
+def verify_continuation_source(frozen_root, saved_sources, thinking_transition=None):
     root = Path(frozen_root).resolve()
     snapshot = json.loads((root / "snapshot-manifest.json").read_text())
     for name, digest in snapshot["files"].items():
@@ -726,6 +864,18 @@ def verify_continuation_source(frozen_root, saved_sources):
         raise ValueError("Continuation source inventory differs from its pinned checkpoint")
     changed = {name: dict(before=saved_sources[name], after=current[name])
                for name in current if saved_sources[name] != current[name]}
+    if thinking_transition is not None:
+        receipt = read_thinking_transition(thinking_transition)
+        feature_changes = {name: value for name, value in changed.items() if name != RUNNER}
+        if (feature_changes != REVIEWED_THINKING_SOURCE_MIGRATION
+                or receipt["source_before"] != saved_sources
+                or receipt["source_after"] != current):
+            raise ValueError("Thinking-budget source change differs from exact reviewed release")
+        return dict(source_before=saved_sources, source_after=current,
+                    reviewed_thinking_budget_change=feature_changes,
+                    reviewed_runner_change={name: value for name, value in changed.items()
+                                            if name == RUNNER},
+                    snapshot_sha256=bootstrap.sha256(root / "snapshot-manifest.json"))
     bootstrap_changes = {name: value for name, value in changed.items()
                          if name in REVIEWED_BOOTSTRAP_SOURCE_MIGRATION}
     if bootstrap_changes and bootstrap_changes != REVIEWED_BOOTSTRAP_SOURCE_MIGRATION:
@@ -765,7 +915,8 @@ print(json.dumps(dict(checkpoint_sha256=digest,config=config.to_dict(),
     return json.loads(result.stdout)
 
 
-def load_opd_parent(run_dir, checkpoint, frozen_root, expected_sha256, deadline):
+def load_opd_parent(run_dir, checkpoint, frozen_root, expected_sha256, deadline, *,
+                    thinking_transition=None):
     if (not isinstance(checkpoint, str) or (checkpoint not in ("interrupted", "replay-000")
             and not (checkpoint.startswith("batch-") and checkpoint[6:].isdecimal()))
             or Path(checkpoint).name != checkpoint
@@ -782,7 +933,8 @@ def load_opd_parent(run_dir, checkpoint, frozen_root, expected_sha256, deadline)
                        map_location="cpu")
     replay = torch.load(run_dir / checkpoint / "data.pt", weights_only=True, map_location="cpu")
     provenance = state["provenance"]
-    migration = verify_continuation_source(frozen_root, provenance["source_sha256"])
+    migration = verify_continuation_source(frozen_root, provenance["source_sha256"],
+                                          thinking_transition)
     frozen = frozen_opd_validation(run_dir, checkpoint, frozen_root,
                                    min(120, deadline.remaining()))
     expected = dict(checkpoint_sha256=expected_sha256, config=state["config"],
@@ -809,7 +961,7 @@ def load_opd_parent(run_dir, checkpoint, frozen_root, expected_sha256, deadline)
     torch.Generator().set_state(state["rng_state"])
     # Both roots remain immutable and are required for subsequent validation of the chain.
     if _closed_binding(run_dir) != top or verify_continuation_source(
-        frozen_root, provenance["source_sha256"],
+        frozen_root, provenance["source_sha256"], thinking_transition,
     ) != migration:
         raise ValueError("Continuation source/artifacts changed during validation")
     original = {key: provenance[key] for key in (
@@ -974,13 +1126,20 @@ def load_batch(run_dir, checkpoint, deadline):
     _closed_binding(run_dir)
     provenance, continuation = state["provenance"], state["continuation"]
     prior = provenance["continuation_parent"]
+    transition_ref = provenance.get("thinking_budget_transition")
+    transition = read_thinking_transition(transition_ref) if transition_ref else None
     student, config, parent_state, inherited, receipt = load_opd_parent(
         prior["run"], prior["checkpoint"], prior["source_root"],
         prior["checkpoint_sha256"], deadline,
+        **({"thinking_transition": transition_ref} if transition else {}),
     )
+    expected_protocol = prior["teacher_protocol"]
+    if transition:
+        config = thinking_transition_config(config, prior, transition)
+        expected_protocol = transition["protocol_after"]
     if (receipt["continuation_parent"] != prior or provenance["source_sha256"] != source_hashes()
             or state["config"] != config.to_dict() or provenance["config"] != state["config"]
-            or provenance["new_teacher_protocol"] != prior["teacher_protocol"]
+            or provenance["new_teacher_protocol"] != expected_protocol
             or stable_discovery(provenance["teacher_server_manifest"])
             != stable_discovery(prior["teacher_server"])
             or provenance["teacher_server_identity"]
@@ -992,6 +1151,13 @@ def load_batch(run_dir, checkpoint, deadline):
             or state.get("long_run_authorized") is not False):
         raise ValueError("Continuation model/source/teacher provenance differs from pinned parent")
     delta = {key: state[key] - prior["counters"][key] for key in COUNTERS}
+    if transition and (
+        provenance.get("replay_only", False) or provenance["replay_updates"] != 0
+        or provenance["overrides"] or provenance.get("diagnostic_labels_imported") != 0
+        or provenance.get("teacher_server_check") not in ("pending_live_check", "live_checked")
+        or (provenance["teacher_server_check"] == "pending_live_check" and any(delta.values()))
+    ):
+        raise ValueError("Thinking-budget transition has invalid collection or live-check evidence")
     lifetime = {key: prior["lineage_counters"][key] + delta[key] for key in COUNTERS}
     planned, prefix, replay_steps = (provenance["planned_labels"],
                                     provenance["label_start_action"], provenance["replay_updates"])
@@ -1242,6 +1408,9 @@ def main():
     continuation.add_argument("--replay-only", action="store_true",
                               help="Fit saved replay only; requires zero labels and 1–100 updates")
     continuation.add_argument("--label-start-action", type=int, default=0)
+    continuation.add_argument("--thinking-budget-transition",
+                              help="Reviewed migration receipt JSON")
+    continuation.add_argument("--thinking-budget-transition-sha256")
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--run", required=True)
     evaluation.add_argument("--checkpoint", required=True)
@@ -1277,13 +1446,18 @@ def main():
         run(args.parent, args.parent_source_root, args.output, overrides, args.labels,
             args.updates_per_batch, args.wall_seconds, args.parent_checkpoint_sha256, args.trials)
     elif args.command == "continue":
+        if bool(args.thinking_budget_transition) != bool(args.thinking_budget_transition_sha256):
+            raise ValueError("Thinking-budget receipt and SHA256 are both required")
+        transition = (dict(path=args.thinking_budget_transition,
+                           sha256=args.thinking_budget_transition_sha256)
+                      if args.thinking_budget_transition else None)
         run(None, None, args.output, labels=args.labels, updates_per_batch=args.updates_per_batch,
             wall_seconds=args.wall_seconds, trial_ids=args.trials,
             continue_run=args.run, continue_checkpoint=args.checkpoint,
             continue_source_root=args.source_root,
             continue_checkpoint_sha256=args.checkpoint_sha256,
             replay_updates=args.replay_updates, label_start_action=args.label_start_action,
-            replay_only=args.replay_only)
+            replay_only=args.replay_only, thinking_transition=transition)
     else:
         evaluate(args.run, args.checkpoint, args.output, args.max_actions, args.wall_seconds,
                  args.trials)
