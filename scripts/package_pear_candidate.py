@@ -54,6 +54,16 @@ def checked_sha(value):
     return value
 
 
+def snapshot_commit(snapshot):
+    """Accept the two existing pinned manifest schemas without rewriting either."""
+    values = [snapshot[key] for key in ("source_base_commit", "commit") if key in snapshot]
+    if (not values or any(not isinstance(value, str)
+                          or not re.fullmatch(r"[0-9a-f]{40}", value) for value in values)
+            or len(set(values)) != 1):
+        raise ValueError("Frozen snapshot requires one unambiguous full commit SHA")
+    return values[0]
+
+
 def safe_metadata(value):
     """Reject unexpected free-form private strings; never silently redact a contract."""
     if value is None or type(value) in (bool, int):
@@ -358,7 +368,7 @@ def worker(args):
         raise ValueError("Checkpoint sources differ from frozen source inventory")
     source = safe_metadata(dict(
         checkpoint_sha256=args.checkpoint_sha256, source_snapshot_sha256=args.source_sha256,
-        source_base_commit=snapshot["source_base_commit"], training_features_file_sha256=data_sha,
+        source_base_commit=snapshot_commit(snapshot), training_features_file_sha256=data_sha,
         export_api_sha256=snapshot["files"]["src/ssr_opd/export.py"],
         exporter_sha256=sha(__file__), runtime_source_hashes=sources))
     output = args.output.resolve()

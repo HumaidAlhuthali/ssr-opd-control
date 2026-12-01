@@ -319,3 +319,51 @@ except InterruptedError:
                 os.killpg(child_pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+
+
+@pytest.mark.parametrize("field", ["source_base_commit", "commit"])
+def test_worker_packages_both_existing_verified_commit_manifest_schemas(
+    candidate, tmp_path, monkeypatch, field,
+):
+    """Synthetic OPD fixture exercises the exact metadata path that failed for v7."""
+    model, original, features, source = candidate
+    state = dict(original, provenance={"source_sha256": source["runtime_source_hashes"]})
+    args = frozen_fixture(tmp_path, state, features, "opd")
+    snapshot_path = args.code_root / "snapshot-manifest.json"
+    snapshot = json.loads(snapshot_path.read_text())
+    for name in (*source["runtime_source_hashes"], "src/ssr_opd/export.py"):
+        path = args.code_root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(Path(policy.__file__).with_name(Path(name).name).read_bytes())
+        snapshot["files"][name] = package.sha(path)
+    snapshot[field] = "a" * 40
+    package.write_json(snapshot_path, snapshot)
+    manifest_bytes = snapshot_path.read_bytes()
+    args.source_sha256 = package.sha(snapshot_path)
+    args.output, args.validation = tmp_path / "portable", None
+    data_path = args.run / "interrupted/data.pt"
+    monkeypatch.setattr(package, "frozen_load", lambda values: (
+        model, state, features, snapshot, data_path))
+    metadata = package.worker(args)
+    assert metadata["source"]["source_base_commit"] == "a" * 40
+    assert metadata["source"]["source_snapshot_sha256"] == args.source_sha256
+    assert metadata["parity"]["observations"] == 8
+    assert metadata["validation"] == {"verified": False}
+    assert not metadata["deployment_qualified"] and not metadata["handoff_qualified"]
+    assert snapshot_path.read_bytes() == manifest_bytes
+
+
+@pytest.mark.parametrize("snapshot", [
+    {}, {"commit": None}, {"commit": True}, {"commit": "abc123"},
+    {"commit": "g" * 40}, {"source_base_commit": "A" * 40},
+    {"source_base_commit": "a" * 40, "commit": "b" * 40},
+    {"source_base_commit": "a" * 40, "commit": None},
+])
+def test_snapshot_commit_rejects_missing_malformed_or_conflicting_identity(snapshot):
+    with pytest.raises(ValueError, match="unambiguous full commit SHA"):
+        package.snapshot_commit(snapshot)
+
+
+def test_matching_commit_aliases_are_unambiguous():
+    assert package.snapshot_commit({"source_base_commit": "a" * 40,
+                                    "commit": "a" * 40}) == "a" * 40
