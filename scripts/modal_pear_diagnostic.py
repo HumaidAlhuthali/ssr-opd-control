@@ -66,8 +66,37 @@ CLOSED_SESSIONS_V2 = {
         "local_receipt": "session-probe-closed.json", "never_scheduled": False,
     },
 }
-RECONCILIATION_PLANS = {1: CLOSED_SESSIONS, 2: CLOSED_SESSIONS_V2}
 SHORT_LAUNCH_KIND = "b200_sandbox_max_1200_seconds_including_overhead"
+# Unlike v1/v2's termination-request window, these bounds use the provider's
+# confirmed task-finish timestamp plus 60 seconds. Original receipts stay bound
+# and are revalidated; the CPU/build and canceled-H200 reserves are untouched.
+CLOSED_SESSIONS_V3 = {
+    "sb-id9rXFKBXJQtUuX3wKYPfw": {
+        **CLOSED_SESSIONS["sb-id9rXFKBXJQtUuX3wKYPfw"],
+        "reconciled_reserved_usd": 1.90, "supersedes_reserved_usd": 2.85,
+    },
+    "sb-OvvR1TVkuJpVVz8oSkPYQ8": {
+        **CLOSED_SESSIONS_V2["sb-OvvR1TVkuJpVVz8oSkPYQ8"],
+        "reconciled_reserved_usd": 3.80, "supersedes_reserved_usd": 4.45,
+    },
+    "sb-MYnGRfNEgrKSgBTVeRSybl": {
+        **CLOSED_SESSIONS_V2["sb-MYnGRfNEgrKSgBTVeRSybl"],
+        "reconciled_reserved_usd": 1.35, "supersedes_reserved_usd": 2.00,
+    },
+    "sb-4m2IqP6nMWSMMxG2uQl1sw": {
+        "gpu": "B200", "created_unix": 1796107380.453408,
+        "original_reserved_usd": 3.55, "reconciled_reserved_usd": 1.90,
+        "supersedes_reserved_usd": 3.55, "original_kind": SHORT_LAUNCH_KIND,
+        "local_receipt": "session-multiround-01-closed.json", "never_scheduled": False,
+    },
+}
+RECONCILIATION_PLANS = {1: CLOSED_SESSIONS, 2: CLOSED_SESSIONS_V2, 3: CLOSED_SESSIONS_V3}
+
+
+def reconciliation_basis(version):
+    if version == 3:
+        return {"grace_seconds": 60, "window_end": "provider_confirmed_task_finished_at"}
+    return {"grace_seconds": 300}
 
 
 def content_sha(value):
@@ -98,10 +127,11 @@ def validate_reconciliation(data, reference, directory, version=1):
     receipt = bound_file(directory, reference["file"], reference["sha256"])
     count = receipt["original_entries_count"]
     plans = RECONCILIATION_PLANS[version]
+    basis = reconciliation_basis(version)
     if (
         receipt["kind"] != f"modal-closed-session-reconciliation-v{version}"
         or receipt["rate_caps"] != RECONCILIATION_CAPS
-        or receipt["grace_seconds"] != 300
+        or any(receipt.get(key) != value for key, value in basis.items())
         or type(count) is not int or count < 1 or count > len(data["entries"])
         or content_sha(data["entries"][:count]) != receipt["original_entries_sha256"]
         or receipt["adjustments"] != plans
@@ -168,7 +198,11 @@ def validate_reconciliation(data, reference, directory, version=1):
             + 4 * Decimal(RECONCILIATION_CAPS["cpu_hour_cost_sandbox"])
             + 64 * Decimal(RECONCILIATION_CAPS["mem_gib_hour_cost_sandbox"])
         )
-        bound = (Decimal(str(ended)) - Decimal(str(plan["created_unix"])) + 300) * rate / 3600
+        window_end = task["finished_at"] if version == 3 else ended
+        bound = (
+            Decimal(str(window_end)) - Decimal(str(plan["created_unix"]))
+            + basis["grace_seconds"]
+        ) * rate / 3600
         allowance = Decimal(str(plan["reconciled_reserved_usd"]))
         if bound > allowance:
             raise RuntimeError("Audited reserve no longer covers the compute envelope")
@@ -179,8 +213,10 @@ def validate_reconciliation(data, reference, directory, version=1):
                 raise RuntimeError("Reported usage exceeds the audited reserve")
         matches = [i for i, entry in enumerate(data["entries"][:count]) if (
             entry["created_unix"] == plan["created_unix"]
-            and entry["kind"] == plan["gpu"].lower()
-            + "_sandbox_max_1800_seconds_including_overhead"
+            and entry["kind"] == plan.get(
+                "original_kind", plan["gpu"].lower()
+                + "_sandbox_max_1800_seconds_including_overhead",
+            )
             and entry["reserved_usd"] == plan["original_reserved_usd"]
         )]
         if len(matches) != 1:
@@ -207,8 +243,19 @@ def encumbered_usd(data, ledger=LEDGER):
             replacements, _ = validate_reconciliation(
                 data, reference, Path(ledger).parent, version,
             )
-            if replaced.intersection(replacements):
+            if version != 3 and replaced.intersection(replacements):
                 raise RuntimeError("A reservation cannot be reconciled twice")
+            if version == 3:
+                for index, amount in replacements.items():
+                    plans = [plan for plan in CLOSED_SESSIONS_V3.values() if (
+                        plan["created_unix"] == data["entries"][index]["created_unix"]
+                    )]
+                    if (
+                        len(plans) != 1
+                        or amounts[index] != Decimal(str(plans[0]["supersedes_reserved_usd"]))
+                        or amount > amounts[index]
+                    ):
+                        raise RuntimeError("Terminal audit cannot supersede this reservation")
             replaced.update(replacements)
             for index, amount in replacements.items():
                 amounts[index] = amount
@@ -239,7 +286,7 @@ def reconcile_closed_sessions(evidence_path, ledger=LEDGER, version=1):
             "original_entries_count": len(data["entries"]),
             "original_entries_sha256": content_sha(data["entries"]),
             "evidence_file": evidence_path.name, "evidence_sha256": file_sha(evidence_path),
-            "rate_caps": RECONCILIATION_CAPS, "grace_seconds": 300,
+            "rate_caps": RECONCILIATION_CAPS, **reconciliation_basis(version),
             "adjustments": RECONCILIATION_PLANS[version],
             "limitations": "Conservative usage encumbrance, not an invoice; retain all other "
             "reservations and noncompute margins. Missing usage is never treated as zero.",
@@ -294,11 +341,20 @@ def reserve(kind, amount, ledger=LEDGER):
             or encumbered_usd(data, ledger) + Decimal(str(amount)) > Decimal(str(CEILING))
         ):
             raise RuntimeError("Modal task budget cannot accommodate this complete reservation")
-        if kind == SHORT_LAUNCH_KIND and (
-            amount != 3.55 or len(data.get("reconciliations", [])) != 2
-            or any(entry["kind"] == SHORT_LAUNCH_KIND for entry in data["entries"])
-        ):
-            raise RuntimeError("Only one audited 1200-second B200 reservation is permitted")
+        if kind == SHORT_LAUNCH_KIND:
+            audit_count = len(data.get("reconciliations", []))
+            short_entries = [entry for entry in data["entries"] if entry["kind"] == kind]
+            allowed = (
+                audit_count == 2 and not short_entries
+            ) or (
+                audit_count == 3 and len(short_entries) == 1
+                and short_entries[0]["created_unix"]
+                == CLOSED_SESSIONS_V3["sb-4m2IqP6nMWSMMxG2uQl1sw"]["created_unix"]
+            )
+            if amount != 3.55 or not allowed:
+                raise RuntimeError(
+                    "Only one audited 1200-second B200 reservation per closure is permitted"
+                )
         entry = {"kind": kind, "reserved_usd": amount, "created_unix": time.time()}
         data["entries"].append(entry)
         save(ledger, data)
@@ -387,16 +443,20 @@ def snapshot_reconciliation_evidence(output, ledger=LEDGER, version=2):
     encumbered_usd(data, ledger)
     if len(data.get("reconciliations", [])) != version - 1:
         raise RuntimeError("Snapshot must follow the prior reconciliation")
-    if version == 2:
-        identifier = "sb-MYnGRfNEgrKSgBTVeRSybl"
-        sealed = ledger.parent / CLOSED_SESSIONS_V2[identifier]["local_receipt"]
+    if version in (2, 3):
+        identifier = (
+            "sb-MYnGRfNEgrKSgBTVeRSybl" if version == 2 else "sb-4m2IqP6nMWSMMxG2uQl1sw"
+        )
+        sealed = ledger.parent / RECONCILIATION_PLANS[version][identifier]["local_receipt"]
         if not sealed.exists():
             source = ledger.parent / "session.json"
             value = json.loads(source.read_text())
             if value.get("sandbox_id") != identifier or not finite_number(
                 value.get("terminated_unix")
             ):
-                raise RuntimeError("Current session is not the closed probe; cannot seal evidence")
+                raise RuntimeError(
+                    "Current session is not the audited closed session; cannot seal evidence"
+                )
             with sealed.open("x") as stream:
                 json.dump(value, stream, indent=2, allow_nan=False)
                 stream.write("\n")
@@ -528,7 +588,7 @@ def main():
     )
     parser.add_argument("--gpu", choices=("H200", "B200"), default="H200")
     parser.add_argument("--timeout-seconds", type=int, choices=(1200, 1800), default=1800)
-    parser.add_argument("--reconciliation-version", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--reconciliation-version", type=int, choices=(1, 2, 3), default=2)
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
     if args.command == "launch":

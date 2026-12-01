@@ -361,3 +361,136 @@ def test_launch_dispatches_only_reserved_hard_timeout(
 def test_unsupported_launch_envelopes_rejected(budget_module, gpu, timeout):
     with pytest.raises(RuntimeError, match="Only 1800-second"):
         budget_module.launch_envelope(gpu, timeout)
+
+
+@pytest.fixture
+def third_evidence(budget_module, second_evidence):
+    m = budget_module
+    ledger, path, _, _ = second_evidence
+    m.reconcile_closed_sessions(path, ledger, version=2)
+    data = json.loads(ledger.read_text())
+    latest_id = "sb-4m2IqP6nMWSMMxG2uQl1sw"
+    latest = m.CLOSED_SESSIONS_V3[latest_id]
+    data["entries"].append(dict(
+        kind=m.SHORT_LAUNCH_KIND, reserved_usd=3.55, created_unix=latest["created_unix"],
+    ))
+    m.save(ledger, data)
+    proof = dict(app_id=m.REPAIR_APP_ID, workspace="surajmvr14", queried_unix=time.time(),
+                 rates=m.RECONCILIATION_CAPS.copy(), sandboxes={})
+    for name in ("provider-evidence.json", "provider-evidence-v2.json"):
+        old = json.loads((ledger.parent / name).read_text())
+        proof["sandboxes"].update({k: v for k, v in old["sandboxes"].items()
+                                    if k in m.CLOSED_SESSIONS_V3})
+    local = ledger.parent / latest["local_receipt"]
+    m.save(local, dict(sandbox_id=latest_id, terminated_unix=1796108108.130034))
+    proof["sandboxes"][latest_id] = dict(
+        provider=dict(
+            id=latest_id, app_id=m.REPAIR_APP_ID, created_at=1796107380.785834,
+            task_info=dict(id="test-latest", started_at=1796107389.736845,
+                           finished_at=1796108114.027051,
+                           result=dict(status="GENERIC_STATUS_TERMINATED")),
+            resource_info=dict(gpu_type="B200", milli_cpu=dict(value=4000),
+                               milli_cpu_max=4000, memory_mb=dict(value=65536),
+                               memory_mb_max=65536),
+        ),
+        terminal_result=dict(result=dict(status="GENERIC_STATUS_TERMINATED"),
+                             metadata=dict(app_id=m.REPAIR_APP_ID)),
+        local_receipt=dict(file=local.name, sha256=m.file_sha(local)),
+        usage=dict(cost="1.38315669"),
+    )
+    path = ledger.parent / "provider-evidence-v3.json"
+    m.save(path, proof)
+    return ledger, path, data, proof
+
+
+def test_terminal_audit_preserves_cpu_and_old_audits_and_allows_one_more_20_minutes(
+    budget_module, third_evidence,
+):
+    m = budget_module
+    ledger, path, original, _ = third_evidence
+    old = {p: p.read_bytes() for p in ledger.parent.glob("*.json") if p != ledger}
+    assert m.encumbered_usd(original, ledger) == Decimal("18.95")
+    result = m.reconcile_closed_sessions(path, ledger, version=3)
+    after = json.loads(ledger.read_text())
+    assert after["entries"] == original["entries"]
+    assert after["reconciliations"][:2] == original["reconciliations"]
+    assert all(p.read_bytes() == data for p, data in old.items())
+    assert result["encumbered_usd"] == "15.05"
+    receipt = json.loads(Path(result["receipt"]).read_text())
+    assert receipt["window_end"] == "provider_confirmed_task_finished_at"
+    assert receipt["grace_seconds"] == 60
+    with pytest.raises(RuntimeError, match="cannot accommodate"):
+        m.reserve(*m.launch_envelope("B200", 1800), ledger)
+    m.reserve(*m.launch_envelope("B200", 1200), ledger)
+    assert m.encumbered_usd(json.loads(ledger.read_text()), ledger) == Decimal("18.60")
+    with pytest.raises(RuntimeError):
+        m.reserve(*m.launch_envelope("B200", 1200), ledger)
+
+
+@pytest.mark.parametrize("fault", [
+    "task_active", "wait_active", "missing_finished", "future_finished", "compute_overrun",
+    "resource_change", "wrong_app", "reported_cost", "missing_session", "rate", "stale",
+    "old_proof_changed", "wrong_latest_reservation",
+])
+def test_terminal_audit_rejects_incomplete_or_excess_evidence(
+    budget_module, third_evidence, fault,
+):
+    m = budget_module
+    ledger, path, data, proof = third_evidence
+    item = proof["sandboxes"]["sb-4m2IqP6nMWSMMxG2uQl1sw"]
+    task = item["provider"]["task_info"]
+    if fault == "task_active":
+        task["result"]["status"] = "GENERIC_STATUS_UNSPECIFIED"
+    elif fault == "wait_active":
+        item["terminal_result"]["result"]["status"] = "GENERIC_STATUS_UNSPECIFIED"
+    elif fault == "missing_finished":
+        task.pop("finished_at")
+    elif fault == "future_finished":
+        task["finished_at"] = proof["queried_unix"] + 1
+    elif fault == "compute_overrun":
+        task["finished_at"] += 60  # Still inside old request+300, beyond new reserve.
+    elif fault == "resource_change":
+        item["provider"]["resource_info"]["memory_mb_max"] += 1
+    elif fault == "wrong_app":
+        item["terminal_result"]["metadata"]["app_id"] = "different-app"
+    elif fault == "reported_cost":
+        item["usage"]["cost"] = "1.91"
+    elif fault == "missing_session":
+        proof["sandboxes"].pop("sb-id9rXFKBXJQtUuX3wKYPfw")
+    elif fault == "rate":
+        proof["rates"]["gpu_hour_cost_b200"] = "6.26"
+    elif fault == "stale":
+        proof["queried_unix"] -= 600
+    elif fault == "old_proof_changed":
+        (ledger.parent / "provider-evidence-v2.json").write_text("{}")
+    else:
+        data["entries"][-1]["created_unix"] += 1
+        m.save(ledger, data)
+    m.save(path, proof)
+    before = ledger.read_bytes()
+    with pytest.raises(RuntimeError):
+        m.reconcile_closed_sessions(path, ledger, version=3)
+    assert ledger.read_bytes() == before
+    assert not (ledger.parent / "closed-session-reconciliation-v3.json").exists()
+
+
+def test_third_snapshot_seals_latest_and_leaves_ledger_unchanged(
+    budget_module, third_evidence, monkeypatch,
+):
+    m = budget_module
+    ledger, path, _, proof = third_evidence
+    latest = ledger.parent / "session-multiround-01-closed.json"
+    current = ledger.parent / "session.json"
+    current.write_bytes(latest.read_bytes())
+    latest.unlink()
+    old = {p: p.read_bytes() for p in ledger.parent.glob("*.json")}
+
+    async def fetch(version, directory):
+        assert version == 3 and directory == ledger.parent and latest.exists()
+        return proof
+
+    monkeypatch.setattr(m, "provider_reconciliation_evidence", fetch)
+    result = m.snapshot_reconciliation_evidence(path.with_name("new-v3.json"), ledger, version=3)
+    assert result["ledger_changed"] is False
+    assert latest.read_bytes() == current.read_bytes()
+    assert all(p.read_bytes() == value for p, value in old.items())
