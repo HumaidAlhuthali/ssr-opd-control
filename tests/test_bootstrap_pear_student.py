@@ -130,6 +130,78 @@ def test_unreviewed_update_budget_fails_before_reading_data(tmp_path, updates):
     assert not (tmp_path / "run").exists()
 
 
+@pytest.mark.parametrize("gain", [0., -.05, 1.01, float("nan"), float("inf"), True, None])
+def test_invalid_semantic_gain_fails_before_reading_data(tmp_path, gain):
+    with pytest.raises(ValueError, match="Semantic gain"):
+        bootstrap.train(tmp_path / "missing-cache", tmp_path / "run", 1, gain)
+    assert not (tmp_path / "run").exists()
+
+
+def test_semantic_gain_changes_only_two_semantic_blocks(setup):
+    cfg, _, _, cache = setup
+    _, data, _, _ = bootstrap.load_features(cache)
+    default = bootstrap.fit_student(cfg, data)
+    explicit_one = bootstrap.fit_student(cfg, data, semantic_gain=1.)
+    scaled = bootstrap.fit_student(cfg, data, semantic_gain=.05)
+    assert torch.equal(default.input_normalizer.mean, scaled.input_normalizer.mean)
+    assert torch.equal(default.input_normalizer.scale, explicit_one.input_normalizer.scale)
+    expected_scale = default.input_normalizer.scale.clone()
+    blocks = scaled.input_normalizer.calibration_metadata["semantic_gain_transform"][
+        "blocks_start_stop"]
+    assert blocks == [[0, 576], [2123, 2699]]
+    mask = torch.zeros(bootstrap.FEATURE_DIM, dtype=torch.bool)
+    for start, stop in blocks:
+        expected_scale[start:stop] /= .05
+        mask[start:stop] = True
+    assert torch.equal(scaled.input_normalizer.scale, expected_scale)
+    original_features = data["features"].clone()
+    default_features = default.input_normalizer(data["features"])
+    scaled_features = scaled.input_normalizer(data["features"])
+    assert torch.equal(scaled_features[:, ~mask], default_features[:, ~mask])
+    torch.testing.assert_close(scaled_features[:, mask], default_features[:, mask] * .05)
+    assert torch.equal(data["features"], original_features)
+    assert scaled.input_normalizer.calibration_metadata["semantic_gain"] == .05
+    assert not scaled.input_normalizer.calibration_metadata["semantic_gain_transform"][
+        "estimated_from_data"]
+
+
+def test_semantic_gain_is_frozen_and_restored_with_checkpoint(setup, tmp_path):
+    _, _, calls, cache = setup
+    run = bootstrap.train(cache, tmp_path / "run", updates=3, semantic_gain=.05)
+    assert calls == list(range(8))
+    initial, _, initial_state, _ = bootstrap.load_run(run, "initial")
+    final, _, final_state, _ = bootstrap.load_run(run)
+    for name in ("input_normalizer.mean", "input_normalizer.scale", "fixed_action_std"):
+        assert torch.equal(initial.state_dict()[name], final.state_dict()[name])
+    for state in (initial_state, final_state):
+        assert state["semantic_gain"] == state["input_calibration"]["semantic_gain"] == .05
+    for name in ("manifest.json", "summary.json"):
+        assert json.loads((run / name).read_text())["semantic_gain"] == .05
+    data = torch.load(run / "training-data.pt", weights_only=True)
+    expected = json.loads((run / "summary.json").read_text())["final"]["rows"]
+    actual = final.deterministic_action_tensor(data["features"])
+    torch.testing.assert_close(actual, torch.tensor([row["student_action"] for row in expected]),
+                               rtol=0, atol=0)
+
+
+def test_semantic_gain_cannot_be_relabelled_without_matching_buffers(setup, tmp_path):
+    _, _, _, cache = setup
+    run = bootstrap.train(cache, tmp_path / "run", updates=1, semantic_gain=.05)
+    state = torch.load(run / "checkpoint.pt", weights_only=True)
+    state["semantic_gain"] = state["input_calibration"]["semantic_gain"] = .1
+    torch.save(state, run / "checkpoint.pt")
+    for name in ("manifest.json", "summary.json"):
+        value = json.loads((run / name).read_text())
+        value["semantic_gain"] = .1
+        (run / name).write_text(json.dumps(value))
+    integrity = json.loads((run / "integrity.json").read_text())
+    for name in ("checkpoint.pt", "manifest.json", "summary.json"):
+        integrity["files"][name] = bootstrap.sha256(run / name)
+    (run / "integrity.json").write_text(json.dumps(integrity))
+    with pytest.raises(ValueError, match="calibration/covariance buffers"):
+        bootstrap.load_run(run)
+
+
 @pytest.mark.parametrize("field,value", [("device", "cuda"), ("hidden", 256),
                                          ("learning_rate", .003), ("task_id", 0)])
 def test_configuration_changes_fail_before_encoder(setup, monkeypatch, tmp_path, field, value):
