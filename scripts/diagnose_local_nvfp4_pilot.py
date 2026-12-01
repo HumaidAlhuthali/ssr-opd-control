@@ -1,0 +1,332 @@
+"""Pinned local NVFP4 PEAR pilot, separate from BF16 qualification and student OPD.
+
+dry-validate reads archived observations and runs the offline tokenizer only.
+run attempts TRAIN0 using the unchanged reference evaluator and exact raw upstream
+macros. Both paths enforce the corrected one-transition gripper context. No
+student, labels, optimizer, cloud allocation or scripted task actions are used.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+import math
+import os
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+from diagnose_teacher_control import audit_request, digest, write_json
+
+from ssr_opd.config import Config
+from ssr_opd.pear import PearLibero, PearTeacher
+from ssr_opd.teacher_control_contract import (
+    UPSTREAM_CONTROL_CONTRACT_TEXT,
+    UPSTREAM_OBSERVATION_PREFIX,
+)
+from ssr_opd.teacher_prompt_budget import REVISION, LocalPromptBudget
+from ssr_opd.teacher_protocol import configured_parameters, sampling_kwargs, sampling_parameters
+
+KIND = "unqualified-local-nvfp4-corrected-control-pilot-v1"
+MODEL_ID = "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4"
+MODEL_ALIAS = "pear-27b-nvfp4-550e58fc-low"
+SERVER_SHA = "fe6f830cc84838618d811eec5326b06c9cf11b3500bc1655fa8e630c001fe47c"
+REFERENCE_SHA = "5ac4b3b0e6b45254b187078e19dfa4c07fbbdd44feace1fb1b4c41d83498a324"
+REFERENCE_FIX_COMMIT = "fa15a42"
+LIMITS = dict(macro_requests=24, completion_tokens_per_request=4096, total_completion_tokens=32768)
+SAMPLING = dict(temperature=1., top_p=.95, top_k=-1, repetition_penalty=1.,
+                reasoning_effort="medium", enable_thinking=True, preserve_thinking=True)
+
+
+def canonical_sha(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                    allow_nan=False).encode()).hexdigest()
+
+
+def validate_config(config):
+    expected = dict(
+        environment="pear_libero", suite="libero_object", task_id=1, max_steps=280,
+        teacher_url="http://127.0.0.1:8000/v1", teacher_model=MODEL_ALIAS,
+        teacher_samples=2, teacher_max_tokens=4096, teacher_context_limit=10240,
+        teacher_context_mode="one_transition", teacher_history_turns=0,
+        teacher_control_contract=True, robot_action_contract="upstream",
+        vlm_history_mode="one_transition",
+    )
+    if any(type(getattr(config, k)) is not type(v) or getattr(config, k) != v
+           for k, v in expected.items()):
+        raise ValueError("Local pilot requires the pinned corrected NVFP4 TRAIN0 protocol")
+    if (configured_parameters(config, require_explicit=True)
+            != sampling_parameters(max_tokens=4096, **SAMPLING)
+            or Path(config.teacher_tokenizer_snapshot).name != REVISION
+            or 0 not in config.train_trials or 0 in config.validation_trials
+            or 0 in config.test_trials):
+        raise ValueError("Local pilot sampling/revision/training split differs")
+
+
+def assert_payload(teacher, observation, payload, maximum):
+    expected = teacher.build_payload(observation, 1)
+    expected["max_tokens"] = maximum
+    if not 1 <= maximum <= 4096 or payload != expected:
+        raise ValueError("Reference request differs from the configured PEAR control payload")
+    contexts = [observation.context]
+    if observation.context["previous_transition"] is not None:
+        contexts.insert(0, observation.context["previous_transition"]["before"])
+    users = [message for message in payload["messages"] if message["role"] == "user"]
+    if len(users) != len(contexts):
+        raise ValueError("Actual request has inconsistent previous/current observations")
+    commands = []
+    for message, context in zip(users, contexts, strict=True):
+        command = context["gripper_command"]
+        text = message["content"][0]["text"]
+        suffix = UPSTREAM_OBSERVATION_PREFIX + json.dumps(
+            {"gripper_command": command}, allow_nan=False,
+        )
+        if UPSTREAM_CONTROL_CONTRACT_TEXT not in text or not text.endswith(suffix):
+            raise ValueError("Actual request lacks the corrected measured gripper command")
+        commands.append(command)
+    return dict(configured_payload_sha256=canonical_sha(expected),
+                actual_payload_sha256=canonical_sha(payload), exact_configured_payload=True,
+                gripper_commands_previous_then_current=commands,
+                output_cap_override=maximum != teacher.parameters["max_tokens"])
+
+
+def reference_module():
+    """Isolated module constants; no changes to the BF16 runner or its import state."""
+    path = Path(__file__).with_name("diagnose_pear_reference.py")
+    if digest(path) != REFERENCE_SHA:
+        raise ValueError("Reference evaluator differs from the corrected fa15a42 source")
+    spec = importlib.util.spec_from_file_location("_local_nvfp4_reference", path)
+    reference = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reference)
+    reference.LIMITS = copy.deepcopy(LIMITS)
+    build, request = reference.build_request, reference.request_actions
+
+    def checked_build(teacher, observation, mode, committed, maximum):
+        if mode != "one_transition":
+            raise ValueError("Local pilot only permits one-transition context")
+        payload = build(teacher, observation, mode, committed, maximum)
+        teacher._pilot_audit = assert_payload(teacher, observation, payload, maximum)
+        return payload
+
+    def checked_request(teacher, payload, directory):
+        if canonical_sha(payload) != teacher._pilot_audit["actual_payload_sha256"]:
+            raise ValueError("Actual HTTP payload changed after configuration parity check")
+        teacher._pilot_turn_dir = directory
+        write_json(directory / "request-parity.json", teacher._pilot_audit)
+        return request(teacher, payload, directory)
+
+    reference.build_request, reference.request_actions = checked_build, checked_request
+    return reference
+
+
+def install_wire_audit(teacher):
+    def before_post(request):
+        if request.method != "POST":
+            return
+        directory = teacher._pilot_turn_dir
+        body = json.loads(request.content)
+        if (not request.url.path.endswith("/chat/completions")
+                or canonical_sha(body) != teacher._pilot_audit["actual_payload_sha256"]
+                or body.get("n") != 1 or (directory / "request-body.json").exists()):
+            raise ValueError("Unexpected, changed or repeated teacher inference POST")
+        (directory / "request-body.json").write_bytes(request.content)
+        teacher._pilot_http_posts += 1
+
+    def after_response(response):
+        if response.request.method != "POST":
+            return
+        response.read()
+        directory = teacher._pilot_turn_dir
+        (directory / "response-wire.bin").write_bytes(response.content)
+        write_json(directory / "wire-binding.json", dict(
+            request_sha256=digest(directory / "request-body.json"),
+            response_sha256=digest(directory / "response-wire.bin"),
+            status_code=response.status_code, model=teacher.model, samples=1,
+        ))
+
+    teacher._pilot_http_posts = 0
+    teacher.client.event_hooks["request"].append(before_post)
+    teacher.client.event_hooks["response"].append(after_response)
+
+
+def source_hashes(reference, pear_root):
+    import ssr_opd.config as config_module
+    import ssr_opd.teacher_control_contract as control_module
+
+    return {**reference.source_hashes(pear_root), "local_nvfp4_pilot": digest(__file__),
+            "config.py": digest(config_module.__file__),
+            "teacher_control_contract.py": digest(control_module.__file__)}
+
+
+def setup(args):
+    config = Config.load(args.config)
+    validate_config(config)
+    if digest(args.server_manifest) != SERVER_SHA:
+        raise ValueError("Local server launch manifest differs from the pinned configuration")
+    reference = reference_module()
+    hashes = source_hashes(reference, config.pear_root)
+    if any(hashes["upstream/" + k] != v for k, v in reference.UPSTREAM_SHA.items()):
+        raise ValueError("Local pilot upstream prompt/environment/controller sources differ")
+    counter = LocalPromptBudget(config.teacher_tokenizer_snapshot, 10240, image_limit=4,
+                                python_executable=config.teacher_tokenizer_python)
+    if counter.manifest["model_id"] != MODEL_ID or counter.manifest["revision"] != REVISION:
+        raise ValueError("Offline counter does not bind the local NVFP4 model/revision")
+    teacher = PearTeacher(
+        config.teacher_url, config.teacher_model, config.pear_root, samples=2,
+        max_tokens=4096, temperature=config.teacher_temperature,
+        reasoning_effort="medium", **sampling_kwargs(config), context_mode="one_transition",
+        prompt_budget=counter, action_contract="upstream", student_history_mode="one_transition",
+        control_contract=True, timeout=600,
+    )
+    install_wire_audit(teacher)
+    return config, reference, teacher, dict(
+        config_sha256=digest(args.config), server_manifest_sha256=SERVER_SHA,
+        source_sha256=hashes, reference_fix_commit=REFERENCE_FIX_COMMIT,
+        model_id=MODEL_ID, revision=REVISION, precision="official mixed NVFP4/FP8/BF16",
+        sampling=SAMPLING, limits=LIMITS, context_limit=10240, image_limit=4,
+        serving_weight_attestation=(
+            "pinned launch configuration and model metadata, not weight hashes"),
+    )
+
+
+def finish(output, report, reference, config, args, binding):
+    report["source_unchanged"] = source_hashes(reference, config.pear_root) == binding[
+        "source_sha256"]
+    report["inputs_unchanged"] = (digest(args.config) == binding["config_sha256"]
+                                  and digest(args.server_manifest) == SERVER_SHA)
+    report["artifacts"] = {str(p.relative_to(output)): digest(p)
+                           for p in sorted(output.rglob("*"))
+                           if p.is_file() and p != output / "summary.json"}
+    write_json(output / "summary.json", report)
+    return report
+
+
+def dry_validate(args):
+    from ssr_opd.pear_demonstrations import load_pear_demonstrations
+
+    config, reference, teacher, binding = setup(args)
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=False)
+    report = dict(kind=KIND, mode="offline_dry_validation", binding=binding,
+                  teacher_http_posts=0, native_actions=0, loaded_model_weights=False,
+                  training_updates=0, collected_student_labels=0,
+                  qualification_evidence=False, long_run_authorized=False, rows=[])
+    try:
+        dataset = load_pear_demonstrations(args.reference_root)
+        report["observation_source"] = dataset.provenance
+        for index in (0, 4, 7):
+            observation = dataset.records[index].observation
+            payload = reference.build_request(teacher, observation, "one_transition", [], 4096)
+            counted = teacher.prompt_budget.validate(payload)
+            write_json(output / f"request-{index}.json", audit_request(payload, output))
+            report["rows"].append(dict(index=index, uid=dataset.records[index].uid,
+                                       parity=teacher._pilot_audit, budget=counted))
+    finally:
+        teacher.close()
+    return finish(output, report, reference, config, args, binding)
+
+
+def run(args):
+    if (type(args.wall_seconds) not in (int, float) or not math.isfinite(args.wall_seconds)
+            or not 0 < args.wall_seconds <= 600 or not math.isfinite(args.hard_deadline_unix)):
+        raise ValueError("Local pilot requires a finite deadline and at most 600 seconds")
+    allowance = min(args.wall_seconds, args.hard_deadline_unix - time.time())
+    if allowance <= 0:
+        raise ValueError("Local pilot deadline has expired")
+    deadline = time.monotonic() + allowance
+    config, reference, teacher, binding = setup(args)
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=False)
+    write_json(output / "setup.json", dict(config=asdict(config), binding=binding,
+        server=json.loads(Path(args.server_manifest).read_text()),
+        requested_wall_seconds=args.wall_seconds, effective_wall_seconds=allowance,
+        hard_deadline_unix=args.hard_deadline_unix))
+    report = dict(kind=KIND, mode="actual_local_teacher_pilot", binding=binding, episodes=[],
+                  training_updates=0, collected_student_labels=0, pilot_success=False,
+                  qualification_evidence=False, student_labels_authorized=False,
+                  handoff_authorized=False, long_run_authorized=False, cleanup_errors=[])
+    env = None
+    try:
+        teacher.client.timeout = min(60, reference.remaining(deadline))
+        teacher.healthcheck()
+        if teacher.manifest.get("max_model_len") != 10240:
+            raise ValueError("Live local model context differs from its pinned launch")
+        write_json(output / "teacher-model.json", teacher.manifest)
+        write_json(output / "teacher-protocol.json", teacher.request_manifest)
+        env = PearLibero(
+            config.pear_root, config.simulator_python, suite="libero_object", task_id=1,
+            teacher_context_mode="one_transition", action_contract="upstream",
+            timeout=min(180, reference.remaining(deadline)),
+            record_dir=str(output / "one_transition/videos"))
+        report["episodes"].append(reference.evaluate_episode(
+            env, teacher, "one_transition", 0, output, deadline))
+    except Exception as exc:
+        report["error"] = dict(type=type(exc).__name__, message=str(exc))
+    finally:
+        for name, resource in (("environment", env), ("teacher", teacher)):
+            if resource is not None:
+                try:
+                    resource.close()
+                except Exception as exc:
+                    report["cleanup_errors"].append(dict(resource=name, message=str(exc)))
+    report["teacher_http_posts"] = teacher._pilot_http_posts
+    finish(output, report, reference, config, args, binding)
+    episode = report["episodes"][0] if report["episodes"] else {}
+    report["pilot_success"] = bool(
+        episode.get("success") is True and episode.get("completed") is True
+        and episode.get("aborted") is False and episode.get("truncated") is False
+        and episode.get("execution_uncertain") is False and not report.get("error")
+        and not report["cleanup_errors"] and report["source_unchanged"]
+        and report["inputs_unchanged"])
+    write_json(output / "summary.json", report)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("dry-validate", "run"))
+    for name in ("config", "server-manifest", "output"):
+        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--reference-root")
+    parser.add_argument("--wall-seconds", type=float, default=600)
+    parser.add_argument("--hard-deadline-unix", type=float)
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.mode == "dry-validate":
+        if not args.reference_root:
+            parser.error("dry-validate requires --reference-root")
+        report = dry_validate(args)
+    else:
+        if (args.hard_deadline_unix is None or not math.isfinite(args.hard_deadline_unix)
+                or not math.isfinite(args.wall_seconds) or not 0 < args.wall_seconds <= 600):
+            parser.error("run requires a finite hard deadline and 0 < wall-seconds <= 600")
+        allowance = min(args.wall_seconds, args.hard_deadline_unix - time.time())
+        if allowance <= 0:
+            parser.error("hard deadline expired")
+        if not args.worker:
+            process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
+                                        *sys.argv[1:], "--worker"], start_new_session=True)
+            try:
+                raise SystemExit(process.wait(timeout=allowance))
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+                if Path(args.output).is_dir():
+                    write_json(Path(args.output) / "watchdog-timeout.json", dict(
+                        kind=KIND, completed=False, process_group_killed=True,
+                        pilot_success=False, qualification_evidence=False))
+                raise SystemExit(2)
+        report = run(args)
+    print(json.dumps(dict(output=args.output, mode=args.mode,
+                         pilot_success=report.get("pilot_success", False))))
+    return 0 if args.mode == "dry-validate" or report["pilot_success"] else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
