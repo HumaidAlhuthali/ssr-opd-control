@@ -41,7 +41,7 @@ Maintain these invariants when integrating:
 | Inference and one-update APIs above, with tests | Implemented. `DistillationTrainer.update` is one complete optimizer step, not an interruptible GPU operation. |
 | Replay records with observation ID, collection policy version, behavior and target distribution | Implemented in `Example` / `ReplayBuffer`. The bounded `bootstrap_pear_opd.py` runner already counts its eight inherited PEAR demonstration states once, with cumulative labels = 8 + new unique states. A matched teacher-visited versus student-visited comparison with shared initialization and a verified ledger for both arms remains unfinished. |
 | Frozen checkpoint publication and handoff validation contract | Version-bound controller and validation interfaces implemented. `scripts/scheduler_integration_example.py` demonstrates private learner/inference copies, atomic publication at a control boundary, and fresh evidence binding, with synthetic CPU concurrency tests. Actual-device concurrent deployment is not validated by this example. |
-| A qualified PEAR vision checkpoint and exact evaluation configuration | Not available yet. Numerical/state checkpoints and training-row fitting scores are not substitutes. |
+| Portable PEAR vision checkpoint and exact evaluation configuration | The measured K1 baseline bundle below is available with its11/20 validation record. A qualified or OPD-improved PEAR checkpoint is not available yet. |
 | Device timing and memory profile | Recorded CPU measurements for encoder + head, cached-feature head, replay preparation, a disposable optimizer update and observed teacher HTTP round trips are available below. Actual accelerator memory, concurrent contention and observation-to-dispatch timing remain unmeasured. |
 | Runnable fixed-schedule integration baseline | Collect-then-update runner exists. Deadline-aware concurrent robotics integration and an end-to-end scheduler integration example remain unfinished. |
 | Evaluation contract | Compare fixed and adaptive scheduling at matched teacher-label and training-compute budgets, with handoff thresholds fixed and final test starts untouched. |
@@ -66,6 +66,57 @@ bound of **0.8389**; promotion patience additionally requires two disjoint batch
 This limits the current diagnostic plan, not the controller's general capability.
 Thresholds and validation gates remain unchanged, and an injected switch must not
 be presented as evidence of natural risk detection or successful recovery.
+
+## Portable measured PEAR baseline
+
+The [candidate bundle](assets/pear-warmstart-candidate/) contains the actual
+PEAR demonstration warmstart with **11/20 frozen VAL10–29 successes**. It is a
+**K1 warmstart, not an OPD-improved or handoff-qualified policy**. Its measured
+performance and qualification flags travel with the artifact. The separate OPD
+checkpoints have not improved the matched native result.
+
+The bundle contains `head.pt` (2.32 MB), `student.pt2` (2.48 MB), metadata and a
+SHA-256 inventory. The 569,408-parameter head includes its frozen normalization.
+It expects raw 4,254-dimensional features from the separately obtained, pinned
+SmolVLM-256M encoder and exact camera/history contract in `metadata.json`.
+Encoder weights, private training records, optimizer state and a compute
+scheduler are not included. The bundle can be loaded without the original
+experiment directories:
+
+```python
+# Run from this repository; install its normal Python dependencies first.
+import sys
+import torch
+sys.path.insert(0, "scripts")
+from package_pear_candidate import load_candidate
+
+student, metadata = load_candidate("docs/assets/pear-warmstart-candidate")
+# features must come from the pinned encoder/preprocessing/history contract.
+with torch.no_grad():
+    actions = student.deterministic_action_tensor(features)
+```
+
+The loader checks artifact hashes, model schema and the installed head kernels.
+For an inference-only runtime, `torch.export.load(".../student.pt2").module()`
+returns the deterministic action head; verify the bundle inventory first.
+Outputs are normalized XYZ/RPY and categorical gripper commands. They still
+require the documented upstream action adapter and handoff authorization before
+execution. The metadata preserves `production_calibration_eligible=false` and
+both deployment/handoff qualification flags are false.
+
+[Round-trip evidence](assets/pear-warmstart-portability-check.json) records exact
+model tensors and zero action difference on all eight saved TRAIN observations.
+Both artifacts were checked on Ubuntu/Torch2.13.0+cpu; loading and full-batch
+parity were also checked on macOS/Torch2.15.0. Compatibility with other Torch
+versions is not established. This check performs no new robot rollouts and adds
+no qualification evidence. The verified native validation remains bound to the
+original checkpoint SHA-256 and is not transferable to a retrained candidate.
+
+Use `scripts/package_pear_candidate.py` to export a later reviewed bootstrap or
+OPD checkpoint. It validates the lineage under its own pinned frozen source,
+exports only the head/contract, checks restored actions on all saved TRAIN
+features, and never grants deployment qualification. The scheduler owner can use
+the loaded `Student` with the private snapshot/update example below.
 
 ## Measured CPU costs, December 1
 

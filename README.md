@@ -101,6 +101,7 @@ December 1** audit. Reported usage is **$8.55995325**, not a final invoice; cons
 reservations remain **$18.60**, below the $20 ceiling. Further teacher qualification
 uses the local 4090, with its NVFP4 teacher kept separate from BF16 evidence.
 [Detailed robotics status](docs/robotics-status.md).
+[Portable student and scheduler integration contract](docs/scheduler-interface.md#portable-measured-pear-baseline).
 
 ## Separate numerical-teacher diagnostics
 

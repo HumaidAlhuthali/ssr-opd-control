@@ -1,0 +1,45 @@
+{
+  "kind": "portable-pear-warmstart-roundtrip-v1",
+  "source_checkpoint_sha256": "00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238",
+  "bundle_integrity_sha256": "23ade837e4aef77c9d4b16dbf2cbca1013ed56ba3eac4c7e9bc544b630c2110b",
+  "platform_checks": [
+    {
+      "platform": "Ubuntu x86_64",
+      "torch": "2.13.0+cpu",
+      "saved_TRAIN_feature_rows": 8,
+      "batch_sizes": [
+        1,
+        3,
+        8
+      ],
+      "head_and_export_maximum_arm_error": 0.0,
+      "exact_gripper": true
+    },
+    {
+      "platform": "macOS arm64",
+      "torch": "2.15.0",
+      "saved_TRAIN_feature_rows": 8,
+      "batch_sizes": [
+        8
+      ],
+      "head_and_export_maximum_arm_error": 0.0,
+      "exact_gripper": true,
+      "source_model_tensors_exact": true
+    }
+  ],
+  "model_or_encoder_updates": 0,
+  "new_teacher_queries": 0,
+  "new_native_actions": 0,
+  "validation": {
+    "checkpoint_bound": true,
+    "successes": 11,
+    "episodes": 20,
+    "split": "VAL10-29",
+    "task": "libero_object task1",
+    "teacher_queries": 0
+  },
+  "deployment_qualified": false,
+  "handoff_qualified": false,
+  "distributional_OPD": false,
+  "limitation": "This packages the K1 PEAR demonstration baseline. Saved-feature parity does not measure new native performance or end-to-end latency."
+}
