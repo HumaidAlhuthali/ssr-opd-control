@@ -1,0 +1,171 @@
+{
+  "kind": "public-bounded-pear-opd-recovery-round2-v1",
+  "as_of_utc": "2026-12-01T10:18:15.769756+00:00",
+  "teacher": {
+    "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+    "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+    "context": "one_transition",
+    "reasoning_effort": "xhigh",
+    "samples_per_state": 2,
+    "max_tokens_per_sample": 7000,
+    "qualified": false
+  },
+  "parent_checkpoint_sha256": "a317021e65ef6ef578247ac2f15b701b1d0d11e5a0e5a123a53feb9c5ac0b871",
+  "source_commit": "08f2d0a14a077963ff5b64689c2aa7a928e031fa",
+  "setup": {
+    "replay_prefit_updates": 100,
+    "prefix_student_actions": 3,
+    "new_K2_states": 4,
+    "post_collection_updates": 100,
+    "wall_seconds": 1200,
+    "elapsed_seconds": 510.65,
+    "train_trial": 1
+  },
+  "round_counters": {
+    "new_labels": 4,
+    "teacher_queries": 4,
+    "student_executed_actions": 7,
+    "updates": 200
+  },
+  "lineage_counters": {
+    "new_labels": 11,
+    "teacher_queries": 12,
+    "student_executed_actions": 15,
+    "updates": 300
+  },
+  "demonstration_states": 8,
+  "demonstration_K": 1,
+  "total_unique_states": 19,
+  "prior_warmstart_updates": 400,
+  "teacher_executed_actions": 0,
+  "source_unchanged": true,
+  "cleanup_errors": [],
+  "error": null,
+  "evaluations": [
+    {
+      "label": "replay000",
+      "checkpoint_sha256": "4321d8f1cd171a65181a1f1c198860f3b19e9cf78f71e0182aa176d3ac2ca509",
+      "successes": 0,
+      "episodes": [
+        {
+          "trial_id": 0,
+          "success": false,
+          "completed": true,
+          "aborted": false,
+          "truncated": false,
+          "teacher_queries": 0,
+          "executed_actions": 23,
+          "native_steps": 280,
+          "native_action_chain_verified": true
+        },
+        {
+          "trial_id": 1,
+          "success": false,
+          "completed": true,
+          "aborted": false,
+          "truncated": false,
+          "teacher_queries": 0,
+          "executed_actions": 27,
+          "native_steps": 280,
+          "native_action_chain_verified": true
+        },
+        {
+          "trial_id": 3,
+          "success": false,
+          "completed": true,
+          "aborted": false,
+          "truncated": false,
+          "teacher_queries": 0,
+          "executed_actions": 20,
+          "native_steps": 280,
+          "native_action_chain_verified": true
+        }
+      ],
+      "summary_sha256": "bde6254eb6e5e4c8c2dff18a5d5e713e4b9771d57dbacc96d15a18c5d13be678",
+      "integrity_sha256": "366dd995ea88bed0338eef449174d0b51008957c2a3b431daa22abc75a5b0c23"
+    },
+    {
+      "label": "final",
+      "checkpoint_sha256": "a5e45e2c3415b67f47e2e7e10e21d482927160e74d6dc063794f05b5695efdfe",
+      "successes": 1,
+      "episodes": [
+        {
+          "trial_id": 0,
+          "success": true,
+          "completed": true,
+          "aborted": false,
+          "truncated": false,
+          "teacher_queries": 0,
+          "executed_actions": 10,
+          "native_steps": 138,
+          "native_action_chain_verified": true
+        },
+        {
+          "trial_id": 1,
+          "success": false,
+          "completed": true,
+          "aborted": false,
+          "truncated": false,
+          "teacher_queries": 0,
+          "executed_actions": 27,
+          "native_steps": 280,
+          "native_action_chain_verified": true
+        },
+        {
+          "trial_id": 3,
+          "success": false,
+          "completed": true,
+          "aborted": false,
+          "truncated": false,
+          "teacher_queries": 0,
+          "executed_actions": 24,
+          "native_steps": 280,
+          "native_action_chain_verified": true
+        }
+      ],
+      "summary_sha256": "d29d2fdc96c68225ee2b3ed7fd4d95814437fdc233f29b4b76544dc56e0fe3dc",
+      "integrity_sha256": "c3827178f1b11b87f45db7a81b8b4480b6696048e111f5ae08fb01d5fbb4b87f"
+    }
+  ],
+  "matched_training_successes": {
+    "warmstart": 2,
+    "opd100": 1,
+    "replay200": 0,
+    "opd300": 1,
+    "episodes_each": 3,
+    "trials": [
+      0,
+      1,
+      3
+    ]
+  },
+  "diagnosis": "Final300 TRAIN1 descends to Z4.9cm with an open gripper, then drifts; it never issues CLOSE in27 macros. This replaced the earlier premature close but did not solve the task.",
+  "distributional_fit": "New descent versus no-descent pairs retain separate mixture components within0.23cm of targets. One older lift/transport pair remains averaged; no general mode-collapse claim.",
+  "bindings": {
+    "summary.json": "9e87e5df45abb35672f36e6de4d6e9efa152a6fc13f2fa78b57b3d279ad150cf",
+    "integrity.json": "39142f9edf9f83ec63820524c346fd9991242645f1c46068f2cada157c13c41f",
+    "native_action_chain_audit": "377c2a48e2dac96b7b4d22b61cf016b4b1df350b40874514f4c270c72c23c63f",
+    "mode_audit_summary": "c67230ac7ce65926d297bfdcd953f88c83dd890838011a3026201337c8c847e3"
+  },
+  "limitations": [
+    "All three starts are TRAIN diagnostics, not held-out qualification.",
+    "Original legacy warmstart evaluations lack contemporaneous integrity.json; their raw chains were retrospectively hashed and tied to pinned checkpoint/source. New OPD evaluations retain original integrity bindings.",
+    "Teacher-only xhigh local test ended after five macros and a truncated sixth response; no local teacher qualification.",
+    "No native PEAR handoff, task breadth, matched teacher-state comparison or long-run authorization."
+  ],
+  "qualification_evidence": false,
+  "task_improvement_demonstrated": false,
+  "new_cloud_resources": 0,
+  "subsequent_round3": {
+    "new_labels": 0,
+    "new_updates": 0,
+    "teacher_queries": 1,
+    "student_actions": 6,
+    "parent_preserved": true,
+    "duplicate_native_evaluation_skipped": true,
+    "error": "AttributeError from content=None; one complete stop-finished CLOSE sample was placed in reasoning. Both K2 choices rejected; no action/label was recovered retroactively.",
+    "response_sha256": "d8adb948488e96fc63e1c5fb69040ff28986e11c214b988a1293928acd7d6678",
+    "run_integrity_sha256": "240e00e66b108073ad5deec306072279903005826e5c2023dc3bc1d751568fd1",
+    "interrupted_checkpoint_sha256": "5c378d6169e63257a9495e0347d70528903c827db636f148cfdba6b4105f1200"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "public-pear-demonstration-warmstart-milestone-v1",
-  "as_of_utc": "2026-12-01T09:29:08.122372+00:00",
+  "as_of_utc": "2026-12-01T10:22:23.239055+00:00",
   "task": {
     "backend": "native_libero_mujoco",
     "suite": "libero_object",
@@ -153,17 +153,34 @@
         "execution_uncertain": false,
         "native_step_limit": 280,
         "termination_reason": "success"
+      },
+      {
+        "actor": "student",
+        "trial_id": 3,
+        "action_selection": "deterministic",
+        "policy_seed": 73010,
+        "success": true,
+        "completed": true,
+        "aborted": false,
+        "truncated": false,
+        "teacher_queries": 0,
+        "native_steps": 120,
+        "executed_actions": 8,
+        "execution_uncertain": false,
+        "native_step_limit": 280,
+        "termination_reason": "success"
       }
     ],
-    "successes": 2,
-    "episodes_total": 3,
+    "successes": 3,
+    "episodes_total": 4,
     "additional_starts": [
       1,
       2
     ],
-    "additional_start_successes": 1,
+    "additional_start_successes": 2,
     "held_out_validation": false,
-    "final_test": false
+    "final_test": false,
+    "success_rate": 0.75
   },
   "original_gain1_baseline": {
     "checkpoint_sha256": "6fb5d615094c525c6dfdf070b10ecca9bd98a685a43c9737e51882d3acf379dc",
@@ -536,5 +553,6 @@
     "teacher_qualified": false,
     "new_student_labels": 0,
     "student_updates": 0
-  }
+  },
+  "additional_train3_summary_sha256": "028827faf698f38d743b9db70907e67bf351122c0335b60b3f9ccc61c4084fbf"
 }

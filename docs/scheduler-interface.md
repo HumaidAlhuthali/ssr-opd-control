@@ -46,6 +46,27 @@ Maintain these invariants when integrating:
 | Runnable fixed-schedule integration baseline | Collect-then-update runner exists. Deadline-aware concurrent robotics integration and an end-to-end scheduler integration example remain unfinished. |
 | Evaluation contract | Compare fixed and adaptive scheduling at matched teacher-label and training-compute budgets, with handoff thresholds fixed and final test starts untouched. |
 
+The current risk signal has a measured limitation: all **76 cached-feature
+evaluations** across the warmstart and 100/200/300-update checkpoints were below
+the **0.5** return threshold. This includes the actual batch100 empty-grasp close
+at **0.169737**, and the final300 state with **23.5 cm** disagreement between two
+PEAR targets at **0.276909**. These are cached TRAIN0/1 observations, not complete
+rollout traces. The **0.75** takeover / **0.5** return thresholds operate on
+an uncalibrated signal derived from predictive action variance. In
+`bootstrap_pear_handoff.py`,
+unfamiliarity is supplied only by an explicitly injected test fixture; no useful
+autonomous risk-triggered PEAR/vision handoff is qualified. The independent
+checkpoint-bound validation check retained STARTUP for the parent's 11/20 result
+and rejected that same evidence for all three OPD checkpoint hashes.
+
+The bounded diagnostic's current single 20-start validation batch also cannot
+establish PRIMARY promotion. With its explicitly unmeasured teacher reference of
+1.0, the required lower bound is **0.85**, while even 20/20 has a 95% Wilson lower
+bound of **0.8389**; promotion patience additionally requires two disjoint batches.
+This limits the current diagnostic plan, not the controller's general capability.
+Thresholds and validation gates remain unchanged, and an injected switch must not
+be presented as evidence of natural risk detection or successful recovery.
+
 ## Measured CPU costs, December 1
 
 [`scripts/profile_pear_student.py`](../scripts/profile_pear_student.py) profiles
