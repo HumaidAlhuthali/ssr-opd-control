@@ -6,7 +6,7 @@ native steps, with zero teacher assistance**. Across TRAIN0–3 it
 succeeded on **3/4**, including two of three additional starts. This is a bounded
 **single-action PEAR demonstration warmstart (K=1)**, not the new distributional
 OPD result. The full project remains unfinished: breadth, held-out qualification,
-the matched OPD comparison and useful PEAR/vision handoff remain unproven. No long
+the matched label-budget comparison and useful PEAR/vision handoff remain unproven. No long
 run has started.
 
 [Actual successful student video](docs/assets/pear-bootstrap-gain005-student-success.mp4) ·
@@ -64,21 +64,35 @@ complete PEAR answer arrived in `reasoning` with empty `content`. A strict parse
 repair now accepts only unambiguous, complete terminal action JSON; the failed
 request was never imported retroactively.
 
-The fresh fourth round collected four valid K2 states and made 100 updates.
-Cumulative totals are **400 OPD updates, 15 K2 states plus eight K1 demonstration
-states**. Frozen TRAIN0/1/3 still score **1/3**. TRAIN1 closes while descending
-and misses the grasp; TRAIN3 grasps and lifts but opens before reaching the
-basket. Fitting improved on the same replay, but native success did not.
-A fresh robot-state gain ablation was rejected: its gain 1 control reproduced the
-old weights exactly, while gain 10 scored 1/3 on the same three starts. The matched
-BF16 teacher check stopped before allocation because of a Modal preflight error;
-there is no BF16 result from that attempt.
-[Gain ablation evidence](docs/assets/pear-proprio-gain-ablation-summary.json).
+The latest completed lineage has **500 OPD updates, 17 K2 student-state labels
+plus eight inherited K1 demonstrations**. Its 37 collection macros were all
+student-controlled; 20 teacher requests include the preserved failed attempts.
+A fifth collection round retained two valid TRAIN3 carry states and stopped when
+the third K2 request contained a truncated choice. A separate **100-update offline
+replay fit** consumed those saved labels without any new teacher or robot calls,
+retaining the model initialization, Adam state, RNG, replay and calibration.
+
+The correction changed the saved carry-state prediction from OPEN to HOLD. In the
+actual frozen TRAIN3 rollout, the student now grasps, lifts and carries the carton
+to the basket area without the previous premature drop. It then keeps moving
+instead of placing and releasing. Overall TRAIN0/1/3 remains **1/3**, compared with
+**2/3 for the unchanged warmstart**: TRAIN0 succeeds in 8 macros/111 native steps;
+TRAIN1 and TRAIN3 fail at the 280-step horizon. This demonstrates learned carry
+behavior, **not improved task success or qualified handoff**.
+
+On the same 25 saved training states, NLL improves **−18.8021 → −19.1148** and
+categorical gripper agreement improves **24/25 → 25/25**. Agreement compares the
+sign of the student command with retained teacher width signs, as the policy's
+categorical loss does. These are fitting metrics, not held-out accuracy.
+[Latest R5/R6 evidence](docs/assets/pear-opd-round6-summary.json) ·
 [Fourth-round evidence](docs/assets/pear-opd-round4-summary.json) ·
 [Second-round evidence](docs/assets/pear-opd-recovery-round2-summary.json).
-This is real OPD data and learning, **not demonstrated task improvement or a
-qualified handoff**. No gates have been weakened.
-[Bounded OPD evidence](docs/assets/pear-opd-local-train1-xhigh-summary.json).
+
+The fresh robot-state gain ablation remains rejected: its gain 1 control
+reproduced the original weights exactly, while gain 10 scored 1/3 on the same
+three starts. No existing actor's calibration was changed. No gates have been
+weakened and no long run has started.
+[Gain ablation evidence](docs/assets/pear-proprio-gain-ablation-summary.json).
 
 ### Earlier PEAR diagnostics — separate lineages
 
@@ -99,11 +113,14 @@ one-transition label protocol.
 [Earlier failed student rollout](docs/assets/pear-v5-400-student-failed.mp4) ·
 [Historical teacher pilot](docs/assets/pear-one-transition-pilot-summary.json)
 
-All six task cloud GPU sessions were reconfirmed closed during the **09:17 UTC
-December 1** audit. Reported usage is **$8.55995325**, not a final invoice; conservative task
-reservations now total **$19.00**, below the $20 ceiling. This includes the held
-$1.45 BF16 diagnostic reservation; its first attempt allocated no GPU. Local
-4090 NVFP4 evidence remains separate from BF16 evidence.
+All **seven** task cloud GPU resources were confirmed closed as of **12:14:31 UTC
+December 1**. Reported usage is **$8.55995325**, not a final invoice; conservative
+reservations remain **$19.00**, below the $20 ceiling. Both matched BF16 attempts
+made zero teacher POSTs: the first stopped before creation; the second resource
+was created but never assigned a task and was closed by independent guards.
+There was no third allocation. The SDK event-loop repair was tested only against
+existing closed resources. Local 4090 NVFP4 evidence remains separate from BF16
+comparison evidence, which is still absent.
 [Detailed robotics status](docs/robotics-status.md).
 [Portable student and scheduler integration contract](docs/scheduler-interface.md#portable-measured-pear-baseline).
 

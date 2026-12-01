@@ -1,9 +1,10 @@
 # PEAR-to-vision robotics status
 
-**The frozen PEAR-supervised vision student has achieved native task success on
-3/4 observed training starts (TRAIN0–3). The requested OPD + handoff project is still
-unfinished, and no long run has started.** One success is on the demonstrated
-TRAIN0 start; the others are on TRAIN2 and TRAIN3, without additional fitting. TRAIN1 failed.
+**The PEAR demonstration warmstart achieved native task success on
+3/4 observed training starts (TRAIN0–3); the latest OPD checkpoint scores 1/3 on
+matched TRAIN0/1/3. The requested OPD + handoff project is still
+unfinished, and no long run has started.** The warmstart succeeded on demonstrated
+TRAIN0 and additional TRAIN2/3 without further fitting; TRAIN1 failed.
 These are training-split diagnostics, not held-out qualification or a breadth
 result. The numerical-teacher results below remain separate from this evidence.
 
@@ -14,10 +15,11 @@ demonstration initialization and handoff are in scope.
 
 ## Latest bounded OPD continuation, December 1
 
-The completed lineage has **400 OPD updates, 15 K2 student-state labels and
-eight inherited K1 demonstrations**. All 30 collection actions were executed by
-the student. There were 17 teacher requests, including two failed requests;
-no teacher action was executed during collection.
+The completed lineage has **500 OPD updates, 17 K2 student-state labels and
+eight inherited K1 demonstrations**, or 25 unique training states. All 37
+collection macros were executed by the student. There were 20 teacher requests,
+including three failed requests; no teacher action was executed during collection.
+The 400 warmstart updates remain separate from these 500 OPD updates.
 
 | Frozen checkpoint | TRAIN0/1/3 successes |
 | --- | --- |
@@ -26,47 +28,82 @@ no teacher action was executed during collection.
 | Replay200 | 0/3 |
 | OPD300 | 1/3 |
 | OPD400 | 1/3 |
+| Offline replay 500 | 1/3 |
 
-The fourth round added four fresh K2 states and 100 updates. The final checkpoint
-is `09dafe41b518a15551e81e2800348fd384c5bb7b76d3694296e6d8a21fb8c2fa`.
-Its TRAIN0 success took 8 macros/112 native steps; TRAIN1 failed after 37 macros
-and TRAIN3 after 26, both at the full 280-step horizon. Evaluation used no
-teacher queries or updates. All native action chains and checkpoint bindings
-passed audit. These are TRAIN diagnostics, not held-out qualification.
+Round 5 retained two new valid K2 TRAIN3 carry states after a four-action student
+prefix. Its third request contained one length-truncated choice, so the entire
+pair was rejected. All responses and failed-query accounting were preserved;
+there were zero updates and the actor remained identical to OPD400. No redundant
+native evaluation was run for that unchanged actor.
 
-TRAIN1 now issues CLOSE while descending from Z8.1cm, above the Z4.9cm state at
-which the prior teacher pair recommended a stationary CLOSE. Original camera
-frames show the resulting empty grasp. TRAIN3 genuinely grasps and lifts the
-carton, then opens before reaching the basket. The official PEAR controller
-applies arm and gripper commands together; no scripted sequencing or grasp rule
-was inserted. Lower replay loss is not a demonstrated task improvement.
+Round 6 fitted all 25 saved states for **100 offline replay updates**, with zero
+new labels, teacher requests, encoder calls, resets or native actions. It retained
+Adam moments, Torch RNG, every prior training row and fixed calibration/covariance.
+Inherited teacher metadata is explicitly recorded as inherited, not a live health
+check. The fit completed in 30.75 seconds with finite losses and gradients. Its
+checkpoint is `9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f`.
 
-Round3 had preserved the previous actor and collected zero labels/updates: one
-complete response used `reasoning` with empty `content`, causing the former
-content-only parser to fail. The strict repair has passed real-response and
-malformed-response tests. It accepts a fallback only for complete, unambiguous
-terminal fenced action JSON. That failed request remains in accounting and was
-never recovered into training. All eight fresh fourth-round samples used normal
-`content`, so the live round did not exercise the fallback.
+| Same saved-state fitting metric | Before | After |
+| --- | --- | --- |
+| Mean NLL, all 25 unique states | −18.8021 | −19.1148 |
+| Mean NLL, existing 23 states | −19.1792 | −19.1805 |
+| Mean NLL, two new carry states | −14.4656 | −18.3602 |
+| Categorical gripper agreement | 24/25 | 25/25 |
+| Critical carry state's HOLD probability | 0.2558 | 0.9981 |
 
-The head separates the newer descent/no-descent alternatives; one older
-lift/transport pair remains averaged. Independently, local NVFP4 teacher-only
-pilots missed their first grasps and were truncated by response or wall limits.
-The teacher is still unqualified. The fresh proprioception-gain ablation is now
-complete and rejected: gain 10 scores 1/3 versus the original 2/3 on TRAIN0/1/3.
-Its gain 1 control reproduced every original model tensor exactly, both used the
-same eight BF16 demonstration rows, and gain 10 still fitted those rows tightly.
-The gain was installed before optimization; no existing actor was changed.
+Gripper agreement maps each teacher width and deterministic student command to
+its sign: CLOSE, HOLD or OPEN. Width magnitudes such as −0.125 and −1 represent
+the same class under the actual hybrid loss and controller. Agreement means the
+student class matches at least one retained teacher sample at that state. These
+are training-state metrics, not held-out accuracy or teacher qualification.
+
+Frozen native evaluation completed cleanly in 431.78 seconds, without teacher
+queries, updates, aborts or truncation:
+
+| Start | Outcome | Student macros | Native steps |
+| --- | --- | --- | --- |
+| TRAIN0 | Success | 8 | 111 |
+| TRAIN1 | Native-horizon failure | 30 | 280 |
+| TRAIN3 | Native-horizon failure | 17 | 280 |
+
+TRAIN3 now closes around the carton, lifts it with a measured 4.2 cm finger gap,
+and carries it above the basket. Original camera frames confirm the object is
+held. The prior OPD400 actor opened and dropped it at the first carry turn; the
+new actor retains HOLD there. At native step 87 it is at robot-base
+XYZ (60.0, 11.3, 20.3) cm, then carries farther to Y24.9 cm and raises to Z24.1 cm instead
+of descending and placing. It continues past the basket and never issues OPEN.
+TRAIN1 still misses the grasp; TRAIN0 success is retained. Thus the learned carry
+correction is visible in native execution, while **overall task success remains
+1/3 and placement is unresolved**. No scripted grasp, placement rule or privileged
+object-state input was inserted.
+
+The earlier parser repair remains strict: only complete, unambiguous terminal
+fenced action JSON can fall back from empty `content` to a documented reasoning
+field. The historical failed response was not imported retroactively. Truncated
+K2 pairs remain rejected as a whole. The teacher remains unqualified, and the
+unchanged warmstart's held-out result is still 11/20 with a Wilson lower bound
+below the handoff gate. No gate was weakened and no long run has started.
+
+The fresh proprioception-gain ablation remains rejected: gain 10 scored 1/3 versus
+the original 2/3 on matched starts, despite exact gain 1 tensor reproduction and
+tight fitting of the same eight demonstrations. Its diagnostic action replay
+matched all 37 macros, 280 task steps and original camera pixels; neither fingerpad
+ever contacted the target carton. Privileged contact readings were used only for
+failure analysis, never as features, labels or action inputs.
 [Paired ablation evidence](assets/pear-proprio-gain-ablation-summary.json).
 
-A matched local teacher query at the held-carton failure state produced one
-complete HOLD-and-carry answer and one truncated sample; the pair is invalid for
-training and remains diagnostic-only. The comparison's BF16 Modal attempt failed
-in read-only preflight before any GPU allocation or inference. A fresh bounded
-TRAIN3 carry correction is being prepared; no long run has started.
+As of **12:14:31 UTC December 1**, all **seven** task cloud GPU resources were
+provider-confirmed closed. Reported usage is **$8.55995325**, not a final invoice;
+conservative reservations remain **$19.00** under the $20 ceiling. Both matched
+BF16 attempts made **zero teacher POSTs**. The first stopped in preflight before
+creation; the second resource was created but never assigned a task, and
+independent guards confirmed its closure. No third allocation occurred. The SDK
+event-loop repair was tested only against existing closed resources; it does not
+establish a successful BF16 server or a BF16/NVFP4 comparison.
 
-[Exact fourth-round counts and native results](assets/pear-opd-round4-summary.json) ·
-[Second-round evidence](assets/pear-opd-recovery-round2-summary.json) ·
+[Latest R5/R6 counts, fit and native evidence](assets/pear-opd-round6-summary.json) ·
+[Fourth-round history](assets/pear-opd-round4-summary.json) ·
+[Second-round history](assets/pear-opd-recovery-round2-summary.json) ·
 [Measured handoff signal limitations](scheduler-interface.md#handoff-package-and-readiness)
 
 ## Successful PEAR demonstration warmstart, December 1

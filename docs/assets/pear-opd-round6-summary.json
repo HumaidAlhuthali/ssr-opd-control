@@ -1,0 +1,169 @@
+{
+  "kind": "public-bounded-pear-opd-round6-v1",
+  "as_of_utc": "2026-12-01T12:14:31Z",
+  "checkpoint_sha256": "9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f",
+  "model_identity_sha256": "d6544ad95a8be1f5d6000d75fe231187ae25977f3db60229a2e73ddd28b6a413",
+  "source_commit": "f9e7df7a2344cf6cc671563a886471ac03ec767e",
+  "source_snapshot_sha256": "cdd2d8e2f3a8e4ecc4d58fec9b25ee893656d518845351953631ab414a634442",
+  "teacher": {
+    "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+    "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+    "context": "one_transition",
+    "reasoning_effort": "xhigh",
+    "samples_per_state": 2,
+    "max_tokens_per_sample": 7000,
+    "qualified": false
+  },
+  "round5": {
+    "new_valid_k2_states": 2,
+    "teacher_queries": 3,
+    "student_executed_actions": 7,
+    "updates": 0,
+    "stop_reason": "Third request contained one length-truncated choice; the entire K2 pair was rejected.",
+    "failed_request_preserved": true,
+    "unchanged_model_native_evaluation_skipped": true
+  },
+  "round6": {
+    "mode": "offline_replay_only",
+    "new_labels": 0,
+    "teacher_queries": 0,
+    "student_executed_actions": 0,
+    "updates": 100,
+    "physical_reset": false,
+    "live_teacher_check": false,
+    "closed_process": {
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_seconds": 30.75434103600128,
+      "finished_utc": "2026-12-01T11:59:50.447309+00:00"
+    }
+  },
+  "lineage_counters": {
+    "new_labels": 17,
+    "teacher_queries": 20,
+    "student_executed_actions": 37,
+    "updates": 500
+  },
+  "total_unique_training_states": 25,
+  "original_k1_demonstrations": 8,
+  "unique_k2_states": 17,
+  "validated_k2_sample_actions": 34,
+  "teacher_executed_collection_actions": 0,
+  "all_prior_training_rows_unchanged": true,
+  "initial_model_optimizer_rng_exact": true,
+  "calibration_and_covariance_unchanged": true,
+  "inherited_failed_query_accounting": true,
+  "paired_same_dataset_nll": {
+    "states": 25,
+    "before": -18.802082061767578,
+    "after": -19.114835739135742,
+    "existing23_before": -19.179166296254035,
+    "existing23_after": -19.18045823470406,
+    "new_carry2_before": -14.465596199035645,
+    "new_carry2_after": -18.36017608642578
+  },
+  "cached_gripper_agreement": {
+    "definition": "For each unique state, deterministic student command sign matches at least one retained teacher width sign. -1/0/+1 represent CLOSE/HOLD/OPEN; width magnitude is not a categorical class.",
+    "states": 25,
+    "before": 24,
+    "after": 25,
+    "existing23_before": 23,
+    "existing23_after": 23,
+    "heldout_metric": false
+  },
+  "critical_carry_state": {
+    "before_command": "OPEN",
+    "after_command": "HOLD",
+    "teacher_commands": [
+      "HOLD",
+      "HOLD"
+    ],
+    "before_hold_probability": 0.2557670474052429,
+    "after_hold_probability": 0.9981093406677246
+  },
+  "native_process": {
+    "started_utc": "2026-12-01T12:02:49.434795+00:00",
+    "finished_utc": "2026-12-01T12:10:01.212486+00:00",
+    "elapsed_seconds": 431.7779676059981,
+    "exit_code": 0,
+    "timed_out": false
+  },
+  "matched_train_results": [
+    {
+      "trial_id": 0,
+      "success": true,
+      "native_steps": 111,
+      "executed_actions": 8,
+      "termination_reason": "success",
+      "aborted": false,
+      "truncated": false,
+      "execution_uncertain": false,
+      "teacher_queries": 0
+    },
+    {
+      "trial_id": 1,
+      "success": false,
+      "native_steps": 280,
+      "executed_actions": 30,
+      "termination_reason": "native_horizon",
+      "aborted": false,
+      "truncated": false,
+      "execution_uncertain": false,
+      "teacher_queries": 0
+    },
+    {
+      "trial_id": 3,
+      "success": false,
+      "native_steps": 280,
+      "executed_actions": 17,
+      "termination_reason": "native_horizon",
+      "aborted": false,
+      "truncated": false,
+      "execution_uncertain": false,
+      "teacher_queries": 0
+    }
+  ],
+  "matched_scores": {
+    "warmstart": 2,
+    "opd100": 1,
+    "replay200": 0,
+    "opd300": 1,
+    "opd400": 1,
+    "offline_replay500": 1,
+    "episodes_each": 3
+  },
+  "new_native_evaluation_teacher_queries": 0,
+  "new_native_evaluation_optimizer_updates": 0,
+  "diagnoses": [
+    "TRAIN3 now grasps, lifts and carries the carton without the prior premature OPEN/drop. Original camera frames confirm the held object reaches above the basket.",
+    "TRAIN3 then raises the object and keeps transporting past the basket; it never issues OPEN and fails placement at the full native horizon.",
+    "TRAIN1 still misses the grasp and fails at the horizon. TRAIN0 success is retained."
+  ],
+  "evidence": {
+    "fit_receipt_sha256": "3f6f9304c6f6a070f0aa4dcfdb63870b8827894121de6790172f109bbcbaaa43",
+    "native_audit_sha256": "9520f5819a67cc5a236a449a3180a1810b16359e0e1e1d6c249749272cb6140b",
+    "frame_bundle_sha256": "ed4a0668acaf9a5e882d5af623eda1c74b35dbbf380c72ed424e492979619f54",
+    "action_trace_sha256": "c3890b033a84943bd392c264d1d07dff1312dea1444c72747493368c44c48f14",
+    "copied_raw_action_frame_files": 36
+  },
+  "cloud": {
+    "as_of_utc": "2026-12-01T12:14:31Z",
+    "task_gpu_resources_confirmed_closed": 7,
+    "all_confirmed_closed": true,
+    "reported_usage_usd": "8.55995325",
+    "conservative_reserved_usd": "19.00",
+    "ceiling_usd": "20.00",
+    "final_invoice_verified": false,
+    "matched_bf16_attempts": 2,
+    "matched_bf16_http_posts": 0,
+    "first_attempt": "Stopped in preflight before resource creation.",
+    "second_attempt": "Resource created but never assigned a task; independent guards confirmed closure.",
+    "third_allocation": false,
+    "sdk_event_loop_fix_validation": "Read-only tests against existing closed resources only; no new serving or comparison result."
+  },
+  "task_improvement_demonstrated": false,
+  "learned_carry_correction_demonstrated": true,
+  "qualification_evidence": false,
+  "long_run_authorized": false,
+  "limitation": "Three TRAIN starts diagnose behavior on one task. Overall matched task success remains 1/3 versus the warmstart 2/3. These results do not establish held-out qualification, breadth, useful native PEAR/vision handoff, or a BF16 versus NVFP4 comparison."
+}
