@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "public-pear-demonstration-warmstart-milestone-v1",
-  "as_of_utc": "2026-12-01T08:58:14.760701+00:00",
+  "as_of_utc": "2026-12-01T09:29:08.122372+00:00",
   "task": {
     "backend": "native_libero_mujoco",
     "suite": "libero_object",
@@ -226,12 +226,12 @@
     "interpretation": "Semantic feature sensitivity motivated the fixed-gain retry; counterfactual predictions were never executed and do not establish visual necessity or generalization."
   },
   "planned_correction": {
-    "status": "prepared_not_started",
+    "status": "short_probe_interrupted_7states_100updates",
     "teacher": "actual PEAR",
     "samples_per_new_student_state": 2,
     "max_new_states": 8,
     "max_updates": 200,
-    "distributional_opd_result_available": false,
+    "distributional_opd_result_available": true,
     "teacher_protocol_v2": "corrected_wire_verified_finite_pilot_incomplete",
     "pilot_runner_issue": {
       "issue": "Actual HTTP request omitted the opted-in gripper clarification.",
@@ -252,7 +252,8 @@
       1
     ],
     "wall_seconds": 1200,
-    "qualification_evidence": false
+    "qualification_evidence": false,
+    "measured_summary": "pear-opd-local-train1-xhigh-summary.json"
   },
   "handoff": {
     "status": "unproven",

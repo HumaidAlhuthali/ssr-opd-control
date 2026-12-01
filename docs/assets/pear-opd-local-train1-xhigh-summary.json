@@ -1,0 +1,122 @@
+{
+  "kind": "bounded-actual-pear-student-state-opd-summary-v1",
+  "as_of_utc": "2026-12-01T09:29:08.122372+00:00",
+  "task": {
+    "suite": "libero_object",
+    "task_id": 1,
+    "instruction": "pick up the cream cheese and place it in the basket"
+  },
+  "teacher": {
+    "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+    "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+    "reasoning_effort": "xhigh",
+    "max_tokens_per_sample": 7000,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": -1,
+    "samples_per_state": 2,
+    "context_mode": "one_transition",
+    "control_contract": true,
+    "qualified": false
+  },
+  "parent": {
+    "checkpoint_sha256": "00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238",
+    "semantic_gain": 0.05,
+    "inherited_demonstration_states": 8,
+    "samples_per_demonstration_state": 1,
+    "offline_warmstart_updates": 400
+  },
+  "budget": {
+    "wall_seconds": 1200,
+    "planned_new_states": 8,
+    "planned_new_updates": 200,
+    "cloud_resources": 0
+  },
+  "actual": {
+    "teacher_queries": 8,
+    "validated_new_states": 7,
+    "validated_sample_actions": 14,
+    "optimizer_updates": 100,
+    "new_states_consumed_by_optimizer": 4,
+    "pending_validated_states": 3,
+    "total_available_unique_states": 15,
+    "total_optimizer_consumed_unique_states": 12,
+    "student_executed_actions": 8,
+    "teacher_executed_actions": 0,
+    "native_steps": 102,
+    "completed": false,
+    "error": "ReadTimeout",
+    "incomplete_eighth_request_counted_as_label": false,
+    "all_teacher_rotation_deltas_zero": true
+  },
+  "batch001": {
+    "checkpoint_sha256": "0fc1bca7e0741697340b60309bed2cc3197c650ec40b6f3bbb3990f84e03a6e3",
+    "new_states": 4,
+    "new_updates": 100,
+    "correction_xyz_mae_cm_before": 3.2668,
+    "correction_xyz_mae_cm_after": 0.2969,
+    "demo_xyz_mae_cm_before": 0.00314,
+    "demo_xyz_mae_cm_after": 0.02738,
+    "gripper_samples_correct": 8,
+    "gripper_samples_total": 8,
+    "normalization_unchanged": true,
+    "covariance_unchanged": true
+  },
+  "interrupted": {
+    "checkpoint_sha256": "a317021e65ef6ef578247ac2f15b701b1d0d11e5a0e5a123a53feb9c5ac0b871",
+    "same_model_tensors_as_batch001": true,
+    "optimizer_updates": 100,
+    "available_K2_states": 7
+  },
+  "native_frozen_evaluation": {
+    "trials": [
+      0,
+      1,
+      3
+    ],
+    "successes": 1,
+    "episodes": 3,
+    "teacher_queries": 0,
+    "optimizer_updates": 0,
+    "records": [
+      {
+        "trial_id": 0,
+        "success": true,
+        "macros": 8,
+        "native_steps": 113
+      },
+      {
+        "trial_id": 1,
+        "success": false,
+        "macros": 23,
+        "native_steps": 280
+      },
+      {
+        "trial_id": 3,
+        "success": false,
+        "macros": 21,
+        "native_steps": 280
+      }
+    ],
+    "complete": true,
+    "held_out_validation": false,
+    "paired_to_warmstart_train012": false
+  },
+  "artifact_sha256": {
+    "summary.json": "266e42b8d75207245673dfc79c43806b77bd42f20a89722f5505915d6eb51f78",
+    "integrity.json": "0faf19d1ad4947f646d801e753abe1503ac1a76f0beff862d1fbe2d285e57b55",
+    "batch-001/integrity.json": "c99bc572833eea4f3611bb4fadc454656cab76c27f894a9b623b3111f7a56d91",
+    "interrupted/integrity.json": "f26c3243f3669781af18fa12c2e41fbea069683ffbfe9b4ff3231af989f4a9f2"
+  },
+  "source_commit": "67066e2ade1de799a864520308f379a8a68c8412",
+  "learning_audit_sha256": "0c87ca59e73d854cfdfc314047a99e543b88bbb4bcf2656b69078b92d4291453",
+  "qualification_evidence": false,
+  "handoff_qualified": false,
+  "long_run_authorized": false,
+  "limitations": [
+    "This is a small corrective-learning diagnostic on one task, not a matched-budget OPD superiority result.",
+    "Seven states have valid labels but only the first four were used by the completed optimizer batch.",
+    "Native TRAIN1/3 task success remains unproven; fitting scores are not task success.",
+    "NVFP4 correction teacher is distinct from the BF16 full-history demonstration teacher."
+  ]
+}

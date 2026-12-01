@@ -71,10 +71,9 @@ show that feature scaling alone solves other tasks. Single-demo normalization
 still records calibration trial `[0]` and `production_calibration_eligible=false`.
 The long-run calibration and native/conditioning requirements below are intact.
 
-### Next bounded OPD and handoff checks
+### Bounded OPD and handoff checks
 
-The continuation runner is implemented and locally tested, but **has not run on
-this successful warmstart yet**. It loads the exact frozen checkpoint and gain,
+The first bounded OPD probe has run from this successful warmstart. It loads the exact frozen checkpoint and gain,
 uses fresh Adam, and permits at most 16 new student-owned states with K=2 actual
 PEAR samples and 400 updates. Each new state's loss averages its two samples;
 each inherited demonstration contributes its one original action. Collection
@@ -119,12 +118,36 @@ steps without task success. It is an interrupted diagnostic, not a completed
 native-horizon failure. It shows target/grasp confusion despite correct command
 execution, so it supplies no teacher qualification or student labels.
 
-The next bounded diagnostic tests PEAR corrections directly on the warmstarted
-student's TRAIN1 trajectory: K=2 actual samples at up to eight student-visited
-states, higher reasoning effort, and at most 200 updates within 1,200 seconds.
-The eight original K=1 demonstration states remain in replay. This experiment
-is explicitly unqualified; held-out validation and handoff admission remain
-separate, with unchanged thresholds.
+The 09:00–09:20 UTC local correction probe used xhigh reasoning, at most 7,000
+output tokens per sample, K=2, eight planned TRAIN1 states and at most 200 updates.
+It completed **seven valid K2 states / 14 real choices**, with eight confirmed
+student actions over 102 native steps and no teacher-executed actions. The eighth
+request timed out without a response. The first four labeled states received
+**100 updates**; three additional states, including OPEN/recovery labels, remain
+saved in the interrupted checkpoint but untrained. No batch200 exists.
+
+Independent fitting audit: correction mean per-axis XYZ error fell **3.2668 →
+0.2969 cm**; demonstration error changed **0.00314 → 0.02738 cm**, with all gripper
+classes retained. The state-averaged K1/K2 objective, exact HTTP samples, source
+bindings, gradients and frozen normalization/covariance passed audit. All 14
+teacher samples had zero rotation deltas; no inverse-variance rotation-gradient
+pathology occurred.
+
+Frozen batch100 native results were TRAIN0 success (8 macros / 113 native steps),
+TRAIN1 failure (23 / 280), and TRAIN3 failure (21 / 280), with no teacher calls.
+The changed TRAIN1 approach introduced an intermediate-height observation where
+the policy closes too high. A read-only feature audit reproduced the action
+exactly and found weak height sensitivity: changing only the recorded Z feature
+did not change CLOSE, while substituting the preceding frame's RGB changed it
+to HOLD. The training set lacks an open-gripper descent state near that height.
+These diagnostic counterfactuals were never executed.
+
+The next bounded continuation will preserve the verified optimizer, all seven
+K2 states and eight K1 demonstrations; use pending recovery supervision; and
+query a fixed portion of a fresh student-owned TRAIN1 trajectory near descent.
+This remains unqualified. Held-out validation, teacher competence and handoff
+admission are separate, and the thresholds and final-test split are unchanged.
+[Exact bounded-run accounting](assets/pear-opd-local-train1-xhigh-summary.json).
 
 ## Planned PEAR comparison
 

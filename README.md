@@ -42,19 +42,22 @@ cm**, with **8/8 correct gripper classes**. These are fitting metrics, not a
 held-out accuracy estimate. Calibration uses TRAIN0 only and remains explicitly
 ineligible for production qualification.
 
-The bounded continuation code is ready to collect **K=2 real PEAR samples on
-student-owned states**, retain the original K=1 demonstrations once per state,
-and perform at most 16 new labels / 400 new updates. **It has not run on this
-successful warmstart yet.** Its evaluation and handoff checks remain separate;
-none of the production gates has been weakened. The first revised teacher-only pilot was stopped after an experimental runner
-bug omitted the gripper clarification from the actual HTTP request. That pilot
-is invalid for the revised protocol, not a teacher qualification failure. The
-request path is fixed and tested. The corrected pilot verified the actual HTTP
-contract, executed five actions, then hit its finite time budget before completing
-the task. New student labels and updates remain zero. Frozen VAL10–29 evaluation
+Frozen warmstart VAL10–29 evaluation
 finished at **11/20 successes (55%)**, with no teacher assistance or weight
 updates. All nine failures reached the native horizon; none was truncated.
 Its 95% Wilson lower bound is 0.3421, below the unchanged 0.6 handoff TRIAL gate.
+
+**Actual distributional OPD has now run from this warmstart:** the local PEAR
+NVFP4 teacher returned two samples at each of seven student-visited TRAIN1 states.
+The first four states received 100 updates, retaining the eight original K=1
+demonstrations. Correction fitting error fell **3.27 → 0.30 cm**, but frozen
+native evaluation succeeded only on TRAIN0; TRAIN1 and TRAIN3 failed. Those
+three starts differ from the warmstart's earlier TRAIN0/1/2 diagnostic.
+The final teacher request timed out within the 20-minute limit. Three additional
+validated recovery states are preserved but have not yet received updates.
+This is real OPD data and learning, **not demonstrated task improvement or a
+qualified handoff**. No gates have been weakened.
+[Bounded OPD evidence](docs/assets/pear-opd-local-train1-xhigh-summary.json).
 
 ### Earlier PEAR diagnostics — separate lineages
 
@@ -75,8 +78,8 @@ one-transition label protocol.
 [Earlier failed student rollout](docs/assets/pear-v5-400-student-failed.mp4) ·
 [Historical teacher pilot](docs/assets/pear-one-transition-pilot-summary.json)
 
-All six task cloud GPU sessions were confirmed closed at **08:20 UTC on December
-1**. Reported usage is **$8.55994670**, not a final invoice; conservative task
+All six task cloud GPU sessions were reconfirmed closed during the **09:17 UTC
+December 1** audit. Reported usage is **$8.55995325**, not a final invoice; conservative task
 reservations remain **$18.60**, below the $20 ceiling. Further teacher qualification
 uses the local 4090, with its NVFP4 teacher kept separate from BF16 evidence.
 [Detailed robotics status](docs/robotics-status.md).
