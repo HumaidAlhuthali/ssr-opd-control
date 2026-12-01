@@ -73,7 +73,7 @@
     "copied_raw_action_frame_files": 35
   },
   "limitation": "Three TRAIN starts diagnose closed-loop behavior; they are neither held-out validation nor breadth qualification. Legacy warmstart comparisons have retrospective artifact hashes, as recorded in the full native audit.",
-  "as_of_utc": "2026-12-01T11:14:00Z",
+  "as_of_utc": "2026-12-01T11:11:44Z",
   "teacher": {
     "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
     "revision": "550e58fc944fce57739253a9a880b7615177acc5",
