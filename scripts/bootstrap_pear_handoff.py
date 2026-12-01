@@ -1,0 +1,479 @@
+"""Bounded, frozen TRAIN0 PEAR handoff diagnostic; never training or qualification.
+
+Without checkpoint-bound held-out evidence the controller remains in STARTUP.
+No phase is seeded or bypassed. Optional unfamiliarity injection is a disclosed
+risk-signal fixture, usable only after a real controller-selected student action.
+Teacher control draws n=1, executes the parsed upstream macro, and saves the HTTP
+exchange. Use the CLI watchdog to bound the whole process group.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+import uuid
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from ssr_opd.execution_history import execute_action
+from ssr_opd.handoff import HandoffConfig, HandoffController, ValidationResult
+from ssr_opd.handoff_runtime import resolve_robot_handoff
+from ssr_opd.pear import PearTeacher, decode_action, decode_macro_action, encode_action
+from ssr_opd.teacher_protocol import context_kwargs, sampling_kwargs
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "_handoff_opd_helpers", ROOT / "scripts/bootstrap_pear_opd.py",
+)
+opd = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(opd)
+bootstrap = opd.bootstrap
+KIND = "bounded-frozen-pear-handoff-diagnostic-v1"
+VALIDATION_KIND = "pear-vision-unassisted-validation-v1"
+
+
+def source_hashes():
+    return {**opd.source_hashes(), "scripts/bootstrap_pear_handoff.py": bootstrap.sha256(__file__)}
+
+
+def validation_results(path, checkpoint_sha256, config):
+    """Read bound native evaluator logs, never an unsupported aggregate assertion.
+
+Bundle manifest.json declares kind, checkpoint_sha256, backend, split, suite,
+task_id, weights_unchanged, source_unchanged, optimizer_updates, teacher_queries,
+    hold_decisions, planned_trial_ids, and batches=[{batch_id, trial_ids}].
+    integrity.json binds manifest
+and every evaluation-deterministic-trial-N/result.json and turn-NNN.json.
+Only the existing student-only evaluate_student log format is accepted.
+"""
+    directory = Path(path).resolve()
+    binding = json.loads((directory / "integrity.json").read_text())
+    if binding.get("kind") != VALIDATION_KIND or not isinstance(binding.get("files"), dict):
+        raise ValueError("Missing bound PEAR held-out validation evidence")
+    present = {str(p.relative_to(directory)) for p in directory.rglob("*")
+               if p.is_file() and p != directory / "integrity.json"}
+    if set(binding["files"]) != present:
+        raise ValueError("Validation artifact inventory is incomplete")
+    for name, digest in binding["files"].items():
+        artifact = directory / name
+        if (Path(name).is_absolute() or ".." in Path(name).parts or artifact.is_symlink()
+                or bootstrap.sha256(artifact) != digest):
+            raise ValueError("Held-out validation artifact checksum mismatch")
+    if "manifest.json" not in binding["files"]:
+        raise ValueError("Validation manifest is not bound")
+    manifest = json.loads((directory / "manifest.json").read_text())
+    expected = dict(kind=VALIDATION_KIND, checkpoint_sha256=checkpoint_sha256,
+                    backend="native_libero", split="validation", suite=config.suite,
+                    task_id=config.task_id, weights_unchanged=True, source_unchanged=True,
+                    optimizer_updates=0, teacher_queries=0, hold_decisions=0, complete=True)
+    if any(type(manifest.get(k)) is not type(v) or manifest[k] != v
+           for k, v in expected.items()):
+        raise ValueError("Validation provenance/checkpoint/split differs")
+    batches = manifest.get("batches")
+    if not isinstance(batches, list) or not batches:
+        raise ValueError("Validation requires explicit disjoint batches")
+    planned = manifest.get("planned_trial_ids")
+    if (not isinstance(planned, list) or not planned
+            or planned != [trial for batch in batches for trial in batch["trial_ids"]]
+            or manifest.get("attempted_trial_ids") != planned):
+        raise ValueError("Validation batches differ from the complete declared plan")
+    seen, results = set(), []
+    helper = bootstrap.online_helpers()
+    for batch in batches:
+        trials = batch["trial_ids"]
+        if (not trials or any(type(t) is not int for t in trials)
+                or len(set(trials)) != len(trials) or seen.intersection(trials)
+                or not set(trials) <= set(config.validation_trials)
+                or set(trials).intersection(config.train_trials)
+                or set(trials).intersection(config.test_trials)):
+            raise ValueError("Validation starts must be distinct, held-out and disjoint")
+        seen.update(trials)
+        successes = 0
+        for trial in trials:
+            prefix = f"evaluation-deterministic-trial-{trial}"
+
+            def read_bound(name):
+                relative = f"{prefix}/{name}"
+                if relative not in binding["files"]:
+                    raise ValueError("Incomplete bound validation episode")
+                return json.loads((directory / relative).read_text())
+
+            record = read_bound("result.json")
+            if (record.get("trial_id") != trial or record.get("actor") != "student"
+                    or record.get("action_selection") != "deterministic"
+                    or record.get("completed") is not True or record.get("aborted") is not False
+                    or record.get("truncated") is not False
+                    or record.get("execution_uncertain") is not False
+                    or record.get("teacher_queries") != 0
+                    or type(record.get("success")) is not bool
+                    or type(record.get("executed_actions")) is not int
+                    or not 1 <= record["executed_actions"] <= 220
+                    or record.get("native_step_limit") != 280):
+                raise ValueError("Validation episode is incomplete, assisted or incompatible")
+            native, previous_after = 0, None
+            for index in range(record["executed_actions"]):
+                row = read_bound(f"turn-{index:03d}.json")
+                before, after = row["before"], row["after"]
+                if (row.get("actor") != "student"
+                        or row.get("action_selection") != "deterministic"
+                        or row.get("execution_status") != "confirmed"
+                        or before.get("native_steps") != native
+                        or before.get("native_step_limit") != 280
+                        or type(row.get("done")) is not bool
+                        or type(row.get("success")) is not bool
+                        or row["done"] != (index == record["executed_actions"] - 1)
+                        or (previous_after is not None and before != previous_after)):
+                    raise ValueError("Validation action ownership/continuity differs")
+                from ssr_opd.types import Observation
+
+                helper.native_transition(
+                    Observation(np.empty(0), before), Observation(np.empty(0), after),
+                    row["done"], row["success"],
+                )
+                encode_action(np.asarray(row["executed_action"]), clip=False)
+                if row.get("requested_action") != row["executed_action"]:
+                    raise ValueError("Validation student action was altered before execution")
+                native, previous_after = after["native_steps"], after
+            if native != record.get("native_steps") or row["success"] != record["success"]:
+                raise ValueError("Validation final native outcome differs")
+            successes += record["success"]
+            expected_turns = {f"{prefix}/turn-{i:03d}.json"
+                              for i in range(record["executed_actions"])}
+            present_turns = {name for name in binding["files"]
+                             if name.startswith(prefix + "/turn-") and name.endswith(".json")}
+            if expected_turns != present_turns:
+                raise ValueError("Validation contains missing or uncounted action records")
+        results.append(ValidationResult(
+            1, batch["batch_id"], tuple(f"{config.suite}:task-{config.task_id}:trial-{t}"
+                                      for t in trials), successes, True, 0, 0,
+        ))
+    expected_results = {f"evaluation-deterministic-trial-{t}/result.json" for t in planned}
+    present_results = {name for name in binding["files"] if name.endswith("/result.json")}
+    if expected_results != present_results:
+        raise ValueError("Validation contains omitted or unplanned episodes")
+    return results, dict(directory=str(directory), integrity_sha256=bootstrap.sha256(
+        directory / "integrity.json"), manifest=manifest)
+
+
+def make_controller(config, evidence=()):
+    # Conservative reference value, not a measured teacher baseline or qualification.
+    settings = HandoffConfig(**asdict(config.handoff))
+    settings = replace(settings, trial_every=1, min_validation_episodes=max(
+        20, settings.min_validation_episodes),
+        teacher_timeout_seconds=config.teacher_timeout_seconds)
+    controller = HandoffController(settings, teacher_success=1.)
+    controller.activate_policy(1)
+    for result in evidence:
+        controller.observe_validation_result(result)
+    return controller
+
+
+class ArchivedControlTeacher:
+    """n=1 control adapter with exact request/response bytes; no label API."""
+
+    def __init__(self, teacher, output, deadline, max_queries):
+        self.teacher, self.output, self.deadline = teacher, Path(output), deadline
+        self.max_queries, self.queries = max_queries, 0
+        self.last_action = self.last_macro = None
+
+    def act(self, observation):
+        self.last_action = self.last_macro = None
+        if self.queries >= self.max_queries:
+            raise RuntimeError("Teacher control request budget exhausted")
+        remaining = self.deadline.remaining()
+        payload = self.teacher.build_payload(observation, 1)
+        if payload.get("n") != 1:
+            raise ValueError("Handoff control must request exactly one PEAR action")
+        directory = bootstrap.fresh_directory(self.output / f"teacher-{self.queries:03d}")
+        control = bootstrap.online_helpers().control
+        bootstrap.write_json(directory / "request.json",
+                             control.audit_request(payload, self.output))
+        self.teacher.client.timeout = min(self.teacher.timeout_seconds, remaining)
+        request = self.teacher.client.build_request("POST", "chat/completions", json=payload)
+        (directory / "request-body.json").write_bytes(request.content)
+        self.deadline.remaining()
+        self.queries += 1
+        started = time.monotonic()
+        try:
+            response = self.teacher.client.send(request)
+        except Exception as exc:
+            bootstrap.write_json(directory / "transport-error.json", dict(
+                type=type(exc).__name__, message=str(exc),
+                elapsed_seconds=time.monotonic() - started,
+            ))
+            raise
+        (directory / "response.txt").write_bytes(response.content)
+        bootstrap.write_json(directory / "response-metadata.json", dict(
+            status_code=response.status_code, elapsed_seconds=time.monotonic() - started,
+            request_sha256=hashlib.sha256(request.content).hexdigest(),
+            response_sha256=hashlib.sha256(response.content).hexdigest(), samples=1,
+        ))
+        response.raise_for_status()
+        body = response.json()
+        choices = body.get("choices")
+        if (body.get("model") != self.teacher.model or not isinstance(choices, list)
+                or len(choices) != 1 or choices[0].get("finish_reason") != "stop"
+                or choices[0].get("index") != 0):
+            raise ValueError("Teacher response model/count/finish differs from control request")
+        content = choices[0]["message"]["content"]
+        self.last_action, self.last_macro = decode_action(content), decode_macro_action(content)
+        encode_action(self.last_action, clip=False)
+        self.deadline.remaining()  # Never return an actionable result after the work deadline.
+        bootstrap.write_json(directory / "parsed-action.json", dict(
+            normalized=self.last_action.tolist(), raw_macro=self.last_macro,
+        ))
+        return self.last_action.copy()
+
+
+def make_teacher(config):
+    teacher = PearTeacher(
+        # PearTeacher's label capacity is >=2; every control payload below is n=1.
+        config.teacher_url, config.teacher_model, config.pear_root, samples=2,
+        temperature=config.teacher_temperature, timeout=config.teacher_timeout_seconds,
+        max_tokens=config.teacher_max_tokens, history_turns=config.teacher_history_turns,
+        reasoning_effort=config.teacher_reasoning_effort,
+        control_contract=config.teacher_control_contract,
+        **sampling_kwargs(config), **context_kwargs(config),
+    )
+    teacher.timeout_seconds = config.teacher_timeout_seconds
+    return teacher
+
+
+def dispatch(env, decision, teacher):
+    """Only the arbiter owns the command. Teacher macros retain upstream precision."""
+    values = np.asarray(decision.action, dtype=np.float64)
+    encode_action(values, clip=False)
+    if decision.owner == "teacher":
+        if teacher.last_action is None or not np.array_equal(
+            values.astype(np.float32), teacher.last_action,
+        ):
+            raise ValueError("Controller action differs from the archived PEAR response")
+        observation, done, success = env.env.step_macro_with_actor(
+            copy.deepcopy(teacher.last_macro), actor="teacher",
+        )
+        return env._encode(observation, terminal=done), done, success
+    if decision.owner != "student":
+        raise ValueError("A hold decision cannot advance the simulator")
+    return execute_action(env, values, "student")
+
+
+def episode(env, student, teacher, controller, output, deadline, *, max_actions=8,
+            inject_unfamiliar_after_student=False):
+    helper, output = bootstrap.online_helpers(), Path(output)
+    control, rng = helper.control, np.random.default_rng(0)
+    identity = f"pear-handoff:TRAIN0:{uuid.uuid4().hex}"
+    result = dict(trial_id=0, completed=False, success=False, truncated=False, aborted=False,
+                  executed_actions=0, student_actions=0, teacher_actions=0, hold_decisions=0,
+                  native_steps=0, execution_uncertain=False, risk_fixture_injected=False)
+    trace, injected = [], False
+    try:
+        deadline.remaining()
+        observation = helper.fresh_observation(env, 0)
+        if observation.context["native_step_limit"] != 280:
+            raise ValueError("Handoff diagnostic requires the unchanged 280-native-step horizon")
+        result["native_step_limit"] = 280
+        for index in range(max_actions):
+            deadline.remaining()
+            before = copy.deepcopy(observation)
+            action, uncertainty = student.act(before.features, deterministic=True)
+            injected_now = bool(inject_unfamiliar_after_student and not injected
+                                and result["student_actions"] > 0)
+            injected |= injected_now
+            row = dict(index=index, observation=control.audit_observation(before, output),
+                       student_action=action.tolist(), uncertainty=float(uncertainty),
+                       unfamiliar=injected_now, injected_risk_fixture=injected_now,
+                       native_steps_before=before.context["native_steps"], executed=False)
+            trace.append(row)
+            control.write_json(output / "trace.json", trace)
+            queries_before, decision_started = teacher.queries, time.monotonic()
+            decision, attempts, holds = resolve_robot_handoff(
+                controller, teacher, before, action, uncertainty, injected_now, rng,
+                episode_id=identity, observation_id=index, policy_version=1,
+            )
+            row.update(decision=asdict(decision), teacher_queries=teacher.queries - queries_before,
+                       teacher_request_attempts=attempts, hold_decisions=holds,
+                       decision_elapsed_ms=(time.monotonic() - decision_started) * 1000)
+            result["hold_decisions"] += holds
+            result["risk_fixture_injected"] |= injected_now
+            if decision.owner == "hold":
+                result.update(aborted=True, termination_reason="controller_hold")
+                control.write_json(output / "trace.json", trace)
+                break
+            deadline.remaining()  # Includes elapsed teacher/encoding time, before every action.
+            row.update(executed=None, raw_macro=(copy.deepcopy(teacher.last_macro)
+                       if decision.owner == "teacher" else encode_action(
+                           np.asarray(decision.action), clip=False)))
+            result["execution_uncertain"] = True
+            control.write_json(output / "trace.json", trace)
+            observation, done, success = dispatch(env, decision, teacher)
+            helper.native_transition(before, observation, done, success)
+            result["execution_uncertain"] = False
+            result["executed_actions"] += 1
+            result[decision.owner + "_actions"] += 1
+            result["native_steps"] = observation.context["native_steps"]
+            row.update(executed=True, native_steps_after=result["native_steps"], done=bool(done),
+                       success=bool(success), after=control.audit_observation(observation, output))
+            control.write_json(output / "trace.json", trace)
+            if done:
+                result.update(completed=True, success=bool(success),
+                              termination_reason="success" if success else "native_horizon")
+                break
+        else:
+            result.update(truncated=True, termination_reason="diagnostic_macro_limit")
+    except BaseException as exc:
+        result.update(aborted=True, termination_reason="error", error=dict(
+            type=type(exc).__name__, message=str(exc)))
+        raise
+    finally:
+        active = controller.state_dict()["active_episode"]
+        if active is not None:
+            controller.observe_episode(result["success"], completed=result["completed"],
+                                       episode_id=active, policy_version=1)
+        owners = [row["decision"]["owner"] for row in trace if row.get("executed") is True]
+        result["teacher_student_teacher_sequence_observed"] = any(
+            owners[i] == "teacher" and "student" in owners[i + 1:j]
+            for i in range(len(owners)) for j in range(i + 2, len(owners))
+            if owners[j] == "teacher"
+        )
+        control.write_json(output / "result.json", result)
+        control.write_json(output / "controller-final.json", controller.state_dict())
+    return result
+
+
+def run(output, *, parent=None, parent_source_root=None, opd_run=None, checkpoint=None,
+        overrides=None, validation=None, max_actions=8, max_teacher_queries=3,
+        wall_seconds=480, inject_unfamiliar_after_student=False):
+    if (type(max_actions) is not int or not 1 <= max_actions <= 8
+            or type(max_teacher_queries) is not int or not 1 <= max_teacher_queries <= 3
+            or type(wall_seconds) is not int or not 30 <= wall_seconds <= 600
+            or type(inject_unfamiliar_after_student) is not bool
+            or bool(parent) == bool(opd_run)
+            or (parent and (not parent_source_root or checkpoint))
+            or (opd_run and (not checkpoint or parent_source_root))):
+        raise ValueError("Select one frozen source and bounded 8-action/3-query/600-second budget")
+    if Path(output).exists():
+        raise FileExistsError("Use a fresh handoff diagnostic directory")
+    deadline = opd.Deadline(wall_seconds)
+    if parent:
+        student, config, state, _, receipt = opd.load_parent(
+            parent, parent_source_root, min(120, deadline.remaining()),
+        )
+        digest = receipt["parent_binding"]["files"]["checkpoint.pt"]
+    else:
+        student, config, state, digest = opd.load_batch(opd_run, checkpoint, deadline)
+        receipt = dict(opd_run=str(Path(opd_run).resolve()), checkpoint=checkpoint)
+    config = opd.live_config(config, overrides or {})
+    evidence, validation_receipt = (
+        validation_results(validation, digest, config) if validation else ((), None))
+    controller = make_controller(config, evidence)
+    sources = source_hashes()
+    output = bootstrap.fresh_directory(output)
+    bootstrap.write_json(output / "manifest.json", dict(
+        kind=KIND, checkpoint_sha256=digest, checkpoint_receipt=receipt,
+        config=config.to_dict(), source_sha256=sources, validation=validation_receipt,
+        controller_config=asdict(controller.config), initial_phase=controller.phase.value,
+        teacher_baseline_reference=1., teacher_baseline_measured=False,
+        max_actions=max_actions, max_teacher_queries=max_teacher_queries, wall_seconds=wall_seconds,
+        risk_fixture_requested=inject_unfamiliar_after_student, manual_phase_injection=False,
+        new_labels=0, optimizer_updates=0, trial_id=0, split="train", qualification_evidence=False,
+        deployment_qualified=False, long_run_authorized=False,
+    ))
+    before = {key: value.clone() for key, value in student.state_dict().items()}
+    env = raw_teacher = teacher = None
+    error, cleanup_errors, result = None, [], None
+    try:
+        deadline.remaining()
+        encoder = bootstrap.make_encoder(config)
+        if encoder.manifest != state["encoder_manifest"]:
+            raise ValueError("Live handoff encoder differs from the frozen checkpoint")
+        raw_teacher = make_teacher(config)
+        raw_teacher.client.timeout = min(config.teacher_timeout_seconds, deadline.remaining())
+        raw_teacher.healthcheck()
+        bootstrap.write_json(output / "teacher-protocol.json", dict(
+            protocol=raw_teacher.request_manifest, server=raw_teacher.manifest, samples=1,
+        ))
+        teacher = ArchivedControlTeacher(raw_teacher, output, deadline, max_teacher_queries)
+        env = opd.make_environment(config, encoder, output)
+        result = episode(env, student, teacher, controller, output, deadline,
+                         max_actions=max_actions,
+                         inject_unfamiliar_after_student=inject_unfamiliar_after_student)
+    except BaseException as exc:
+        error = dict(type=type(exc).__name__, message=str(exc))
+        raise
+    finally:
+        for resource in (env, raw_teacher):
+            if resource is not None:
+                try:
+                    resource.close()
+                except Exception as exc:
+                    cleanup_errors.append(dict(type=type(exc).__name__, message=str(exc)))
+        unchanged = all(torch.equal(value, student.state_dict()[key])
+                        for key, value in before.items())
+        sources_unchanged = sources == source_hashes()
+        bootstrap.write_json(output / "summary.json", dict(
+            kind=KIND, result=result, error=error, cleanup_errors=cleanup_errors,
+            teacher_queries=teacher.queries if teacher else 0, new_labels=0, optimizer_updates=0,
+            weights_unchanged=unchanged, source_unchanged=sources_unchanged,
+            video_recordings=env.recordings if env else [],
+            qualification_evidence=False, deployment_qualified=False, long_run_authorized=False,
+        ))
+        files = {str(path.relative_to(output)): bootstrap.sha256(path)
+                 for path in sorted(output.rglob("*")) if path.is_file()}
+        bootstrap.write_json(output / "integrity.json", dict(kind=KIND, files=files))
+        if not unchanged or not sources_unchanged or cleanup_errors:
+            raise RuntimeError("Frozen handoff integrity/cleanup failure")
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--parent")
+    source.add_argument("--opd-run")
+    parser.add_argument("--parent-source-root")
+    parser.add_argument("--checkpoint")
+    parser.add_argument("--teacher-overrides")
+    parser.add_argument("--validation", help="Bound held-out evidence; absent means STARTUP")
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--max-actions", type=int, default=8)
+    parser.add_argument("--max-teacher-queries", type=int, default=3)
+    parser.add_argument("--wall-seconds", type=int, choices=range(30, 601), default=480)
+    parser.add_argument("--inject-unfamiliar-after-student", action="store_true")
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if not args.worker:
+        process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
+                                    *sys.argv[1:], "--worker"], start_new_session=True)
+        try:
+            raise SystemExit(process.wait(timeout=args.wall_seconds))
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+            if Path(args.output).is_dir():
+                bootstrap.write_json(Path(args.output) / "watchdog-timeout.json", dict(
+                    kind=KIND, completed=False, process_group_killed=True,
+                    qualification_evidence=False, deployment_qualified=False,
+                ))
+            raise SystemExit("Hard wall limit stopped the handoff diagnostic process group")
+    overrides = (json.loads(Path(args.teacher_overrides).read_text())
+                 if args.teacher_overrides else {})
+    run(args.output, parent=args.parent, parent_source_root=args.parent_source_root,
+        opd_run=args.opd_run, checkpoint=args.checkpoint, overrides=overrides,
+        validation=args.validation, max_actions=args.max_actions,
+        max_teacher_queries=args.max_teacher_queries, wall_seconds=args.wall_seconds,
+        inject_unfamiliar_after_student=args.inject_unfamiliar_after_student)
+
+
+if __name__ == "__main__":
+    main()
