@@ -12,6 +12,7 @@ exec "$opd_teacher_python" - "$opd_repo_root" "$@" <<'PY'
 import importlib.metadata
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -59,8 +60,8 @@ settings = {
     "max_model_len": int(os.environ.get("OPD_MAX_MODEL_LEN", "8192")),
     "max_num_seqs": 1,
     "max_num_batched_tokens": 1024,
-    "gpu_memory_utilization": float(os.environ.get("OPD_GPU_MEMORY_UTILIZATION", "0.90")),
-    "cpu_offload_gb": float(os.environ.get("OPD_CPU_OFFLOAD_GB", "6")),
+    "gpu_memory_utilization": float(os.environ.get("OPD_GPU_MEMORY_UTILIZATION", "0.93")),
+    "cpu_offload_gb": float(os.environ.get("OPD_CPU_OFFLOAD_GB", "0")),
     "enforce_eager": True,
     "limit_mm_per_prompt": {"image": int(image_limit), "video": 0},
     "mm_processor_kwargs": {"max_pixels": 262144},
@@ -75,6 +76,11 @@ settings = {
 }
 if not 1024 <= settings["max_model_len"] <= 32768:
     raise SystemExit("OPD_MAX_MODEL_LEN must be between 1024 and 32768; verify GPU cache capacity.")
+if not math.isfinite(settings["cpu_offload_gb"]) or settings["cpu_offload_gb"] < 0:
+    raise SystemExit("OPD_CPU_OFFLOAD_GB must be finite and nonnegative.")
+if (not math.isfinite(settings["gpu_memory_utilization"])
+        or not 0 < settings["gpu_memory_utilization"] <= 1):
+    raise SystemExit("OPD_GPU_MEMORY_UTILIZATION must be finite and in (0, 1].")
 command = [sys.executable, "-m", "vllm.entrypoints.cli.main", "serve", model]
 for key in (
     "revision", "tokenizer", "tokenizer_revision", "served_model_name", "quantization", "dtype", "max_model_len",
@@ -92,6 +98,8 @@ manifest = {
     "kind": "teacher_server_launch_configuration",
     "created_at_utc": datetime.now(timezone.utc).isoformat(),
     "runtime_status": "not_verified_by_this_manifest",
+    "launch_profile": ("gpu_resident" if settings["cpu_offload_gb"] == 0
+                       else "explicit_cpu_offload"),
     "settings": settings,
     "expected_package_versions": expected,
     "installed_package_versions": installed,
@@ -114,21 +122,49 @@ manifest = {
         "Request-level chat_template_kwargs can override the recorded low-reasoning default.",
         "Checkpoint generation defaults apply unless a request overrides sampling parameters.",
         "No DFlash draft, teacher training, or project compute scheduler is enabled.",
-        "The recorded CPU offload budget leaves room for Marlin conversion and inference on a desktop 4090.",
+        "Default GPU-resident serving requires the verified Marlin memory patch; CPU offload is an explicit override.",
         "The native vLLM sampler preserves top-k/top-p stochastic sampling while avoiding FlashInfer's sampling JIT.",
     ],
 }
 patch_manifest = root / "runs/marlin-memory-patch.json"
+required_patch = settings["cpu_offload_gb"] == 0
+approved_patch = {
+    "patch_id": "ssr-opd-vllm-0.28.0-marlin-memory-v1",
+    "vllm_version": "0.28.0",
+    "current_sha256": "ddf19d5377cf8cd12d4c8e9fa41c533fb45b5dc9341670c96943f4dba5835ea0",
+    "status": "patched",
+}
+patch_help = (
+    "The reviewed vLLM 0.28.0 Marlin memory patch is required for GPU-resident serving. "
+    "With the teacher stopped, run .venv-vllm/bin/python scripts/patch_vllm_marlin_memory.py "
+    "--manifest runs/marlin-memory-patch.json, then retry --print-config."
+)
+manifest["marlin_patch_verification"] = {
+    "required": required_patch, "status": "absent_explicit_cpu_offload",
+}
 if patch_manifest.exists():
-    recorded_patch = json.loads(patch_manifest.read_text())
-    if extra_args != ["--print-config"]:
+    try:
+        recorded_patch = json.loads(patch_manifest.read_text())
+        if (not isinstance(recorded_patch, dict)
+                or any(recorded_patch.get(key) != value for key, value in approved_patch.items())
+                or not installed["vllm"]
+                or installed["vllm"].split("+", 1)[0] != "0.28.0"):
+            raise ValueError("Recorded patch identity/version/hash is not the reviewed patch")
         patched_module = Path(importlib.metadata.distribution("vllm").locate_file(
             "vllm/model_executor/layers/quantization/utils/marlin_utils_fp4.py"
         ))
         actual_hash = hashlib.sha256(patched_module.read_bytes()).hexdigest()
-        if actual_hash != recorded_patch["current_sha256"]:
-            raise SystemExit("Marlin runtime differs from its recorded patch; verify or restore it first.")
+        if actual_hash != approved_patch["current_sha256"]:
+            raise ValueError("Installed Marlin source hash does not match the reviewed patch")
+    except (OSError, ValueError, importlib.metadata.PackageNotFoundError) as exc:
+        raise SystemExit(f"Marlin patch verification failed: {exc}. {patch_help}") from exc
     manifest["runtime_patches"] = [recorded_patch]
+    manifest["marlin_patch_verification"] = {
+        "required": required_patch, "status": "verified",
+        "patch_id": approved_patch["patch_id"], "module_sha256": actual_hash,
+    }
+elif required_patch:
+    raise SystemExit("Marlin patch manifest is missing. " + patch_help)
 if extra_args == ["--print-config"]:
     print(json.dumps(manifest, indent=2))
     raise SystemExit(0)
