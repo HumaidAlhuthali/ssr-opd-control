@@ -144,6 +144,23 @@ def test_server_manifest_change_rejected_before_setup(pilot, setup):
     assert not setup.requests and not setup.teacher_calls
 
 
+def test_clarified_protocol_is_explicit_and_still_unqualified(pilot, setup):
+    path = Path(setup.args.config)
+    config = json.loads(path.read_text())
+    config["teacher_control_contract"] = True
+    pilot.write_json(path, config)
+    with pytest.raises(ValueError):
+        pilot.run(setup.args)
+    assert not setup.teacher_calls
+    setup.args.upstream_gripper_contract = True
+    report = pilot.run(setup.args)
+    assert report["kind"] == "unqualified-actual-pear-gripper-protocol-pilot-v2"
+    assert setup.teacher_calls[0][1]["control_contract"] is True
+    assert report["student_labels_authorized"] is False
+    assert report["handoff_authorized"] is False
+    assert report["long_run_authorized"] is False
+
+
 @pytest.mark.parametrize("wall", [0, -1, 1201, float("inf"), float("nan"), True])
 def test_invalid_deadline_rejected(pilot, setup, wall):
     setup.args.wall_seconds = wall

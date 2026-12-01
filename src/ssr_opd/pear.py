@@ -28,7 +28,7 @@ from .execution_history import (
     teacher_history_suffix,
     validate_history_turns,
 )
-from .teacher_control_contract import control_contract_suffix
+from .teacher_control_contract import add_control_observations, control_contract_suffix
 from .teacher_protocol import request_manifest, sampling_parameters
 from .transition_history import (
     EPISODE_KEY,
@@ -123,8 +123,8 @@ class PearTeacher:
         self.history_turns = history_turns
         if action_contract not in ("bounded", "upstream"):
             raise ValueError("Unknown robot action contract")
-        if action_contract == "upstream" and (control_contract or history_turns):
-            raise ValueError("Upstream commands cannot use the bounded prompt or text ledger")
+        if action_contract == "upstream" and history_turns:
+            raise ValueError("Upstream commands cannot use the bounded text ledger")
         self.action_contract = action_contract
         if context_mode not in ("legacy", "one_transition"):
             raise ValueError("Unknown teacher context mode")
@@ -135,7 +135,7 @@ class PearTeacher:
         if reasoning_effort not in (None, "low", "medium", "xhigh"):
             raise ValueError("reasoning_effort must be None, low, medium, or xhigh")
         self.reasoning_effort = reasoning_effort
-        control_contract_suffix(control_contract)  # Validate before any file/client setup.
+        control_contract_suffix(control_contract, action_contract=action_contract)
         self.control_contract = control_contract
         root = Path(pear_root)
         self.template = (root / "pear/envs/system_prompt.md").read_text()
@@ -210,7 +210,8 @@ class PearTeacher:
                 "text": json.dumps(context["state"])
                 + "\n\nThe current camera frames follow. End your response with one json block "
                 "containing the next action."
-                + control_contract_suffix(self.control_contract)
+                + control_contract_suffix(self.control_contract,
+                                          action_contract=self.action_contract)
                 + teacher_history_suffix(context, self.history_turns),
             }
         ]
@@ -232,10 +233,16 @@ class PearTeacher:
         if self.context_mode == "one_transition":
             suffix = ("\n\nThe current camera frames follow. End your response with one json block "
                       "containing the next action."
-                      + control_contract_suffix(self.control_contract))
+                      + control_contract_suffix(self.control_contract,
+                                                action_contract=self.action_contract))
             payload["messages"] = transition_messages(
                 context, system, suffix, allow_unbounded_actions=self.action_contract == "upstream",
             )
+        add_control_observations(
+            payload["messages"], context, enabled=self.control_contract,
+            action_contract=self.action_contract, context_mode=self.context_mode,
+        )
+        if self.context_mode == "one_transition":
             self.prompt_budget.validate(payload)
         return payload
 

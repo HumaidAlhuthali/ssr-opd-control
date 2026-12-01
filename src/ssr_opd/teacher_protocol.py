@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 
 from .execution_history import HISTORY_SCHEMA
-from .teacher_control_contract import CONTROL_CONTRACT_SCHEMA
+from .teacher_control_contract import control_contract_manifest
 from .transition_history import TRANSITION_SCHEMA
 
 OPTIONAL_FIELDS = (
@@ -127,8 +127,10 @@ def request_manifest(*, model, parameters, samples, history_turns, control_contr
             )
     if action_contract != "bounded":
         result["action_contract"] = action_contract
-    if control_contract:
-        result["control_contract"] = CONTROL_CONTRACT_SCHEMA
+    result.update(control_contract_manifest(control_contract, action_contract=action_contract))
+    if control_contract and action_contract == "upstream":
+        result["schema_version"] = 2
+        result["kind"] = "pear-teacher-request-contract-v2"
     return result
 
 

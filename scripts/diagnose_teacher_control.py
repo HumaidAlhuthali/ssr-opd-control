@@ -29,7 +29,7 @@ import numpy as np
 from ssr_opd.config import Config
 from ssr_opd.execution_history import execute_action
 from ssr_opd.pear import ARM, SCALE, PearLibero, PearTeacher, decode_action, encode_action
-from ssr_opd.teacher_control_contract import control_contract_suffix
+from ssr_opd.teacher_control_contract import add_control_observations, control_contract_suffix
 from ssr_opd.teacher_protocol import configured_parameters, context_kwargs, sampling_kwargs
 
 REMINDER = (
@@ -148,7 +148,8 @@ def make_payload(teacher, observation, settings, parameters, history):
         "{environment}", f"## ENVIRONMENT\n\n{teacher.environment}\n\n"
     ).replace("{instruction}", context["instruction"])
     text = (json.dumps(context["state"]) + "\n\n" + REMINDER
-            + control_contract_suffix(teacher.control_contract))
+            + control_contract_suffix(teacher.control_contract,
+                                      action_contract=teacher.action_contract))
     if settings.variant in ("text-history", "current-history") and history.records:
         included = history.records[-settings.history_turns:]
         text += (
@@ -165,9 +166,12 @@ def make_payload(teacher, observation, settings, parameters, history):
             {"type": "text", "text": f"[{name}]"},
             {"type": "image_url", "image_url": {"url": "data:image/png;base64," + data}},
         ])
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
+    add_control_observations(messages, context, enabled=teacher.control_contract,
+                             action_contract=teacher.action_contract)
     return dict(
         model=teacher.model,
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
+        messages=messages,
         **parameters,
     )
 

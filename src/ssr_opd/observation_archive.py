@@ -267,17 +267,35 @@ def _verify_teacher_evidence(evidence, uid, observation, target, metadata):
     # Historical diagnostic variants retain their bytes but cannot qualify.
     current = evidence["diagnostic_settings"].get("variant") == "current"
     if current:
-        from .teacher_control_contract import control_contract_suffix
+        from .teacher_control_contract import (
+            CONTROL_MANIFEST_FIELDS,
+            add_control_observations,
+            control_contract_manifest,
+            control_contract_suffix,
+        )
 
+        enabled = "control_contract" in protocol
+        if {key: protocol[key] for key in CONTROL_MANIFEST_FIELDS if key in protocol} != (
+            control_contract_manifest(enabled, action_contract=action_contract)
+        ):
+            raise ValueError("Teacher HTTP control contract binding differs from the prompt")
+        if enabled and action_contract == "upstream" and (
+            protocol.get("schema_version") != 2
+            or protocol.get("kind") != "pear-teacher-request-contract-v2"
+        ):
+            raise ValueError("Upstream control observations require the versioned v2 protocol")
         suffix = ("\n\nThe current camera frames follow. End your response with one json block "
                   "containing the next action."
-                  + control_contract_suffix("control_contract" in protocol))
-        if protocol.get("context_mode", "legacy") == "one_transition":
+                  + control_contract_suffix(enabled, action_contract=action_contract))
+        context_mode = protocol.get("context_mode", "legacy")
+        if context_mode == "one_transition":
             expected = transition_messages(
                 context, system, suffix, allow_unbounded_actions=action_contract == "upstream",
             )
         else:
             expected = [messages[0], user_message(context, suffix)]
+        add_control_observations(expected, context, enabled=enabled,
+                                 action_contract=action_contract, context_mode=context_mode)
         if _canonical_message_json(messages) != _canonical_message_json(expected):
             raise ValueError(
                 "Teacher HTTP request images/state/history differ from pre-observation",

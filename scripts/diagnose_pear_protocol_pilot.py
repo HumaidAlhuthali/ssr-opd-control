@@ -31,12 +31,14 @@ SERVER_MANIFEST_SHA256 = "f63a7fc54306b3dbe630f2061ed2498ac96197e850418ec1ac7005
 SAMPLING = {**reference.SAMPLING, "reasoning_effort": "medium"}
 
 
-def validate_config(config):
+def validate_config(config, *, upstream_gripper_contract=False):
+    if type(upstream_gripper_contract) is not bool:
+        raise ValueError("Gripper-contract selection must be boolean")
     expected = dict(
         environment="pear_libero", suite="libero_object", task_id=1, max_steps=280,
         teacher_model="pear-bf16-65176e4", teacher_samples=2, teacher_max_tokens=8192,
         teacher_context_mode="one_transition", teacher_history_turns=0,
-        teacher_context_limit=65536, teacher_control_contract=False,
+        teacher_context_limit=65536, teacher_control_contract=upstream_gripper_contract,
         robot_action_contract="upstream", vlm_history_mode="one_transition",
     )
     if any(
@@ -81,7 +83,8 @@ def source_hashes(pear_root):
 def run(args):
     deadline, allowance = bounded_deadline(args.wall_seconds, args.hard_deadline_unix)
     config = Config.load(args.config)
-    validate_config(config)
+    clarified = getattr(args, "upstream_gripper_contract", False)
+    validate_config(config, upstream_gripper_contract=clarified)
     if digest(args.server_manifest) != SERVER_MANIFEST_SHA256:
         raise ValueError("Pilot server manifest differs from the reviewed BF16 graph server")
     server = json.loads(Path(args.server_manifest).read_text())
@@ -107,7 +110,8 @@ def run(args):
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=False)
     report = dict(
-        kind="unqualified-actual-pear-protocol-pilot-v1",
+        kind=("unqualified-actual-pear-gripper-protocol-pilot-v2" if clarified
+              else "unqualified-actual-pear-protocol-pilot-v1"),
         binding=binding, episodes=[], teacher_only=True, training_updates=0,
         collected_student_labels=0, teacher_trajectories_used_for_training=False,
         pilot_success=False, full_history_passed=False, one_transition_passed=False,
@@ -141,6 +145,7 @@ def run(args):
             **sampling_kwargs(config),
             context_mode="one_transition", prompt_budget=counter,
             action_contract="upstream", student_history_mode="one_transition",
+            control_contract=config.teacher_control_contract,
             timeout=min(600, reference.remaining(deadline)),
         )
         teacher.healthcheck()
@@ -202,6 +207,10 @@ def main():
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--hard-deadline-unix", type=float, required=True)
     parser.add_argument("--wall-seconds", type=float, default=600)
+    parser.add_argument(
+        "--upstream-gripper-contract", action="store_true",
+        help="Explicitly test the versioned measured-command/sign/HOLD clarification",
+    )
     args = parser.parse_args()
     report = run(args)
     print(json.dumps(report, indent=2))
