@@ -69,8 +69,11 @@ Cumulative totals are **400 OPD updates, 15 K2 states plus eight K1 demonstratio
 states**. Frozen TRAIN0/1/3 still score **1/3**. TRAIN1 closes while descending
 and misses the grasp; TRAIN3 grasps and lifts but opens before reaching the
 basket. Fitting improved on the same replay, but native success did not.
-A fresh robot-state gain ablation and a matched teacher-precision diagnostic
-are being prepared separately; neither has a success result yet.
+A fresh robot-state gain ablation was rejected: its gain 1 control reproduced the
+old weights exactly, while gain 10 scored 1/3 on the same three starts. The matched
+BF16 teacher check stopped before allocation because of a Modal preflight error;
+there is no BF16 result from that attempt.
+[Gain ablation evidence](docs/assets/pear-proprio-gain-ablation-summary.json).
 [Fourth-round evidence](docs/assets/pear-opd-round4-summary.json) ·
 [Second-round evidence](docs/assets/pear-opd-recovery-round2-summary.json).
 This is real OPD data and learning, **not demonstrated task improvement or a
@@ -98,8 +101,9 @@ one-transition label protocol.
 
 All six task cloud GPU sessions were reconfirmed closed during the **09:17 UTC
 December 1** audit. Reported usage is **$8.55995325**, not a final invoice; conservative task
-reservations remain **$18.60**, below the $20 ceiling. Further teacher qualification
-uses the local 4090, with its NVFP4 teacher kept separate from BF16 evidence.
+reservations now total **$19.00**, below the $20 ceiling. This includes the held
+$1.45 BF16 diagnostic reservation; its first attempt allocated no GPU. Local
+4090 NVFP4 evidence remains separate from BF16 evidence.
 [Detailed robotics status](docs/robotics-status.md).
 [Portable student and scheduler integration contract](docs/scheduler-interface.md#portable-measured-pear-baseline).
 

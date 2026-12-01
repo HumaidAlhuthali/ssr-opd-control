@@ -1,0 +1,92 @@
+{
+  "kind": "public-fresh-proprio-gain-ablation-v1",
+  "as_of_utc": "2026-12-01T11:37:28.267309+00:00",
+  "source": {
+    "source_commit": "7e55cf902256110d3d1759f5e85ceb000ee8c274",
+    "source_snapshot": "bootstrap-proprio-code-v1",
+    "source_files": 90,
+    "source_manifest_sha256": "87e07b8ab89a454d5086b29bfbe3bad662664f47cf9b55f55b3133a5de79c9f9",
+    "committed_archive_sha256": "f10a68e288df65d5cc39f696c532b30908b2432e892fff2b858b3919dcb5c671",
+    "transfer_archive_sha256": "159bbccf933b1c833d0fd7993ad8341f8d356ade62a5631ac25468b499eb744f"
+  },
+  "audit_sha256": "86be45671cf35affe849fea4aec1bf660d0d052855222513aec0c7f327ce8015",
+  "checkpoint_sha256": "d9835be2edee5982e0e741ac6d9f4ff416b4d1452c288d40e4d573843b051efb",
+  "parent_control_checkpoint_sha256": "00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238",
+  "setup": {
+    "same_unique_BF16_PEAr_demonstrations": 8,
+    "samples_per_state": 1,
+    "offline_updates_per_candidate": 400,
+    "semantic_gain": 0.05,
+    "control_proprio_gain": 1,
+    "experimental_proprio_gain": 10,
+    "proprio_blocks": [
+      [
+        2112,
+        2123
+      ],
+      [
+        4235,
+        4246
+      ]
+    ],
+    "gain_installed_before_optimization": true,
+    "feature_cache_exact_parity": true,
+    "gain1_final_model_exact_historical_parity": true,
+    "existing_actor_modified": false
+  },
+  "fit": {
+    "gain10_mean_XYZ_cm": 0.00331,
+    "gain10_correct_gripper": 8,
+    "gain10_mean_NLL": -19.364775
+  },
+  "native_evaluation": [
+    {
+      "trial_id": 0,
+      "success": true,
+      "completed": true,
+      "aborted": false,
+      "truncated": false,
+      "native_steps": 112,
+      "executed_actions": 8,
+      "teacher_queries": 0,
+      "native_action_chain_verified": true
+    },
+    {
+      "trial_id": 1,
+      "success": false,
+      "completed": true,
+      "aborted": false,
+      "truncated": false,
+      "native_steps": 280,
+      "executed_actions": 37,
+      "teacher_queries": 0,
+      "native_action_chain_verified": true
+    },
+    {
+      "trial_id": 3,
+      "success": false,
+      "completed": true,
+      "aborted": false,
+      "truncated": false,
+      "native_steps": 280,
+      "executed_actions": 24,
+      "teacher_queries": 0,
+      "native_action_chain_verified": true
+    }
+  ],
+  "matched_TRAIN013": {
+    "original_gain1_successes": 2,
+    "fresh_gain10_successes": 1,
+    "episodes_each": 3
+  },
+  "new_teacher_queries": 0,
+  "distributional_OPD": false,
+  "qualification_evidence": false,
+  "candidate_selected": false,
+  "long_run_started": false,
+  "limitations": [
+    "TRAIN-only single-task diagnostic; no held-out or breadth result.",
+    "The independent audit sealed raw logs after process exit; the bootstrap native evaluator itself does not emit an integrity manifest.",
+    "Tight training fit did not improve closed-loop performance; gain10 was rejected."
+  ]
+}

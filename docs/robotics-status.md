@@ -52,9 +52,18 @@ never recovered into training. All eight fresh fourth-round samples used normal
 The head separates the newer descent/no-descent alternatives; one older
 lift/transport pair remains averaged. Independently, local NVFP4 teacher-only
 pilots missed their first grasps and were truncated by response or wall limits.
-The teacher is still unqualified. A fresh, controlled proprioception-gain
-ablation and model-only BF16/NVFP4 comparison at two actual student failure states
-are the next diagnostics. No long run has started.
+The teacher is still unqualified. The fresh proprioception-gain ablation is now
+complete and rejected: gain 10 scores 1/3 versus the original 2/3 on TRAIN0/1/3.
+Its gain 1 control reproduced every original model tensor exactly, both used the
+same eight BF16 demonstration rows, and gain 10 still fitted those rows tightly.
+The gain was installed before optimization; no existing actor was changed.
+[Paired ablation evidence](assets/pear-proprio-gain-ablation-summary.json).
+
+A matched local teacher query at the held-carton failure state produced one
+complete HOLD-and-carry answer and one truncated sample; the pair is invalid for
+training and remains diagnostic-only. The comparison's BF16 Modal attempt failed
+in read-only preflight before any GPU allocation or inference. A fresh bounded
+TRAIN3 carry correction is being prepared; no long run has started.
 
 [Exact fourth-round counts and native results](assets/pear-opd-round4-summary.json) ·
 [Second-round evidence](assets/pear-opd-recovery-round2-summary.json) ·
