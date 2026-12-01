@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 import httpx
@@ -70,7 +71,9 @@ def plumbing(setup, robot, monkeypatch, tmp_path):
     def request_handler(request):
         if request.method == "GET":
             return httpx.Response(200, json={"data": [dict(
-                id=cfg.teacher_model, root="unit-pear", max_model_len=65536,
+                id=cfg.teacher_model, root="unit-pear", max_model_len=65536, created=1,
+                object="model", parent=None, owned_by="unit",
+                permission=[dict(id="unit-permission", created=1, allow_sampling=True)],
             )]})
         events.append("teacher_query")
         payload = json.loads(request.content)
@@ -486,3 +489,321 @@ def test_separate_frozen_evaluation_uses_requested_training_controls(plumbing, r
     assert [r["trial_id"] for r in robot.requests if r["command"] == "reset"] == [0, 1, 2]
     assert len(requests) == 1 and summary["new_teacher_queries"] == 0
     assert summary["weights_unchanged"] and summary["optimizer_updates"] == 0
+
+
+@pytest.fixture
+def continuation_plumbing(plumbing, monkeypatch, tmp_path):
+    parent, *_ = plumbing
+    run = opd.run(parent, "unused", tmp_path / "round1", labels=4, updates_per_batch=2)
+    frozen = tmp_path / "opd-frozen"
+    sources = opd.source_hashes()
+    for name in sources:
+        target = frozen / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(opd.ROOT / name, target)
+    bootstrap.write_json(frozen / "snapshot-manifest.json", dict(files=sources))
+
+    def frozen_validator(run_dir, checkpoint, frozen_root, timeout):
+        # In-process unit seam only: real isolated dispatch is separately tested below.
+        _, cfg, state, digest = opd.load_batch(run_dir, checkpoint, opd.Deadline(120))
+        return dict(checkpoint_sha256=digest, config=cfg.to_dict(),
+                    source_sha256=state["provenance"]["source_sha256"],
+                    model_spec=state["model_spec"], encoder_manifest=state["encoder_manifest"],
+                    input_calibration=state["input_calibration"])
+
+    monkeypatch.setattr(opd, "frozen_opd_validation", frozen_validator)
+    return run, frozen
+
+
+def continue_unit(run, frozen, output, checkpoint="batch-001", **kwargs):
+    return opd.run(
+        None, None, output, labels=kwargs.pop("labels", 4),
+        updates_per_batch=kwargs.pop("updates_per_batch", 2),
+        continue_run=run, continue_checkpoint=checkpoint, continue_source_root=frozen,
+        continue_checkpoint_sha256=bootstrap.sha256(run / checkpoint / "checkpoint.pt"), **kwargs,
+    )
+
+
+def test_continuation_preserves_replay_optimizer_rng_and_starts_fresh_training(
+    continuation_plumbing, robot, tmp_path,
+):
+    parent, frozen = continuation_plumbing
+    original = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
+    prior_replay = torch.load(parent / "batch-001/data.pt", weights_only=True)
+    robot.requests.clear()
+    output = continue_unit(parent, frozen, tmp_path / "round2", labels=5, trial_ids=(1,))
+    initial = torch.load(output / "initial/checkpoint.pt", weights_only=True)
+    final = torch.load(output / "batch-002/checkpoint.pt", weights_only=True)
+    replay = torch.load(output / "batch-002/data.pt", weights_only=True)
+    assert opd._same(initial["model"], original["model"])
+    assert opd._same(initial["optimizer"], original["optimizer"])
+    assert torch.equal(initial["rng_state"], original["rng_state"])
+    assert opd._same(replay["demonstrations"], prior_replay["demonstrations"])
+    assert opd._same(replay["corrections"][:4], prior_replay["corrections"])
+    assert final["new_labels"] == 9 and final["total_labels"] == 17 and final["updates"] == 6
+    assert final["continuation"]["round_counters"] == dict(
+        new_labels=5, teacher_queries=5, student_executed_actions=5, updates=4)
+    assert final["continuation"]["round_index"] == 2
+    assert all(row["step"].item() == 6 for row in final["optimizer"]["state"].values())
+    assert [r["trial_id"] for r in robot.requests if r["command"] == "reset"] == [1]
+    trace = json.loads((output / "trace.json").read_text())
+    assert [row["policy_version"] for row in trace] == [2, 2, 2, 2, 4]
+    assert not set(row["uid"] for row in trace).intersection(
+        row["uid"] for row in prior_replay["corrections"])
+    _, _, loaded, _ = opd.load_batch(output, "batch-002", opd.Deadline(120))
+    assert loaded["updates"] == 6
+    _, _, loaded_initial, _ = opd.load_batch(output, "initial", opd.Deadline(120))
+    assert loaded_initial["updates"] == 2
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["inherited_unique_labels"] == 12 and summary["total_unique_labels"] == 17
+
+
+@pytest.mark.parametrize("fault", ["count", "uid", "optimizer", "teacher", "reset"])
+def test_continuation_rebound_semantic_corruption_is_rejected(
+    continuation_plumbing, tmp_path, fault,
+):
+    parent, frozen = continuation_plumbing
+    output = continue_unit(parent, frozen, tmp_path / "round2")
+    directory = output / "batch-001"
+    state = torch.load(directory / "checkpoint.pt", weights_only=True)
+    replay = torch.load(directory / "data.pt", weights_only=True)
+    if fault == "count":
+        state["continuation"]["lineage_counters"]["new_labels"] += 1
+    elif fault == "uid":
+        replay["corrections"][-1]["uid"] = replay["corrections"][0]["uid"]
+    elif fault == "optimizer":
+        next(iter(state["optimizer"]["state"].values()))["step"] += 1
+    elif fault == "teacher":
+        state["provenance"]["new_teacher_protocol"]["unit_wrong_protocol"] = True
+    else:
+        trace = json.loads((output / "trace.json").read_text())
+        trace[0]["done"] = True
+        (output / "trace.json").write_text(json.dumps(trace))
+    torch.save(state, directory / "checkpoint.pt")
+    torch.save(replay, directory / "data.pt")
+    (directory / "integrity.json").unlink()
+    opd.bind_files(directory)
+    (output / "integrity.json").unlink()
+    opd.bind_files(output)
+    with pytest.raises(ValueError):
+        opd.load_batch(output, "batch-001", opd.Deadline(120))
+
+
+@pytest.mark.parametrize("fault", ["old_source", "old_archive", "new_kernel", "teacher_config"])
+def test_continuation_rejects_source_archive_or_protocol_changes_before_collection(
+    continuation_plumbing, plumbing, monkeypatch, tmp_path, fault,
+):
+    parent, frozen = continuation_plumbing
+    _, _, _, requests, *_ = plumbing
+    before = len(requests)
+    kwargs = {}
+    if fault == "old_source":
+        (frozen / "src/ssr_opd/policy.py").write_text("changed")
+    elif fault == "old_archive":
+        next((parent / "archive/observations").glob("*.json")).write_text("changed")
+    elif fault == "new_kernel":
+        sources = opd.source_hashes()
+        sources["src/ssr_opd/policy.py"] = "changed"
+        monkeypatch.setattr(opd, "source_hashes", lambda: sources)
+    else:
+        kwargs["overrides"] = dict(teacher_temperature=.123)
+    with pytest.raises(ValueError):
+        continue_unit(parent, frozen, tmp_path / "forbidden", **kwargs)
+    assert len(requests) == before and not (tmp_path / "forbidden").exists()
+
+
+def test_continuation_four_round_ceiling_is_not_a_loop(continuation_plumbing, tmp_path):
+    parent, frozen = continuation_plumbing
+    for number in (2, 3, 4):
+        parent = continue_unit(parent, frozen, tmp_path / f"round{number}", labels=1,
+                               updates_per_batch=1)
+        state = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
+        assert state["continuation"]["round_index"] == number
+    with pytest.raises(ValueError, match="four rounds"):
+        continue_unit(parent, frozen, tmp_path / "round5", labels=1, updates_per_batch=1)
+    assert not (tmp_path / "round5").exists()
+
+
+def test_frozen_opd_validator_executes_its_own_isolated_cpu_loader(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "src").mkdir()
+    (tmp_path / "scripts/bootstrap_pear_opd.py").write_text(
+        "import os\n"
+        "class Config:\n    def to_dict(self): return {'frozen_config':True}\n"
+        "def Deadline(seconds): return seconds\n"
+        "def load_batch(path, checkpoint, deadline):\n"
+        "    assert os.environ['CUDA_VISIBLE_DEVICES'] == ''\n"
+        "    assert os.environ['HF_HUB_OFFLINE'] == '1'\n"
+        "    assert path == 'unit-prior' and checkpoint == 'batch-001'\n"
+        "    return None,Config(),dict(provenance={'source_sha256':{}},model_spec={},"
+        "encoder_manifest={},input_calibration={'gain':.05}),'unit-hash'\n",
+    )
+    result = opd.frozen_opd_validation("unit-prior", "batch-001", tmp_path, 10)
+    assert result["checkpoint_sha256"] == "unit-hash"
+    assert result["config"] == {"frozen_config": True}
+
+
+def test_interrupted_pending_replay_is_fitted_before_fixed_student_prefix(
+    continuation_plumbing, plumbing, robot, monkeypatch, tmp_path,
+):
+    _, frozen = continuation_plumbing
+    warmstart, *_ = plumbing
+    control = opd.bootstrap.online_helpers().control
+    original = control.request_actions
+    calls = 0
+
+    def timeout_eighth(*args):
+        nonlocal calls
+        calls += 1
+        result = original(*args)
+        if calls == 8:
+            raise TimeoutError("unit response arrived after work deadline")
+        return result
+
+    interrupted = tmp_path / "seven-state-parent"
+    with monkeypatch.context() as patch:
+        patch.setattr(control, "request_actions", timeout_eighth)
+        with pytest.raises(TimeoutError):
+            opd.run(warmstart, "unused", interrupted, labels=8, updates_per_batch=2)
+    old = torch.load(interrupted / "interrupted/checkpoint.pt", weights_only=True)
+    old_replay = torch.load(interrupted / "interrupted/data.pt", weights_only=True)
+    assert old["new_labels"] == 7 and old["updates"] == 2 and old["teacher_queries"] == 8
+    robot.requests.clear()
+    output = continue_unit(interrupted, frozen, tmp_path / "recovered", checkpoint="interrupted",
+                           labels=4, replay_updates=2, label_start_action=3, trial_ids=(1,))
+    fitted = torch.load(output / "replay-000/checkpoint.pt", weights_only=True)
+    final = torch.load(output / "batch-001/checkpoint.pt", weights_only=True)
+    replay = torch.load(output / "batch-001/data.pt", weights_only=True)
+    assert fitted["updates"] == 4 and fitted["new_labels"] == 7
+    assert not opd._same(fitted["model"], old["model"])
+    assert opd._same(replay["corrections"][:7], old_replay["corrections"])
+    assert final["new_labels"] == 11 and final["total_labels"] == 19 and final["updates"] == 6
+    assert final["continuation"]["round_counters"] == dict(
+        new_labels=4, teacher_queries=4, student_executed_actions=7, updates=4)
+    prefix = json.loads((output / "prefix-trace.json").read_text())
+    labels = json.loads((output / "trace.json").read_text())
+    assert len(prefix) == 3 and all(not row["teacher_query_started"] for row in prefix)
+    assert [row["uid"].rsplit(":step-", 1)[1] for row in labels] == ["3", "4", "5", "6"]
+    assert {row["policy_version"] for row in [*prefix, *labels]} == {4}
+    assert [r["trial_id"] for r in robot.requests if r["command"] == "reset"] == [1]
+    opd.load_batch(output, "replay-000", opd.Deadline(120))
+    opd.load_batch(output, "batch-001", opd.Deadline(120))
+
+
+def test_targeted_episode_termination_fits_short_batch_without_reset(
+    continuation_plumbing, robot, tmp_path,
+):
+    parent, frozen = continuation_plumbing
+    original = robot._rpc
+
+    def shorter(request):
+        result = original(request)
+        result["native_step_limit"] = 42
+        result["done"] = result["native_steps"] >= 42
+        return result
+
+    robot._rpc = shorter
+    robot.requests.clear()
+    output = continue_unit(parent, frozen, tmp_path / "short-window", labels=4,
+                           replay_updates=2, label_start_action=3, trial_ids=(1,))
+    summary = json.loads((output / "summary.json").read_text())
+    assert not summary["completed"] and summary["targeted_episode_ended"]
+    assert summary["label_budget_shortfall"] == 1
+    assert summary["round_counters"] == dict(new_labels=3, teacher_queries=3,
+                                              student_executed_actions=6, updates=4)
+    assert [r["trial_id"] for r in robot.requests if r["command"] == "reset"] == [1]
+    opd.load_batch(output, "batch-001", opd.Deadline(120))
+
+
+def test_terminal_prefix_requests_no_labels_and_keeps_replay_checkpoint(
+    continuation_plumbing, plumbing, robot, tmp_path,
+):
+    parent, frozen = continuation_plumbing
+    _, _, _, requests, *_ = plumbing
+    original, queries_before = robot._rpc, len(requests)
+
+    def shorter(request):
+        result = original(request)
+        result["native_step_limit"] = 14
+        result["done"] = result["native_steps"] >= 14
+        return result
+
+    robot._rpc = shorter
+    output = tmp_path / "terminal-prefix"
+    with pytest.raises(ValueError, match="prefix reached native termination"):
+        continue_unit(parent, frozen, output, replay_updates=2, label_start_action=3)
+    assert len(requests) == queries_before
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["round_counters"]["new_labels"] == 0
+    _, _, fitted, _ = opd.load_batch(output, "replay-000", opd.Deadline(120))
+    assert fitted["updates"] == 4
+    opd.load_batch(output, "interrupted", opd.Deadline(120))
+
+
+@pytest.mark.parametrize("kwargs", [dict(replay_updates=101), dict(label_start_action=9),
+                                   dict(labels=16, updates_per_batch=100, replay_updates=1)])
+def test_prefix_and_replay_budget_limits_reject_before_parent_load(
+    continuation_plumbing, monkeypatch, tmp_path, kwargs,
+):
+    parent, frozen = continuation_plumbing
+    monkeypatch.setattr(opd, "load_opd_parent", lambda *args: pytest.fail("no parent loading"))
+    with pytest.raises(ValueError):
+        continue_unit(parent, frozen, tmp_path / "forbidden", **kwargs)
+
+
+def test_maximum_prefix_and_label_budget_counts_24_actions(continuation_plumbing, tmp_path):
+    parent, frozen = continuation_plumbing
+    output = continue_unit(parent, frozen, tmp_path / "maximum", labels=16,
+                           label_start_action=8, updates_per_batch=1)
+    _, _, state, _ = opd.load_batch(output, "batch-004", opd.Deadline(120))
+    assert state["continuation"]["round_counters"]["student_executed_actions"] == 24
+    assert state["continuation"]["round_counters"]["teacher_queries"] == 16
+
+
+@pytest.mark.parametrize("change", ["timestamps", "root", "id", "context", "ownership",
+                                    "permission", "unknown"])
+def test_continuation_model_discovery_ignores_only_ephemeral_fields(
+    continuation_plumbing, monkeypatch, tmp_path, change,
+):
+    parent, frozen = continuation_plumbing
+    original = opd.make_teacher
+
+    def factory(config):
+        teacher = original(config)
+        health = teacher.healthcheck
+
+        def check():
+            health()
+            teacher.manifest["created"] = 2
+            teacher.manifest["permission"][0].update(id="new-process-id", created=2)
+            if change == "root":
+                teacher.manifest["root"] = "different-weights"
+            elif change == "id":
+                teacher.manifest["id"] = "different-alias"
+            elif change == "context":
+                teacher.manifest["max_model_len"] = 12345
+            elif change == "ownership":
+                teacher.manifest["owned_by"] = "someone-else"
+            elif change == "permission":
+                teacher.manifest["permission"][0]["allow_sampling"] = False
+            elif change == "unknown":
+                teacher.manifest["new_unknown_setting"] = "must-not-be-ignored"
+
+        teacher.healthcheck = check
+        return teacher
+
+    monkeypatch.setattr(opd, "make_teacher", factory)
+    output = tmp_path / "discovery"
+    if change != "timestamps":
+        with pytest.raises(ValueError, match="protocol/server"):
+            continue_unit(parent, frozen, output, labels=1, updates_per_batch=1)
+        assert not (output / "trace.json").exists()
+        return
+    continue_unit(parent, frozen, output, labels=1, updates_per_batch=1)
+    _, _, state, _ = opd.load_batch(output, "batch-001", opd.Deadline(120))
+    provenance = state["provenance"]
+    old = provenance["continuation_parent"]["teacher_server"]
+    new = provenance["teacher_server_manifest"]
+    assert old["created"] == 1 and new["created"] == 2 and old != new
+    assert old["permission"][0]["id"] != new["permission"][0]["id"]
+    assert provenance["teacher_server_identity"] == opd.stable_discovery(old)
