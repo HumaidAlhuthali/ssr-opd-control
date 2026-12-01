@@ -67,6 +67,7 @@ class Config:
     validation_trials: list[int] = field(default_factory=lambda: list(range(30, 40)))
     test_trials: list[int] = field(default_factory=lambda: list(range(40, 50)))
     handoff: HandoffConfig = field(default_factory=HandoffConfig)
+    teacher_thinking_token_budget: int | None = None
 
     def __post_init__(self):
         if isinstance(self.handoff, dict):
@@ -232,4 +233,7 @@ class Config:
         return cls(**json.loads(Path(path).read_text()))
 
     def to_dict(self):
-        return asdict(self)
+        result = asdict(self)
+        if self.teacher_thinking_token_budget is None:
+            result.pop("teacher_thinking_token_budget")
+        return result

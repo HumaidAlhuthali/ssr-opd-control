@@ -30,7 +30,7 @@ NEUTRAL_PARAMETERS = {
 
 def sampling_parameters(*, temperature, max_tokens, reasoning_effort=None, top_p=None,
                         top_k=None, repetition_penalty=None, enable_thinking=None,
-                        preserve_thinking=None, require_explicit=False):
+                        preserve_thinking=None, thinking_token_budget=None, require_explicit=False):
     values = dict(top_p=top_p, top_k=top_k, repetition_penalty=repetition_penalty,
                   enable_thinking=enable_thinking, preserve_thinking=preserve_thinking)
     for name, value in (("temperature", temperature), ("top_p", top_p),
@@ -48,14 +48,24 @@ def sampling_parameters(*, temperature, max_tokens, reasoning_effort=None, top_p
     for name in ("enable_thinking", "preserve_thinking"):
         if values[name] is not None and type(values[name]) is not bool:
             raise ValueError(f"teacher_{name} must be boolean or None")
+    if thinking_token_budget is not None:
+        if type(thinking_token_budget) is not int or not 0 < thinking_token_budget < max_tokens:
+            raise ValueError("teacher_thinking_token_budget must be a positive integer "
+                             "smaller than teacher_max_tokens")
+        if enable_thinking is not True:
+            raise ValueError("teacher_thinking_token_budget requires teacher_enable_thinking=True")
     if reasoning_effort not in (None, "low", "medium", "xhigh"):
         raise ValueError("teacher_reasoning_effort must be None, low, medium, or xhigh")
+    # A reasoning budget is always optional, including fully explicit old protocols.
     unresolved = [name for name, value in values.items() if value is None]
     if reasoning_effort is None:
         unresolved.append("reasoning_effort")
     if require_explicit and unresolved:
         raise ValueError("Teacher protocol requires explicit settings: " + ", ".join(unresolved))
     result = dict(temperature=temperature, max_tokens=max_tokens)
+    if thinking_token_budget is not None:
+        # vLLM expects this at the request top level, not in chat_template_kwargs.
+        result["thinking_token_budget"] = thinking_token_budget
     result.update({name: values[name] for name in ("top_p", "top_k", "repetition_penalty")
                    if values[name] is not None})
     chat = {name: value for name, value in dict(
@@ -70,7 +80,11 @@ def sampling_parameters(*, temperature, max_tokens, reasoning_effort=None, top_p
 
 
 def sampling_kwargs(config):
-    return {name: getattr(config, "teacher_" + name) for name in OPTIONAL_FIELDS}
+    result = {name: getattr(config, "teacher_" + name) for name in OPTIONAL_FIELDS}
+    budget = getattr(config, "teacher_thinking_token_budget", None)
+    if budget is not None:
+        result["thinking_token_budget"] = budget
+    return result
 
 
 def context_kwargs(config):

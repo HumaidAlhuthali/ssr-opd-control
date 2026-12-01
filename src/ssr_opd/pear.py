@@ -177,6 +177,7 @@ class PearTeacher:
         prompt_budget=None,
         action_contract: str = "bounded",
         student_history_mode: str = "none",
+        thinking_token_budget: int | None = None,
     ):
         if samples < 2 or temperature <= 0:
             raise ValueError("Distributional sampling requires K >= 2 and temperature > 0")
@@ -207,13 +208,14 @@ class PearTeacher:
             temperature=temperature, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
             top_p=top_p, top_k=top_k, repetition_penalty=repetition_penalty,
             enable_thinking=enable_thinking, preserve_thinking=preserve_thinking,
+            thinking_token_budget=thinking_token_budget,
         )
         if context_mode == "one_transition":
             sampling_parameters(
                 temperature=temperature, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
                 top_p=top_p, top_k=top_k, repetition_penalty=repetition_penalty,
                 enable_thinking=enable_thinking, preserve_thinking=preserve_thinking,
-                require_explicit=True,
+                thinking_token_budget=thinking_token_budget, require_explicit=True,
             )
             if self.prompt_budget is None:
                 from .teacher_prompt_budget import LocalPromptBudget

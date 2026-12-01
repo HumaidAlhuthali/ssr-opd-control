@@ -896,13 +896,20 @@ def test_parser_source_migration_requires_exact_joint_reviewed_hashes(monkeypatc
         assert set(receipt["reviewed_runner_change"]) == {opd.RUNNER}
 
 
-def test_reviewed_parser_migration_pins_the_actual_released_sources():
-    expected = {"src/ssr_opd/pear.py", "src/ssr_opd/observation_archive.py",
-                "scripts/diagnose_teacher_control.py"}
-    assert set(opd.REVIEWED_PARSER_SOURCE_MIGRATION) == expected
+def test_reviewed_parser_migration_stays_pinned_to_its_original_release():
+    # Later teacher features must not silently inherit this parser-only approval.
+    released = {
+        "src/ssr_opd/pear.py":
+            "24dc560420542af31fd495445dbf2183eef6070d232650c7abf5d3f0116c2314",
+        "src/ssr_opd/observation_archive.py":
+            "025905007ee1bf6ee75cb96fd2ee58470c7d1af6ccde7030f895a0a04e73727e",
+        "scripts/diagnose_teacher_control.py":
+            "d84af320fe6a5bb1e80ff05cb4cceea9dffc76c0246ed2dbbf350d43f3e55b1d",
+    }
+    assert set(opd.REVIEWED_PARSER_SOURCE_MIGRATION) == set(released)
     for name, pair in opd.REVIEWED_PARSER_SOURCE_MIGRATION.items():
         assert len(pair["before"]) == 64 and pair["before"] != pair["after"]
-        assert pair["after"] == bootstrap.sha256(opd.ROOT / name)
+        assert pair["after"] == released[name]
 
 
 @pytest.mark.parametrize("with_parser", [False, True])
@@ -1097,3 +1104,19 @@ def test_offline_replay_loader_rejects_rebound_false_collection_evidence(
     opd.bind_files(output)
     with pytest.raises(ValueError):
         opd.load_batch(output, "replay-000", opd.Deadline(120))
+
+
+def test_new_thinking_budget_does_not_authorize_continuation_overrides_or_source_migration(
+    monkeypatch, tmp_path,
+):
+    with pytest.raises(ValueError, match="Only reviewed teacher"):
+        opd.live_config(opd.Config(), {"teacher_thinking_token_budget": 3000})
+    name = "src/ssr_opd/teacher_protocol.py"
+    path = tmp_path / name
+    path.parent.mkdir(parents=True)
+    path.write_text("unreviewed prior teacher protocol source")
+    saved = {name: bootstrap.sha256(path)}
+    bootstrap.write_json(tmp_path / "snapshot-manifest.json", dict(files=saved))
+    monkeypatch.setattr(opd, "source_hashes", lambda: {name: bootstrap.sha256(opd.ROOT / name)})
+    with pytest.raises(ValueError, match="exact reviewed parser repair"):
+        opd.verify_continuation_source(tmp_path, saved)
