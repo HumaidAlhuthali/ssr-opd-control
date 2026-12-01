@@ -42,7 +42,7 @@ Maintain these invariants when integrating:
 | Replay records with observation ID, collection policy version, behavior and target distribution | Implemented in `Example` / `ReplayBuffer`. The bounded `bootstrap_pear_opd.py` runner already counts its eight inherited PEAR demonstration states once, with cumulative labels = 8 + new unique states. A matched teacher-visited versus student-visited comparison with shared initialization and a verified ledger for both arms remains unfinished. |
 | Frozen checkpoint publication and handoff validation contract | Version-bound controller and validation interfaces implemented. `scripts/scheduler_integration_example.py` demonstrates private learner/inference copies, atomic publication at a control boundary, and fresh evidence binding, with synthetic CPU concurrency tests. Actual-device concurrent deployment is not validated by this example. |
 | Portable PEAR vision checkpoint and exact evaluation configuration | The measured K1 baseline bundle below is available with its 11/20 validation record. A qualified or OPD-improved PEAR checkpoint is not available yet. |
-| Device timing and memory profile | Recorded CPU measurements for encoder + head, cached-feature head, replay preparation, a disposable optimizer update and observed teacher HTTP round trips are available below. Actual accelerator memory, concurrent contention and observation-to-dispatch timing remain unmeasured. |
+| Device timing and memory profile | Recorded CPU and RTX 4090 encoder/head measurements, accelerator memory, CPU replay/update costs and observed teacher HTTP round trips are available below. Concurrent contention and observation-to-dispatch timing remain unmeasured. |
 | Runnable fixed-schedule integration baseline | Collect-then-update runner exists. Deadline-aware concurrent robotics integration and an end-to-end scheduler integration example remain unfinished. |
 | Evaluation contract | Compare fixed and adaptive scheduling at matched teacher-label and training-compute budgets, with handoff thresholds fixed and final test starts untouched. |
 
@@ -66,6 +66,21 @@ bound of **0.8389**; promotion patience additionally requires two disjoint batch
 This limits the current diagnostic plan, not the controller's general capability.
 Thresholds and validation gates remain unchanged, and an injected switch must not
 be presented as evidence of natural risk detection or successful recovery.
+
+A later [frozen500 signal trace](assets/pear-student-handoff-signal-summary.json)
+re-encoded all **55 recorded observations** from TRAIN0/1/3 and reproduced every
+executed action exactly. The existing `SupportMonitor` was fitted only on the
+checkpoint's 25 unique training features; thresholds were unchanged. It flagged
+0/8 states on successful TRAIN0, 14/30 on failed TRAIN1, and 6/17 on failed
+TRAIN3. On TRAIN1, the first flag appeared at turn15/native step152, ten decisions
+after the first close; the intervening measured gripper gap fell to 0.4 cm and
+then 0.1 cm. On TRAIN3 it flagged turn7/native step100 during placement divergence,
+then cleared for turns8–11. This supports detection of some later feature drift,
+not reliable early grasp-failure detection. All 55 uncertainty scores were
+**0.163763–0.337051**, below both existing thresholds. This was offline signal
+recomputation, with no actual switch, teacher recovery, validation tuning or
+promotion. One successful trajectory without flags does not establish a false
+positive rate.
 
 ## Portable measured PEAR baseline
 
@@ -172,7 +187,40 @@ tail guarantees. No capture, simulator dispatch, IPC, concurrent inference/updat
 contention or complete observation-to-command path was timed. The measurements
 do not establish RTX 4090 or edge-device performance, handoff readiness or a
 compute-scheduling policy. The encoder dominates the measured CPU inference cost;
-the scheduler owner still needs the corresponding deployed-device measurements.
+the scheduler owner must also account for contention and the actual dispatch path.
+
+## Measured RTX 4090 inference costs, December 1
+
+The [sanitized CUDA profile](assets/pear-student-cuda-profile-summary.json) covers
+the same 15 archived observations and the same original warmstart/batch100 heads
+as the CPU profile. A separate offline-prepared runtime used Torch 2.13.0+cu130,
+Transformers 4.57.6 and **float32**, with TF32 disabled and math SDPA. Each model
+received five warmups and 30 synchronized timed samples, cycling through those
+15 states. Both the encoder and head ran on the RTX 4090.
+
+| Operation | Samples | p50, ms | p95, ms | p99, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Warmstart encoder + head | 30 | 108.260 | 109.812 | 113.461 |
+| Batch100 encoder + head | 30 | 107.987 | 108.959 | 109.448 |
+| Warmstart head, resident features | 30 | 0.1324 | 0.1525 | 0.1685 |
+| Batch100 head, resident features | 30 | 0.1283 | 0.1386 | 0.1463 |
+
+The full measurement includes image preprocessing, previous/current encoding,
+the encoder's GPU-to-CPU feature return, feature transfer back to the GPU head,
+and the returned action. Peak allocated CUDA memory was **1,365,254,656 bytes
+(1.272 GiB)**; peak reserved CUDA memory was **1,423,966,208 bytes (1.326 GiB)**.
+Process high-water RSS was **2,338,631,680 bytes (2.178 GiB)**, a separate host
+memory measure. The run performed no optimizer updates or teacher queries.
+
+All 30 CPU/GPU comparison cases passed the predeclared tolerances. Nonsemantic
+features, gripper choices and selected mixture components matched exactly.
+Maximum semantic-feature difference was **5.01e-5**; maximum normalized arm
+difference was **4.59e-6**. Model tensors, frozen source/run hashes and existing
+environments remained unchanged. This establishes recorded-state numerical
+agreement for these two heads; it does not establish identical native trajectories,
+final500 outcomes, edge-device performance or deployment qualification. These
+small-sample percentiles are not tail guarantees, and capture, simulator dispatch,
+IPC and concurrent training contention remain outside the measurement.
 
 ## Snapshot publication example
 
@@ -231,8 +279,8 @@ The device profile should report warmup procedure, sample counts, hardware and
 software versions, batch sizes, p50/p95/p99 durations and peak memory. GPU timings
 must account for asynchronous execution; CPU enqueue time alone is insufficient.
 Profile the deployed encoder and head together, and profile inference both alone
-and while updates contend for resources. Timing the current CPU diagnostic does
-not establish 4090 or edge-device scheduling feasibility.
+and while updates contend for resources. The isolated CPU/4090 diagnostics do not
+establish concurrent scheduling feasibility or edge-device performance.
 
 The scheduler can use prediction uncertainty, disagreement and failures as
 features. `Student.act` currently supplies a predictive-uncertainty heuristic and

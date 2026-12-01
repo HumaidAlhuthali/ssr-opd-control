@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "kind": "public-frozen500-handoff-signal-trace-v1",
+  "report_sha256": "7d3a1614b1a181f7b2bcefc24404143c65fad9de15d043a47c5667c7adaa08a8",
+  "source_wrapper_sha256": "abb77d3bef8671d92cba7c50027a7e6551d1c3773c97037c328937247d7a9c2b",
+  "checkpoint_sha256": "9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f",
+  "frozen_source_snapshot_sha256": "cdd2d8e2f3a8e4ecc4d58fec9b25ee893656d518845351953631ab414a634442",
+  "evaluation_integrity_sha256": "49befc8f2fa81c6752618056fef6ab9d3ba76771c2e72805ae047dcac4e23c0b",
+  "observations": 55,
+  "actions_reproduced_exactly": 55,
+  "support_fit_unique_training_states": 25,
+  "support_definition": "existing SupportMonitor on raw4254D training features only: min/max + max(range,.1)*.2 margin; unfamiliar if outsidefraction>.05",
+  "uncertainty_definition": "existing student.act: sqrt(mean predictive action variance), clipped[0,1]",
+  "takeover_threshold": 0.75,
+  "return_threshold": 0.5,
+  "uncertainty_range": [
+    0.16376323997974396,
+    0.33705058693885803
+  ],
+  "uncertainty_takeover_count": 0,
+  "uncertainty_below_return_count": 55,
+  "episodes": [
+    {
+      "trial_id": 0,
+      "success": true,
+      "turns": 8,
+      "unfamiliar_count": 0,
+      "uncertainty_takeover_count": 0,
+      "first_risk_turn": null,
+      "max_outside_fraction": 0.0068171133051245884,
+      "max_uncertainty": 0.16717059910297394
+    },
+    {
+      "trial_id": 1,
+      "success": false,
+      "turns": 30,
+      "unfamiliar_count": 14,
+      "uncertainty_takeover_count": 0,
+      "first_risk_turn": 15,
+      "max_outside_fraction": 0.11071932299012693,
+      "max_uncertainty": 0.25851917266845703
+    },
+    {
+      "trial_id": 3,
+      "success": false,
+      "turns": 17,
+      "unfamiliar_count": 6,
+      "uncertainty_takeover_count": 0,
+      "first_risk_turn": 7,
+      "max_outside_fraction": 0.1476257639868359,
+      "max_uncertainty": 0.33705058693885803
+    }
+  ],
+  "unchanged": {
+    "checkpoint_unchanged": true,
+    "model_tensors_unchanged": true,
+    "run_unchanged": true,
+    "evaluation_unchanged": true,
+    "sources_unchanged": true
+  },
+  "teacher_queries": 0,
+  "native_actions": 0,
+  "optimizer_updates": 0,
+  "threshold_changes": 0,
+  "qualification_evidence": false,
+  "limitations": [
+    "Offline recomputation on TRAIN trajectories, no live controller switch or recovery.",
+    "TRAIN1 first close at turn5/native52; subsequent observed gripper gap0.4cm then0.1cm. First range flag only turn15/native152, ten decisions later.",
+    "TRAIN3 first range flag turn7/native100 during placement divergence, then clears at turns8 through11.",
+    "One successful trajectory with zero range flags does not establish a false-positive rate or useful early risk detection.",
+    "No validation or test feature used to fit support or tune thresholds."
+  ]
+}

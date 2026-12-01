@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "kind": "public-recorded-pear-student-cuda-profile-v1",
+  "measured_date_utc": "2026-12-01",
+  "report_sha256": "2be3686e9b8279790d840f71d6c0c22770e3b304a5af90fbf6cfe9eeee707b42",
+  "source_wrapper_sha256": "71ff4fdf54b7f455aba9a915c0bfb1fb5825be9112a65c0ed5b5166feb237036",
+  "evidence_manifest_sha256": "1d8d4e9f5b6596e29529230f292d3c08c5983aeddcfd3dd420455a71d2e03aea",
+  "runtime_proof_sha256": "6e9653e89bd68a0b7e8e04083d7ad6531bb67fd9e1ad55da3e4b5372719efb97",
+  "frozen_source_snapshot_sha256": "8c945f6e9d06775a0b76a05f46e5e51ba1ba308621db1b2460b9a6d1e653441b",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_total_bytes": 25247481856,
+    "cpu": "Intel Core i9-14900KF",
+    "cpu_threads": 1
+  },
+  "software_versions": {
+    "torch": "2.13.0+cu130",
+    "torchvision": "0.28.0+cu130",
+    "transformers": "4.57.6",
+    "numpy": "2.4.6",
+    "Pillow": "13.0.0",
+    "huggingface-hub": "0.36.2"
+  },
+  "dtype": "float32",
+  "tf32": false,
+  "sdpa_backend": "math",
+  "unique_recorded_states": 15,
+  "demonstration_states": 8,
+  "correction_states": 7,
+  "warmups_per_model": 5,
+  "timed_samples_per_model": 30,
+  "head_scope": "Already-resident4254D feature -> normalizer/head/deterministic action; synchronized wall time",
+  "full_scope": "Recorded-observation PIL/processor + two-frame encoder + encoder GPU-to-CPU NumPy return + feature CPU-to-GPU copy + head + action return; excludes native dispatch/capture/IPC",
+  "limits": {
+    "semantic_atol": 0.0003,
+    "semantic_rtol": 0.0001,
+    "arm_atol_normalized": 0.0001,
+    "arm_rtol": 1e-05,
+    "nonsemantic_exact": true,
+    "gripper_exact": true,
+    "mixture_component_exact": true
+  },
+  "models": {
+    "parent": {
+      "checkpoint_sha256": "00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238",
+      "full_stats": {
+        "n": 30,
+        "unit": "ms",
+        "mean": 101.31526623360212,
+        "min": 53.62600700027542,
+        "max": 114.82444800276426,
+        "p50": 108.26049749994127,
+        "p95": 109.81158054964908,
+        "p99": 113.46062846128916,
+        "small_sample": true,
+        "percentile_method": "linear interpolation",
+        "caveat": "Empirical sample; repeated15states, not a tail-latency guarantee"
+      },
+      "head_stats": {
+        "n": 30,
+        "unit": "ms",
+        "mean": 0.1339845663702969,
+        "min": 0.12463299935916439,
+        "max": 0.17164199744001962,
+        "p50": 0.13238049905339722,
+        "p95": 0.15245050035446178,
+        "p99": 0.16848418905283324,
+        "small_sample": true,
+        "percentile_method": "linear interpolation",
+        "caveat": "Empirical sample; repeated15states, not a tail-latency guarantee"
+      },
+      "warmup_seconds": [
+        0.6383590379991801,
+        0.10949038000035216,
+        0.10825009800100815,
+        0.10766117899765959,
+        0.10662496000077226
+      ],
+      "parity_cases": 15,
+      "parity_passed": true,
+      "semantic_max_abs": 5.0067901611328125e-05,
+      "normalized_arm_max_abs": 3.814697265625e-06,
+      "gripper_exact": true,
+      "mixture_component_exact": true,
+      "nonsemantic_exact": true
+    },
+    "batch100": {
+      "checkpoint_sha256": "0fc1bca7e0741697340b60309bed2cc3197c650ec40b6f3bbb3990f84e03a6e3",
+      "full_stats": {
+        "n": 30,
+        "unit": "ms",
+        "mean": 100.96626396613526,
+        "min": 53.83651399824885,
+        "max": 109.64273599893204,
+        "p50": 107.98714399970777,
+        "p95": 108.95850554916251,
+        "p99": 109.44753003917867,
+        "small_sample": true,
+        "percentile_method": "linear interpolation",
+        "caveat": "Empirical sample; repeated15states, not a tail-latency guarantee"
+      },
+      "head_stats": {
+        "n": 30,
+        "unit": "ms",
+        "mean": 0.13033173284687413,
+        "min": 0.12469899957068264,
+        "max": 0.14865599951008335,
+        "p50": 0.12830049854528625,
+        "p95": 0.13859774862794438,
+        "p99": 0.1463426695772796,
+        "small_sample": true,
+        "percentile_method": "linear interpolation",
+        "caveat": "Empirical sample; repeated15states, not a tail-latency guarantee"
+      },
+      "warmup_seconds": [
+        0.054366337000828935,
+        0.10855834600079106,
+        0.1090860700023768,
+        0.1084873299987521,
+        0.10690990399962175
+      ],
+      "parity_cases": 15,
+      "parity_passed": true,
+      "semantic_max_abs": 5.0067901611328125e-05,
+      "normalized_arm_max_abs": 4.589557647705078e-06,
+      "gripper_exact": true,
+      "mixture_component_exact": true,
+      "nonsemantic_exact": true
+    }
+  },
+  "memory_bytes": {
+    "cuda_peak_allocated": 1365254656,
+    "cuda_peak_reserved": 1423966208,
+    "final_cuda_allocated": 1064448512,
+    "final_cuda_reserved": 1423966208,
+    "process_peak_rss_bytes": 2338631680
+  },
+  "numerical_parity_passed": true,
+  "immutable_model_source_run_checks_passed": true,
+  "teacher_queries": 0,
+  "native_actions": 0,
+  "optimizer_updates": 0,
+  "qualification_evidence": false,
+  "limitations": [
+    "Thirty timed samples repeat fifteen archived TRAIN observations; empirical percentiles are not tail guarantees.",
+    "Includes preprocessing and feature transfers; excludes simulator capture, native command dispatch, IPC and concurrent training contention.",
+    "This is a private CUDA runtime diagnostic for baseline and batch100, not a native final500 evaluation or deployment qualification."
+  ],
+  "tooling_failure_preserved": "Initial helper filename shadowed Python stdlib profile and failed before CUDA. Renamed helper completed within the original absolute deadline."
+}
