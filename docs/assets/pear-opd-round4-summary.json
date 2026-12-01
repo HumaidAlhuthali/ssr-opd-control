@@ -1,0 +1,104 @@
+{
+  "kind": "public-bounded-pear-opd-round4-v1",
+  "checkpoint_sha256": "09dafe41b518a15551e81e2800348fd384c5bb7b76d3694296e6d8a21fb8c2fa",
+  "model_identity_sha256": "16fe59c7e50880f1ac4bcec9a3659763f2fd2ec5e8f137f2a8b5071af84a68fb",
+  "source_snapshot_sha256": "93e83a7bf403164103861de4400b8320a82fdb681eb977d4d89847310d5706d0",
+  "round_counters": {
+    "new_labels": 4,
+    "teacher_queries": 4,
+    "student_executed_actions": 9,
+    "updates": 100
+  },
+  "lineage_counters": {
+    "new_labels": 15,
+    "teacher_queries": 17,
+    "student_executed_actions": 30,
+    "updates": 400
+  },
+  "total_unique_training_states": 23,
+  "original_k1_demonstrations": 8,
+  "unique_k2_states": 15,
+  "all_prior_training_rows_unchanged": true,
+  "paired_same_dataset_nll": {
+    "states": 23,
+    "parent_on_same_final_replay": -18.881738662719727,
+    "final_on_same_final_replay": -19.179166793823242
+  },
+  "native_process": {
+    "started_utc": "2026-12-01T10:47:36.323679+00:00",
+    "finished_utc": "2026-12-01T10:56:52.952407+00:00",
+    "elapsed_seconds": 556.6290697410004,
+    "exit_code": 0,
+    "timed_out": false
+  },
+  "matched_train_results": [
+    {
+      "trial_id": 0,
+      "success": true,
+      "native_steps": 112,
+      "executed_actions": 8,
+      "termination_reason": "success"
+    },
+    {
+      "trial_id": 1,
+      "success": false,
+      "native_steps": 280,
+      "executed_actions": 37,
+      "termination_reason": "native_horizon"
+    },
+    {
+      "trial_id": 3,
+      "success": false,
+      "native_steps": 280,
+      "executed_actions": 26,
+      "termination_reason": "native_horizon"
+    }
+  ],
+  "matched_scores": {
+    "warmstart": 2,
+    "opd100": 1,
+    "replay200": 0,
+    "opd300": 1,
+    "opd400": 1,
+    "episodes_each": 3
+  },
+  "new_native_evaluation_teacher_queries": 0,
+  "qualification_evidence": false,
+  "long_run_authorized": false,
+  "evidence": {
+    "native_audit_sha256": "9e83e811c3e41adfa58340669a094153def298ed62817a933f0c53e66e1ec7d1",
+    "checkpoint_audit_sha256": "8241d60cd55ea1a1576ea6e714002a513f59963052810f5c2d8ab937ebddae74",
+    "visual_review_sha256": "f2796d663c095354a0d7e0a0f94e51a9653a3bf4c867d657189d11903189ff13",
+    "copied_summary_files": 13,
+    "copied_raw_action_frame_files": 35
+  },
+  "limitation": "Three TRAIN starts diagnose closed-loop behavior; they are neither held-out validation nor breadth qualification. Legacy warmstart comparisons have retrospective artifact hashes, as recorded in the full native audit.",
+  "as_of_utc": "2026-12-01T11:14:00Z",
+  "teacher": {
+    "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+    "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+    "context": "one_transition",
+    "reasoning_effort": "xhigh",
+    "samples_per_state": 2,
+    "max_tokens_per_sample": 7000,
+    "qualified": false
+  },
+  "teacher_executed_actions": 0,
+  "source_commit": "6a7baf681af0802a616d0913bf44c78cbd5f80a4",
+  "task_improvement_demonstrated": false,
+  "diagnoses": [
+    "TRAIN1 closes while descending from Z8.1cm, 3.2cm above the labeled approach state; the following lift has an empty gripper.",
+    "TRAIN3 grasps and lifts the carton, then issues OPEN before reaching the basket.",
+    "The official controller applies arm and gripper commands together; no scripted sequencing or grasp override was inserted."
+  ],
+  "response_parser": {
+    "strict_terminal_reasoning_fallback_verified": true,
+    "round3_failed_response_retroactively_imported": false,
+    "round4_samples_using_fallback": 0,
+    "round4_samples_with_regular_content": 8
+  },
+  "next_experiments": [
+    "Fresh gain1 versus gain10 proprioception ablation with identical BF16 demonstration data and a parity control.",
+    "Matched BF16 versus NVFP4 labels at two actual final400 failure states, with model-only request differences."
+  ]
+}

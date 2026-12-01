@@ -14,30 +14,50 @@ demonstration initialization and handoff are in scope.
 
 ## Latest bounded OPD continuation, December 1
 
-Round2 completed four new K2 states and 200 additional updates: 100 on the
-previously saved replay, then 100 after fresh student collection. Cumulative
-OPD totals are **300 updates, 11 K2 states and eight inherited K1 states**.
-Every action during collection belonged to the student. Both frozen checkpoints
-completed TRAIN0/1/3: replay200 scored **0/3**, final300 **1/3**, versus the
-matched warmstart’s 2/3. No native task improvement is demonstrated.
+The completed lineage has **400 OPD updates, 15 K2 student-state labels and
+eight inherited K1 demonstrations**. All 30 collection actions were executed by
+the student. There were 17 teacher requests, including two failed requests;
+no teacher action was executed during collection.
 
-The final300 TRAIN1 trace reaches Z4.9cm with the carton between open fingers,
-then drifts away. It makes no CLOSE command in 27 actions; this is different from
-the earlier premature close at Z11.3cm. Round3 preserved final300 unchanged for
-five fresh student actions and reached that exact grasp approach state. Both
-PEAR samples proposed CLOSE, but one complete answer was in `reasoning` with
-empty `content`; the content-only parser rejected the pair. It accepted zero
-labels and zero updates. Its model remains exactly final300, and its failed
-request is retained in cumulative accounting. A strict response-field repair is
-being tested before a fresh bounded retry. No long run has started.
+| Frozen checkpoint | TRAIN0/1/3 successes |
+| --- | --- |
+| Shared PEAR demonstration warmstart | 2/3 |
+| OPD100 | 1/3 |
+| Replay200 | 0/3 |
+| OPD300 | 1/3 |
+| OPD400 | 1/3 |
 
-The distributional head does separate the new descent/no-descent alternatives;
-it is not simply executing their average. One older lift/transport state still
-averages its targets. The separate local xhigh teacher test failed its first
-grasp and ended after five confirmed actions/76 native steps when response6 hit
-its 7000-token cap. That response was never executed. It remains unqualified.
+The fourth round added four fresh K2 states and 100 updates. The final checkpoint
+is `09dafe41b518a15551e81e2800348fd384c5bb7b76d3694296e6d8a21fb8c2fa`.
+Its TRAIN0 success took 8 macros/112 native steps; TRAIN1 failed after 37 macros
+and TRAIN3 after 26, both at the full 280-step horizon. Evaluation used no
+teacher queries or updates. All native action chains and checkpoint bindings
+passed audit. These are TRAIN diagnostics, not held-out qualification.
 
-[Exact second-round counts and native results](assets/pear-opd-recovery-round2-summary.json) ·
+TRAIN1 now issues CLOSE while descending from Z8.1cm, above the Z4.9cm state at
+which the prior teacher pair recommended a stationary CLOSE. Original camera
+frames show the resulting empty grasp. TRAIN3 genuinely grasps and lifts the
+carton, then opens before reaching the basket. The official PEAR controller
+applies arm and gripper commands together; no scripted sequencing or grasp rule
+was inserted. Lower replay loss is not a demonstrated task improvement.
+
+Round3 had preserved the previous actor and collected zero labels/updates: one
+complete response used `reasoning` with empty `content`, causing the former
+content-only parser to fail. The strict repair has passed real-response and
+malformed-response tests. It accepts a fallback only for complete, unambiguous
+terminal fenced action JSON. That failed request remains in accounting and was
+never recovered into training. All eight fresh fourth-round samples used normal
+`content`, so the live round did not exercise the fallback.
+
+The head separates the newer descent/no-descent alternatives; one older
+lift/transport pair remains averaged. Independently, local NVFP4 teacher-only
+pilots missed their first grasps and were truncated by response or wall limits.
+The teacher is still unqualified. A fresh, controlled proprioception-gain
+ablation and model-only BF16/NVFP4 comparison at two actual student failure states
+are the next diagnostics. No long run has started.
+
+[Exact fourth-round counts and native results](assets/pear-opd-round4-summary.json) ·
+[Second-round evidence](assets/pear-opd-recovery-round2-summary.json) ·
 [Measured handoff signal limitations](scheduler-interface.md#handoff-package-and-readiness)
 
 ## Successful PEAR demonstration warmstart, December 1
@@ -177,10 +197,9 @@ did not change CLOSE, while substituting the preceding frame's RGB changed it
 to HOLD. The training set lacks an open-gripper descent state near that height.
 These diagnostic counterfactuals were never executed.
 
-The next bounded continuation will preserve the verified optimizer, all seven
-K2 states and eight K1 demonstrations; use pending recovery supervision; and
-query a fixed portion of a fresh student-owned TRAIN1 trajectory near descent.
-This remains unqualified. Held-out validation, teacher competence and handoff
+The subsequent bounded continuations preserved the verified optimizer and all
+saved states, then queried fresh student-owned TRAIN1 trajectories near descent.
+Their completed outcomes are reported above. The lineage remains unqualified. Held-out validation, teacher competence and handoff
 admission are separate, and the thresholds and final-test split are unchanged.
 [Exact bounded-run accounting](assets/pear-opd-local-train1-xhigh-summary.json).
 

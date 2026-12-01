@@ -59,11 +59,19 @@ validated recovery states were preserved. A separate bounded continuation now
 fitted all seven saved states, then acquired four fresh student states after three
 student-only prefix actions. The resulting **300 cumulative OPD updates / 19
 unique states** still score **1/3** on TRAIN0/1/3. A replay-only intermediate
-checkpoint scored 0/3. TRAIN1 now descends farther but never closes; another
-100-update bounded probe reached that actual later approach state, but accepted
-zero labels/updates because one complete PEAR answer arrived in `reasoning` with
-empty `content`. Both samples proposed CLOSE. A strict response-parser repair
-is being verified before retry.
+checkpoint scored 0/3. The next attempt accepted zero labels/updates because one
+complete PEAR answer arrived in `reasoning` with empty `content`. A strict parser
+repair now accepts only unambiguous, complete terminal action JSON; the failed
+request was never imported retroactively.
+
+The fresh fourth round collected four valid K2 states and made 100 updates.
+Cumulative totals are **400 OPD updates, 15 K2 states plus eight K1 demonstration
+states**. Frozen TRAIN0/1/3 still score **1/3**. TRAIN1 closes while descending
+and misses the grasp; TRAIN3 grasps and lifts but opens before reaching the
+basket. Fitting improved on the same replay, but native success did not.
+A fresh robot-state gain ablation and a matched teacher-precision diagnostic
+are being prepared separately; neither has a success result yet.
+[Fourth-round evidence](docs/assets/pear-opd-round4-summary.json) ·
 [Second-round evidence](docs/assets/pear-opd-recovery-round2-summary.json).
 This is real OPD data and learning, **not demonstrated task improvement or a
 qualified handoff**. No gates have been weakened.
