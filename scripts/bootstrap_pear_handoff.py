@@ -53,6 +53,8 @@ SPEC.loader.exec_module(opd)
 bootstrap = opd.bootstrap
 KIND = "bounded-frozen-pear-handoff-diagnostic-v1"
 VALIDATION_KIND = "pear-vision-unassisted-validation-v1"
+CUDA_VALIDATION_KIND = "pear-vision-unassisted-cuda-validation-v1"
+INFERENCE_RUNTIME_KIND = "pear-dense-cuda-inference-runtime-v1"
 # Three low-risk observations may be required before returning to the student.
 # Leave room for the initial teacher actions and a subsequent teacher takeover.
 MAX_ACTIONS = 12
@@ -192,7 +194,61 @@ def source_hashes():
     return {**opd.source_hashes(), "scripts/bootstrap_pear_handoff.py": bootstrap.sha256(__file__)}
 
 
-def validation_results(path, checkpoint_sha256, config):
+def validate_inference_runtime(runtime):
+    """One explicit dense CUDA profile; this does not assert CPU/GPU equivalence."""
+    fixed = dict(kind=INFERENCE_RUNTIME_KIND, encoder_device="cuda:0", head_device="cpu",
+                 dtype="float32", tf32=False, sdpa_backend="math", action_selection="deterministic")
+    hashes = {"runtime_proof_sha256", "encoder_contract_sha256", "source_snapshot_sha256"}
+    if (not isinstance(runtime, dict) or set(runtime) != set(fixed) | hashes
+            or any(type(runtime.get(k)) is not type(v) or runtime[k] != v
+                   for k, v in fixed.items())
+            or any(not isinstance(runtime[k], str) or len(runtime[k]) != 64
+                   or any(c not in "0123456789abcdef" for c in runtime[k]) for k in hashes)):
+        raise ValueError("Unsupported or incomplete inference runtime contract")
+
+
+def inference_runtime_sha256(runtime):
+    validate_inference_runtime(runtime)
+    return hashlib.sha256(json.dumps(runtime, sort_keys=True, separators=(",", ":"),
+                                    allow_nan=False).encode()).hexdigest()
+
+
+def _check_validation_runtime(manifest, binding, expected_runtime):
+    """Require a caller-owned runtime contract before CUDA evidence can be consumed.
+
+    The existing CPU handoff does not pass expected_runtime, so it cannot borrow
+    CUDA results. A future CUDA executor must first verify its own runtime and
+    pass that contract; deriving the expectation from the evidence is not admission.
+    """
+    runtime_fields = ("runtime_override", "runtime_contract", "runtime_contract_sha256")
+    if expected_runtime is None:
+        if (binding.get("kind") != VALIDATION_KIND or manifest.get("kind") != VALIDATION_KIND
+                or any(name in manifest for name in runtime_fields)
+                or manifest.get("config", {}).get("device", "cpu") != "cpu"):
+            raise ValueError("Legacy CPU handoff cannot consume a different inference runtime")
+        return VALIDATION_KIND
+    validate_inference_runtime(expected_runtime)
+    runtime = manifest.get("runtime_contract")
+    validate_inference_runtime(runtime)
+    override = manifest.get("runtime_override", {})
+    encoder = manifest.get("encoder_contract")
+    if (binding.get("kind") != CUDA_VALIDATION_KIND
+            or manifest.get("kind") != CUDA_VALIDATION_KIND or runtime != expected_runtime
+            or manifest.get("runtime_contract_sha256") != inference_runtime_sha256(runtime)
+            or manifest.get("source_snapshot_sha256") != runtime["source_snapshot_sha256"]
+            or not isinstance(encoder, dict)
+            or hashlib.sha256(json.dumps(encoder, sort_keys=True, separators=(",", ":"),
+                                        allow_nan=False).encode()).hexdigest()
+            != runtime["encoder_contract_sha256"]
+            or any(type(override.get(k)) is not type(runtime[k]) or override[k] != runtime[k]
+                   for k in ("encoder_device", "head_device", "dtype", "tf32", "sdpa_backend",
+                             "runtime_proof_sha256"))
+            or manifest.get("action_selection") != runtime["action_selection"]):
+        raise ValueError("Validation inference runtime differs from the caller's bound executor")
+    return CUDA_VALIDATION_KIND
+
+
+def validation_results(path, checkpoint_sha256, config, *, expected_runtime=None):
     """Read bound native evaluator logs, never an unsupported aggregate assertion.
 
 Bundle manifest.json declares kind, checkpoint_sha256, backend, split, suite,
@@ -204,7 +260,8 @@ Only the existing student-only evaluate_student log format is accepted.
 """
     directory = Path(path).resolve()
     binding = json.loads((directory / "integrity.json").read_text())
-    if binding.get("kind") != VALIDATION_KIND or not isinstance(binding.get("files"), dict):
+    expected_kind = VALIDATION_KIND if expected_runtime is None else CUDA_VALIDATION_KIND
+    if binding.get("kind") != expected_kind or not isinstance(binding.get("files"), dict):
         raise ValueError("Missing bound PEAR held-out validation evidence")
     present = {str(p.relative_to(directory)) for p in directory.rglob("*")
                if p.is_file() and p != directory / "integrity.json"}
@@ -218,7 +275,8 @@ Only the existing student-only evaluate_student log format is accepted.
     if "manifest.json" not in binding["files"]:
         raise ValueError("Validation manifest is not bound")
     manifest = json.loads((directory / "manifest.json").read_text())
-    expected = dict(kind=VALIDATION_KIND, checkpoint_sha256=checkpoint_sha256,
+    expected_kind = _check_validation_runtime(manifest, binding, expected_runtime)
+    expected = dict(kind=expected_kind, checkpoint_sha256=checkpoint_sha256,
                     backend="native_libero", split="validation", suite=config.suite,
                     task_id=config.task_id, weights_unchanged=True, source_unchanged=True,
                     optimizer_updates=0, teacher_queries=0, hold_decisions=0, complete=True)
