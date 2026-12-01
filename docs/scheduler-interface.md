@@ -8,6 +8,68 @@ implementation from the OPD work does **not** exclude integration support.
 
 No compute scheduler is implemented. The experiment runner deliberately uses fixed collection budgets and fixed training update counts. It does not score samples, predict GPU completion times, prioritize a queue, or enforce inference deadlines. The async label queue is transport backpressure only.
 
+## Current base-VLM demonstration package
+
+The [500M package](assets/base-vlm-opd500-demo/README.txt) contains the exact
+post-OPD checkpoint, fixed input normalizer, 16-state encoded training cache,
+source capsule, three unassisted native videos and the four-arm comparison.
+It uses SmolVLM2-500M-Video-Instruct at revision
+`4cde9d208e19519c36917aa170fffc7e381aa0ad`: 507,482,304 frozen backbone
+parameters plus 1,334,779 trainable head parameters. The three recorded
+development successes establish a working demonstration, not promotion
+evidence. The old references below are separate checkpoints.
+
+For this package, the concrete learning interface is
+`ConditionalMacroHead` in `src/ssr_opd/vlm_comparison.py`. An update computes
+`equal_state_objective(head, features, targets, valid)`, calls `backward()`,
+clips the gradient norm to 5 and takes one Adam step. `targets` has shape
+`[states, K, 7]`; `valid` distinguishes the eight K1 demonstrations from the
+eight K2 states. Never count padded targets as teacher draws. Preserve the
+normalizer and encoder manifest when publishing a new head. The preserved
+checkpoint also includes optimizer and RNG state for an explicit continuation.
+
+The new small handoff interface is `MacroActionHandoff` in
+`src/ssr_opd/macro_handoff.py`:
+
+1. At a paused simulator macro boundary, the caller selects an owner with
+   `select_owner("teacher", reason=...)` or `select_owner("student", reason=...)`.
+2. `issue_ticket(owner, policy_id=...)` returns the immutable proposal identity
+   and a copy of the exact current observation.
+3. Compute that actor's command on that observation, then call
+   `dispatch(ticket, raw_macro)`. The dispatcher validates ownership, checkpoint
+   identity through the ticket, observation binding, expiry and single use.
+4. Consume the environment's confirmed transition before requesting another
+   command. Selecting another owner cancels any outstanding proposal. An
+   uncertain execution failure closes the dispatcher instead of retrying.
+
+These calls must be serialized. Physics pauses while a macro proposal is being
+computed; an already executing macro cannot be interrupted. This interface
+does not provide real-time control while a physical robot continues moving.
+`scripts/vlm_robot_evidence.py` runs the explicit student→PEAR→student mechanism
+drill and a separate CPU student-only control. The first fixed switch at macro 2
+transferred authority correctly but failed the task. A subsequent fixed switch
+at macro 3 succeeded: three student macros, one genuine PEAR close-gripper macro,
+then four student macros, 114 native steps total. Both separate CPU controls
+succeeded on the same TRAIN0 start. These are experimental conditions, not a
+learned risk detector or an admission decision. The existing `HandoffController`
+validation gates remain unchanged.
+
+The same 500M checkpoint measured 51.4 ms median inference and 1.10 GB peak allocated
+GPU memory in its recorded-observation 4090 profile. CPU control measured about
+7.24 s per macro decision. The two single-action PEAR handoff queries took 53.12 s
+and 8.53 s; raw K2 training-query timings are separately preserved in
+[teacher-collection.json](assets/base-vlm-opd500-demo/teacher-collection.json).
+These measurements provide workload inputs, not a concurrent GPU scheduling
+guarantee. The student ran on CPU while PEAR owned the GPU in both handoff tests.
+
+The scheduler owner can choose label timing, replay batches, update budgets
+and the caller's requested actor. Labeling and control remain separate calls:
+K2 PEAR samples are training targets; only a separately authorized current-state
+K1 response can move the robot. Head `diagnostics()` exposes predictive action
+variance and gripper entropy. Those are not calibrated failure probabilities,
+epistemic uncertainty, or expected information gain. No information-gain
+weighting or compute scheduling is implemented here.
+
 The integration points are small and separate:
 
 | Interface | Owner and contract |

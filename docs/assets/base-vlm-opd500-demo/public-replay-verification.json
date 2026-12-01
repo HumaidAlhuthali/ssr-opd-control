@@ -1,0 +1,86 @@
+{
+  "kind": "published-package-native-reproduction-v1",
+  "source_archive_sha256": "e7c05f357d5867b05d9fd69ba3569e2e49868702d43be1f4f15c7787fd0b6dea",
+  "entrypoint_sha256": "25f1a9db7515f8824de9e2572e04948490d20d8d15e3bc9e1e6053904ae25601",
+  "summary_sha256": "6e4be6edeedcbf1547c23712abeb223bcf312958bce7923944f819f403099473",
+  "closure_sha256": "fa73872792be357432d9fed6a8fffec1147d14f183c6f369ff4d6a7ac0724e66",
+  "results": [
+    {
+      "size": "500m",
+      "candidate": "forward_kl",
+      "trial_id": 0,
+      "split": "TRAIN",
+      "success": true,
+      "native_steps": 112,
+      "native_step_limit": 280,
+      "macros": 8,
+      "complete": true,
+      "median_inference_seconds": 0.053303089502151124,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+      "checkpoint_phase": "fresh_student_state_OPD",
+      "teacher_assistance": 0,
+      "optimizer_updates": 0
+    },
+    {
+      "size": "500m",
+      "candidate": "forward_kl",
+      "trial_id": 1,
+      "split": "TRAIN",
+      "success": true,
+      "native_steps": 174,
+      "native_step_limit": 280,
+      "macros": 13,
+      "complete": true,
+      "median_inference_seconds": 0.05296141999860993,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+      "checkpoint_phase": "fresh_student_state_OPD",
+      "teacher_assistance": 0,
+      "optimizer_updates": 0
+    },
+    {
+      "size": "500m",
+      "candidate": "forward_kl",
+      "trial_id": 3,
+      "split": "TRAIN",
+      "success": true,
+      "native_steps": 111,
+      "native_step_limit": 280,
+      "macros": 8,
+      "complete": true,
+      "median_inference_seconds": 0.05250397249983507,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+      "checkpoint_phase": "fresh_student_state_OPD",
+      "teacher_assistance": 0,
+      "optimizer_updates": 0
+    }
+  ],
+  "command_comparison": [
+    {
+      "trial": 0,
+      "actions": 8,
+      "bitwise_equal_raw_commands": 8
+    },
+    {
+      "trial": 1,
+      "actions": 13,
+      "bitwise_equal_raw_commands": 13
+    },
+    {
+      "trial": 3,
+      "actions": 8,
+      "bitwise_equal_raw_commands": 8
+    }
+  ],
+  "distinct_starts": 3,
+  "repeated_development_starts": true,
+  "teacher_queries": 0,
+  "optimizer_updates": 0,
+  "initial_packaging_failure": {
+    "error": {
+      "type": "RuntimeError",
+      "message": "PEAR simulator: No module named 'numpy'"
+    },
+    "completed_episodes": 0,
+    "resolution": "Preserve virtual-environment interpreter symlink rather than dereferencing it; real temporary-venv regression test passes."
+  }
+}

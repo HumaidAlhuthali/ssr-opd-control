@@ -1,0 +1,330 @@
+{
+  "teacher_protocol": {
+    "schema_version": 2,
+    "kind": "pear-teacher-request-contract-v2",
+    "model": "pear-27b-nvfp4-550e58fc-low",
+    "temperature": 1.0,
+    "max_tokens": 7000,
+    "thinking_token_budget": 6000,
+    "top_p": 0.95,
+    "top_k": -1,
+    "repetition_penalty": 1.0,
+    "chat_template_kwargs": {
+      "reasoning_effort": "xhigh",
+      "enable_thinking": true,
+      "preserve_thinking": true
+    },
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "min_tokens": 0,
+    "ignore_eos": false,
+    "history_turns": 0,
+    "history_schema": "pear-previous-executed-transition-v1",
+    "action_samples": 1,
+    "label_samples": 2,
+    "context_mode": "one_transition",
+    "prompt_sha256": {
+      "system": "de3e97a8829d4027c8f8e362b66292ee9c5183e5a1bcedc71f3bd713f1fbb1e3",
+      "environment": "824c7dd267790d42044fe359b01f58e7822565c936be850c86d1e8a70ad11e40"
+    },
+    "prompt_budget": {
+      "kind": "pear-offline-token-budget-v1",
+      "snapshot": "/home/suraj-reddy/ssr-opd-control/external/huggingface/hub/models--mit-han-lab--Qwen3.8-27B-PEAR-NVFP4/snapshots/550e58fc944fce57739253a9a880b7615177acc5",
+      "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+      "model_id": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+      "python_executable": "/home/suraj-reddy/ssr-opd-control/.venv-vllm/bin/python",
+      "transformers_version": "5.10.4",
+      "assets_sha256": {
+        "config.json": "b046055102e3086b587d5ad767c33c8ae8ebdb4d18d758a1f784d409fb132a06",
+        "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+        "tokenizer_config.json": "792fa3f0cb88b111e54ef3134c873531008c4df471d108da17903426e308aa7b",
+        "processor_config.json": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+        "generation_config.json": "9637f94792e17e82fd83297585089af02f5954039e9fcaf22ab96ad6f5a2b784"
+      },
+      "counter_source_sha256": "9661ab908535e29dc0f60386e2afed83f809a749745ef8f4f46cf3ff51e18c87",
+      "max_model_len": 10240,
+      "image_limit": 4,
+      "image_size": [
+        512,
+        512
+      ],
+      "image_color_mode": "RGB",
+      "max_pixels": 262144,
+      "truncation": false,
+      "padding": false,
+      "local_files_only": true
+    },
+    "prior_assistant_semantics": "confirmed_dispatched_action_json_without_reasoning",
+    "student_conditioning": "previous_and_current_observations_confirmed_action_mask_v5",
+    "action_contract": "upstream",
+    "control_contract": "pear-upstream-gripper-control-v1",
+    "control_contract_sha256": "c787c5d2bd966c6c7c2cc17160f71da8bae93409b5db89d46c08e89e100d95d5",
+    "control_observation_schema": "pear-measured-gripper-command-v1",
+    "control_observation_prefix_sha256": "0175d25dbdbdf9988dbf2e454c632f6dbd451d352fae119c7ef4ca0c49952e73"
+  },
+  "accepted_states": 8,
+  "teacher_POSTs": 8,
+  "failed_pairs": 0,
+  "new_native_actions": 0,
+  "optimizer_updates_during_collection": 0,
+  "state_records": [
+    {
+      "uid": "b1c3eeeeb0f243ef9c6ffe459d1452cb:native-22",
+      "source_size": "256m",
+      "source_objective": "mse",
+      "source_trial": 1,
+      "source_turn": "turn-002",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 20",
+      "teacher_samples": [
+        [
+          0.30000001192092896,
+          -0.14000000059604645,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.2750000059604645,
+          -0.10000000149011612,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "elapsed_seconds": 71.83733606338501,
+      "request_sha256": "509eda08f9d37ac0ce87f60375fcc64afcac614e4183a956c7247850db754114",
+      "response_sha256": "774f8407b4e123f7d088f9d2b53ea95f2eee5f21af76bebfec36ff308cf6c67a",
+      "record_sha256": "d92872ead59287ee2815a6ca3678fc5d97f8b986e02dac95ceb20e1ea6cb9143"
+    },
+    {
+      "uid": "b1c3eeeeb0f243ef9c6ffe459d1452cb:native-104",
+      "source_size": "256m",
+      "source_objective": "mse",
+      "source_trial": 1,
+      "source_turn": "turn-010",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 100",
+      "teacher_samples": [
+        [
+          0.0,
+          0.0,
+          -0.019999999552965164,
+          0.0,
+          0.0,
+          0.0,
+          -0.125
+        ],
+        [
+          0.0,
+          0.029999999329447746,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.125
+        ]
+      ],
+      "elapsed_seconds": 360.7557153701782,
+      "request_sha256": "3c3c6cd8c57963db219c6af1418ce1c1969fa44ee6a20a50651f0b6e9eb929f8",
+      "response_sha256": "e286b707d6c150135c008657a1552468f6b795604e32f6ca5255a6115ab7a1e9",
+      "record_sha256": "3a28d288502a761218f0b899c07d9c52b093db2897de35bb4fb2722ee396331f"
+    },
+    {
+      "uid": "cac77d58f1284143bd1311dddede3e52:native-21",
+      "source_size": "256m",
+      "source_objective": "forward_kl",
+      "source_trial": 1,
+      "source_turn": "turn-002",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 20",
+      "teacher_samples": [
+        [
+          0.20000000298023224,
+          -0.07500000298023224,
+          0.02500000037252903,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.125,
+          -0.17499999701976776,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "elapsed_seconds": 120.81412172317505,
+      "request_sha256": "127b139fd18a9b3cce44795a5ceffcb448e3e5ae8aa40560c2114156321f229a",
+      "response_sha256": "0a7e50210daf2787688dedda9a604e64a1170fdee3f283007fe91ddbdee00b9a",
+      "record_sha256": "039dd0d38db793f1aa3a12746934fc1a794badf75f1876956edc141656b4f266"
+    },
+    {
+      "uid": "cac77d58f1284143bd1311dddede3e52:native-105",
+      "source_size": "256m",
+      "source_objective": "forward_kl",
+      "source_trial": 1,
+      "source_turn": "turn-007",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 100",
+      "teacher_samples": [
+        [
+          -0.25,
+          0.6000000238418579,
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.6499999761581421,
+          0.75,
+          0.10000000149011612,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "elapsed_seconds": 361.88673090934753,
+      "request_sha256": "b38a844d83a613fba64fea3dcb9cb24ceaa2da43c390c6230d18859f4813d927",
+      "response_sha256": "25c0730e0ca1389e5585de2056847e73b767a373a6eed2df1a6599a210d17d3f",
+      "record_sha256": "bc9655f4fc4f8f0c43a6e92167997fe5cf46d9698e44c615e9c5ced70b8b40c1"
+    },
+    {
+      "uid": "56b1859b80a94cc285c7a7db24936b28:native-21",
+      "source_size": "500m",
+      "source_objective": "mse",
+      "source_trial": 1,
+      "source_turn": "turn-002",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 20",
+      "teacher_samples": [
+        [
+          0.05000000074505806,
+          -0.125,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.05000000074505806,
+          -0.07500000298023224,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "elapsed_seconds": 101.54765224456787,
+      "request_sha256": "08d19d89d4eb121bce88f51913f58cde65a8e3a31f243c60f50c33e23b3a9abd",
+      "response_sha256": "d9ee00a35ca3df2897d7ad8ba47b158967445d381f5de62d72a1bcee449cfc7c",
+      "record_sha256": "d45e02c8660d90546d1651efe2d82fe0af8fcbfe9963994fd5d62b080b70d124"
+    },
+    {
+      "uid": "56b1859b80a94cc285c7a7db24936b28:native-101",
+      "source_size": "500m",
+      "source_objective": "mse",
+      "source_trial": 1,
+      "source_turn": "turn-010",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 100",
+      "teacher_samples": [
+        [
+          0.4000000059604645,
+          -0.30000001192092896,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.125
+        ],
+        [
+          0.5,
+          -0.4000000059604645,
+          0.15000000596046448,
+          0.0,
+          0.0,
+          0.0,
+          0.125
+        ]
+      ],
+      "elapsed_seconds": 342.65528988838196,
+      "request_sha256": "70c5d0b6807620fae8a6e45457611194aa70e40da78056156470d784f56c1ca3",
+      "response_sha256": "1315a089f157d4569f0b45857e2a6010fbeafe7581e4d1b5802da524e2c68f91",
+      "record_sha256": "686dab1c7e84cdbaad4b37656bee6d7589e4bf2d77dcfaa50fab8e577fd1fe09"
+    },
+    {
+      "uid": "8ee844196fae4c6b9144d58df97470e1:native-22",
+      "source_size": "500m",
+      "source_objective": "forward_kl",
+      "source_trial": 1,
+      "source_turn": "turn-002",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 20",
+      "teacher_samples": [
+        [
+          0.02500000037252903,
+          -0.03999999910593033,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.014999999664723873,
+          -0.014999999664723873,
+          -0.9750000238418579,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "elapsed_seconds": 110.11507821083069,
+      "request_sha256": "00e02a7c6af5ad0d1b359025f7aa40511b9a93a6027090d3c7339f1582a5e7b8",
+      "response_sha256": "0fcdb8b64e36cad2297a7670a4897a480f2ef8292a8c77df0d88bca661b8c33d",
+      "record_sha256": "19a1f44772f5893b9af43a9286e83afba66d95e788dd331e412b6741766cbb10"
+    },
+    {
+      "uid": "8ee844196fae4c6b9144d58df97470e1:native-105",
+      "source_size": "500m",
+      "source_objective": "forward_kl",
+      "source_trial": 1,
+      "source_turn": "turn-007",
+      "selection_rule": "first recorded nonterminal pre-observation with native_steps >= 100",
+      "teacher_samples": [
+        [
+          0.2750000059604645,
+          -0.22499999403953552,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.05999999865889549,
+          -0.625,
+          0.07500000298023224,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "elapsed_seconds": 364.22104811668396,
+      "request_sha256": "a5975d3fd2e13e5d3c2f9054d337292225cf6ea332de43d883294668c9a68a33",
+      "response_sha256": "6437e98b432ad08b85a8205680719adf494e7d3a0371fd902831862f3a53fcf8",
+      "record_sha256": "6aea5672acdeedfc3c3c1626af4a7777351c10d847d87de7563ec6b7e2c65eed"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "kind": "base-vlm-transfer-and-controlled-handoff-v1",
+  "phase": "handoff",
+  "results": [
+    {
+      "suite": "libero_object",
+      "task_id": 1,
+      "trial_id": 0,
+      "success": true,
+      "complete": true,
+      "native_steps": 114,
+      "native_step_limit": 280,
+      "macros": 8,
+      "student_macros": 8,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 3.6947130269982154
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 7.258438532997388
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 45,
+          "success": false,
+          "inference_seconds": 7.216031971001939
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 53,
+          "success": false,
+          "inference_seconds": 7.229289715003688
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 70,
+          "success": false,
+          "inference_seconds": 7.227423320000526
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 90,
+          "success": false,
+          "inference_seconds": 7.35167360700143
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 104,
+          "success": false,
+          "inference_seconds": 7.339725616002397
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 114,
+          "success": true,
+          "inference_seconds": 7.311943517001055
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f"
+    },
+    {
+      "suite": "libero_object",
+      "task_id": 1,
+      "trial_id": 0,
+      "success": true,
+      "complete": true,
+      "native_steps": 114,
+      "native_step_limit": 280,
+      "macros": 8,
+      "student_macros": 7,
+      "teacher_macros": 1,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 3.6828507439931855
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 7.3864211040054215
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 45,
+          "success": false,
+          "inference_seconds": 7.315146975997777
+        },
+        {
+          "step": 3,
+          "owner": "teacher",
+          "native_steps": 53,
+          "success": false,
+          "inference_seconds": 8.530353558002389
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 70,
+          "success": false,
+          "inference_seconds": 7.258768619998591
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 90,
+          "success": false,
+          "inference_seconds": 7.217060433998995
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 104,
+          "success": false,
+          "inference_seconds": 7.238215492005111
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 114,
+          "success": true,
+          "inference_seconds": 7.290990075998707
+        }
+      ],
+      "intervention_prespecified": true,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f"
+    }
+  ],
+  "qualification_evidence": false,
+  "learned_risk_trigger": false,
+  "scheduler_implemented": false,
+  "optimizer_updates": 0,
+  "teacher_query_budget": 1,
+  "completed_epoch": 1796151515.4488366,
+  "no_cloud": true
+}

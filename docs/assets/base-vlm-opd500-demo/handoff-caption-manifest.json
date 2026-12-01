@@ -1,0 +1,9 @@
+{
+  "source_sha256": "5061e5fe924ec8afe68b4013acbad9d1fbbca45bde1c974a18ac409563dce34c",
+  "output_sha256": "faf33b77f375ed49b02d62b6be10de4b78d95012e34015075277935ba552e2d0",
+  "frames": 115,
+  "fps": "20",
+  "caption": "Banner outside native image; original frame order and count retained; labels from confirmed actor trace.",
+  "teacher_query_pause_seconds": 8.530353558002389,
+  "simulation_time_not_wall_time": true
+}

@@ -1,0 +1,2870 @@
+{
+  "kind": "base-vlm-transfer-and-controlled-handoff-v1",
+  "phase": "transfer",
+  "results": [
+    {
+      "size": "256m",
+      "objective": "mse",
+      "suite": "libero_goal",
+      "task_id": 0,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 74,
+      "student_macros": 74,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 9,
+          "success": false,
+          "inference_seconds": 0.22653407500183675
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 17,
+          "success": false,
+          "inference_seconds": 0.05317379599728156
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 30,
+          "success": false,
+          "inference_seconds": 0.05083024100167677
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 43,
+          "success": false,
+          "inference_seconds": 0.05025629099691287
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 63,
+          "success": false,
+          "inference_seconds": 0.05048564600292593
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 75,
+          "success": false,
+          "inference_seconds": 0.04904067700408632
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 76,
+          "success": false,
+          "inference_seconds": 0.04887745399901178
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 89,
+          "success": false,
+          "inference_seconds": 0.048868115998629946
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 101,
+          "success": false,
+          "inference_seconds": 0.04887104799854569
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 102,
+          "success": false,
+          "inference_seconds": 0.04886115099361632
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 105,
+          "success": false,
+          "inference_seconds": 0.048541538999415934
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 108,
+          "success": false,
+          "inference_seconds": 0.04870952000055695
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.04860318099963479
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 114,
+          "success": false,
+          "inference_seconds": 0.048681576998205855
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 117,
+          "success": false,
+          "inference_seconds": 0.050522064993856475
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 120,
+          "success": false,
+          "inference_seconds": 0.04866737499833107
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 123,
+          "success": false,
+          "inference_seconds": 0.04886457399697974
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 126,
+          "success": false,
+          "inference_seconds": 0.0493882470036624
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 129,
+          "success": false,
+          "inference_seconds": 0.050385654998535756
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 132,
+          "success": false,
+          "inference_seconds": 0.05045188799704192
+        },
+        {
+          "step": 20,
+          "owner": "student",
+          "native_steps": 135,
+          "success": false,
+          "inference_seconds": 0.04937800799962133
+        },
+        {
+          "step": 21,
+          "owner": "student",
+          "native_steps": 138,
+          "success": false,
+          "inference_seconds": 0.04940525999700185
+        },
+        {
+          "step": 22,
+          "owner": "student",
+          "native_steps": 141,
+          "success": false,
+          "inference_seconds": 0.050403934001224115
+        },
+        {
+          "step": 23,
+          "owner": "student",
+          "native_steps": 144,
+          "success": false,
+          "inference_seconds": 0.049962951001361944
+        },
+        {
+          "step": 24,
+          "owner": "student",
+          "native_steps": 147,
+          "success": false,
+          "inference_seconds": 0.049052911999751814
+        },
+        {
+          "step": 25,
+          "owner": "student",
+          "native_steps": 150,
+          "success": false,
+          "inference_seconds": 0.050301575000048615
+        },
+        {
+          "step": 26,
+          "owner": "student",
+          "native_steps": 153,
+          "success": false,
+          "inference_seconds": 0.048617668995575514
+        },
+        {
+          "step": 27,
+          "owner": "student",
+          "native_steps": 156,
+          "success": false,
+          "inference_seconds": 0.049613292001595255
+        },
+        {
+          "step": 28,
+          "owner": "student",
+          "native_steps": 157,
+          "success": false,
+          "inference_seconds": 0.04988487200171221
+        },
+        {
+          "step": 29,
+          "owner": "student",
+          "native_steps": 158,
+          "success": false,
+          "inference_seconds": 0.04875832700054161
+        },
+        {
+          "step": 30,
+          "owner": "student",
+          "native_steps": 159,
+          "success": false,
+          "inference_seconds": 0.049659611999231856
+        },
+        {
+          "step": 31,
+          "owner": "student",
+          "native_steps": 160,
+          "success": false,
+          "inference_seconds": 0.049750013000448234
+        },
+        {
+          "step": 32,
+          "owner": "student",
+          "native_steps": 161,
+          "success": false,
+          "inference_seconds": 0.049064020000514574
+        },
+        {
+          "step": 33,
+          "owner": "student",
+          "native_steps": 162,
+          "success": false,
+          "inference_seconds": 0.04873605800094083
+        },
+        {
+          "step": 34,
+          "owner": "student",
+          "native_steps": 163,
+          "success": false,
+          "inference_seconds": 0.051133663997461554
+        },
+        {
+          "step": 35,
+          "owner": "student",
+          "native_steps": 164,
+          "success": false,
+          "inference_seconds": 0.04894216800312279
+        },
+        {
+          "step": 36,
+          "owner": "student",
+          "native_steps": 165,
+          "success": false,
+          "inference_seconds": 0.04902129499532748
+        },
+        {
+          "step": 37,
+          "owner": "student",
+          "native_steps": 166,
+          "success": false,
+          "inference_seconds": 0.048830943000211846
+        },
+        {
+          "step": 38,
+          "owner": "student",
+          "native_steps": 180,
+          "success": false,
+          "inference_seconds": 0.049481189002108295
+        },
+        {
+          "step": 39,
+          "owner": "student",
+          "native_steps": 192,
+          "success": false,
+          "inference_seconds": 0.05004533899773378
+        },
+        {
+          "step": 40,
+          "owner": "student",
+          "native_steps": 193,
+          "success": false,
+          "inference_seconds": 0.05131027999595972
+        },
+        {
+          "step": 41,
+          "owner": "student",
+          "native_steps": 196,
+          "success": false,
+          "inference_seconds": 0.05064325899729738
+        },
+        {
+          "step": 42,
+          "owner": "student",
+          "native_steps": 199,
+          "success": false,
+          "inference_seconds": 0.04887039300228935
+        },
+        {
+          "step": 43,
+          "owner": "student",
+          "native_steps": 202,
+          "success": false,
+          "inference_seconds": 0.048883897994528525
+        },
+        {
+          "step": 44,
+          "owner": "student",
+          "native_steps": 205,
+          "success": false,
+          "inference_seconds": 0.04916710700490512
+        },
+        {
+          "step": 45,
+          "owner": "student",
+          "native_steps": 208,
+          "success": false,
+          "inference_seconds": 0.048939280000922736
+        },
+        {
+          "step": 46,
+          "owner": "student",
+          "native_steps": 211,
+          "success": false,
+          "inference_seconds": 0.049582674000703264
+        },
+        {
+          "step": 47,
+          "owner": "student",
+          "native_steps": 214,
+          "success": false,
+          "inference_seconds": 0.049547091002750676
+        },
+        {
+          "step": 48,
+          "owner": "student",
+          "native_steps": 217,
+          "success": false,
+          "inference_seconds": 0.048771005000162404
+        },
+        {
+          "step": 49,
+          "owner": "student",
+          "native_steps": 220,
+          "success": false,
+          "inference_seconds": 0.048905626994383056
+        },
+        {
+          "step": 50,
+          "owner": "student",
+          "native_steps": 223,
+          "success": false,
+          "inference_seconds": 0.04919877500651637
+        },
+        {
+          "step": 51,
+          "owner": "student",
+          "native_steps": 226,
+          "success": false,
+          "inference_seconds": 0.04923785600112751
+        },
+        {
+          "step": 52,
+          "owner": "student",
+          "native_steps": 229,
+          "success": false,
+          "inference_seconds": 0.049762283997552004
+        },
+        {
+          "step": 53,
+          "owner": "student",
+          "native_steps": 232,
+          "success": false,
+          "inference_seconds": 0.05112758699397091
+        },
+        {
+          "step": 54,
+          "owner": "student",
+          "native_steps": 235,
+          "success": false,
+          "inference_seconds": 0.04869795899867313
+        },
+        {
+          "step": 55,
+          "owner": "student",
+          "native_steps": 238,
+          "success": false,
+          "inference_seconds": 0.05031442700419575
+        },
+        {
+          "step": 56,
+          "owner": "student",
+          "native_steps": 241,
+          "success": false,
+          "inference_seconds": 0.048830798994458746
+        },
+        {
+          "step": 57,
+          "owner": "student",
+          "native_steps": 244,
+          "success": false,
+          "inference_seconds": 0.04907188699871767
+        },
+        {
+          "step": 58,
+          "owner": "student",
+          "native_steps": 247,
+          "success": false,
+          "inference_seconds": 0.049417501999414526
+        },
+        {
+          "step": 59,
+          "owner": "student",
+          "native_steps": 250,
+          "success": false,
+          "inference_seconds": 0.04897025000536814
+        },
+        {
+          "step": 60,
+          "owner": "student",
+          "native_steps": 253,
+          "success": false,
+          "inference_seconds": 0.04891407900140621
+        },
+        {
+          "step": 61,
+          "owner": "student",
+          "native_steps": 256,
+          "success": false,
+          "inference_seconds": 0.05035397999745328
+        },
+        {
+          "step": 62,
+          "owner": "student",
+          "native_steps": 257,
+          "success": false,
+          "inference_seconds": 0.05129885800124612
+        },
+        {
+          "step": 63,
+          "owner": "student",
+          "native_steps": 260,
+          "success": false,
+          "inference_seconds": 0.0508517829948687
+        },
+        {
+          "step": 64,
+          "owner": "student",
+          "native_steps": 261,
+          "success": false,
+          "inference_seconds": 0.049194619998161215
+        },
+        {
+          "step": 65,
+          "owner": "student",
+          "native_steps": 262,
+          "success": false,
+          "inference_seconds": 0.050009523998596705
+        },
+        {
+          "step": 66,
+          "owner": "student",
+          "native_steps": 263,
+          "success": false,
+          "inference_seconds": 0.04903523499524454
+        },
+        {
+          "step": 67,
+          "owner": "student",
+          "native_steps": 264,
+          "success": false,
+          "inference_seconds": 0.05036022300191689
+        },
+        {
+          "step": 68,
+          "owner": "student",
+          "native_steps": 278,
+          "success": false,
+          "inference_seconds": 0.05097065099835163
+        },
+        {
+          "step": 69,
+          "owner": "student",
+          "native_steps": 291,
+          "success": false,
+          "inference_seconds": 0.050082387002476025
+        },
+        {
+          "step": 70,
+          "owner": "student",
+          "native_steps": 292,
+          "success": false,
+          "inference_seconds": 0.049029319001419935
+        },
+        {
+          "step": 71,
+          "owner": "student",
+          "native_steps": 295,
+          "success": false,
+          "inference_seconds": 0.05019436099973973
+        },
+        {
+          "step": 72,
+          "owner": "student",
+          "native_steps": 298,
+          "success": false,
+          "inference_seconds": 0.050447966998035554
+        },
+        {
+          "step": 73,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.05047418899630429
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "1dff81ce999f1fda7ea2f6cd736a60925eef2257eb82633960d8d6e5d5a5471f"
+    },
+    {
+      "size": "256m",
+      "objective": "mse",
+      "suite": "libero_goal",
+      "task_id": 7,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 32,
+      "student_macros": 32,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 7,
+          "success": false,
+          "inference_seconds": 0.025544028998410795
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 13,
+          "success": false,
+          "inference_seconds": 0.05043636699701892
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.0513906929991208
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 29,
+          "success": false,
+          "inference_seconds": 0.05042574500112096
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 35,
+          "success": false,
+          "inference_seconds": 0.05078482399403583
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 42,
+          "success": false,
+          "inference_seconds": 0.051389381995250005
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 51,
+          "success": false,
+          "inference_seconds": 0.04907084000296891
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 63,
+          "success": false,
+          "inference_seconds": 0.04936268999881577
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 64,
+          "success": false,
+          "inference_seconds": 0.04798834399844054
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 86,
+          "success": false,
+          "inference_seconds": 0.048334336999687366
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 98,
+          "success": false,
+          "inference_seconds": 0.047882894999929704
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 99,
+          "success": false,
+          "inference_seconds": 0.04735488900041673
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.04743205299746478
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 124,
+          "success": false,
+          "inference_seconds": 0.0471758880012203
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 138,
+          "success": false,
+          "inference_seconds": 0.04742338000505697
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 152,
+          "success": false,
+          "inference_seconds": 0.04768392400001176
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 172,
+          "success": false,
+          "inference_seconds": 0.04764998400059994
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 183,
+          "success": false,
+          "inference_seconds": 0.04805959599616472
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 196,
+          "success": false,
+          "inference_seconds": 0.048803616999066435
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 200,
+          "success": false,
+          "inference_seconds": 0.048352725003496744
+        },
+        {
+          "step": 20,
+          "owner": "student",
+          "native_steps": 211,
+          "success": false,
+          "inference_seconds": 0.04756320299929939
+        },
+        {
+          "step": 21,
+          "owner": "student",
+          "native_steps": 222,
+          "success": false,
+          "inference_seconds": 0.04820732900407165
+        },
+        {
+          "step": 22,
+          "owner": "student",
+          "native_steps": 232,
+          "success": false,
+          "inference_seconds": 0.04766107499744976
+        },
+        {
+          "step": 23,
+          "owner": "student",
+          "native_steps": 237,
+          "success": false,
+          "inference_seconds": 0.047207283998432104
+        },
+        {
+          "step": 24,
+          "owner": "student",
+          "native_steps": 244,
+          "success": false,
+          "inference_seconds": 0.04723717099841451
+        },
+        {
+          "step": 25,
+          "owner": "student",
+          "native_steps": 259,
+          "success": false,
+          "inference_seconds": 0.04733612999552861
+        },
+        {
+          "step": 26,
+          "owner": "student",
+          "native_steps": 265,
+          "success": false,
+          "inference_seconds": 0.04769989100168459
+        },
+        {
+          "step": 27,
+          "owner": "student",
+          "native_steps": 269,
+          "success": false,
+          "inference_seconds": 0.048287805999279954
+        },
+        {
+          "step": 28,
+          "owner": "student",
+          "native_steps": 274,
+          "success": false,
+          "inference_seconds": 0.04782669999985956
+        },
+        {
+          "step": 29,
+          "owner": "student",
+          "native_steps": 286,
+          "success": false,
+          "inference_seconds": 0.047801802000321914
+        },
+        {
+          "step": 30,
+          "owner": "student",
+          "native_steps": 294,
+          "success": false,
+          "inference_seconds": 0.04855313600273803
+        },
+        {
+          "step": 31,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.04775160300050629
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "1dff81ce999f1fda7ea2f6cd736a60925eef2257eb82633960d8d6e5d5a5471f"
+    },
+    {
+      "size": "256m",
+      "objective": "forward_kl",
+      "suite": "libero_goal",
+      "task_id": 0,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 86,
+      "student_macros": 86,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 7,
+          "success": false,
+          "inference_seconds": 0.02628532000380801
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 14,
+          "success": false,
+          "inference_seconds": 0.05032037499768194
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 25,
+          "success": false,
+          "inference_seconds": 0.05017790500278352
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 31,
+          "success": false,
+          "inference_seconds": 0.049736029002815485
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 57,
+          "success": false,
+          "inference_seconds": 0.04995403200155124
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 60,
+          "success": false,
+          "inference_seconds": 0.050051225000061095
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 63,
+          "success": false,
+          "inference_seconds": 0.050061802998243365
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 66,
+          "success": false,
+          "inference_seconds": 0.05011538200051291
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 69,
+          "success": false,
+          "inference_seconds": 0.04992604199651396
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 72,
+          "success": false,
+          "inference_seconds": 0.04995471800066298
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 75,
+          "success": false,
+          "inference_seconds": 0.0511431690028985
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 78,
+          "success": false,
+          "inference_seconds": 0.04977272300311597
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 81,
+          "success": false,
+          "inference_seconds": 0.0497325530013768
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 84,
+          "success": false,
+          "inference_seconds": 0.04973117699410068
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 87,
+          "success": false,
+          "inference_seconds": 0.049584085994865745
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 90,
+          "success": false,
+          "inference_seconds": 0.04976732499926584
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 93,
+          "success": false,
+          "inference_seconds": 0.05001806299696909
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 96,
+          "success": false,
+          "inference_seconds": 0.05084859999624314
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 99,
+          "success": false,
+          "inference_seconds": 0.04993303900118917
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 102,
+          "success": false,
+          "inference_seconds": 0.0500933619987336
+        },
+        {
+          "step": 20,
+          "owner": "student",
+          "native_steps": 105,
+          "success": false,
+          "inference_seconds": 0.05006447099731304
+        },
+        {
+          "step": 21,
+          "owner": "student",
+          "native_steps": 108,
+          "success": false,
+          "inference_seconds": 0.04963006400066661
+        },
+        {
+          "step": 22,
+          "owner": "student",
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.05050353999831714
+        },
+        {
+          "step": 23,
+          "owner": "student",
+          "native_steps": 114,
+          "success": false,
+          "inference_seconds": 0.05000732799817342
+        },
+        {
+          "step": 24,
+          "owner": "student",
+          "native_steps": 117,
+          "success": false,
+          "inference_seconds": 0.049956162001763005
+        },
+        {
+          "step": 25,
+          "owner": "student",
+          "native_steps": 120,
+          "success": false,
+          "inference_seconds": 0.051437888003420085
+        },
+        {
+          "step": 26,
+          "owner": "student",
+          "native_steps": 123,
+          "success": false,
+          "inference_seconds": 0.04978962799941655
+        },
+        {
+          "step": 27,
+          "owner": "student",
+          "native_steps": 126,
+          "success": false,
+          "inference_seconds": 0.04968994799855864
+        },
+        {
+          "step": 28,
+          "owner": "student",
+          "native_steps": 129,
+          "success": false,
+          "inference_seconds": 0.050259113995707594
+        },
+        {
+          "step": 29,
+          "owner": "student",
+          "native_steps": 132,
+          "success": false,
+          "inference_seconds": 0.05098464099864941
+        },
+        {
+          "step": 30,
+          "owner": "student",
+          "native_steps": 135,
+          "success": false,
+          "inference_seconds": 0.049813094999990426
+        },
+        {
+          "step": 31,
+          "owner": "student",
+          "native_steps": 138,
+          "success": false,
+          "inference_seconds": 0.04998571699979948
+        },
+        {
+          "step": 32,
+          "owner": "student",
+          "native_steps": 141,
+          "success": false,
+          "inference_seconds": 0.04991025599883869
+        },
+        {
+          "step": 33,
+          "owner": "student",
+          "native_steps": 144,
+          "success": false,
+          "inference_seconds": 0.049872323994350154
+        },
+        {
+          "step": 34,
+          "owner": "student",
+          "native_steps": 147,
+          "success": false,
+          "inference_seconds": 0.05014248400402721
+        },
+        {
+          "step": 35,
+          "owner": "student",
+          "native_steps": 150,
+          "success": false,
+          "inference_seconds": 0.05227561100036837
+        },
+        {
+          "step": 36,
+          "owner": "student",
+          "native_steps": 153,
+          "success": false,
+          "inference_seconds": 0.05271954899944831
+        },
+        {
+          "step": 37,
+          "owner": "student",
+          "native_steps": 156,
+          "success": false,
+          "inference_seconds": 0.05114362599852029
+        },
+        {
+          "step": 38,
+          "owner": "student",
+          "native_steps": 159,
+          "success": false,
+          "inference_seconds": 0.05096861899801297
+        },
+        {
+          "step": 39,
+          "owner": "student",
+          "native_steps": 162,
+          "success": false,
+          "inference_seconds": 0.05172580699581886
+        },
+        {
+          "step": 40,
+          "owner": "student",
+          "native_steps": 165,
+          "success": false,
+          "inference_seconds": 0.05168436199892312
+        },
+        {
+          "step": 41,
+          "owner": "student",
+          "native_steps": 168,
+          "success": false,
+          "inference_seconds": 0.053098008000233676
+        },
+        {
+          "step": 42,
+          "owner": "student",
+          "native_steps": 171,
+          "success": false,
+          "inference_seconds": 0.05164727500232402
+        },
+        {
+          "step": 43,
+          "owner": "student",
+          "native_steps": 174,
+          "success": false,
+          "inference_seconds": 0.05037319600523915
+        },
+        {
+          "step": 44,
+          "owner": "student",
+          "native_steps": 177,
+          "success": false,
+          "inference_seconds": 0.04998219999833964
+        },
+        {
+          "step": 45,
+          "owner": "student",
+          "native_steps": 180,
+          "success": false,
+          "inference_seconds": 0.04989178799587535
+        },
+        {
+          "step": 46,
+          "owner": "student",
+          "native_steps": 183,
+          "success": false,
+          "inference_seconds": 0.04982547799590975
+        },
+        {
+          "step": 47,
+          "owner": "student",
+          "native_steps": 186,
+          "success": false,
+          "inference_seconds": 0.04984818000230007
+        },
+        {
+          "step": 48,
+          "owner": "student",
+          "native_steps": 189,
+          "success": false,
+          "inference_seconds": 0.05003511600079946
+        },
+        {
+          "step": 49,
+          "owner": "student",
+          "native_steps": 192,
+          "success": false,
+          "inference_seconds": 0.04997748599998886
+        },
+        {
+          "step": 50,
+          "owner": "student",
+          "native_steps": 195,
+          "success": false,
+          "inference_seconds": 0.05086939899774734
+        },
+        {
+          "step": 51,
+          "owner": "student",
+          "native_steps": 198,
+          "success": false,
+          "inference_seconds": 0.050103307999961544
+        },
+        {
+          "step": 52,
+          "owner": "student",
+          "native_steps": 201,
+          "success": false,
+          "inference_seconds": 0.05000524500064785
+        },
+        {
+          "step": 53,
+          "owner": "student",
+          "native_steps": 204,
+          "success": false,
+          "inference_seconds": 0.05101816500246059
+        },
+        {
+          "step": 54,
+          "owner": "student",
+          "native_steps": 207,
+          "success": false,
+          "inference_seconds": 0.050018667003314476
+        },
+        {
+          "step": 55,
+          "owner": "student",
+          "native_steps": 210,
+          "success": false,
+          "inference_seconds": 0.050853476001066156
+        },
+        {
+          "step": 56,
+          "owner": "student",
+          "native_steps": 213,
+          "success": false,
+          "inference_seconds": 0.05113824900035979
+        },
+        {
+          "step": 57,
+          "owner": "student",
+          "native_steps": 216,
+          "success": false,
+          "inference_seconds": 0.05230702400149312
+        },
+        {
+          "step": 58,
+          "owner": "student",
+          "native_steps": 219,
+          "success": false,
+          "inference_seconds": 0.050541743003122974
+        },
+        {
+          "step": 59,
+          "owner": "student",
+          "native_steps": 222,
+          "success": false,
+          "inference_seconds": 0.05012057299609296
+        },
+        {
+          "step": 60,
+          "owner": "student",
+          "native_steps": 225,
+          "success": false,
+          "inference_seconds": 0.0498125210069702
+        },
+        {
+          "step": 61,
+          "owner": "student",
+          "native_steps": 228,
+          "success": false,
+          "inference_seconds": 0.04970072199648712
+        },
+        {
+          "step": 62,
+          "owner": "student",
+          "native_steps": 231,
+          "success": false,
+          "inference_seconds": 0.05039720499917166
+        },
+        {
+          "step": 63,
+          "owner": "student",
+          "native_steps": 234,
+          "success": false,
+          "inference_seconds": 0.051290019997395575
+        },
+        {
+          "step": 64,
+          "owner": "student",
+          "native_steps": 237,
+          "success": false,
+          "inference_seconds": 0.05011064000427723
+        },
+        {
+          "step": 65,
+          "owner": "student",
+          "native_steps": 240,
+          "success": false,
+          "inference_seconds": 0.05058504999760771
+        },
+        {
+          "step": 66,
+          "owner": "student",
+          "native_steps": 243,
+          "success": false,
+          "inference_seconds": 0.04966084499756107
+        },
+        {
+          "step": 67,
+          "owner": "student",
+          "native_steps": 246,
+          "success": false,
+          "inference_seconds": 0.05110650899587199
+        },
+        {
+          "step": 68,
+          "owner": "student",
+          "native_steps": 249,
+          "success": false,
+          "inference_seconds": 0.05093126100109657
+        },
+        {
+          "step": 69,
+          "owner": "student",
+          "native_steps": 252,
+          "success": false,
+          "inference_seconds": 0.050306017001275904
+        },
+        {
+          "step": 70,
+          "owner": "student",
+          "native_steps": 255,
+          "success": false,
+          "inference_seconds": 0.049767159995099064
+        },
+        {
+          "step": 71,
+          "owner": "student",
+          "native_steps": 258,
+          "success": false,
+          "inference_seconds": 0.05220020399428904
+        },
+        {
+          "step": 72,
+          "owner": "student",
+          "native_steps": 261,
+          "success": false,
+          "inference_seconds": 0.05026761900080601
+        },
+        {
+          "step": 73,
+          "owner": "student",
+          "native_steps": 264,
+          "success": false,
+          "inference_seconds": 0.05118304100324167
+        },
+        {
+          "step": 74,
+          "owner": "student",
+          "native_steps": 267,
+          "success": false,
+          "inference_seconds": 0.050717899001028854
+        },
+        {
+          "step": 75,
+          "owner": "student",
+          "native_steps": 270,
+          "success": false,
+          "inference_seconds": 0.051546520000556484
+        },
+        {
+          "step": 76,
+          "owner": "student",
+          "native_steps": 273,
+          "success": false,
+          "inference_seconds": 0.04997495299903676
+        },
+        {
+          "step": 77,
+          "owner": "student",
+          "native_steps": 276,
+          "success": false,
+          "inference_seconds": 0.04980073800106766
+        },
+        {
+          "step": 78,
+          "owner": "student",
+          "native_steps": 279,
+          "success": false,
+          "inference_seconds": 0.049791221994382795
+        },
+        {
+          "step": 79,
+          "owner": "student",
+          "native_steps": 282,
+          "success": false,
+          "inference_seconds": 0.04971634799585445
+        },
+        {
+          "step": 80,
+          "owner": "student",
+          "native_steps": 285,
+          "success": false,
+          "inference_seconds": 0.04998477399931289
+        },
+        {
+          "step": 81,
+          "owner": "student",
+          "native_steps": 288,
+          "success": false,
+          "inference_seconds": 0.05041936600173358
+        },
+        {
+          "step": 82,
+          "owner": "student",
+          "native_steps": 291,
+          "success": false,
+          "inference_seconds": 0.050494901995989494
+        },
+        {
+          "step": 83,
+          "owner": "student",
+          "native_steps": 294,
+          "success": false,
+          "inference_seconds": 0.050064089002262335
+        },
+        {
+          "step": 84,
+          "owner": "student",
+          "native_steps": 297,
+          "success": false,
+          "inference_seconds": 0.04995054900064133
+        },
+        {
+          "step": 85,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.05042201399919577
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "62e4df25eb981d73c801573cd932d8d13a54fd59401a1fa0a65e6aaba1eeaf54"
+    },
+    {
+      "size": "256m",
+      "objective": "forward_kl",
+      "suite": "libero_goal",
+      "task_id": 7,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 70,
+      "student_macros": 70,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 8,
+          "success": false,
+          "inference_seconds": 0.02546940799948061
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 16,
+          "success": false,
+          "inference_seconds": 0.05233834699902218
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 29,
+          "success": false,
+          "inference_seconds": 0.05124987199815223
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 35,
+          "success": false,
+          "inference_seconds": 0.05062003900093259
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 44,
+          "success": false,
+          "inference_seconds": 0.05418043599638622
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 70,
+          "success": false,
+          "inference_seconds": 0.050489877998188604
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 88,
+          "success": false,
+          "inference_seconds": 0.04965140800049994
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 91,
+          "success": false,
+          "inference_seconds": 0.049847627997223753
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 98,
+          "success": false,
+          "inference_seconds": 0.05163829900266137
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 107,
+          "success": false,
+          "inference_seconds": 0.05107723599940073
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 110,
+          "success": false,
+          "inference_seconds": 0.04965412900492083
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 114,
+          "success": false,
+          "inference_seconds": 0.04991696299839532
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 119,
+          "success": false,
+          "inference_seconds": 0.05008545999589842
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 125,
+          "success": false,
+          "inference_seconds": 0.05047133100015344
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 130,
+          "success": false,
+          "inference_seconds": 0.050202500002342276
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 136,
+          "success": false,
+          "inference_seconds": 0.050981088999833446
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 140,
+          "success": false,
+          "inference_seconds": 0.05061064899928169
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 144,
+          "success": false,
+          "inference_seconds": 0.05102953300229274
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 149,
+          "success": false,
+          "inference_seconds": 0.050437772006262094
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 152,
+          "success": false,
+          "inference_seconds": 0.05049928600055864
+        },
+        {
+          "step": 20,
+          "owner": "student",
+          "native_steps": 155,
+          "success": false,
+          "inference_seconds": 0.050087922005332075
+        },
+        {
+          "step": 21,
+          "owner": "student",
+          "native_steps": 158,
+          "success": false,
+          "inference_seconds": 0.05101914799888618
+        },
+        {
+          "step": 22,
+          "owner": "student",
+          "native_steps": 161,
+          "success": false,
+          "inference_seconds": 0.050090593002096284
+        },
+        {
+          "step": 23,
+          "owner": "student",
+          "native_steps": 164,
+          "success": false,
+          "inference_seconds": 0.051719256000069436
+        },
+        {
+          "step": 24,
+          "owner": "student",
+          "native_steps": 167,
+          "success": false,
+          "inference_seconds": 0.049884205996931996
+        },
+        {
+          "step": 25,
+          "owner": "student",
+          "native_steps": 170,
+          "success": false,
+          "inference_seconds": 0.050237993003975134
+        },
+        {
+          "step": 26,
+          "owner": "student",
+          "native_steps": 173,
+          "success": false,
+          "inference_seconds": 0.050197004005894996
+        },
+        {
+          "step": 27,
+          "owner": "student",
+          "native_steps": 176,
+          "success": false,
+          "inference_seconds": 0.05008952299976954
+        },
+        {
+          "step": 28,
+          "owner": "student",
+          "native_steps": 179,
+          "success": false,
+          "inference_seconds": 0.049883528001373634
+        },
+        {
+          "step": 29,
+          "owner": "student",
+          "native_steps": 182,
+          "success": false,
+          "inference_seconds": 0.050026298995362595
+        },
+        {
+          "step": 30,
+          "owner": "student",
+          "native_steps": 185,
+          "success": false,
+          "inference_seconds": 0.05015827200259082
+        },
+        {
+          "step": 31,
+          "owner": "student",
+          "native_steps": 188,
+          "success": false,
+          "inference_seconds": 0.05046382499858737
+        },
+        {
+          "step": 32,
+          "owner": "student",
+          "native_steps": 191,
+          "success": false,
+          "inference_seconds": 0.05017969400068978
+        },
+        {
+          "step": 33,
+          "owner": "student",
+          "native_steps": 194,
+          "success": false,
+          "inference_seconds": 0.04999443999986397
+        },
+        {
+          "step": 34,
+          "owner": "student",
+          "native_steps": 197,
+          "success": false,
+          "inference_seconds": 0.050035108004522044
+        },
+        {
+          "step": 35,
+          "owner": "student",
+          "native_steps": 200,
+          "success": false,
+          "inference_seconds": 0.05008789799467195
+        },
+        {
+          "step": 36,
+          "owner": "student",
+          "native_steps": 203,
+          "success": false,
+          "inference_seconds": 0.05023970700131031
+        },
+        {
+          "step": 37,
+          "owner": "student",
+          "native_steps": 206,
+          "success": false,
+          "inference_seconds": 0.049757867003791034
+        },
+        {
+          "step": 38,
+          "owner": "student",
+          "native_steps": 209,
+          "success": false,
+          "inference_seconds": 0.05017583000153536
+        },
+        {
+          "step": 39,
+          "owner": "student",
+          "native_steps": 212,
+          "success": false,
+          "inference_seconds": 0.049855035002110526
+        },
+        {
+          "step": 40,
+          "owner": "student",
+          "native_steps": 215,
+          "success": false,
+          "inference_seconds": 0.05001555600028951
+        },
+        {
+          "step": 41,
+          "owner": "student",
+          "native_steps": 218,
+          "success": false,
+          "inference_seconds": 0.05026329099928262
+        },
+        {
+          "step": 42,
+          "owner": "student",
+          "native_steps": 221,
+          "success": false,
+          "inference_seconds": 0.04990807499416405
+        },
+        {
+          "step": 43,
+          "owner": "student",
+          "native_steps": 224,
+          "success": false,
+          "inference_seconds": 0.05093568599841092
+        },
+        {
+          "step": 44,
+          "owner": "student",
+          "native_steps": 227,
+          "success": false,
+          "inference_seconds": 0.049763108996558
+        },
+        {
+          "step": 45,
+          "owner": "student",
+          "native_steps": 230,
+          "success": false,
+          "inference_seconds": 0.04955262400471838
+        },
+        {
+          "step": 46,
+          "owner": "student",
+          "native_steps": 233,
+          "success": false,
+          "inference_seconds": 0.049836507001600694
+        },
+        {
+          "step": 47,
+          "owner": "student",
+          "native_steps": 236,
+          "success": false,
+          "inference_seconds": 0.04970657800004119
+        },
+        {
+          "step": 48,
+          "owner": "student",
+          "native_steps": 239,
+          "success": false,
+          "inference_seconds": 0.04959345099632628
+        },
+        {
+          "step": 49,
+          "owner": "student",
+          "native_steps": 242,
+          "success": false,
+          "inference_seconds": 0.04953894200298237
+        },
+        {
+          "step": 50,
+          "owner": "student",
+          "native_steps": 245,
+          "success": false,
+          "inference_seconds": 0.049974588000623044
+        },
+        {
+          "step": 51,
+          "owner": "student",
+          "native_steps": 248,
+          "success": false,
+          "inference_seconds": 0.04991099899780238
+        },
+        {
+          "step": 52,
+          "owner": "student",
+          "native_steps": 251,
+          "success": false,
+          "inference_seconds": 0.0499613270003465
+        },
+        {
+          "step": 53,
+          "owner": "student",
+          "native_steps": 254,
+          "success": false,
+          "inference_seconds": 0.049609077999775764
+        },
+        {
+          "step": 54,
+          "owner": "student",
+          "native_steps": 257,
+          "success": false,
+          "inference_seconds": 0.04980806900130119
+        },
+        {
+          "step": 55,
+          "owner": "student",
+          "native_steps": 260,
+          "success": false,
+          "inference_seconds": 0.05002021400287049
+        },
+        {
+          "step": 56,
+          "owner": "student",
+          "native_steps": 263,
+          "success": false,
+          "inference_seconds": 0.04985526500240667
+        },
+        {
+          "step": 57,
+          "owner": "student",
+          "native_steps": 266,
+          "success": false,
+          "inference_seconds": 0.050174529998912476
+        },
+        {
+          "step": 58,
+          "owner": "student",
+          "native_steps": 269,
+          "success": false,
+          "inference_seconds": 0.04994366200116929
+        },
+        {
+          "step": 59,
+          "owner": "student",
+          "native_steps": 272,
+          "success": false,
+          "inference_seconds": 0.050136381993070245
+        },
+        {
+          "step": 60,
+          "owner": "student",
+          "native_steps": 275,
+          "success": false,
+          "inference_seconds": 0.05046569000114687
+        },
+        {
+          "step": 61,
+          "owner": "student",
+          "native_steps": 278,
+          "success": false,
+          "inference_seconds": 0.050272127002244815
+        },
+        {
+          "step": 62,
+          "owner": "student",
+          "native_steps": 281,
+          "success": false,
+          "inference_seconds": 0.04991975799930515
+        },
+        {
+          "step": 63,
+          "owner": "student",
+          "native_steps": 284,
+          "success": false,
+          "inference_seconds": 0.05086786800529808
+        },
+        {
+          "step": 64,
+          "owner": "student",
+          "native_steps": 287,
+          "success": false,
+          "inference_seconds": 0.04997322999406606
+        },
+        {
+          "step": 65,
+          "owner": "student",
+          "native_steps": 290,
+          "success": false,
+          "inference_seconds": 0.049741267001081724
+        },
+        {
+          "step": 66,
+          "owner": "student",
+          "native_steps": 293,
+          "success": false,
+          "inference_seconds": 0.04976515299495077
+        },
+        {
+          "step": 67,
+          "owner": "student",
+          "native_steps": 296,
+          "success": false,
+          "inference_seconds": 0.049854181001137476
+        },
+        {
+          "step": 68,
+          "owner": "student",
+          "native_steps": 299,
+          "success": false,
+          "inference_seconds": 0.05004303500027163
+        },
+        {
+          "step": 69,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.05033236099552596
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "62e4df25eb981d73c801573cd932d8d13a54fd59401a1fa0a65e6aaba1eeaf54"
+    },
+    {
+      "size": "500m",
+      "objective": "mse",
+      "suite": "libero_goal",
+      "task_id": 0,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 33,
+      "student_macros": 33,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 17,
+          "success": false,
+          "inference_seconds": 0.03200993900100002
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 29,
+          "success": false,
+          "inference_seconds": 0.05297130899998592
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 38,
+          "success": false,
+          "inference_seconds": 0.051725870005611796
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 52,
+          "success": false,
+          "inference_seconds": 0.051415661997452844
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 70,
+          "success": false,
+          "inference_seconds": 0.050179056997876614
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 91,
+          "success": false,
+          "inference_seconds": 0.05039043400029186
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 98,
+          "success": false,
+          "inference_seconds": 0.05279349999909755
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 102,
+          "success": false,
+          "inference_seconds": 0.054156122998392675
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 106,
+          "success": false,
+          "inference_seconds": 0.05293687700032024
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.053186404998996295
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 114,
+          "success": false,
+          "inference_seconds": 0.052337013999931514
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 117,
+          "success": false,
+          "inference_seconds": 0.05281644099886762
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 120,
+          "success": false,
+          "inference_seconds": 0.05335346200445201
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 123,
+          "success": false,
+          "inference_seconds": 0.05165203799697338
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 126,
+          "success": false,
+          "inference_seconds": 0.05177920500136679
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 129,
+          "success": false,
+          "inference_seconds": 0.051755454995145556
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 132,
+          "success": false,
+          "inference_seconds": 0.053362963000836316
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 135,
+          "success": false,
+          "inference_seconds": 0.05279309499746887
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 138,
+          "success": false,
+          "inference_seconds": 0.05284692099667154
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 141,
+          "success": false,
+          "inference_seconds": 0.05186741100624204
+        },
+        {
+          "step": 20,
+          "owner": "student",
+          "native_steps": 144,
+          "success": false,
+          "inference_seconds": 0.05164693299593637
+        },
+        {
+          "step": 21,
+          "owner": "student",
+          "native_steps": 147,
+          "success": false,
+          "inference_seconds": 0.051898794998123776
+        },
+        {
+          "step": 22,
+          "owner": "student",
+          "native_steps": 154,
+          "success": false,
+          "inference_seconds": 0.05229552899982082
+        },
+        {
+          "step": 23,
+          "owner": "student",
+          "native_steps": 157,
+          "success": false,
+          "inference_seconds": 0.05293283599894494
+        },
+        {
+          "step": 24,
+          "owner": "student",
+          "native_steps": 160,
+          "success": false,
+          "inference_seconds": 0.05240335800044704
+        },
+        {
+          "step": 25,
+          "owner": "student",
+          "native_steps": 163,
+          "success": false,
+          "inference_seconds": 0.052208066001185216
+        },
+        {
+          "step": 26,
+          "owner": "student",
+          "native_steps": 166,
+          "success": false,
+          "inference_seconds": 0.05218989199784119
+        },
+        {
+          "step": 27,
+          "owner": "student",
+          "native_steps": 173,
+          "success": false,
+          "inference_seconds": 0.05185520200029714
+        },
+        {
+          "step": 28,
+          "owner": "student",
+          "native_steps": 184,
+          "success": false,
+          "inference_seconds": 0.0520443389978027
+        },
+        {
+          "step": 29,
+          "owner": "student",
+          "native_steps": 256,
+          "success": false,
+          "inference_seconds": 0.052105080998444464
+        },
+        {
+          "step": 30,
+          "owner": "student",
+          "native_steps": 269,
+          "success": false,
+          "inference_seconds": 0.05283200200210558
+        },
+        {
+          "step": 31,
+          "owner": "student",
+          "native_steps": 296,
+          "success": false,
+          "inference_seconds": 0.05299023899715394
+        },
+        {
+          "step": 32,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.051784087998385075
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "f5a48151b4ad3dafc2905d014380f1ff701d0717b4fb1e59118bd12b46330c2c"
+    },
+    {
+      "size": "500m",
+      "objective": "mse",
+      "suite": "libero_goal",
+      "task_id": 7,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 20,
+      "student_macros": 20,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 14,
+          "success": false,
+          "inference_seconds": 0.026568061002762988
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 24,
+          "success": false,
+          "inference_seconds": 0.0516136370060849
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 43,
+          "success": false,
+          "inference_seconds": 0.051754157997493166
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 65,
+          "success": false,
+          "inference_seconds": 0.05321606600045925
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 88,
+          "success": false,
+          "inference_seconds": 0.053192527004284784
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 100,
+          "success": false,
+          "inference_seconds": 0.05196865800098749
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 119,
+          "success": false,
+          "inference_seconds": 0.05193744500138564
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 132,
+          "success": false,
+          "inference_seconds": 0.052542789002473
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 151,
+          "success": false,
+          "inference_seconds": 0.0523541330039734
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 161,
+          "success": false,
+          "inference_seconds": 0.05248337500233902
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 173,
+          "success": false,
+          "inference_seconds": 0.052050669997697696
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 183,
+          "success": false,
+          "inference_seconds": 0.05217674400046235
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 195,
+          "success": false,
+          "inference_seconds": 0.05218252699705772
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 209,
+          "success": false,
+          "inference_seconds": 0.05148383900086628
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 221,
+          "success": false,
+          "inference_seconds": 0.051386172002821695
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 235,
+          "success": false,
+          "inference_seconds": 0.051347877000807784
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 247,
+          "success": false,
+          "inference_seconds": 0.05088993299432332
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 272,
+          "success": false,
+          "inference_seconds": 0.05044650700438069
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 285,
+          "success": false,
+          "inference_seconds": 0.04970831299579004
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.04957747399748769
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "f5a48151b4ad3dafc2905d014380f1ff701d0717b4fb1e59118bd12b46330c2c"
+    },
+    {
+      "size": "500m",
+      "objective": "forward_kl",
+      "suite": "libero_goal",
+      "task_id": 0,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 53,
+      "student_macros": 53,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 44,
+          "success": false,
+          "inference_seconds": 0.028467633994296193
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 57,
+          "success": false,
+          "inference_seconds": 0.051831515003868844
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 83,
+          "success": false,
+          "inference_seconds": 0.05097965000459226
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.05045469199831132
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 128,
+          "success": false,
+          "inference_seconds": 0.05085649100510636
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 143,
+          "success": false,
+          "inference_seconds": 0.050268900995433796
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 164,
+          "success": false,
+          "inference_seconds": 0.050272455999220256
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 167,
+          "success": false,
+          "inference_seconds": 0.05084647500189021
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 170,
+          "success": false,
+          "inference_seconds": 0.05137301500508329
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 173,
+          "success": false,
+          "inference_seconds": 0.05103338100161636
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 176,
+          "success": false,
+          "inference_seconds": 0.050911803999042604
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 179,
+          "success": false,
+          "inference_seconds": 0.05092064799828222
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 182,
+          "success": false,
+          "inference_seconds": 0.05113591600093059
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 185,
+          "success": false,
+          "inference_seconds": 0.05143145399779314
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 188,
+          "success": false,
+          "inference_seconds": 0.05099264199816389
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 191,
+          "success": false,
+          "inference_seconds": 0.05092178699851502
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 194,
+          "success": false,
+          "inference_seconds": 0.05087800200271886
+        },
+        {
+          "step": 17,
+          "owner": "student",
+          "native_steps": 197,
+          "success": false,
+          "inference_seconds": 0.05094351300067501
+        },
+        {
+          "step": 18,
+          "owner": "student",
+          "native_steps": 200,
+          "success": false,
+          "inference_seconds": 0.05088442799751647
+        },
+        {
+          "step": 19,
+          "owner": "student",
+          "native_steps": 203,
+          "success": false,
+          "inference_seconds": 0.05068739499984076
+        },
+        {
+          "step": 20,
+          "owner": "student",
+          "native_steps": 206,
+          "success": false,
+          "inference_seconds": 0.05081881600199267
+        },
+        {
+          "step": 21,
+          "owner": "student",
+          "native_steps": 209,
+          "success": false,
+          "inference_seconds": 0.05021359099919209
+        },
+        {
+          "step": 22,
+          "owner": "student",
+          "native_steps": 212,
+          "success": false,
+          "inference_seconds": 0.05147003899764968
+        },
+        {
+          "step": 23,
+          "owner": "student",
+          "native_steps": 215,
+          "success": false,
+          "inference_seconds": 0.05069949699827703
+        },
+        {
+          "step": 24,
+          "owner": "student",
+          "native_steps": 218,
+          "success": false,
+          "inference_seconds": 0.05063871300080791
+        },
+        {
+          "step": 25,
+          "owner": "student",
+          "native_steps": 221,
+          "success": false,
+          "inference_seconds": 0.0509235150020686
+        },
+        {
+          "step": 26,
+          "owner": "student",
+          "native_steps": 224,
+          "success": false,
+          "inference_seconds": 0.05145919000642607
+        },
+        {
+          "step": 27,
+          "owner": "student",
+          "native_steps": 227,
+          "success": false,
+          "inference_seconds": 0.05182044699904509
+        },
+        {
+          "step": 28,
+          "owner": "student",
+          "native_steps": 230,
+          "success": false,
+          "inference_seconds": 0.0505785509958514
+        },
+        {
+          "step": 29,
+          "owner": "student",
+          "native_steps": 233,
+          "success": false,
+          "inference_seconds": 0.05069571499916492
+        },
+        {
+          "step": 30,
+          "owner": "student",
+          "native_steps": 236,
+          "success": false,
+          "inference_seconds": 0.05072844600363169
+        },
+        {
+          "step": 31,
+          "owner": "student",
+          "native_steps": 239,
+          "success": false,
+          "inference_seconds": 0.050369691001833417
+        },
+        {
+          "step": 32,
+          "owner": "student",
+          "native_steps": 242,
+          "success": false,
+          "inference_seconds": 0.050437975995009765
+        },
+        {
+          "step": 33,
+          "owner": "student",
+          "native_steps": 245,
+          "success": false,
+          "inference_seconds": 0.05071316000248771
+        },
+        {
+          "step": 34,
+          "owner": "student",
+          "native_steps": 248,
+          "success": false,
+          "inference_seconds": 0.050835643996833824
+        },
+        {
+          "step": 35,
+          "owner": "student",
+          "native_steps": 251,
+          "success": false,
+          "inference_seconds": 0.050614649000635836
+        },
+        {
+          "step": 36,
+          "owner": "student",
+          "native_steps": 254,
+          "success": false,
+          "inference_seconds": 0.050567320999107324
+        },
+        {
+          "step": 37,
+          "owner": "student",
+          "native_steps": 257,
+          "success": false,
+          "inference_seconds": 0.051121599004545715
+        },
+        {
+          "step": 38,
+          "owner": "student",
+          "native_steps": 260,
+          "success": false,
+          "inference_seconds": 0.05053237900574459
+        },
+        {
+          "step": 39,
+          "owner": "student",
+          "native_steps": 263,
+          "success": false,
+          "inference_seconds": 0.05044236299727345
+        },
+        {
+          "step": 40,
+          "owner": "student",
+          "native_steps": 266,
+          "success": false,
+          "inference_seconds": 0.0505133670012583
+        },
+        {
+          "step": 41,
+          "owner": "student",
+          "native_steps": 269,
+          "success": false,
+          "inference_seconds": 0.051121921998856124
+        },
+        {
+          "step": 42,
+          "owner": "student",
+          "native_steps": 272,
+          "success": false,
+          "inference_seconds": 0.050256334005098324
+        },
+        {
+          "step": 43,
+          "owner": "student",
+          "native_steps": 275,
+          "success": false,
+          "inference_seconds": 0.051274156001454685
+        },
+        {
+          "step": 44,
+          "owner": "student",
+          "native_steps": 278,
+          "success": false,
+          "inference_seconds": 0.0515906470027403
+        },
+        {
+          "step": 45,
+          "owner": "student",
+          "native_steps": 281,
+          "success": false,
+          "inference_seconds": 0.05126153400487965
+        },
+        {
+          "step": 46,
+          "owner": "student",
+          "native_steps": 284,
+          "success": false,
+          "inference_seconds": 0.052191419003065675
+        },
+        {
+          "step": 47,
+          "owner": "student",
+          "native_steps": 287,
+          "success": false,
+          "inference_seconds": 0.051006667999899946
+        },
+        {
+          "step": 48,
+          "owner": "student",
+          "native_steps": 290,
+          "success": false,
+          "inference_seconds": 0.05067721200612141
+        },
+        {
+          "step": 49,
+          "owner": "student",
+          "native_steps": 293,
+          "success": false,
+          "inference_seconds": 0.050962647001142614
+        },
+        {
+          "step": 50,
+          "owner": "student",
+          "native_steps": 296,
+          "success": false,
+          "inference_seconds": 0.052259919997595716
+        },
+        {
+          "step": 51,
+          "owner": "student",
+          "native_steps": 299,
+          "success": false,
+          "inference_seconds": 0.05218796499684686
+        },
+        {
+          "step": 52,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.05060855900228489
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f"
+    },
+    {
+      "size": "500m",
+      "objective": "forward_kl",
+      "suite": "libero_goal",
+      "task_id": 7,
+      "trial_id": 0,
+      "success": false,
+      "complete": true,
+      "native_steps": 300,
+      "native_step_limit": 300,
+      "macros": 17,
+      "student_macros": 17,
+      "teacher_macros": 0,
+      "trace": [
+        {
+          "step": 0,
+          "owner": "student",
+          "native_steps": 24,
+          "success": false,
+          "inference_seconds": 0.026256404002197087
+        },
+        {
+          "step": 1,
+          "owner": "student",
+          "native_steps": 28,
+          "success": false,
+          "inference_seconds": 0.05098774300131481
+        },
+        {
+          "step": 2,
+          "owner": "student",
+          "native_steps": 49,
+          "success": false,
+          "inference_seconds": 0.05029631000070367
+        },
+        {
+          "step": 3,
+          "owner": "student",
+          "native_steps": 61,
+          "success": false,
+          "inference_seconds": 0.050840090996643994
+        },
+        {
+          "step": 4,
+          "owner": "student",
+          "native_steps": 81,
+          "success": false,
+          "inference_seconds": 0.05031163600506261
+        },
+        {
+          "step": 5,
+          "owner": "student",
+          "native_steps": 107,
+          "success": false,
+          "inference_seconds": 0.051716296999074984
+        },
+        {
+          "step": 6,
+          "owner": "student",
+          "native_steps": 131,
+          "success": false,
+          "inference_seconds": 0.05103508799948031
+        },
+        {
+          "step": 7,
+          "owner": "student",
+          "native_steps": 149,
+          "success": false,
+          "inference_seconds": 0.05178851500386372
+        },
+        {
+          "step": 8,
+          "owner": "student",
+          "native_steps": 173,
+          "success": false,
+          "inference_seconds": 0.051866287998564076
+        },
+        {
+          "step": 9,
+          "owner": "student",
+          "native_steps": 186,
+          "success": false,
+          "inference_seconds": 0.052360294001118746
+        },
+        {
+          "step": 10,
+          "owner": "student",
+          "native_steps": 199,
+          "success": false,
+          "inference_seconds": 0.052751796996744815
+        },
+        {
+          "step": 11,
+          "owner": "student",
+          "native_steps": 216,
+          "success": false,
+          "inference_seconds": 0.05271256999549223
+        },
+        {
+          "step": 12,
+          "owner": "student",
+          "native_steps": 237,
+          "success": false,
+          "inference_seconds": 0.05206020500190789
+        },
+        {
+          "step": 13,
+          "owner": "student",
+          "native_steps": 255,
+          "success": false,
+          "inference_seconds": 0.052303580996522214
+        },
+        {
+          "step": 14,
+          "owner": "student",
+          "native_steps": 270,
+          "success": false,
+          "inference_seconds": 0.051805739996780176
+        },
+        {
+          "step": 15,
+          "owner": "student",
+          "native_steps": 286,
+          "success": false,
+          "inference_seconds": 0.051505822004401125
+        },
+        {
+          "step": 16,
+          "owner": "student",
+          "native_steps": 300,
+          "success": false,
+          "inference_seconds": 0.05134085600002436
+        }
+      ],
+      "intervention_prespecified": false,
+      "learned_trigger": false,
+      "qualified_for_handoff": false,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f"
+    }
+  ],
+  "zero_shot_tasks": true,
+  "training_task": "libero_object1 only",
+  "teacher_queries": 0,
+  "optimizer_updates": 0,
+  "task_count": 2,
+  "starts_per_task": 1,
+  "qualification_evidence": false,
+  "completed_epoch": 1796150785.5824575,
+  "no_cloud": true
+}

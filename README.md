@@ -1,6 +1,109 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-**The published PEAR/vision student scores 2/3 on TRAIN0/1/3 and 5/20 on
+**The current 500M base-VLM student completes 3/3 simple LIBERO development
+rollouts after genuine PEAR distributional OPD, with teacher assistance disabled.**
+The task is LIBERO Object1, putting the cream cheese in the basket. These are
+TRAIN0/1/3 demonstration runs, not held-out generalization or autonomous handoff
+qualification. This is a frozen vision-language backbone with a learned action
+head, not a robotics-pretrained VLA.
+
+[Student TRAIN0 video](docs/assets/base-vlm-opd500-demo/student-train0.mp4) ·
+[TRAIN1](docs/assets/base-vlm-opd500-demo/student-train1.mp4) ·
+[TRAIN3](docs/assets/base-vlm-opd500-demo/student-train3.mp4) ·
+[Exact checkpoint](docs/assets/base-vlm-opd500-demo/checkpoint.pt) ·
+[Measured results](docs/assets/base-vlm-opd500-demo/opd-results.json)
+
+| Base VLM / learned head | PEAR demonstration initialization | After 50 OPD updates |
+| --- | --- | --- |
+| SmolVLM-256M / weighted arm MSE + gripper CE | 1/3 | 0/3 |
+| SmolVLM-256M / conditional-mixture sample NLL | 3/3 | 1/3 |
+| SmolVLM2-500M / weighted arm MSE + gripper CE | 0/3 | 1/3 |
+| SmolVLM2-500M / conditional-mixture sample NLL | 3/3 | **3/3** |
+
+All four heads start with the same eight genuine PEAR demonstration states and
+400 updates. The teaching round collects two actual PEAR action samples at each
+of eight states visited by the four students: two own-policy states per learner
+and six same-round replay states from the other learners. Every head then receives
+the same eight K2 states plus the original eight K1 demonstrations, with equal
+weight per state. Historical correction labels are excluded. Each frozen native
+evaluation uses the same three starts and official 280-step horizon. There are
+zero teacher actions or optimizer updates during evaluation.
+
+The distributional objective is teacher-sample negative log likelihood, i.e.
+Monte Carlo forward KL up to the teacher entropy. Gradients update only the
+action head; they do not pass through the simulator or PEAR. The MSE comparator
+is a fixed-variance Gaussian objective plus categorical gripper CE. The mixture
+also changes density capacity and learns variances, so this is not a loss-only
+ablation. Neither experiment uses PPO, REINFORCE or an information-gain weight.
+
+The 500M distributional result preserves an already successful demonstration
+initialization; it does **not** prove that this OPD round improved its success
+rate. The 256M regression is retained in the table. Generic prompting of the
+untouched VLMs scored 0/3; for the fair 500M JSON-format check, one episode
+executed eight valid commands and failed at the full horizon, while two failed
+to produce valid commands. Prompt failure and control failure are kept separate.
+[All prompt variants and outcomes](docs/assets/base-vlm-opd500-demo/prompt-baseline-results.json).
+
+The post-OPD policies also received two **untrained zero-shot transfer tasks**:
+LIBERO Goal0 (open the middle drawer) and Goal7 (turn on the stove). All four
+policies failed both tasks at their full 300-step horizons: **0/8**, with no
+teacher actions, labels or updates. This demonstration has not acquired those
+additional skills. [Transfer results](docs/assets/base-vlm-opd500-demo/transfer-results.json).
+
+The delivered 500M checkpoint measured **51.4 ms median camera-to-macro-decision
+inference** on the local RTX4090, with 1.10 GB peak PyTorch-allocated GPU memory
+(1.15 GB reserved). This is encoder-plus-head inference, not an entire simulator
+step or a physical robot servo deadline. All eight recorded-observation actions
+reproduced within 1e-6 under that profile.
+[Device measurements](docs/assets/base-vlm-opd500-demo/device-profile.json).
+
+**The explicit student→PEAR→student handoff also has a successful native demo.**
+At the grasp boundary, three student actions are followed by one real PEAR
+close-gripper command and then four student actions, reaching success in 114
+native steps. An earlier alignment-boundary handoff transferred authority
+correctly but failed the task at 280 steps. Both attempts are retained; this is
+an externally selected mechanism drill, not a learned recovery trigger.
+The same checkpoint's CPU-only control succeeded twice on the same TRAIN0
+start, with about 7.24 s median inference per action. The student used CPU
+float32 while the local PEAR teacher occupied the 4090.
+
+[Labeled successful handoff](docs/assets/base-vlm-opd500-demo/handoff-grasp-captioned.mp4) ·
+[Unmodified native clip](docs/assets/base-vlm-opd500-demo/handoff-grasp-native.mp4) ·
+[Earlier failed alignment handoff](docs/assets/base-vlm-opd500-demo/handoff-alignment-failed.mp4) ·
+[Handoff audit](docs/assets/base-vlm-opd500-demo/handoff-2-audit.json) ·
+[Loading and scheduler interface](docs/scheduler-interface.md#current-base-vlm-demonstration-package).
+The labeled clip retains all native frames and adds an actor banner outside the
+camera image. It shows simulation time; the 8.53 s teacher-query pause is not
+part of the native frame sequence.
+
+The current scope is this small base-VLM OPD demonstration, the MSE comparison,
+and an explicit student/teacher handoff mechanism. The separate teammate owns
+the compute scheduler. The user's later request explicitly permits an
+MSE/DAgger-style comparison; the earlier DAgger-first project stage remains
+historical scope. No long run or new Modal allocation was needed for this result.
+
+To replay the three student-only demonstrations in the prepared Ubuntu
+environment, use a new output directory:
+
+```sh
+PYTHONPATH=src .venv-smolvla/bin/python scripts/run_base_vlm_demo.py \
+  --model-path external/smolvlm2-500m-video-4cde9d2 \
+  --pear-root external/pear \
+  --native-python external/pear-work/envs/libero/bin/python \
+  --output runs/my-opd-demo
+```
+
+The command checks the checkpoint, source and local model-file hashes, then
+runs three bounded native episodes. It needs the PEAR/LIBERO code and local
+student model, but no running teacher server, teacher checkpoint, downloads or
+training. Point the flags at the corresponding installs on another computer.
+
+## Historical PEAR/vision experiments
+
+The following checkpoints predate the matched base-VLM comparison above. Their
+results remain unchanged and must not be mixed with the new checkpoint.
+
+**The earlier published PEAR/vision student scored 2/3 on TRAIN0/1/3 and 5/20 on
 held-out VAL10–29.** It is a separate-gripper sibling of the distributional OPD600
 student: the learned arm path stays fixed while 100 updates fit an independent
 gripper branch to the same 31 TRAIN observations. The held-out success rate is
@@ -17,10 +120,12 @@ on-policy distillation and handoff in LIBERO + MuJoCo**. Skip the DAgger-first
 stage; leave the compute scheduler to its separate owner. The main comparison
 will initialize both students from the same PEAR demonstrations, then compare
 teacher-visited and student-visited states at equal cumulative unique-label
-budgets. The eight inherited demonstration labels count in both branches.
+budgets. This was the earlier project plan; the current requested comparison is
+the 256M/500M MSE versus distributional experiment above. The eight inherited
+demonstration labels count in both branches.
 Shared initialization is now implemented; the matched comparison has not run.
 
-## Current PEAR/vision status — December 1
+## Earlier PEAR/vision status — December 1
 
 The [separated-gripper integration reference](docs/assets/pear-opd-separated-gripper-delivery/README.txt)
 contains the actual **1,130,560-parameter head**, its unchanged fixed normalizer,

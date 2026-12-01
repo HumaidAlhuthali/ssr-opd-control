@@ -1,0 +1,67 @@
+{
+  "kind": "same-checkpoint-RTX4090-recorded-observation-profile-v1",
+  "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+  "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+  "load_seconds": 1.567288711994479,
+  "rows": [
+    {
+      "turn": "turn-000",
+      "inference_seconds": 0.025729870998475235,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-001",
+      "inference_seconds": 0.051403559002210386,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-002",
+      "inference_seconds": 0.052634400002716575,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-003",
+      "inference_seconds": 0.05016733599768486,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-004",
+      "inference_seconds": 0.05087217799882637,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-005",
+      "inference_seconds": 0.05184433300019009,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-006",
+      "inference_seconds": 0.051486837000993546,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    },
+    {
+      "turn": "turn-007",
+      "inference_seconds": 0.0546585350020905,
+      "action_max_difference": 0.0,
+      "same_gripper": true
+    }
+  ],
+  "median_inference_seconds": 0.051445198001601966,
+  "cuda_peak_allocated_bytes": 1098827264,
+  "cuda_peak_reserved_bytes": 1145044992,
+  "process_peak_RSS_bytes": 3832684544,
+  "backbone_parameters": 507482304,
+  "head_parameters": 1334779,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.13.0+cu130",
+  "teacher_queries": 0,
+  "native_actions": 0,
+  "optimizer_updates": 0
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "independent-saved-feature-and-native-transition-audit-v1",
+  "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+  "episodes": [
+    {
+      "episode": "cpu-student-control",
+      "student_actions_reproduced": 8,
+      "teacher_actions_verified": 0,
+      "confirmed_native_transitions": 8,
+      "owner_switches": [],
+      "success": true
+    },
+    {
+      "episode": "controlled-handoff",
+      "student_actions_reproduced": 16,
+      "teacher_actions_verified": 1,
+      "confirmed_native_transitions": 17,
+      "owner_switches": [
+        "teacher",
+        "student"
+      ],
+      "success": false
+    }
+  ],
+  "cached_features_only": true,
+  "encoder_rerun": false,
+  "new_native_actions": 0,
+  "new_teacher_queries": 0,
+  "updates": 0,
+  "qualification": false
+}

@@ -1,0 +1,82 @@
+{
+  "kind": "base-vlm-staged-pear-opd-round-v1",
+  "phase": "fit",
+  "results": [
+    {
+      "size": "256m",
+      "objective": "mse",
+      "before": {
+        "objective": 4.020689487457275,
+        "gripper_sample_accuracy": 0.8333333134651184,
+        "xyz_sample_mae_cm": 5.320888996124268
+      },
+      "after": {
+        "objective": 0.18838603794574738,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 0.9643060564994812
+      },
+      "new_updates": 50,
+      "own_student_states": 2,
+      "shared_student_states": 8,
+      "checkpoint_sha256": "1dff81ce999f1fda7ea2f6cd736a60925eef2257eb82633960d8d6e5d5a5471f"
+    },
+    {
+      "size": "256m",
+      "objective": "forward_kl",
+      "before": {
+        "objective": -19.777273178100586,
+        "gripper_sample_accuracy": 0.8333333134651184,
+        "xyz_sample_mae_cm": 7.400714874267578
+      },
+      "after": {
+        "objective": -23.246692657470703,
+        "gripper_sample_accuracy": 0.9166666865348816,
+        "xyz_sample_mae_cm": 4.593531131744385
+      },
+      "new_updates": 50,
+      "own_student_states": 2,
+      "shared_student_states": 8,
+      "checkpoint_sha256": "62e4df25eb981d73c801573cd932d8d13a54fd59401a1fa0a65e6aaba1eeaf54"
+    },
+    {
+      "size": "500m",
+      "objective": "mse",
+      "before": {
+        "objective": 4.450380802154541,
+        "gripper_sample_accuracy": 0.8333333134651184,
+        "xyz_sample_mae_cm": 5.355607986450195
+      },
+      "after": {
+        "objective": 0.19134792685508728,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 1.0168709754943848
+      },
+      "new_updates": 50,
+      "own_student_states": 2,
+      "shared_student_states": 8,
+      "checkpoint_sha256": "f5a48151b4ad3dafc2905d014380f1ff701d0717b4fb1e59118bd12b46330c2c"
+    },
+    {
+      "size": "500m",
+      "objective": "forward_kl",
+      "before": {
+        "objective": -14.795670509338379,
+        "gripper_sample_accuracy": 0.8333333134651184,
+        "xyz_sample_mae_cm": 7.753060817718506
+      },
+      "after": {
+        "objective": -23.255905151367188,
+        "gripper_sample_accuracy": 0.9166666865348816,
+        "xyz_sample_mae_cm": 5.715044021606445
+      },
+      "new_updates": 50,
+      "own_student_states": 2,
+      "shared_student_states": 8,
+      "checkpoint_sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f"
+    }
+  ],
+  "new_teacher_queries": 0,
+  "native_actions": 0,
+  "completed_epoch": 1796149974.306325,
+  "no_cloud": true
+}

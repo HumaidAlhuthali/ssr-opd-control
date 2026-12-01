@@ -83,8 +83,9 @@ def episode(plan, output, deadline, base, encoder, head, checkpoint, *, suite, t
         handoff = MacroActionHandoff(env, observation, initial_owner="student")
         for step in range(horizon):  # Each confirmed macro advances >=1 native step.
             base.remaining(deadline)
-            if intervene and step in (2, 3):
-                handoff.select_owner("teacher" if step == 2 else "student",
+            boundary = plan.get("intervention_step", 2)
+            if intervene and step in (boundary, boundary + 1):
+                handoff.select_owner("teacher" if step == boundary else "student",
                     reason="prespecified TRAIN mechanism drill; not a learned risk trigger")
             actor = handoff.owner
             identity = base.sha(checkpoint) if actor == "student" else plan["teacher_identity"]
@@ -165,8 +166,8 @@ def transfer(plan, output, deadline, base):
 
 
 def handoff(plan, output, deadline, base):
-    if plan.get("trial_id") != 0 or plan.get("intervention_step") != 2:
-        raise ValueError("Controlled handoff is exactly TRAIN0 at macro boundary2")
+    if plan.get("trial_id") != 0 or plan.get("intervention_step") not in (2, 3):
+        raise ValueError("Controlled handoff is TRAIN0 at explicit macro boundary2 or3")
     ready = json.loads(Path(plan["server_ready"]).read_text())
     deadline = min(deadline, ready["dispatch_deadline"])
     size, checkpoint = plan["size"], plan["checkpoint"]

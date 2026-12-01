@@ -1,0 +1,131 @@
+{
+  "kind": "public-demo-file-manifest-v1",
+  "created_utc": "2026-12-01T19:23:41.770524+00:00",
+  "files": {
+    "README.txt": {
+      "bytes": 8215,
+      "sha256": "47ba521186253941052d17ea852d91d0ec63573f82c8a3cad0b287650430b0a4"
+    },
+    "checkpoint.pt": {
+      "bytes": 16089364,
+      "sha256": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f"
+    },
+    "cpu-student-control.mp4": {
+      "bytes": 1269948,
+      "sha256": "4f2badaa55ac9d3375aec27dc2a6503fdc482f62502e4992c0ef7ff8b88480b4"
+    },
+    "delivery.json": {
+      "bytes": 8044,
+      "sha256": "2a0c595bc39e80b0dbb78e90900b05d7ddbcd7ddf64949f573e6906e452fc1fd"
+    },
+    "device-profile.json": {
+      "bytes": 1858,
+      "sha256": "caad6e426c8078b61e40be955a5e00bb2ea6ce9083edb368d93fa8ee3d304dbf"
+    },
+    "fitting-results.json": {
+      "bytes": 2524,
+      "sha256": "0d25508748b5a34ea2856d9fe2c108bc9fefe59239be31d2992f2030c2b0a04d"
+    },
+    "handoff-1-audit.json": {
+      "bytes": 825,
+      "sha256": "e60a0a17a05ccc61781e27f6040090726d2305bc5569fdc95efb44ebf8fc2bf9"
+    },
+    "handoff-1-dispatch.json": {
+      "bytes": 13318,
+      "sha256": "b1316c6d74615904b607afc7d69b78c057e0fb209d84957cb16cee0365d2e4ba"
+    },
+    "handoff-1-results.json": {
+      "bytes": 5807,
+      "sha256": "556359f7d156ae0e78928f4c13fc10bad5f79e1cbf3d9846d0bfcbb2053545d9"
+    },
+    "handoff-2-audit.json": {
+      "bytes": 822,
+      "sha256": "f2400887eeb16e372107e230b2f51697b1dfb6012b89ba85d3ea8d6e67513f8f"
+    },
+    "handoff-2-dispatch.json": {
+      "bytes": 6567,
+      "sha256": "230abdcbae7f644e0238e9b5a94472b69ce001a8cb0ea2bc212a59fec5065c9c"
+    },
+    "handoff-2-results.json": {
+      "bytes": 4178,
+      "sha256": "32daf89d875e575380d94969d02ed053951a9e003f98a62e071f1f6931b36b61"
+    },
+    "handoff-alignment-failed.mp4": {
+      "bytes": 3211846,
+      "sha256": "9d1d78c081a6c5812d98a96e425d2e4840c20aa9877c16f55ba326116cd1300a"
+    },
+    "handoff-caption-manifest.json": {
+      "bytes": 423,
+      "sha256": "8411576adcc9ea12582b8ea4cc1122844cd4ddda4d7455ce36e54412c5971e0b"
+    },
+    "handoff-grasp-captioned.mp4": {
+      "bytes": 1025134,
+      "sha256": "faf33b77f375ed49b02d62b6be10de4b78d95012e34015075277935ba552e2d0"
+    },
+    "handoff-grasp-native.mp4": {
+      "bytes": 1273609,
+      "sha256": "5061e5fe924ec8afe68b4013acbad9d1fbbca45bde1c974a18ac409563dce34c"
+    },
+    "handoff-source-v2.tar.gz": {
+      "bytes": 132693,
+      "sha256": "30967a73efb9aa57df7ac0595e50d621f78b780b93f98623e40248382d2c493d"
+    },
+    "opd-results.json": {
+      "bytes": 6285,
+      "sha256": "c31f7510b4942b2f9e64247ce72070c154a114922824168318f5d3aa5ce93262"
+    },
+    "portable-load-verification.json": {
+      "bytes": 350,
+      "sha256": "05027ea4c8eb56fcb26e063a16d1a33c38db97d39cca15fecd66d27a2c526443"
+    },
+    "prompt-baseline-results.json": {
+      "bytes": 11132,
+      "sha256": "dfd387cf3b21ce1bfe2564bca7a93e8584398c953cc52d40631fb5ac03ffa723"
+    },
+    "prompted500-failed-train1.mp4": {
+      "bytes": 3082965,
+      "sha256": "b0cf351999e664ab432253b577c180284865ead0f5a5e8e933601f04de12df9f"
+    },
+    "public-replay-verification.json": {
+      "bytes": 2676,
+      "sha256": "676256883f72e3e35fbcc256a072d023c1a30d11d2a65a5035e20a1262cfe0a2"
+    },
+    "source.zip": {
+      "bytes": 168146,
+      "sha256": "9b2ace514411eed44dfe6a2698ed04891681d9055dd1ae42c031938afd6223c9"
+    },
+    "student-train0.mp4": {
+      "bytes": 1259926,
+      "sha256": "e826ccd62467f4808a6ddaea1b73b88e9caf7e4e69a17db74bcc2e24d7ea0865"
+    },
+    "student-train1.mp4": {
+      "bytes": 2060303,
+      "sha256": "4b6de87fbac46f3ea9d16cc2f599eb3884b343adf1bcb06aaa2d83430231ef4d"
+    },
+    "student-train3.mp4": {
+      "bytes": 1276428,
+      "sha256": "155588fc4569641945dbfdaadbbbfef2c71494ce77de51798c69623007a74a8c"
+    },
+    "teacher-collection.json": {
+      "bytes": 10770,
+      "sha256": "cb4446f076aaf5ae9cd986d84df3965623f927390d0c4e20e7578ef3636c0a8a"
+    },
+    "training-features.pt": {
+      "bytes": 356577,
+      "sha256": "72f903dc8375328f442ab892d06babf5bf6ae4e0695683ac14746abab2d3957b"
+    },
+    "transfer-results.json": {
+      "bytes": 75162,
+      "sha256": "5872771ca14220fb9535ef2aa944133624d17627413890a5d95b566bc105d313"
+    },
+    "warmstart-results.json": {
+      "bytes": 6175,
+      "sha256": "3ee353ded9ba10ec42b6dc6bb1f88fe2047c0e76629d32ae97dd55a9fb4d9a2b"
+    }
+  },
+  "repository_entrypoints": {
+    "scripts/run_base_vlm_demo.py": "25f1a9db7515f8824de9e2572e04948490d20d8d15e3bc9e1e6053904ae25601",
+    "scripts/vlm_robot_evidence.py": "6cefef98201e5b0078c8e0ed45ad66c8174bc09ee7ab3a0382c781e50f87cf22",
+    "src/ssr_opd/macro_handoff.py": "cebbdf1ee199a3602bf2728f99a82c2631582833d306ea0aee4019656e28d206"
+  }
+}

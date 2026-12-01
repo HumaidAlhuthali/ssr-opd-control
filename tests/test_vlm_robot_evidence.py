@@ -63,9 +63,10 @@ class FakeEncoder:
 class FakeTeacher:
     model = "unit-teacher"
 
-    def __init__(self, valid=True):
+    def __init__(self, valid=True, native=20):
         self.calls = 0
         self.valid = valid
+        self.native = native
         self.client = SimpleNamespace(post=self.post, timeout=0)
 
     def build_payload(self, observation, samples):
@@ -74,7 +75,7 @@ class FakeTeacher:
 
     def post(self, path, json):
         self.calls += 1
-        assert path == "chat/completions" and json["native"] == 20
+        assert path == "chat/completions" and json["native"] == self.native
         body = dict(model=self.model, choices=[dict(index=0, finish_reason="stop",
             message=dict(content='```json\n{"arm":{"x":0,"y":0,"z":1,"roll":0,'
                          '"pitch":0,"yaw":0},"gripper":{"width":0}}\n```'))])
@@ -84,7 +85,7 @@ class FakeTeacher:
                                raise_for_status=lambda: None, json=lambda: body)
 
 
-def run(tmp_path, monkeypatch, *, intervene, teacher):
+def run(tmp_path, monkeypatch, *, intervene, teacher, boundary=2):
     env = FakeEnvironment()
     monkeypatch.setattr(evidence, "PearLibero", lambda **kwargs: env)
     encoder = FakeEncoder()
@@ -96,19 +97,22 @@ def run(tmp_path, monkeypatch, *, intervene, teacher):
     base = SimpleNamespace(sha=lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest(),
                            remaining=lambda deadline: deadline - time.time(),
                            save=save, save_torch=lambda path, value: torch.save(value, path))
-    plan = dict(pear_root="unused", native_python="unused", teacher_identity="unit-teacher")
+    plan = dict(pear_root="unused", native_python="unused", teacher_identity="unit-teacher",
+                intervention_step=boundary)
     result = evidence.episode(plan, tmp_path, time.time() + 60, base, encoder, head, checkpoint,
                               suite="libero_object", task=1, trial=0,
                               teacher=teacher, intervene=intervene)
     return env, encoder, result
 
 
-def test_only_one_teacher_action_and_fresh_student_return(tmp_path, monkeypatch):
-    teacher = FakeTeacher()
-    env, encoder, result = run(tmp_path, monkeypatch, intervene=True, teacher=teacher)
+@pytest.mark.parametrize("boundary", [2, 3])
+def test_only_one_teacher_action_and_fresh_student_return(tmp_path, monkeypatch, boundary):
+    teacher = FakeTeacher(native=10 * boundary)
+    env, encoder, result = run(tmp_path, monkeypatch, intervene=True, teacher=teacher,
+                              boundary=boundary)
     assert env.closed and result["success"]
-    assert env.calls == ["student", "student", "teacher", "student", "student"]
-    assert encoder.seen == [0, 10, 30, 40]
+    assert env.calls == ["teacher" if i == boundary else "student" for i in range(5)]
+    assert encoder.seen == [i * 10 for i in range(5) if i != boundary]
     assert teacher.calls == 1
     assert result["teacher_macros"] == 1 and result["student_macros"] == 4
     assert result["qualified_for_handoff"] is False and result["learned_trigger"] is False

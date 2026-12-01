@@ -1,0 +1,14 @@
+{
+  "checkpoint_loaded": true,
+  "feature_cache_verified": true,
+  "source_pins_verified": true,
+  "head_parameters": 1334779,
+  "offline_NLL": -23.255905151367188,
+  "remote_training_NLL": -23.255905151367188,
+  "states": 16,
+  "finite_predictions": true,
+  "native_actions": 0,
+  "teacher_queries": 0,
+  "updates": 0,
+  "torch_version": "2.15.0"
+}

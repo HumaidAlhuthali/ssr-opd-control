@@ -1,0 +1,462 @@
+[
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 0,
+    "before_sha256": "60d58c99382022d00d69aed36175382ef078b5f6f0622a3b44fd0e8d69f55b5b",
+    "requested_action": {
+      "arm": {
+        "x": 14.003606796264648,
+        "y": -9.010108947753906,
+        "z": -0.001366427168250084,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 3.646284269998432,
+    "after_sha256": "cbefd377ad4fc3407381d598e93111859c28523d3b2c1215b741a04cfe15011f",
+    "native_steps": 15,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 1,
+    "before_sha256": "cbefd377ad4fc3407381d598e93111859c28523d3b2c1215b741a04cfe15011f",
+    "requested_action": {
+      "arm": {
+        "x": 3.4817862510681152,
+        "y": -1.09529709815979,
+        "z": -0.32994064688682556,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.236567372994614,
+    "after_sha256": "03bf5ca75f058d60189dce73f057fb3beb04cce4ded413c4561ed6cdbd50fd88",
+    "native_steps": 22,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "owner_selected",
+    "previous": "student",
+    "owner": "teacher",
+    "reason": "prespecified TRAIN mechanism drill; not a learned risk trigger",
+    "cancelled_pending": false,
+    "generation": 3,
+    "observation_sha256": "03bf5ca75f058d60189dce73f057fb3beb04cce4ded413c4561ed6cdbd50fd88"
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "teacher",
+    "policy_id": "44e8d35896943b98b5ded22014e3fd1ab7f5b01663d450a883dd34ab496d9b78",
+    "generation": 3,
+    "before_sha256": "03bf5ca75f058d60189dce73f057fb3beb04cce4ded413c4561ed6cdbd50fd88",
+    "requested_action": {
+      "arm": {
+        "x": 2.2,
+        "y": 0.6,
+        "z": 0.0,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 53.125162805998116,
+    "after_sha256": "77133a76a71cfd482c594fc10688d6661de7a85fa282764dd2d9ac17bf6feafc",
+    "native_steps": 28,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "owner_selected",
+    "previous": "teacher",
+    "owner": "student",
+    "reason": "prespecified TRAIN mechanism drill; not a learned risk trigger",
+    "cancelled_pending": false,
+    "generation": 5,
+    "observation_sha256": "77133a76a71cfd482c594fc10688d6661de7a85fa282764dd2d9ac17bf6feafc"
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 5,
+    "before_sha256": "77133a76a71cfd482c594fc10688d6661de7a85fa282764dd2d9ac17bf6feafc",
+    "requested_action": {
+      "arm": {
+        "x": -0.18332648277282715,
+        "y": 1.2555420398712158,
+        "z": -28.899412155151367,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.359917419002159,
+    "after_sha256": "8c0c1cfaef7221db6b3062bbbd7cbc8add3df7f6fdd745456a415c0e57ae88c8",
+    "native_steps": 50,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 6,
+    "before_sha256": "8c0c1cfaef7221db6b3062bbbd7cbc8add3df7f6fdd745456a415c0e57ae88c8",
+    "requested_action": {
+      "arm": {
+        "x": 0.0,
+        "y": 0.04976274073123932,
+        "z": -0.005468975752592087,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": -8.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.351783676997002,
+    "after_sha256": "af039405f6b412a178135ce0cea3135c9802774bb9281c74849ca3c308affb64",
+    "native_steps": 62,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 7,
+    "before_sha256": "af039405f6b412a178135ce0cea3135c9802774bb9281c74849ca3c308affb64",
+    "requested_action": {
+      "arm": {
+        "x": 0.2554744482040405,
+        "y": -0.1933468133211136,
+        "z": 17.846569061279297,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.2888183149989345,
+    "after_sha256": "1257edc6a751f3dd20512f14226ea370b15f2b66d3870dd1daa6b729c6291c40",
+    "native_steps": 78,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 8,
+    "before_sha256": "1257edc6a751f3dd20512f14226ea370b15f2b66d3870dd1daa6b729c6291c40",
+    "requested_action": {
+      "arm": {
+        "x": -3.412750244140625,
+        "y": 20.514766693115234,
+        "z": 5.002353191375732,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.306100827001501,
+    "after_sha256": "3624157f2dd947bd4b50225c9907cb140921150c6648f4b245d7b8c44fdf4ca0",
+    "native_steps": 97,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 9,
+    "before_sha256": "3624157f2dd947bd4b50225c9907cb140921150c6648f4b245d7b8c44fdf4ca0",
+    "requested_action": {
+      "arm": {
+        "x": -2.285362958908081,
+        "y": 18.113248825073242,
+        "z": 3.4664297103881836,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.2565949839990935,
+    "after_sha256": "cc24eeb87d2419125115174f623bdef293e7716d380d2baa4f421da58b5dfd2b",
+    "native_steps": 115,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 10,
+    "before_sha256": "cc24eeb87d2419125115174f623bdef293e7716d380d2baa4f421da58b5dfd2b",
+    "requested_action": {
+      "arm": {
+        "x": 0.8669208288192749,
+        "y": 0.02685805782675743,
+        "z": -22.86336898803711,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.218760327996279,
+    "after_sha256": "bcab98f0c9a765c340aeeffa044d9efbe26d7f172b54fe884101350a7402a0ea",
+    "native_steps": 139,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 11,
+    "before_sha256": "bcab98f0c9a765c340aeeffa044d9efbe26d7f172b54fe884101350a7402a0ea",
+    "requested_action": {
+      "arm": {
+        "x": -0.4629113972187042,
+        "y": 1.504821538925171,
+        "z": -26.765445709228516,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.232473611002206,
+    "after_sha256": "dfce16953508e14725f30e1716af7bc3d53864ae71bf9b1173a0da171d384995",
+    "native_steps": 148,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 12,
+    "before_sha256": "dfce16953508e14725f30e1716af7bc3d53864ae71bf9b1173a0da171d384995",
+    "requested_action": {
+      "arm": {
+        "x": 0.46697866916656494,
+        "y": -0.4660874009132385,
+        "z": 18.304447174072266,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.227333896000346,
+    "after_sha256": "8c02795757bbe7f31ebf5e58c150381890cc66bcf6e645183eec4602aa696ad7",
+    "native_steps": 165,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 13,
+    "before_sha256": "8c02795757bbe7f31ebf5e58c150381890cc66bcf6e645183eec4602aa696ad7",
+    "requested_action": {
+      "arm": {
+        "x": -0.7045721411705017,
+        "y": 1.7847554683685303,
+        "z": -28.521522521972656,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.255603088000498,
+    "after_sha256": "97877e74b916470fc2cd459279476d89e4162ace7975eb65feb28fc132319a56",
+    "native_steps": 187,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 14,
+    "before_sha256": "97877e74b916470fc2cd459279476d89e4162ace7975eb65feb28fc132319a56",
+    "requested_action": {
+      "arm": {
+        "x": -0.6275413036346436,
+        "y": 1.7183277606964111,
+        "z": -26.960058212280273,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.244044296996435,
+    "after_sha256": "e5530707a300f7d77e8a02f4ae182a9f2ecb76020f4b76e4f7c188ab6fa4adc2",
+    "native_steps": 198,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 15,
+    "before_sha256": "e5530707a300f7d77e8a02f4ae182a9f2ecb76020f4b76e4f7c188ab6fa4adc2",
+    "requested_action": {
+      "arm": {
+        "x": -0.7116721868515015,
+        "y": 1.7333204746246338,
+        "z": -27.803936004638672,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.361889256993891,
+    "after_sha256": "80435bbd81f9024cd6b1f3f44de97005e4e9ea92cf65ce60606ec84a5b47a7c0",
+    "native_steps": 207,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 16,
+    "before_sha256": "80435bbd81f9024cd6b1f3f44de97005e4e9ea92cf65ce60606ec84a5b47a7c0",
+    "requested_action": {
+      "arm": {
+        "x": 0.2024841159582138,
+        "y": -0.18070918321609497,
+        "z": 18.567398071289062,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.336494346003747,
+    "after_sha256": "25f3011920caf1ab214b68ae1f89436633fa6f7ad0eb8c491e0e3028400cc9df",
+    "native_steps": 234,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 17,
+    "before_sha256": "25f3011920caf1ab214b68ae1f89436633fa6f7ad0eb8c491e0e3028400cc9df",
+    "requested_action": {
+      "arm": {
+        "x": -2.994685411453247,
+        "y": 20.20812225341797,
+        "z": 5.187812328338623,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.340918632995454,
+    "after_sha256": "58f1527d787e64e25a247833da39b5345f8d5bbdb8dbd9176180cec3999b4134",
+    "native_steps": 262,
+    "done": false,
+    "success": false
+  },
+  {
+    "event": "macro_dispatch",
+    "owner": "student",
+    "policy_id": "2d6b6fce5227238b4edc4d3798079eb63d778f0a9067a0c32799ff0dd575bd1f",
+    "generation": 18,
+    "before_sha256": "58f1527d787e64e25a247833da39b5345f8d5bbdb8dbd9176180cec3999b4134",
+    "requested_action": {
+      "arm": {
+        "x": -3.2158150672912598,
+        "y": 20.61448097229004,
+        "z": 5.389620780944824,
+        "roll": 0.0,
+        "pitch": 0.0,
+        "yaw": 0.0
+      },
+      "gripper": {
+        "width": 0.0
+      }
+    },
+    "status": "confirmed",
+    "proposal_seconds": 7.359695409999404,
+    "after_sha256": "3a18138c8ffb91f5f1d9001c7a1d9bf02c4464f982f9c434fb01b5099a2b3f63",
+    "native_steps": 280,
+    "done": true,
+    "success": false
+  }
+]
