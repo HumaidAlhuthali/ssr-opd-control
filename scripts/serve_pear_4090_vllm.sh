@@ -42,6 +42,10 @@ for package in [*expected, "huggingface-hub", "flashinfer-python", "safetensors"
     except importlib.metadata.PackageNotFoundError:
         installed[package] = None
 
+image_limit = os.environ.get("OPD_IMAGE_LIMIT", "2")
+if image_limit not in ("2", "4"):
+    raise SystemExit("OPD_IMAGE_LIMIT must be 2 (current observation) or 4 (one transition).")
+
 settings = {
     "model": model,
     "revision": revision,
@@ -58,7 +62,7 @@ settings = {
     "gpu_memory_utilization": float(os.environ.get("OPD_GPU_MEMORY_UTILIZATION", "0.90")),
     "cpu_offload_gb": float(os.environ.get("OPD_CPU_OFFLOAD_GB", "6")),
     "enforce_eager": True,
-    "limit_mm_per_prompt": {"image": 2, "video": 0},
+    "limit_mm_per_prompt": {"image": int(image_limit), "video": 0},
     "mm_processor_kwargs": {"max_pixels": 262144},
     "mm_processor_cache_gb": 0,
     "reasoning_parser": "qwen3",
