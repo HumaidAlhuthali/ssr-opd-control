@@ -27,6 +27,10 @@ def precision(budget_module, monkeypatch):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     monkeypatch.setattr(module.modal, "__version__", "1.6.4", raising=False)
+    # These lifecycle unit tests have a fabricated SDK. Real SDK loop ownership is
+    # exercised separately in an isolated installed-SDK subprocess below.
+    monkeypatch.setattr(module, "run_on_sdk_loop",
+                        lambda function, *a, **kw: asyncio.run(function(*a, **kw)))
     return module
 
 
@@ -520,3 +524,108 @@ def test_preflight_failure_never_crosses_create_or_writes_success(precision, tmp
         asyncio.run(precision.run_worker(
             FakeProvider(), dict(deadline_unix=time.time() + 480), tmp_path))
     assert not calls and not list(tmp_path.iterdir())
+
+
+def test_cleanup_tail_preserves_recent_empty_evidence_without_microsecond_rpc(precision):
+    clock, calls, sleeps = [0.], [], []
+
+    class Provider:
+        async def owned(self, nonce):
+            calls.append(clock[0])
+            clock[0] = 118.0  # A successful final scan near the end of the grace.
+            return []
+
+    async def sleep(seconds):
+        sleeps.append(seconds)
+        clock[0] = 119.99 if len(sleeps) == 1 else 120.0
+
+    result = asyncio.run(precision.cleanup_owned(
+        Provider(), dict(nonce='a' * 32), now=lambda: clock[0], sleep=sleep))
+    assert result['cleanup_confirmed'] and not result['errors']
+    assert len(calls) == 1 and len(sleeps) == 2 and clock[0] == 120
+
+
+def test_cleanup_grace_timeout_still_rejects_an_unconfirmed_owned_resource(
+    precision, monkeypatch,
+):
+    monkeypatch.setattr(precision, 'CLEANUP_SECONDS', .3)
+    cancelled = []
+
+    class Provider:
+        async def owned(self, nonce):
+            return [SimpleNamespace(object_id='owned')]
+
+        async def stop(self, sandbox):
+            try:
+                await asyncio.sleep(30)
+            finally:
+                cancelled.append(sandbox.object_id)
+
+    started = time.monotonic()
+    result = asyncio.run(precision.cleanup_owned(Provider(), dict(nonce='b' * 32)))
+    assert time.monotonic() - started < .8
+    assert cancelled == ['owned'] and not result['cleanup_confirmed']
+    assert result['errors'][0]['type'] == 'TimeoutError'
+
+
+def test_cleanup_retains_actual_rpc_failure_instead_of_certifying_recent_empty_scan(precision):
+    clock, calls = [0.], []
+
+    class Provider:
+        async def owned(self, nonce):
+            calls.append(clock[0])
+            clock[0] = 117 if len(calls) == 1 else 120
+            if len(calls) == 1:
+                return []
+            raise RuntimeError('provider unavailable')
+
+    async def sleep(seconds):
+        clock[0] += seconds
+
+    result = asyncio.run(precision.cleanup_owned(
+        Provider(), dict(nonce='b' * 32), now=lambda: clock[0], sleep=sleep))
+    assert not result['cleanup_confirmed'] and result['errors'][0]['type'] == 'RuntimeError'
+
+
+def test_installed_sdk_nonempty_hydration_requires_and_uses_sdk_loop_without_network():
+    root = Path(__file__).parents[1]
+    runtime = root / '.venv-modal/bin/python'
+    if not runtime.exists():
+        pytest.skip('Optional pinned Modal runtime is not installed; no cloud SDK required by CI')
+    code = r'''
+import asyncio,json,sys
+sys.path.insert(0,'scripts')
+import modal
+import modal_pear_precision as precision
+from modal._utils.async_utils import synchronizer
+from modal.sandbox._sandbox import _Sandbox
+from modal_proto import api_pb2
+assert modal.__version__=='1.6.4'
+async def hydrate():
+    sandbox=_Sandbox._new_hydrated('sb-offline-hydration-test',object(),
+        api_pb2.SandboxHandleMetadata(app_id='ap-offline-test'))
+    assert sandbox._stdout is not None and sandbox._stderr is not None
+    return dict(on_sdk_loop=asyncio.get_running_loop() is synchronizer._get_loop(start=False),
+                sandbox_id=sandbox.object_id,app_id=sandbox._app_id,streams_constructed=2)
+try:
+    asyncio.run(hydrate())
+except AssertionError:
+    reproduced=True
+else:
+    raise AssertionError('Regression fixture did not reproduce actual StreamReader assertion')
+try:
+    asyncio.run(precision.Provider().connect())
+except RuntimeError as exc:
+    assert 'SDK-owned event loop' in str(exc)
+else:
+    raise AssertionError('Default provider allowed the wrong loop before client creation')
+result=precision.run_on_sdk_loop(hydrate)
+assert result['on_sdk_loop'] and result['streams_constructed']==2
+print(json.dumps(dict(reproduced_old_failure=reproduced,corrected=result,network_calls=0)))
+'''
+    result = subprocess.run([str(runtime), '-c', code], cwd=root, text=True,
+                            capture_output=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report['reproduced_old_failure'] and report['network_calls'] == 0
+    assert report['corrected']['on_sdk_loop'] and report['corrected']['streams_constructed'] == 2

@@ -30,7 +30,7 @@ IMAGE_ID = "im-q0WrT65tLkHrU4gxq6SLsT"
 SERVER_SHA = "2670209bb51496f0f20de9c2e1370189e1c0b6ed6ca1cfe2bf7f887bee3f4bff"
 LIFETIME, CLEANUP_SECONDS = 480, 120
 RESERVATION = Decimal("1.45")
-PROVIDER_PROTOCOL = "modal1.6.4-single-loop-v2"
+PROVIDER_PROTOCOL = "modal1.6.4-sdk-owned-loop-v3"
 # One specific observed preflight failure, not a general-purpose refund/retry rule.
 NO_CREATE_PINS = {
     "launch.json": "0e17a364355b42b869dcda53911d6a7cb8499e1ac52ecaa95cf075fd9502e7e6",
@@ -114,6 +114,7 @@ def plan(ledger, image_record, server_source):
 
 def raw_api():
     """Pinned SDK internals: never cross the synchronizer's event-loop boundary."""
+    from modal._utils.async_utils import synchronizer
     from modal._workspace import _Workspace
     from modal.app import _App
     from modal.client import _Client
@@ -123,7 +124,15 @@ def raw_api():
     from modal_proto import api_pb2
 
     return SimpleNamespace(Client=_Client, Workspace=_Workspace, App=_App,
-                           Image=_Image, Sandbox=_Sandbox, Secret=_Secret, proto=api_pb2)
+                           Image=_Image, Sandbox=_Sandbox, Secret=_Secret, proto=api_pb2,
+                           owner_loop=lambda: synchronizer._get_loop(start=False))
+
+
+def run_on_sdk_loop(function, *args, **kwargs):
+    """Run the entire raw-SDK coroutine on the loop required by StreamReader."""
+    from modal._utils.async_utils import synchronizer
+
+    return synchronizer.create_blocking(function)(*args, **kwargs)
 
 
 class Provider:
@@ -140,6 +149,8 @@ class Provider:
             if modal.__version__ != "1.6.4":
                 raise RuntimeError("Re-review the SDK before changing the pinned lifecycle")
             self.api = self.api or raw_api()
+            if getattr(self.api, "owner_loop", lambda: loop)() is not loop:
+                raise RuntimeError("Provider must run on Modal's SDK-owned event loop")
             self.client = await self.api.Client.from_env()
             self.loop = loop
         return self.client
@@ -213,12 +224,21 @@ async def cleanup_owned(provider, receipt, *, now=time.monotonic, sleep=asyncio.
     end = now() + CLEANUP_SECONDS
     stopped, errors, scans, last_empty = [], [], 0, None
     while now() < end:
+        remaining = end - now()
+        if remaining < .25:
+            # Do not start an RPC with a sub-quarter-second tail budget and erase
+            # a recent successful empty scan merely because the grace just ended.
+            await sleep(max(0, remaining))
+            break
         try:
-            owned = await asyncio.wait_for(provider.owned(receipt["nonce"]), min(15, end - now()))
+            owned = await asyncio.wait_for(provider.owned(receipt["nonce"]), min(15, remaining))
             scans += 1
             last_empty = now() if not owned else None
             for sandbox in owned:
-                await asyncio.wait_for(provider.stop(sandbox), max(.001, min(15, end - now())))
+                remaining = end - now()
+                if remaining <= 0:
+                    raise TimeoutError("Owned resource remains at cleanup deadline")
+                await asyncio.wait_for(provider.stop(sandbox), min(15, remaining))
                 if sandbox.object_id not in stopped:
                     stopped.append(sandbox.object_id)
         except Exception as exc:
@@ -383,7 +403,7 @@ def supervise(output, receipt):
             except ProcessLookupError:
                 pass
             process.wait()
-        cleanup = asyncio.run(cleanup_owned(Provider(), receipt))
+        cleanup = run_on_sdk_loop(cleanup_owned, Provider(), receipt)
         budget.save(output / "closed.json", dict(
             kind=KIND, nonce=receipt["nonce"], started_unix=receipt["started_unix"],
             closed_unix=time.time(),
@@ -463,7 +483,7 @@ def main():
     elif args.command == "retry":
         retry(args)
     elif args.command == "preflight":
-        result = asyncio.run(preflight_receipt())
+        result = run_on_sdk_loop(preflight_receipt)
         with args.output.open("x") as stream:
             json.dump(result, stream, indent=2, allow_nan=False)
             stream.write("\n")
@@ -475,7 +495,7 @@ def main():
         with (args.output / "worker-claim.json").open("x") as stream:
             json.dump(dict(launch_sha256=budget.file_sha(args.output / "launch.json"),
                            claimed_unix=time.time()), stream)
-        asyncio.run(run_worker(Provider(), receipt, args.output))
+        run_on_sdk_loop(run_worker, Provider(), receipt, args.output)
 
 
 if __name__ == "__main__":
