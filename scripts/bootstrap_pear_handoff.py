@@ -117,6 +117,23 @@ class NaturalRiskInputs:
             qualification_evidence=False,
         )
 
+    @classmethod
+    def from_sidecar(cls, directory, candidate_directory):
+        """Restore verified portable bounds; never fit or alter the candidate head."""
+        spec = importlib.util.spec_from_file_location(
+            "_handoff_portable_candidate", Path(__file__).with_name("package_pear_candidate.py"))
+        helper = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(helper)
+        low, high, metadata = helper.load_support_sidecar(directory, candidate_directory)
+        if (metadata["version"] != NATURAL_RISK_VERSION
+                or metadata["empty_close_rule"]["gap_max_cm"] != EMPTY_CLOSE_GAP_CM):
+            raise ValueError("Portable support differs from the current natural-risk adapter")
+        result = cls.__new__(cls)
+        result.support = SupportMonitor()
+        result.support.low, result.support.high = low.copy(), high.copy()
+        result.manifest = metadata
+        return result
+
     def observe(self, observation, fixture=False):
         feature = np.asarray(observation.features, dtype=np.float32)
         if feature.shape != self.support.low.shape:

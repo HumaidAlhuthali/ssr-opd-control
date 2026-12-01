@@ -5,6 +5,12 @@ process. The portable bundle requires the public ssr_opd runtime and separately
 obtained pinned SmolVLM encoder; private training ancestry is not needed to load
 it. No encoder weights, observations, teacher configuration or optimizer state
 are included. A verified validation batch is evidence, not deployment approval.
+Optional --support-sidecar-output writes a separate sibling range-only bundle.
+NaturalRiskInputs.from_sidecar restores it against the exact candidate without
+fitting; support statistics never grant admission or handoff qualification.
+Recipients need the delivery's pinned packaging/handoff runtime commit, whose
+script hashes the sidecar verifies. The older training-source commit in the
+head metadata can predate these portable APIs and is not that runtime pin.
 """
 
 from __future__ import annotations
@@ -24,8 +30,18 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 KIND = "portable-pear-action-head-candidate-v1"
+SUPPORT_KIND = "portable-pear-natural-risk-support-v1"
+RISK_VERSION = "pear-support-confirmed-empty-close-v1"
+SUPPORT_RULE = dict(range="per-dimension min/max of unique raw TRAIN features",
+                    minimum_span=0.1, margin_multiplier=0.2,
+                    outside_fraction_threshold=0.05, comparison="strictly_greater")
+EMPTY_CLOSE_RULE = dict(previous_confirmed_raw_width="negative", native_command=-1,
+                        gap_min_cm=0.0, gap_max_cm=0.5,
+                        history="exact confirmed previous transition and execution history",
+                        persistent_latch=False)
 HEAD_KERNELS = ("policy", "feature_normalization", "hybrid_distribution")
 CALIBRATION_KEYS = frozenset((
     "kind", "observations", "unique_observations", "min_scale", "rules", "feature_schema",
@@ -267,6 +283,190 @@ def load_candidate(directory):
     return student.eval(), metadata
 
 
+def support_source_hashes():
+    from ssr_opd import execution_history, trainer, transition_history
+
+    return {"src/ssr_opd/trainer.py": sha(trainer.__file__),
+            "src/ssr_opd/execution_history.py": sha(execution_history.__file__),
+            "src/ssr_opd/transition_history.py": sha(transition_history.__file__),
+            "scripts/bootstrap_pear_handoff.py": sha(
+                Path(__file__).with_name("bootstrap_pear_handoff.py")),
+            "scripts/package_pear_candidate.py": sha(__file__)}
+
+
+def support_training_receipt(state, data_path, kind, features):
+    """Additional unique-state accounting after the checkpoint's frozen loader."""
+    import torch
+
+    if kind not in ("bootstrap", "opd"):
+        raise ValueError("Unknown verified checkpoint kind")
+    digest = sha(data_path)
+    data = torch.load(data_path, map_location="cpu", weights_only=True)
+    demos = data if kind == "bootstrap" else data["demonstrations"]
+    rows = [] if kind == "bootstrap" else data["corrections"]
+    provenance = demos["demonstration_provenance"]
+    splits = {name: state["config"][name + "_trials"] for name in ("train", "validation", "test")}
+    trials = provenance["selected_trial_ids"] + [row["metadata"]["trial_id"] for row in rows]
+    if (provenance["split"] != "train" or provenance["selected_trial_ids"] != [0]
+            or any(type(trial) is not int for trial in trials)
+            or not _valid_support_splits(splits, trials)):
+        raise ValueError("Support requires exclusively verified TRAIN states")
+    ids = [row["uid"] for row in demos["records"]] + [row["uid"] for row in rows]
+    saved = torch.cat((demos["features"], *[
+        row["features"].reshape(1, -1) for row in rows]), dim=0)
+    if (len(demos["records"]) != len(demos["features"])
+            or any(not isinstance(uid, str) or not uid for uid in ids)
+            or len(set(ids)) != len(ids) or len(ids) != state["total_labels"]
+            or not torch.equal(saved, features) or sha(data_path) != digest):
+        raise ValueError("Support must use each unchanged verified TRAIN state exactly once")
+    return dict(training_features_file_sha256=digest, training_trial_ids=sorted(set(trials)),
+                split_contract=copy.deepcopy(splits),
+                demonstration_states=len(demos["features"]), correction_states=len(rows),
+                unique_training_states=len(ids), training_data_verified_by_frozen_loader=True,
+                validation_or_test_features_used=False)
+
+
+def _valid_support_splits(splits, trials):
+    return bool(isinstance(splits, dict) and set(splits) == {"train", "validation", "test"}
+            and all(isinstance(values, list) and values
+                    and all(type(t) is int and 0 <= t < 50 for t in values)
+                    and len(set(values)) == len(values) for values in splits.values())
+            and not set(splits["train"]).intersection(splits["validation"] + splits["test"])
+            and not set(splits["validation"]).intersection(splits["test"])
+            and set(trials) <= set(splits["train"]))
+
+
+def _support_dimension(candidate):
+    dimension = candidate["model_spec"]["feature_dim"]
+    contract = candidate["external_encoder"]
+    if (type(dimension) is not int or dimension <= 0 or contract["feature_dim"] != dimension
+            or not isinstance(contract.get("feature_schema"), str)
+            or not contract["feature_schema"]):
+        raise ValueError("Support requires the candidate's exact feature dimension and schema")
+    return dimension
+
+
+def load_support_sidecar(directory, candidate_directory):
+    """Load portable bounds without fit; require the exact four-file head bundle."""
+    import numpy as np
+
+    directory, candidate_directory = Path(directory), Path(candidate_directory)
+    if directory.is_symlink() or any(path.is_symlink() for path in directory.iterdir()):
+        raise ValueError("Support sidecar cannot contain symlinks")
+    binding = json.loads((directory / "integrity.json").read_text())
+    if (set(binding) != {"kind", "files"} or binding["kind"] != SUPPORT_KIND
+            or set(binding["files"]) != {"support.npz", "metadata.json"}
+            or {p.name for p in directory.iterdir()} != {
+                "support.npz", "metadata.json", "integrity.json"}):
+        raise ValueError("Unexpected support sidecar inventory")
+    for name, digest in binding["files"].items():
+        if sha(directory / name) != checked_sha(digest):
+            raise ValueError("Support sidecar checksum mismatch")
+    head_binding = sha(candidate_directory / "integrity.json")
+    _, candidate = load_candidate(candidate_directory)
+    metadata = safe_metadata(json.loads((directory / "metadata.json").read_text()))
+    dimension = _support_dimension(candidate)
+    expected = dict(kind=SUPPORT_KIND, version=RISK_VERSION,
+                    candidate_integrity_sha256=head_binding,
+                    checkpoint_sha256=candidate["source"]["checkpoint_sha256"],
+                    feature_dim=dimension, external_encoder=candidate["external_encoder"],
+                    support_rule=SUPPORT_RULE, empty_close_rule=EMPTY_CLOSE_RULE,
+                    source_hashes=support_source_hashes(), calibration_refitted=False,
+                    threshold_fitted=False, deployment_qualified=False, handoff_qualified=False)
+    if (set(metadata) != set(expected) | {"training", "range_sha256", "parity"}
+            or any(type(metadata.get(key)) is not type(value) or metadata[key] != value
+                   for key, value in expected.items())):
+        raise ValueError("Support candidate, source or risk contract differs")
+    training = metadata["training"]
+    count = candidate["parity"]["observations"]
+    if (set(training) != {"training_features_file_sha256", "training_trial_ids",
+                          "split_contract",
+                          "demonstration_states", "correction_states", "unique_training_states",
+                          "training_data_verified_by_frozen_loader",
+                          "validation_or_test_features_used"}
+            or training["training_features_file_sha256"] != candidate["source"][
+                "training_features_file_sha256"]
+            or training["training_data_verified_by_frozen_loader"] is not True
+            or training["validation_or_test_features_used"] is not False
+            or type(training["unique_training_states"]) is not int
+            or training["unique_training_states"] != count
+            or any(type(training[key]) is not int or training[key] < 0
+                   for key in ("demonstration_states", "correction_states"))
+            or training["demonstration_states"] + training["correction_states"] != count
+            or not isinstance(training["training_trial_ids"], list)
+            or not training["training_trial_ids"]
+            or any(type(t) is not int or t < 0 for t in training["training_trial_ids"])
+            or sorted(set(training["training_trial_ids"])) != training["training_trial_ids"]):
+        raise ValueError("Support TRAIN provenance differs from the candidate")
+    splits = training["split_contract"]
+    if not _valid_support_splits(splits, training["training_trial_ids"]):
+        raise ValueError("Support TRAIN split contract is invalid")
+    if metadata["parity"] != dict(
+            features_sha256=candidate["parity"]["features_sha256"],
+            observations=count, exact_saved_feature_decisions=True, exact_bounds=True):
+        raise ValueError("Support saved-feature parity differs from the candidate")
+    with np.load(directory / "support.npz", allow_pickle=False) as archive:
+        if set(archive.files) != {"low", "high"} or len(archive.files) != 2:
+            raise ValueError("Support archive must contain only low/high bounds")
+        low, high = archive["low"].copy(), archive["high"].copy()
+    if (any(array.dtype != np.float32 or array.shape != (dimension,)
+            or not np.isfinite(array).all() for array in (low, high))
+            or np.any(low > high)
+            or hashlib.sha256(low.tobytes() + high.tobytes()).hexdigest()
+            != checked_sha(metadata["range_sha256"])):
+        raise ValueError("Support bounds are nonfinite, malformed or changed")
+    if (sha(candidate_directory / "integrity.json") != head_binding
+            or any(sha(directory / name) != digest for name, digest in binding["files"].items())):
+        raise ValueError("Candidate or sidecar changed during loading")
+    return low, high, metadata
+
+
+def _write_support_sidecar(features, receipt, candidate_directory, output):
+    """Export only verified TRAIN ranges, never examples or admission evidence."""
+    import numpy as np
+    import torch
+
+    from ssr_opd.trainer import SupportMonitor
+
+    _, candidate = load_candidate(candidate_directory)
+    dimension = _support_dimension(candidate)
+    if (features.dtype != torch.float32 or features.ndim != 2
+            or features.shape != (candidate["parity"]["observations"], dimension)
+            or not torch.isfinite(features).all()):
+        raise ValueError("Support requires finite candidate TRAIN features")
+    values = features.detach().cpu().contiguous().numpy()
+    if hashlib.sha256(values.tobytes()).hexdigest() != candidate["parity"]["features_sha256"]:
+        raise ValueError("Support features differ from the candidate's saved parity inputs")
+    monitor = SupportMonitor()
+    monitor.fit(SimpleNamespace(items=[SimpleNamespace(features=row) for row in values]))
+    metadata = safe_metadata(dict(
+        kind=SUPPORT_KIND, version=RISK_VERSION,
+        candidate_integrity_sha256=sha(Path(candidate_directory) / "integrity.json"),
+        checkpoint_sha256=candidate["source"]["checkpoint_sha256"],
+        feature_dim=dimension, external_encoder=candidate["external_encoder"],
+        support_rule=SUPPORT_RULE, empty_close_rule=EMPTY_CLOSE_RULE,
+        source_hashes=support_source_hashes(), training=receipt,
+        range_sha256=hashlib.sha256(monitor.low.tobytes() + monitor.high.tobytes()).hexdigest(),
+        calibration_refitted=False, threshold_fitted=False,
+        deployment_qualified=False, handoff_qualified=False,
+        parity=dict(features_sha256=candidate["parity"]["features_sha256"],
+                    observations=len(values), exact_saved_feature_decisions=True,
+                    exact_bounds=True)))
+    output = Path(output)
+    output.mkdir(exist_ok=False)
+    np.savez(output / "support.npz", low=monitor.low, high=monitor.high)
+    write_json(output / "metadata.json", metadata)
+    write_json(output / "integrity.json", dict(kind=SUPPORT_KIND, files={
+        name: sha(output / name) for name in ("support.npz", "metadata.json")}))
+    low, high, _ = load_support_sidecar(output, candidate_directory)
+    restored = SupportMonitor()
+    restored.low, restored.high = low, high
+    if (not np.array_equal(low, monitor.low) or not np.array_equal(high, monitor.high)
+            or any(restored.unfamiliar(row) != monitor.unfamiliar(row) for row in values)):
+        raise ValueError("Support serialization changed bounds or saved-feature decisions")
+    return metadata
+
+
 def _write_candidate(student, state, features, source, validation, output):
     """Only the frozen worker calls this after complete lineage validation."""
     import torch
@@ -372,16 +572,30 @@ def worker(args):
         export_api_sha256=snapshot["files"]["src/ssr_opd/export.py"],
         exporter_sha256=sha(__file__), runtime_source_hashes=sources))
     output = args.output.resolve()
+    support_output = getattr(args, "support_sidecar_output", None)
+    if support_output is not None:
+        support_output = support_output.resolve()
+        if (support_output == output or support_output.parent != output.parent
+                or support_output.exists()):
+            raise ValueError("Support requires a new separate sibling destination")
     if output.exists():
         raise FileExistsError("Choose a new candidate destination")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pear-candidate-", dir=output.parent) as temporary:
         staged = Path(temporary) / "candidate"
         metadata = _write_candidate(student, state, features, source, validation, staged)
+        if support_output is not None:
+            if any(snapshot["files"].get(name) != digest
+                   for name, digest in support_source_hashes().items() if name.startswith("src/")):
+                raise ValueError("Support kernels are not in the verified frozen snapshot")
+            receipt = support_training_receipt(state, data_path, args.kind, features)
+            _write_support_sidecar(features, receipt, staged, Path(temporary) / "support")
         verified_snapshot(args.code_root, args.source_sha256)
         if sha(path) != args.checkpoint_sha256 or sha(data_path) != data_sha:
             raise ValueError("Source checkpoint/features changed during packaging")
         staged.rename(output)
+        if support_output is not None:
+            (Path(temporary) / "support").rename(support_output)
     return metadata
 
 
@@ -412,7 +626,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kind", choices=("bootstrap", "opd"))
     for name in ("run", "code-root", "output", "validation", "validation-code-root",
-                 "checkpoint-file"):
+                 "checkpoint-file", "support-sidecar-output"):
         parser.add_argument("--" + name, type=Path)
     for name in ("checkpoint", "checkpoint-sha256", "source-sha256",
                  "validation-source-sha256"):

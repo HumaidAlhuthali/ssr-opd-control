@@ -9,13 +9,16 @@ import signal
 import subprocess
 import sys
 import time
+from dataclasses import fields
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import torch
 
 from ssr_opd import policy
+from ssr_opd.config import Config
 from ssr_opd.vlm import (
     SMOLVLM_MODEL,
     SMOLVLM_REVISION,
@@ -322,16 +325,26 @@ except InterruptedError:
 
 
 @pytest.mark.parametrize("field", ["source_base_commit", "commit"])
+@pytest.mark.parametrize("support_sidecar", [False, True])
 def test_worker_packages_both_existing_verified_commit_manifest_schemas(
-    candidate, tmp_path, monkeypatch, field,
+    candidate, tmp_path, monkeypatch, field, support_sidecar,
 ):
     """Synthetic OPD fixture exercises the exact metadata path that failed for v7."""
     model, original, features, source = candidate
     state = dict(original, provenance={"source_sha256": source["runtime_source_hashes"]})
+    if support_sidecar:
+        state["config"] = {key: value for key, value in state["config"].items()
+                           if key in {field.name for field in fields(Config)}}
+        state["config"].update(train_trials=list(range(10)),
+                               validation_trials=list(range(10, 30)),
+                               test_trials=list(range(40, 50)))
+        state["total_labels"] = 8
     args = frozen_fixture(tmp_path, state, features, "opd")
     snapshot_path = args.code_root / "snapshot-manifest.json"
     snapshot = json.loads(snapshot_path.read_text())
-    for name in (*source["runtime_source_hashes"], "src/ssr_opd/export.py"):
+    for name in (*source["runtime_source_hashes"], "src/ssr_opd/export.py",
+                 "src/ssr_opd/trainer.py", "src/ssr_opd/execution_history.py",
+                 "src/ssr_opd/transition_history.py"):
         path = args.code_root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(Path(policy.__file__).with_name(Path(name).name).read_bytes())
@@ -342,6 +355,14 @@ def test_worker_packages_both_existing_verified_commit_manifest_schemas(
     args.source_sha256 = package.sha(snapshot_path)
     args.output, args.validation = tmp_path / "portable", None
     data_path = args.run / "interrupted/data.pt"
+    if support_sidecar:
+        args.support_sidecar_output = tmp_path / "portable-support"
+        data = dict(demonstrations=dict(features=features[:4],
+            records=[dict(uid=f"d{i}") for i in range(4)],
+            demonstration_provenance=dict(split="train", selected_trial_ids=[0])),
+            corrections=[dict(uid=f"c{i}", features=row, samples=torch.zeros(2, 7),
+                              metadata=dict(trial_id=1)) for i, row in enumerate(features[4:])])
+        torch.save(data, data_path)
     monkeypatch.setattr(package, "frozen_load", lambda values: (
         model, state, features, snapshot, data_path))
     metadata = package.worker(args)
@@ -351,6 +372,12 @@ def test_worker_packages_both_existing_verified_commit_manifest_schemas(
     assert metadata["validation"] == {"verified": False}
     assert not metadata["deployment_qualified"] and not metadata["handoff_qualified"]
     assert snapshot_path.read_bytes() == manifest_bytes
+    assert {p.name for p in args.output.iterdir()} == {
+        "head.pt", "student.pt2", "metadata.json", "integrity.json"}
+    if support_sidecar:
+        _, _, support = package.load_support_sidecar(args.support_sidecar_output, args.output)
+        assert support["training"]["unique_training_states"] == 8
+        assert support["training"]["correction_states"] == 4
 
 
 @pytest.mark.parametrize("snapshot", [
@@ -367,3 +394,198 @@ def test_snapshot_commit_rejects_missing_malformed_or_conflicting_identity(snaps
 def test_matching_commit_aliases_are_unambiguous():
     assert package.snapshot_commit({"source_base_commit": "a" * 40,
                                     "commit": "a" * 40}) == "a" * 40
+
+
+@pytest.fixture
+def support_candidate(candidate, tmp_path):
+    student, state, features, source = candidate
+    state = dict(state, total_labels=8, config=dict(
+        {k: v for k, v in state["config"].items() if k in {f.name for f in fields(Config)}},
+        train_trials=list(range(10)), validation_trials=list(range(10, 30)),
+        test_trials=list(range(40, 50))))
+    data = dict(features=features, records=[dict(uid=f"demo-{i}") for i in range(8)],
+                demonstration_provenance=dict(split="train", selected_trial_ids=[0]))
+    data_path = tmp_path / "data.pt"
+    torch.save(data, data_path)
+    source = dict(source, training_features_file_sha256=package.sha(data_path))
+    head, sidecar = tmp_path / "head", tmp_path / "support"
+    package._write_candidate(student, state, features, source, {"verified": False}, head)
+    receipt = package.support_training_receipt(state, data_path, "bootstrap", features)
+    package._write_support_sidecar(features, receipt, head, sidecar)
+    return student, state, features, data_path, head, sidecar
+
+
+def rebind_sidecar(directory):
+    package.write_json(directory / "integrity.json", dict(kind=package.SUPPORT_KIND, files={
+        name: package.sha(directory / name) for name in ("support.npz", "metadata.json")}))
+
+
+def test_portable_support_restores_without_fit_and_leaves_head_unchanged(
+    support_candidate, monkeypatch, tmp_path,
+):
+    from test_bootstrap_pear_handoff import handoff, risk_observation
+
+    from ssr_opd.trainer import SupportMonitor
+
+    student, _, features, _, head, sidecar = support_candidate
+    before = {path.name: path.read_bytes() for path in head.iterdir()}
+    state_before = {name: value.clone() for name, value in student.state_dict().items()}
+    reference = handoff.NaturalRiskInputs(features.numpy(), {})
+    monkeypatch.setattr(SupportMonitor, "fit", lambda *a: pytest.fail("Loading must not fit"))
+    monkeypatch.setattr(type(student.input_normalizer), "fit",
+                        lambda *a, **k: pytest.fail("Loading must not refit normalization"))
+    relocated = tmp_path / "relocated"
+    shutil.copytree(sidecar, relocated)
+    restored = handoff.NaturalRiskInputs.from_sidecar(relocated, head)
+    assert np.array_equal(restored.support.low, reference.support.low)
+    assert np.array_equal(restored.support.high, reference.support.high)
+    for features_row in (*features.numpy(), features[0].numpy() + 10):
+        observation = risk_observation(width=0)
+        observation.features = features_row.copy()
+        assert restored.observe(observation) == reference.observe(observation)
+    observation = risk_observation()
+    observation.features = features[0].numpy().copy()
+    assert restored.observe(observation)["confirmed_empty_close"]
+    assert restored.manifest["feature_dim"] == student.spec["feature_dim"]
+    assert not restored.manifest["handoff_qualified"]
+    assert not restored.manifest["deployment_qualified"]
+    assert {p.name: p.read_bytes() for p in head.iterdir()} == before
+    assert all(torch.equal(value, student.state_dict()[name])
+               for name, value in state_before.items())
+    assert set(p.name for p in relocated.iterdir()) == {
+        "support.npz", "metadata.json", "integrity.json"}
+    with np.load(relocated / "support.npz", allow_pickle=False) as archive:
+        assert set(archive.files) == {"low", "high"}
+    assert not package.PRIVATE_TEXT.search((relocated / "metadata.json").read_text())
+
+
+@pytest.mark.parametrize("fault", [
+    "checkpoint", "candidate", "dimension", "schema", "version", "margin", "gap",
+    "source", "qualified", "data", "count", "trial", "split", "parity", "extra_metadata",
+])
+def test_sidecar_rejects_rebound_contract_mismatch(support_candidate, fault):
+    *_, head, sidecar = support_candidate
+    metadata = json.loads((sidecar / "metadata.json").read_text())
+    if fault == "checkpoint":
+        metadata["checkpoint_sha256"] = "9" * 64
+    elif fault == "candidate":
+        metadata["candidate_integrity_sha256"] = "9" * 64
+    elif fault == "dimension":
+        metadata["feature_dim"] -= 1
+    elif fault == "schema":
+        metadata["external_encoder"]["feature_schema"] = "changed"
+    elif fault == "version":
+        metadata["version"] = "future-risk"
+    elif fault == "margin":
+        metadata["support_rule"]["margin_multiplier"] = .3
+    elif fault == "gap":
+        metadata["empty_close_rule"]["gap_max_cm"] = 1.
+    elif fault == "source":
+        metadata["source_hashes"]["src/ssr_opd/trainer.py"] = "9" * 64
+    elif fault == "qualified":
+        metadata["handoff_qualified"] = True
+    elif fault == "data":
+        metadata["training"]["training_features_file_sha256"] = "9" * 64
+    elif fault == "count":
+        metadata["training"]["unique_training_states"] += 1
+    elif fault == "trial":
+        metadata["training"]["training_trial_ids"] = [10]
+    elif fault == "split":
+        metadata["training"]["split_contract"]["train"].append(10)
+    elif fault == "parity":
+        metadata["parity"]["features_sha256"] = "9" * 64
+    else:
+        metadata["reasoning"] = "not portable"
+    package.write_json(sidecar / "metadata.json", metadata)
+    rebind_sidecar(sidecar)
+    with pytest.raises(ValueError):
+        package.load_support_sidecar(sidecar, head)
+
+
+@pytest.mark.parametrize("fault", [
+    "nan", "infinity", "inverted", "dimension", "dtype", "object", "extra_array",
+    "checksum", "extra_file", "symlink",
+])
+def test_sidecar_rejects_invalid_bounds_or_inventory(support_candidate, fault):
+    *_, head, sidecar = support_candidate
+    low, high, metadata = package.load_support_sidecar(sidecar, head)
+    if fault == "extra_file":
+        (sidecar / "features.pt").write_bytes(b"not allowed")
+    elif fault == "symlink":
+        target = sidecar / "metadata.json"
+        saved = target.read_bytes()
+        target.unlink()
+        real = sidecar.parent / "elsewhere.json"
+        real.write_bytes(saved)
+        target.symlink_to(real)
+    elif fault == "checksum":
+        with (sidecar / "support.npz").open("ab") as stream:
+            stream.write(b"corruption")
+    else:
+        if fault == "nan":
+            low[0] = float("nan")
+        elif fault == "infinity":
+            high[0] = float("inf")
+        elif fault == "inverted":
+            low[0] = high[0] + 1
+        elif fault == "dimension":
+            low = low[:-1]
+        elif fault == "dtype":
+            low = low.astype(np.float64)
+        elif fault == "object":
+            low = low.astype(object)
+        arrays = dict(low=low, high=high)
+        if fault == "extra_array":
+            arrays["features"] = low
+        np.savez(sidecar / "support.npz", **arrays)
+        metadata["range_sha256"] = hashlib.sha256(low.tobytes() + high.tobytes()).hexdigest()
+        package.write_json(sidecar / "metadata.json", metadata)
+        rebind_sidecar(sidecar)
+    with pytest.raises(ValueError):
+        package.load_support_sidecar(sidecar, head)
+
+
+def test_support_unique_train_rows_do_not_expand_k2(candidate, tmp_path):
+    _, original, features, _ = candidate
+    state = dict(original, total_labels=9, config=dict(
+        {k: v for k, v in original["config"].items() if k in {f.name for f in fields(Config)}},
+        train_trials=list(range(10)), validation_trials=list(range(10, 30)),
+        test_trials=list(range(40, 50))))
+    demos = dict(features=features, records=[dict(uid=f"d{i}") for i in range(8)],
+                 demonstration_provenance=dict(split="train", selected_trial_ids=[0]))
+    correction = dict(uid="c0", metadata=dict(trial_id=1), features=features[0] + 2,
+                      samples=torch.zeros(2, 7))
+    data = dict(demonstrations=demos, corrections=[correction])
+    path = tmp_path / "data.pt"
+    all_features = torch.cat((features, correction["features"].reshape(1, -1)))
+    torch.save(data, path)
+    receipt = package.support_training_receipt(state, path, "opd", all_features)
+    assert receipt["unique_training_states"] == 9
+    assert receipt["demonstration_states"] == 8 and receipt["correction_states"] == 1
+    assert receipt["training_trial_ids"] == [0, 1]
+    for trial in (10, 40):
+        correction["metadata"]["trial_id"] = trial
+        torch.save(data, path)
+        with pytest.raises(ValueError, match="exclusively verified TRAIN"):
+            package.support_training_receipt(state, path, "opd", all_features)
+    correction["metadata"]["trial_id"] = 1
+    correction["uid"] = "d0"
+    torch.save(data, path)
+    with pytest.raises(ValueError, match="exactly once"):
+        package.support_training_receipt(state, path, "opd", all_features)
+    correction["uid"] = "c0"
+    torch.save(data, path)
+    with pytest.raises(ValueError, match="exactly once"):
+        package.support_training_receipt(state, path, "opd", all_features + 1)
+
+
+def test_sidecar_export_rejects_changed_features_before_fit(support_candidate, monkeypatch):
+    from ssr_opd.trainer import SupportMonitor
+
+    _, _, features, _, head, sidecar = support_candidate
+    _, _, metadata = package.load_support_sidecar(sidecar, head)
+    monkeypatch.setattr(SupportMonitor, "fit", lambda *a: pytest.fail("Must reject before fit"))
+    with pytest.raises(ValueError, match="saved parity inputs"):
+        package._write_support_sidecar(features + 1, metadata["training"], head,
+                                       sidecar.parent / "bad-support")
+    assert not (sidecar.parent / "bad-support").exists()
