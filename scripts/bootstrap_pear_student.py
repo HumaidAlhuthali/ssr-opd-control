@@ -274,23 +274,43 @@ def validate_semantic_gain(semantic_gain):
     return float(semantic_gain)
 
 
-def fit_student(config, data, semantic_gain=1.):
+def validate_proprio_gain(proprio_gain):
+    if (type(proprio_gain) not in (int, float) or not math.isfinite(proprio_gain)
+            or not 0 < proprio_gain <= 20):
+        raise ValueError("Proprioception gain must be a finite number in (0, 20]")
+    return float(proprio_gain)
+
+
+def fit_student(config, data, semantic_gain=1., proprio_gain=1.):
     semantic_gain = validate_semantic_gain(semantic_gain)
+    proprio_gain = validate_proprio_gain(proprio_gain)
     validate_encoder(data["encoder_manifest"])
     student = Student(**online_helpers().student_parameters(config, FEATURE_DIM)).cpu()
     student.fit_input_normalizer(data["features"], encoder_manifest=data["encoder_manifest"])
     semantic_dim = data["encoder_manifest"]["semantic_dim"]
     observation_dim = data["encoder_manifest"]["observation_feature_dim"]
     semantic_blocks = [[0, semantic_dim], [observation_dim, observation_dim + semantic_dim]]
+    proprio_start = semantic_dim + 6 * data["encoder_manifest"]["spatial_side"]**2
+    proprio_blocks = [[proprio_start, observation_dim],
+                      [observation_dim + proprio_start, 2 * observation_dim]]
+    if any(stop - start != 11 for start, stop in proprio_blocks):
+        raise ValueError("Proprioception gain requires two complete eleven-field blocks")
     # This fixed experimental gain is installed before any optimizer step. The
-    # saved buffers apply it identically at training and inference; RGB, measured
-    # proprioception, confirmed action, history mask, and fitted means are unchanged.
+    # saved buffers apply it identically at training and inference. Only the
+    # explicitly selected blocks change; RGB, confirmed action, history mask,
+    # and fitted means are unchanged. A unit gain performs no tensor operation.
     if semantic_gain != 1.:
         with torch.no_grad():
             for start, stop in semantic_blocks:
                 student.input_normalizer.scale[start:stop].div_(semantic_gain)
         if not torch.isfinite(student.input_normalizer.scale).all():
             raise ValueError("Semantic gain produces nonfinite calibration scales")
+    if proprio_gain != 1.:
+        with torch.no_grad():
+            for start, stop in proprio_blocks:
+                student.input_normalizer.scale[start:stop].div_(proprio_gain)
+        if not torch.isfinite(student.input_normalizer.scale).all():
+            raise ValueError("Proprioception gain produces nonfinite calibration scales")
     student.input_normalizer.calibration_metadata.update(
         training_trial_ids=[0], source="eight verified PEAR TRAIN0 demonstration observations",
         demonstration_uids=[row["uid"] for row in data["records"]],
@@ -299,6 +319,13 @@ def fit_student(config, data, semantic_gain=1.):
         semantic_gain_transform=dict(
             kind="fixed-bootstrap-semantic-gain-v1", blocks_start_stop=semantic_blocks,
             rule="semantic fitted scale divided by gain; fitted mean unchanged",
+            estimated_from_data=False, fixed_before_optimization=True,
+        ),
+        proprio_gain=proprio_gain,
+        proprio_gain_transform=dict(
+            kind="fixed-bootstrap-proprio-gain-v1", blocks_start_stop=proprio_blocks,
+            fields=copy.deepcopy(data["encoder_manifest"]["proprio_fields"]),
+            rule="proprio fitted scale divided by gain; fitted mean unchanged",
             estimated_from_data=False, fixed_before_optimization=True,
         ),
     )
@@ -311,6 +338,9 @@ def checkpoint(student, config, data, sources, offline_updates):
         config=config.to_dict(), encoder_manifest=data["encoder_manifest"],
         input_calibration=copy.deepcopy(student.input_normalizer.calibration_metadata),
         semantic_gain=student.input_normalizer.calibration_metadata["semantic_gain"],
+        proprio_gain=student.input_normalizer.calibration_metadata["proprio_gain"],
+        proprio_gain_transform=copy.deepcopy(
+            student.input_normalizer.calibration_metadata["proprio_gain_transform"]),
         source_sha256=sources, offline_updates=offline_updates, updates=0,
         total_labels=LABELS, unique_demonstration_actions=LABELS, teacher_samples_per_state=1,
         demonstration_provenance=data["demonstration_provenance"],
@@ -319,10 +349,11 @@ def checkpoint(student, config, data, sources, offline_updates):
     )
 
 
-def train(feature_cache, output, updates=400, semantic_gain=1.):
+def train(feature_cache, output, updates=400, semantic_gain=1., proprio_gain=1.):
     if type(updates) is not int or not 1 <= updates <= MAX_UPDATES:
         raise ValueError("Warmstart permits 1–400 explicitly bounded full-batch updates")
     semantic_gain = validate_semantic_gain(semantic_gain)
+    proprio_gain = validate_proprio_gain(proprio_gain)
     if Path(output).exists():
         raise FileExistsError("Use a fresh warmstart training directory")
     config, data, cache_manifest, cache_binding = load_features(feature_cache)
@@ -331,7 +362,7 @@ def train(feature_cache, output, updates=400, semantic_gain=1.):
     torch.manual_seed(config.seed)
     np.random.seed(config.seed)
     random.seed(config.seed)
-    student = fit_student(config, data, semantic_gain)
+    student = fit_student(config, data, semantic_gain, proprio_gain)
     optimizer = torch.optim.Adam(student.parameters(), lr=config.learning_rate)
     output = fresh_directory(output)
     save_torch(output / "training-data.pt", data)
@@ -340,6 +371,9 @@ def train(feature_cache, output, updates=400, semantic_gain=1.):
         cache_manifest=cache_manifest, cache_binding=cache_binding,
         feature_cache=str(Path(feature_cache).resolve()),
         semantic_gain=semantic_gain,
+        proprio_gain=proprio_gain,
+        proprio_gain_transform=copy.deepcopy(
+            student.input_normalizer.calibration_metadata["proprio_gain_transform"]),
         planned_updates=updates, batch_size=LABELS, sampling="full batch, each unique row once",
         objective="mean negative log probability of the single actual PEAR action per state",
         unique_demonstration_actions=LABELS, teacher_samples_per_state=1,
@@ -370,6 +404,9 @@ def train(feature_cache, output, updates=400, semantic_gain=1.):
     write_json(output / "summary.json", dict(
         kind=KIND, optimizer_updates=updates, unique_demonstration_actions=LABELS,
         semantic_gain=semantic_gain,
+        proprio_gain=proprio_gain,
+        proprio_gain_transform=copy.deepcopy(
+            student.input_normalizer.calibration_metadata["proprio_gain_transform"]),
         new_teacher_queries=0, new_environment_actions=0, initial=initial, final=final,
         distributional_opd=False, qualification_evidence=False, long_run_authorized=False,
         task_success_measured=False, calibration_training_trial_ids=[0], source_unchanged=True,
@@ -393,9 +430,17 @@ def load_run(directory, which="final"):
     summary = json.loads((directory / "summary.json").read_text())
     diagnostics = json.loads((directory / "update-diagnostics.json").read_text())
     semantic_gain = validate_semantic_gain(state.get("semantic_gain"))
+    proprio_gain = validate_proprio_gain(state.get("proprio_gain"))
     if (manifest.get("semantic_gain") != semantic_gain
             or summary.get("semantic_gain") != semantic_gain):
         raise ValueError("Bootstrap semantic gain metadata mismatch")
+    if (any(validate_proprio_gain(record.get("proprio_gain")) != proprio_gain
+            for record in (manifest, summary, state["input_calibration"]))
+            or state.get("proprio_gain_transform") != state["input_calibration"].get(
+                "proprio_gain_transform")
+            or any(record.get("proprio_gain_transform") != state.get("proprio_gain_transform")
+                   for record in (manifest, summary))):
+        raise ValueError("Bootstrap proprioception gain metadata mismatch")
     config = Config(**state["config"])
     validate_config(config)
     validate_encoder(state["encoder_manifest"])
@@ -422,7 +467,7 @@ def load_run(directory, which="final"):
             or state["model_spec"] != online_helpers().student_parameters(config, FEATURE_DIM)):
         raise ValueError("Bootstrap checkpoint source/config/model schema mismatch")
     with torch.random.fork_rng(devices=[]):
-        calibrated = fit_student(config, data, semantic_gain)
+        calibrated = fit_student(config, data, semantic_gain, proprio_gain)
     if calibrated.input_normalizer.calibration_metadata != state["input_calibration"]:
         raise ValueError("Bootstrap calibration provenance mismatch")
     for key in ("input_normalizer.mean", "input_normalizer.scale", "input_normalizer.fitted",
@@ -456,6 +501,8 @@ def evaluate(directory, output, trials=(0,), which="final", mode="deterministic"
     write_json(output / "manifest.json", dict(
         kind=KIND, checkpoint_sha256=digest, checkpoint=which, config=config.to_dict(),
         semantic_gain=state["semantic_gain"],
+        proprio_gain=state["proprio_gain"],
+        proprio_gain_transform=state["proprio_gain_transform"],
         source_sha256=sources, trials=list(trials), action_selection=mode,
         max_actions=max_actions, calibration_training_trial_ids=[0],
         qualification_evidence=False, long_run_authorized=False,
@@ -485,6 +532,8 @@ def evaluate(directory, output, trials=(0,), which="final", mode="deterministic"
         write_json(output / "summary.json", dict(
             kind=KIND, checkpoint_sha256=digest, episodes=results, error=error,
             semantic_gain=state["semantic_gain"],
+            proprio_gain=state["proprio_gain"],
+            proprio_gain_transform=state["proprio_gain_transform"],
             successes=sum(row["success"] for row in results), requested_episodes=len(trials),
             new_teacher_queries=0, optimizer_updates=0, weights_unchanged=unchanged,
             source_unchanged=source_unchanged, cleanup_error=cleanup_error,
@@ -512,7 +561,9 @@ def main():
     training.add_argument("--output", type=Path, required=True)
     training.add_argument("--updates", type=int, default=400)
     training.add_argument("--semantic-gain", type=float, default=1.,
-                          help="Fixed semantic-block gain in (0, 1]; RGB/proprio stay unchanged")
+                          help="Fixed semantic-block gain in (0, 1]")
+    training.add_argument("--proprio-gain", type=float, default=1.,
+                          help="Fresh warmstart: fixed previous/current proprio gain in (0, 20]")
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--run", type=Path, required=True)
     evaluation.add_argument("--output", type=Path, required=True)
@@ -524,7 +575,8 @@ def main():
     if args.command == "prepare-features":
         output = prepare_features(Config.load(args.config), args.reference_root, args.output)
     elif args.command == "train":
-        output = train(args.feature_cache, args.output, args.updates, args.semantic_gain)
+        output = train(args.feature_cache, args.output, args.updates, args.semantic_gain,
+                       args.proprio_gain)
     else:
         output = evaluate(args.run, args.output, args.trials, args.checkpoint,
                           args.mode, args.max_actions)

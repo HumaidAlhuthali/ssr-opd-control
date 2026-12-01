@@ -202,6 +202,153 @@ def test_semantic_gain_cannot_be_relabelled_without_matching_buffers(setup, tmp_
         bootstrap.load_run(run)
 
 
+@pytest.mark.parametrize("gain", [0., -1., 20.01, float("nan"), float("inf"), True, None])
+def test_invalid_proprio_gain_fails_before_reading_data(tmp_path, gain):
+    with pytest.raises(ValueError, match="Proprioception gain"):
+        bootstrap.train(tmp_path / "missing-cache", tmp_path / "run", 1, .05, gain)
+    assert not (tmp_path / "run").exists()
+
+
+@pytest.mark.parametrize("gain", [.5, 10., 20.])
+def test_proprio_gain_scales_only_both_eleven_field_blocks(setup, gain):
+    cfg, _, _, cache = setup
+    _, data, _, _ = bootstrap.load_features(cache)
+    default = bootstrap.fit_student(cfg, data, semantic_gain=.05)
+    changed = bootstrap.fit_student(cfg, data, semantic_gain=.05, proprio_gain=gain)
+    transform = changed.input_normalizer.calibration_metadata["proprio_gain_transform"]
+    assert transform["blocks_start_stop"] == [[2112, 2123], [4235, 4246]]
+    assert transform["fields"] == data["encoder_manifest"]["proprio_fields"]
+    assert len(transform["fields"]) == 11
+    assert transform["fixed_before_optimization"] and not transform["estimated_from_data"]
+    assert torch.equal(default.input_normalizer.mean, changed.input_normalizer.mean)
+    expected_scale = default.input_normalizer.scale.clone()
+    mask = torch.zeros(bootstrap.FEATURE_DIM, dtype=torch.bool)
+    for start, stop in transform["blocks_start_stop"]:
+        expected_scale[start:stop] /= gain
+        mask[start:stop] = True
+    assert torch.equal(changed.input_normalizer.scale, expected_scale)
+    inputs = data["features"].clone()
+    original, scaled = default.input_normalizer(inputs), changed.input_normalizer(inputs)
+    assert torch.equal(original[:, ~mask], scaled[:, ~mask])
+    torch.testing.assert_close(scaled[:, mask], original[:, mask] * gain)
+    assert torch.equal(inputs, data["features"])
+    assert changed.input_normalizer.calibration_metadata["semantic_gain"] == .05
+    assert not changed.input_normalizer.calibration_metadata["production_calibration_eligible"]
+
+
+def test_default_proprio_gain_preserves_historical_tensor_math(setup, tmp_path):
+    cfg, _, _, cache = setup
+    _, data, _, _ = bootstrap.load_features(cache)
+    # Recreate the prior semantic-only initialization independently: no proprio transform.
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(cfg.seed)
+        historical = bootstrap.Student(**bootstrap.online_helpers().student_parameters(
+            cfg, bootstrap.FEATURE_DIM)).cpu()
+        historical.fit_input_normalizer(data["features"], encoder_manifest=data["encoder_manifest"])
+        for start, stop in ((0, 576), (2123, 2699)):
+            historical.input_normalizer.scale[start:stop].div_(.05)
+        torch.manual_seed(cfg.seed)
+        current = bootstrap.fit_student(cfg, data, semantic_gain=.05)
+    assert all(torch.equal(value, current.state_dict()[name])
+               for name, value in historical.state_dict().items())
+    assert torch.equal(historical(data["features"]), current(data["features"]))
+    default = bootstrap.train(cache, tmp_path / "default", updates=3, semantic_gain=.05)
+    explicit = bootstrap.train(cache, tmp_path / "explicit", updates=3,
+                               semantic_gain=.05, proprio_gain=1.)
+    for name in ("initial-checkpoint.pt", "checkpoint.pt"):
+        left = torch.load(default / name, weights_only=True)
+        right = torch.load(explicit / name, weights_only=True)
+        assert all(torch.equal(value, right["model"][key]) for key, value in left["model"].items())
+        assert left["model_spec"] == right["model_spec"] == historical.spec
+    assert json.loads((default / "update-diagnostics.json").read_text()) == json.loads(
+        (explicit / "update-diagnostics.json").read_text())
+
+
+def test_proprio_gain_is_installed_before_optimizer_and_restored_exactly(
+    setup, tmp_path, monkeypatch,
+):
+    cfg, _, calls, cache = setup
+    _, data, _, _ = bootstrap.load_features(cache)
+    expected = bootstrap.fit_student(cfg, data, .05).input_normalizer.scale.clone()
+    expected[2112:2123] /= 10.
+    expected[4235:4246] /= 10.
+    original_fit = bootstrap.fit_student
+    original = torch.optim.Adam
+    seen, created = [], []
+
+    def fit(*args, **kwargs):
+        student = original_fit(*args, **kwargs)
+        created.append(student)
+        return student
+
+    def optimizer(parameters, **kwargs):
+        assert created and torch.equal(created[-1].input_normalizer.scale, expected)
+        assert created[-1].input_normalizer.calibration_metadata["proprio_gain"] == 10.
+        seen.append(True)
+        return original(parameters, **kwargs)
+
+    monkeypatch.setattr(bootstrap, "fit_student", fit)
+    monkeypatch.setattr(torch.optim, "Adam", optimizer)
+    run = bootstrap.train(cache, tmp_path / "run", updates=3, semantic_gain=.05, proprio_gain=10.)
+    assert seen == [True] and calls == list(range(8))
+    initial, _, initial_state, _ = bootstrap.load_run(run, "initial")
+    final, _, final_state, _ = bootstrap.load_run(run)
+    for name in ("input_normalizer.mean", "input_normalizer.scale", "fixed_action_std"):
+        assert torch.equal(initial.state_dict()[name], final.state_dict()[name])
+    for state in (initial_state, final_state):
+        assert state["proprio_gain"] == state["input_calibration"]["proprio_gain"] == 10.
+        assert state["proprio_gain_transform"] == state["input_calibration"][
+            "proprio_gain_transform"]
+        assert state["total_labels"] == 8 and state["teacher_samples_per_state"] == 1
+        assert not state["distributional_opd"] and not state["qualification_evidence"]
+    for name in ("manifest.json", "summary.json"):
+        record = json.loads((run / name).read_text())
+        assert record["proprio_gain"] == 10.
+        assert record["proprio_gain_transform"] == final_state["proprio_gain_transform"]
+    data = torch.load(run / "training-data.pt", weights_only=True)
+    expected = json.loads((run / "summary.json").read_text())["final"]["rows"]
+    assert torch.equal(final.deterministic_action_tensor(data["features"]),
+                       torch.tensor([row["student_action"] for row in expected]))
+
+
+@pytest.mark.parametrize("tamper", ["gain", "range", "scale", "manifest"])
+def test_proprio_gain_or_buffers_cannot_be_relabelled_after_training(setup, tmp_path, tamper):
+    _, _, _, cache = setup
+    run = bootstrap.train(cache, tmp_path / "run", updates=1, semantic_gain=.05, proprio_gain=10.)
+    state = torch.load(run / "checkpoint.pt", weights_only=True)
+    manifest = json.loads((run / "manifest.json").read_text())
+    summary = json.loads((run / "summary.json").read_text())
+    if tamper == "gain":
+        state["proprio_gain"] = state["input_calibration"]["proprio_gain"] = 5.
+        manifest["proprio_gain"] = summary["proprio_gain"] = 5.
+    elif tamper == "range":
+        for record in (state, state["input_calibration"], manifest, summary):
+            record["proprio_gain_transform"]["blocks_start_stop"][0] = [2112, 2122]
+    elif tamper == "scale":
+        state["model"]["input_normalizer.scale"][2112] *= 2
+    else:
+        manifest["proprio_gain"] = 5.
+    torch.save(state, run / "checkpoint.pt")
+    for name, record in (("manifest.json", manifest), ("summary.json", summary)):
+        (run / name).write_text(json.dumps(record))
+    integrity = json.loads((run / "integrity.json").read_text())
+    for name in ("checkpoint.pt", "manifest.json", "summary.json"):
+        integrity["files"][name] = bootstrap.sha256(run / name)
+    (run / "integrity.json").write_text(json.dumps(integrity))
+    with pytest.raises(ValueError, match="calibration|gain metadata"):
+        bootstrap.load_run(run)
+
+
+def test_cli_passes_explicit_gains_only_to_fresh_training(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(bootstrap, "train", lambda *args: seen.append(args) or tmp_path / "run")
+    monkeypatch.setattr(sys, "argv", ["bootstrap_pear_student.py", "train", "--feature-cache",
+        str(tmp_path / "cache"), "--output", str(tmp_path / "run"), "--updates", "400",
+        "--semantic-gain", ".05", "--proprio-gain", "10"])
+    bootstrap.main()
+    assert seen == [(tmp_path / "cache", tmp_path / "run", 400, .05, 10.)]
+
+
 @pytest.mark.parametrize("field,value", [("device", "cuda"), ("hidden", 256),
                                          ("learning_rate", .003), ("task_id", 0)])
 def test_configuration_changes_fail_before_encoder(setup, monkeypatch, tmp_path, field, value):
