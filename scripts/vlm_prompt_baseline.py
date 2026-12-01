@@ -212,7 +212,7 @@ def generate(model, processor, messages, settings, deadline):
                 prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest()), prompt
 
 
-def run_worker(plan, output, deadline):
+def run_worker(plan, output, deadline, *, message_builder=None, action_parser=None):
     require_time(deadline)
     frozen = verify_inputs(plan)
     sys.path.insert(0, plan["source_root"])
@@ -299,7 +299,9 @@ def run_worker(plan, output, deadline):
                 require_time(deadline)
                 turn = directory / f"turn-{macro_count:03d}"
                 save(turn / "before.json", observation.context)
-                messages = build_messages(observation.context, system, environment_prompt)
+                messages = (message_builder or build_messages)(
+                    observation.context, system, environment_prompt,
+                )
                 save(turn / "messages.json", messages)
                 response, prompt = generate(
                     model, processor, messages, plan["generation"], deadline,
@@ -308,7 +310,9 @@ def run_worker(plan, output, deadline):
                 (turn / "rendered-prompt.txt").write_text(prompt)
                 generations.append(response)
                 try:
-                    action = parse_generated_action(response["text"], finished=response["finished"])
+                    action = (action_parser or parse_generated_action)(
+                        response["text"], finished=response["finished"],
+                    )
                 except ValueError as error:
                     invalid += 1
                     termination = "invalid_or_truncated_action"
@@ -380,7 +384,7 @@ def cleanup_group(process):
     process.wait(timeout=3)
 
 
-def main():
+def main(*, message_builder=None, action_parser=None, entrypoint=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -398,7 +402,8 @@ def main():
         with (output / "worker-claimed.json").open("x") as f:
             json.dump(dict(pid=os.getpid(), started_epoch=time.time()), f)
         try:
-            run_worker(plan, output, execution["deadline_epoch"] - 20)
+            run_worker(plan, output, execution["deadline_epoch"] - 20,
+                       message_builder=message_builder, action_parser=action_parser)
         except BaseException as error:
             save(output / "error.json", dict(**PROVENANCE, error=type(error).__name__,
                                              message=str(error), complete=False))
@@ -419,7 +424,7 @@ def main():
     try:
         with (output / "worker.log").open("wb") as log:
             process = subprocess.Popen(
-                [sys.executable, __file__, "--plan", str(args.plan.absolute()),
+                [sys.executable, entrypoint or __file__, "--plan", str(args.plan.absolute()),
                  "--output", str(output), "--worker"],
                 stdout=log, stderr=log, start_new_session=True,
             )
