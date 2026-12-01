@@ -1,39 +1,131 @@
 # PEAR-to-vision robotics status
 
-**The requested PEAR → vision-student project is unfinished. No PEAR-supervised
-vision student has passed native task qualification. Another long run remains
-blocked.** The intended environment is LIBERO/MuJoCo, with camera observations,
-measured robot proprioception, real PEAR action samples, and student-controlled
-OPD collection. The DAgger-first stage and compute scheduling are outside this
-work; a shared PEAR demonstration initialization with the distributional loss is
-within the planned comparison scope. Handoff remains part of the project.
+**The frozen PEAR-supervised vision student has achieved native task success on
+2/3 observed training starts. The requested OPD + handoff project is still
+unfinished, and no long run has started.** One success is on the demonstrated
+TRAIN0 start; the other is on TRAIN2, without additional fitting. TRAIN1 failed.
+These are training-split diagnostics, not held-out qualification or a breadth
+result. The numerical-teacher results below remain separate from this evidence.
 
-The original PEAR run completed 1,200 updates and 384 labeled states but ended
-with 0/30 student validation successes and a failed teacher baseline. Subsequent
-teacher probes and representation fixes have not established a successful
-corrected student. Numerical-teacher successes are preserved in the separate
-section at the end of this document; they are not PEAR/vision evidence.
+The intended setup is LIBERO/MuJoCo, camera observations, measured robot
+proprioception, actual PEAR samples and student-controlled OPD collection. The
+DAgger-first stage and compute scheduler remain outside this work. Shared PEAR
+demonstration initialization and handoff are in scope.
+
+## Successful PEAR demonstration warmstart, December 1
+
+A verified BF16 PEAR full-history/xhigh episode supplies **8 unique observations
+and 8 single actions** for cream cheese → basket (`libero_object`, task 1,
+TRAIN0). Training performs 400 full-batch negative-log-likelihood updates, with
+each demonstration row included once. This is **K=1 supervised warmstart**, not
+distributional OPD on student states. No new teacher requests or native actions
+occur during this offline fit.
+
+The gain-0.05 checkpoint's frozen native evaluations are:
+
+| Start | Result | Student macro actions | Native steps | Teacher queries/actions |
+| --- | --- | --- | --- | --- |
+| TRAIN0, demonstrated start | Success | 8 | 112 / 280 | 0 / 0 |
+| TRAIN1, additional start | Failure at full horizon | 17 | 280 / 280 | 0 / 0 |
+| TRAIN2, additional start | Success | 8 | 112 / 280 | 0 / 0 |
+
+The first rollout's success, zero teacher calls, unchanged weights and unchanged
+source are recorded in its native evaluation summary. TRAIN1/2 use the same
+frozen checkpoint without further labels or updates. Overall this is **2/3
+training-start successes**, or **1/2 on the additional starts**. No validation or
+final-test start is used here. A three-start diagnostic is not a qualified
+success-rate estimate.
+
+[Actual TRAIN0 student video](assets/pear-bootstrap-gain005-student-success.mp4) ·
+[Public measured summary](assets/pear-bootstrap-gain005-summary.json)
+
+The checkpoint SHA256 is
+`00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238`.
+Its frozen SmolVLM encoder has 256,484,928 parameters; a small hybrid Gaussian-arm /
+categorical-gripper head consumes 4,254 features comprising previous/current
+semantic and spatial RGB features, robot proprioception, the confirmed previous
+action and a history-valid mask. Privileged object state, teacher reasoning and
+scripted task actions are not student inputs. The fitted mean per-axis XYZ error
+on the eight demonstration states is **0.003137861 cm** and gripper classification
+is **8/8 correct**. Those are training metrics only.
+
+### What changed after the first warmstart failed
+
+The gain-1.0 warmstart fitted these same eight feature/action rows but failed
+TRAIN0 after 19 commands and the full 280 native steps. Re-encoding its archived
+observations reproduced the saved actions exactly. A read-only counterfactual
+replaced selected feature blocks with the corresponding demonstration blocks.
+Replacing the semantic blocks recovered predictions close to the demonstration;
+replacing RGB or proprioceptive blocks alone did not have the same effect.
+For example, on the eighth saved observation, the original predicted Z command
+was about **−1.91 cm** against the demonstration's **−18 cm**; substituting its
+semantic blocks produced **−18.02 cm**. These counterfactual actions were never
+executed. This diagnoses feature sensitivity on those rows, not visual necessity
+or generalization.
+
+The reviewed retry fixed semantic gain at **0.05 before optimization** by dividing
+only the fitted semantic scale buffers by 0.05. The encoder, architecture,
+physical RGB/proprioceptive scaling, labels and raw feature tensors stayed the
+same. The subsequent TRAIN0 success supports this bounded repair; it does not
+show that feature scaling alone solves other tasks. Single-demo normalization
+still records calibration trial `[0]` and `production_calibration_eligible=false`.
+The long-run calibration and native/conditioning requirements below are intact.
+
+### Next bounded OPD and handoff checks
+
+The continuation runner is implemented and locally tested, but **has not run on
+this successful warmstart yet**. It loads the exact frozen checkpoint and gain,
+uses fresh Adam, and permits at most 16 new student-owned states with K=2 actual
+PEAR samples and 400 updates. Each new state's loss averages its two samples;
+each inherited demonstration contributes its one original action. Collection
+executes the deterministic student action before querying its saved pre-action
+observation. Per-batch checkpoints, all samples, HTTP responses and raw
+observations are retained. A separate frozen evaluation makes no teacher calls.
+
+The first opt-in teacher pilot was stopped after an experimental runner bug
+omitted the gripper clarification from the actual HTTP request. Its output is
+invalid as evidence for the revised protocol, not a failed qualification of
+that protocol. No new student labels or updates were collected. The request path
+is fixed with an end-to-end HTTP regression test; 110 focused tests pass. A
+corrected pilot is pending within the same bounded GPU session. The successful
+full-history demonstration does not qualify this different label protocol.
+Frozen unassisted evaluation on VAL10–29 is now running; no result is available. PEAR/vision handoff
+remains unqualified and unproven. A teacher-assisted episode cannot be reported
+as student-only success, and synthetic switching tests cannot supply native
+qualification evidence.
+
+A bounded B200 session started at **07:59:48 UTC on December 1**, with a hard
+20-minute deadline at **08:19:48 UTC**. At the **08:10 UTC** snapshot, server
+health and the same pinned BF16 manifest are verified. The invalid pilot is
+stopped and a corrected replacement is being prepared within that unchanged
+deadline. New student OPD has not started.
+Its $3.55 reservation brings conservative task reservations from $15.05 to
+**$18.60**, below the $20 task ceiling. The last completed provider report totals
+**$6.33111916**, not a final invoice; it does not include a final closeout of this
+new active session.
 
 ## Planned PEAR comparison
 
-Page 4 of the project plan proposes a common PEAR demonstration initialization,
-followed by teacher-state collection for one student and student-state collection
-for the other. Both branches should use the same initial checkpoint, task/action
-protocol, loss, update budget and held-out starts. The comparison's cumulative
-unique-label count must include inherited demonstration labels once per branch;
-replay adds no labels. Existing per-run counters exclude inherited work, so they
-are not sufficient for this comparison without additional accounting.
+Page 4 of the project plan proposes the same PEAR demonstration initialization
+for both students, followed by teacher-state collection for one and student-state
+collection for the other. Shared initialization is now implemented and has the
+bounded native result above. The teacher-state versus OPD comparison, matched
+update/unique-label budgets, and held-out evaluation are still pending. Each
+branch's cumulative unique-label count must include the eight inherited labels;
+replay adds no labels. Existing pure-OPD runs used different initializations and
+remain separate historical diagnostics. Neither numerical-teacher results nor
+this small warmstart qualify the full PEAR/vision comparison or handoff.
 
-The collection modes and checkpoint-loading components exist, but shared PEAR
-initialization, a qualified matched-comparison runner and its cumulative label
-accounting have not been completed or evaluated. Existing pure-OPD probes did
-not use this initialization and remain historical diagnostics. No PEAR vision
-student or useful PEAR/vision handoff has qualified. Numerical-teacher results
-cannot supply that missing evidence.
+## Historical diagnostics
+
+The sections below preserve outcomes and diagnoses at their named stages.
+Statements about the then-current student and earlier gates apply to those
+lineages; the milestone above and the five-start requirements under
+“Evidence required before a longer PEAR run” describe the present status.
 
 ## Exact label-protocol pilot, December 1
 
-The next bounded check ran the actual BF16 PEAR teacher alone using the student's
+This historical bounded check ran the actual BF16 PEAR teacher alone using the student's
 label protocol: medium reasoning, one previous confirmed transition, upstream
 macro actions, task 1 and TRAIN start 0. It made 24 requests, executed all 24
 actions and generated 9,587 completion tokens. It did not finish the task before
@@ -42,7 +134,7 @@ the predeclared 24-request cap, reaching 97 of 280 native steps. The record is
 and input files remained unchanged; 224 archived artifacts were hash-verified.
 
 Because that teacher check did not succeed, the prepared 16-label/four-round
-continuation was not launched. The vision student remains at four labels and 400
+continuation was not launched. That separate vision-student lineage stopped at four labels and 400
 updates. No new student result, handoff qualification or long-run authorization
 was produced. The optional audited restart path now preserves replay, optimizer
 and RNG state across a changed serving endpoint, and records batch fit before
@@ -50,12 +142,15 @@ and after updates; these capabilities passed unit tests but were not exercised
 in new actual-PEAR student training here.
 
 The B200 was terminated before its 20-minute deadline. All five task GPU sessions
-were confirmed closed. Nonoverlapping provider reports totaled $6.33111271 at
+were confirmed closed at that pilot closeout. Nonoverlapping provider reports then totaled $6.33111271 at
 closeout; these can lag and are not a finalized invoice. Conservative task
-reservations remain $18.95 under the $20 ceiling. See the
+reservations at that stage were $18.95 under the $20 ceiling; the reconciled
+current figure is recorded above. See the
 [public pilot summary](assets/pear-one-transition-pilot-summary.json).
 
-## Latest bounded PEAR repair test
+<a id="latest-bounded-pear-repair-test"></a>
+
+## Earlier four-state distributional OPD test
 
 **The four-state fitting test completed; the student still failed the native
 task. No long run was started.** At this test's closeout, all its cloud GPU
@@ -189,7 +284,7 @@ teacher reference remains a separate comparison. The
 sampled PEAR objective is documented as density fitting from action samples,
 not access to an exact teacher action density or a measured KL.
 
-## Current learning diagnosis, November 30
+## Historical learning diagnosis, November 30
 
 **The student is not yet task-capable. No new long run is authorized.** The
 original remote experiment failed at 2:50:09 PM Eastern during its deferred
@@ -521,10 +616,12 @@ and all finite model tensors. This check executed zero actions, queried no
 teacher, and made zero optimizer updates. Its report is
 `runs/diagnostic-20261130/v4-initialization-check-01.json`.
 
-The long-run gate remains unchanged: exact source/configuration/checkpoint
-binding, native controller checks, held-out conditioning evidence, and
-independent full-horizon teacher and student pilots on at least three unique
-training trials each, including a success for each actor and no aborts.
+At this historical stage, the gate required three training starts and one
+success per actor. That earlier threshold has been superseded: the current
+requirements above demand five distinct starts, at least four successes each
+for teacher and trained student, strict improvement over the initial student,
+and no aborts, alongside exact source/configuration/checkpoint binding and
+held-out conditioning evidence.
 
 ## Earlier verified state and rerun block, November 30
 

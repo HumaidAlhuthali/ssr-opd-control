@@ -1,47 +1,84 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-The requested project is **real PEAR teacher → vision student distributional on-policy distillation and handoff in LIBERO + MuJoCo**. It is **unfinished**: no PEAR-supervised vision student has passed native task qualification, and another long run remains blocked. Start with the distributional objective, skip the DAgger-first stage, and leave the compute scheduler to its separate owner.
+**A real PEAR-supervised vision student now solves the demonstrated LIBERO task.**
+The frozen student placed cream cheese in the basket on TRAIN0 in **8 actions / 112
+native steps, with zero teacher assistance**. Across three training starts it
+succeeded on **2/3**, including one of two additional starts. This is a bounded
+**single-action PEAR demonstration warmstart (K=1)**, not the new distributional
+OPD result. The full project remains unfinished: breadth, held-out qualification,
+the matched OPD comparison and useful PEAR/vision handoff remain unproven. No long
+run has started.
 
-The planned main comparison initializes both students from the same PEAR
-demonstrations using that distributional objective, as proposed on page 4 of the
-project plan. One then learns from teacher-visited states and the other from its
-own states. Count the shared demonstration labels in both cumulative label
-budgets. This shared initialization and matched PEAR comparison are **not yet
-implemented end to end or evaluated**; the completed pure-OPD probes below retain
-their original setup and results. Useful PEAR/vision handoff also remains unproven.
+[Actual successful student video](docs/assets/pear-bootstrap-gain005-student-success.mp4) ·
+[Measured milestone summary](docs/assets/pear-bootstrap-gain005-summary.json) ·
+[Evidence and limitations](docs/robotics-status.md#successful-pear-demonstration-warmstart-december-1)
 
-## Current PEAR/vision status
+The requested project is **real PEAR teacher → vision student distributional
+on-policy distillation and handoff in LIBERO + MuJoCo**. Skip the DAgger-first
+stage; leave the compute scheduler to its separate owner. The main comparison
+will initialize both students from the same PEAR demonstrations, then compare
+teacher-visited and student-visited states at equal cumulative unique-label
+budgets. The eight inherited demonstration labels count in both branches.
+Shared initialization is now implemented; the matched comparison has not run.
 
-The subsequent exact one-transition teacher pilot issued **24 PEAR actions** and
-reached **97/280 native steps** without success before its diagnostic request cap.
-This was a truncated pilot, not a completed full-horizon failure. The planned
-student continuation was withheld: the repaired student remains at **400 updates**.
-All five task GPU sessions were confirmed closed; provider-reported usage was
-**$6.33** at closeout (not a final invoice), against **$18.95** of conservative
-reservations. [Pilot outcome](docs/assets/pear-one-transition-pilot-summary.json).
+## Current PEAR/vision status — December 1
 
-The completed four-state repair test used **4 student-visited states, 8 actual
-BF16 PEAR samples, and 400 updates**. Mean per-axis translation error against all
-eight samples fell from **3.69 cm to 0.73 cm on those training states**. The
-initial and trained students each failed a separate, complete 280-step LIBERO
-trial with zero teacher calls. Fitting works on this tiny batch; learned task
-competence and visual generalization remain unproven. No long run started.
+The warmstart uses eight verified observations and eight actual actions from a
+successful BF16 PEAR full-history demonstration, then 400 likelihood updates.
+Its frozen SmolVLM-256M encoder supplies semantic features alongside two-camera
+spatial RGB, robot proprioception and the previous confirmed transition. It does
+not receive privileged object poses or scripted task actions.
 
-The original 1,200-update / 384-state experiment remains at **0/30 validation
-successes**. That score belongs to the old model, not the repaired four-state
-diagnostic. The latest teacher reference also failed its medium-reasoning trial;
-an earlier xhigh reference solved one start, which does not qualify either
-protocol or the student.
+| Warmstart | Training labels / updates | Native student-only result |
+| --- | --- | --- |
+| Original semantic gain 1.0 | Same 8 K=1 demonstrations / 400 | TRAIN0 failed at the full 280-step horizon |
+| Fixed semantic gain 0.05 | Same 8 K=1 demonstrations / 400 | TRAIN0 succeeded: 8 actions, 112 steps |
+| Gain 0.05, additional starts | No further labels or updates | TRAIN1 failed: 17 actions, 280 steps; TRAIN2 succeeded: 8 actions, 112 steps |
 
-[Measured fitting result](docs/assets/pear-v5-400-fit.png) ·
-[Actual failed student rollout](docs/assets/pear-v5-400-student-failed.mp4) ·
-[Detailed short-test evidence](docs/robotics-status.md#latest-bounded-pear-repair-test)
+The change reduces the standardized semantic blocks' input magnitude before
+fitting; it preserves the encoder, model architecture, RGB/proprioceptive scales
+and training data. Training-state mean per-axis translation error is **0.00314
+cm**, with **8/8 correct gripper classes**. These are fitting metrics, not a
+held-out accuracy estimate. Calibration uses TRAIN0 only and remains explicitly
+ineligible for production qualification.
 
-- **Simulator integration available:** real LIBERO Franka physics, two robot cameras, PEAR motion commands, and video recording. A scripted bowl grasp/lift/place check triggers LIBERO's success condition. This is simulator validation, **not learned-policy success**.
-- **Implemented:** frozen SmolVLM-256M semantic features, spatial RGB features, continuous proprioception and a confirmed previous transition feed a hybrid Gaussian-arm/categorical-gripper distribution. Exact close/hold/open semantics, upstream macro-action execution, physical feature scaling, raw HTTP provenance, and checkpoint binding are tested. PEAR-to-vision-student task learning remains unproven.
-- **Earlier integration check:** real PEAR supervision of four student-reached LIBERO states, two sampled actions per state, and 20 student action-head optimizer updates. Checkpoint saving, evaluation, and robot-camera playback completed. This older, two-step episode check did not solve the task and is separate from the latest 400-update test.
+The bounded continuation code is ready to collect **K=2 real PEAR samples on
+student-owned states**, retain the original K=1 demonstrations once per state,
+and perform at most 16 new labels / 400 new updates. **It has not run on this
+successful warmstart yet.** Its evaluation and handoff checks remain separate;
+none of the production gates has been weakened. The first revised teacher-only pilot was stopped after an experimental runner
+bug omitted the gripper clarification from the actual HTTP request. That pilot
+is invalid for the revised protocol, not a teacher qualification failure. The
+request path is fixed and tested; a corrected pilot is pending. New student
+labels and updates remain zero. Frozen VAL10–29 evaluation is running, with no
+result yet.
 
-[Actual robotics evidence](docs/robotics-status.md) · [Robot camera video](docs/assets/libero-scripted-check.mp4)
+### Earlier PEAR diagnostics — separate lineages
+
+The four-state distributional OPD repair used **4 student-visited states, 8 BF16
+PEAR samples and 400 updates**. Its training error fell from 3.69 cm to 0.73 cm,
+but both its initial and trained students failed a complete 280-step trial.
+Those results are unchanged and do not belong to the successful warmstart.
+The original 1,200-update / 384-state experiment also remains at **0/30 validation
+successes**.
+
+The historical one-transition teacher pilot executed 24 commands and reached
+97/280 native steps without success before its request cap. It was truncated,
+and its planned student continuation was withheld. An earlier full-history
+xhigh teacher demonstration succeeded; it does not qualify the different
+one-transition label protocol.
+
+[Earlier OPD fitting result](docs/assets/pear-v5-400-fit.png) ·
+[Earlier failed student rollout](docs/assets/pear-v5-400-student-failed.mp4) ·
+[Historical teacher pilot](docs/assets/pear-one-transition-pilot-summary.json)
+
+One bounded B200 session is active, with a hard deadline of **08:19:48 UTC on
+December 1**. At the **08:10 UTC** snapshot, the invalid pilot is stopped and
+its corrected replacement is being prepared within the same session; new
+student OPD has not started. Conservative task reservations are
+now **$18.60**, within the $20 ceiling. The last completed provider usage report
+totals **$6.33111916**; this is not a final invoice.
+[Detailed robotics status](docs/robotics-status.md).
 
 ## Separate numerical-teacher diagnostics
 
