@@ -53,9 +53,11 @@ at **0.169737**, and the final300 state with **23.5 cm** disagreement between tw
 PEAR targets at **0.276909**. These are cached TRAIN0/1 observations, not complete
 rollout traces. The **0.75** takeover / **0.5** return thresholds operate on
 an uncalibrated signal derived from predictive action variance. In
-`bootstrap_pear_handoff.py`,
-unfamiliarity is supplied only by an explicitly injected test fixture; no useful
-autonomous risk-triggered PEAR/vision handoff is qualified. The independent
+`bootstrap_pear_handoff.py`, the default diagnostic supplies unfamiliarity only
+through an explicitly injected test fixture. Its optional `--natural-risk-inputs`
+adapter now combines verified TRAIN feature ranges with a confirmed empty-close
+sensor cue; see the [adapter contract](handoff.md#calibration-and-eventual-libero-evaluation).
+No useful autonomous risk-triggered PEAR/vision handoff is qualified. The independent
 checkpoint-bound validation check retained STARTUP for the parent's 11/20 result
 and rejected that same evidence for all three OPD checkpoint hashes.
 

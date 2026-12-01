@@ -3,6 +3,8 @@
 Without checkpoint-bound held-out evidence the controller remains in STARTUP.
 No phase is seeded or bypassed. Optional unfamiliarity injection is a disclosed
 risk-signal fixture, usable only after a real controller-selected student action.
+Opt-in natural inputs combine verified TRAIN feature ranges with a confirmed
+empty-close proprioceptive cue. They do not confer admission or qualification.
 Teacher control draws n=1, executes the parsed upstream macro, and saves the HTTP
 exchange. Use the CLI watchdog to bound the whole process group.
 """
@@ -22,11 +24,12 @@ import time
 import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import torch
 
-from ssr_opd.execution_history import execute_action
+from ssr_opd.execution_history import execute_action, validate_execution_history
 from ssr_opd.handoff import HandoffConfig, HandoffController, ValidationResult
 from ssr_opd.handoff_runtime import resolve_robot_handoff
 from ssr_opd.pear import (
@@ -38,6 +41,8 @@ from ssr_opd.pear import (
     extract_choice_action_text,
 )
 from ssr_opd.teacher_protocol import context_kwargs, sampling_kwargs
+from ssr_opd.trainer import SupportMonitor
+from ssr_opd.transition_history import validate_transition_context
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -52,6 +57,118 @@ VALIDATION_KIND = "pear-vision-unassisted-validation-v1"
 # Leave room for the initial teacher actions and a subsequent teacher takeover.
 MAX_ACTIONS = 12
 MAX_TEACHER_QUERIES = 6
+NATURAL_RISK_VERSION = "pear-support-confirmed-empty-close-v1"
+EMPTY_CLOSE_GAP_CM = 0.5
+
+
+def confirmed_empty_close(context):
+    """Immediate previous close + measured near-zero gap; never an object oracle.
+
+    Require both confirmed-history representations to agree with this exact
+    observation. Invalid or stale context aborts before teacher/action dispatch.
+    """
+    prior = validate_transition_context(context, allow_unbounded_actions=True)
+    history = context.get("executed_history")
+    validate_execution_history(history, allow_unbounded_actions=True)
+    turns = history["turns"]
+    gap = context["state"]["gripper"]["width"]
+    if gap < 0:
+        raise ValueError("Measured gripper gap must be nonnegative centimeters")
+    if prior is None:
+        if turns or history["omitted_earlier_turns"]:
+            raise ValueError("Reset cannot retain confirmed execution history")
+        return False
+    if prior["actor"] not in ("student", "teacher") or not turns:
+        raise ValueError("Empty-close cue requires confirmed action ownership")
+    last = turns[-1]
+    expected = dict(actor=prior["actor"], state_before=prior["before"]["state"],
+                    state_after=context["state"], executed_action=prior["executed_action"],
+                    native_steps_before=prior["before"]["native_steps"],
+                    native_steps_after=context["native_steps"])
+    if any(last[key] != value for key, value in expected.items()):
+        raise ValueError("Confirmed execution history does not match the current transition")
+    return bool(prior["executed_action"]["gripper"]["width"] < 0
+                and context["gripper_command"] == -1 and gap <= EMPTY_CLOSE_GAP_CM)
+
+
+class NaturalRiskInputs:
+    """Existing raw-feature support range plus one immediate proprioceptive cue."""
+
+    def __init__(self, features, receipt):
+        features = np.asarray(features, dtype=np.float32)
+        if (features.ndim != 2 or not len(features) or not features.shape[1]
+                or not np.isfinite(features).all()):
+            raise ValueError("Support requires finite verified TRAIN features")
+        self.support = SupportMonitor()
+        self.support.fit(SimpleNamespace(items=[SimpleNamespace(features=row)
+                                               for row in features]))
+        self.manifest = dict(
+            version=NATURAL_RISK_VERSION, **receipt, unique_training_states=len(features),
+            feature_dim=features.shape[1], features_sha256=hashlib.sha256(
+                features.tobytes()).hexdigest(),
+            range_sha256=hashlib.sha256(self.support.low.tobytes()
+                                       + self.support.high.tobytes()).hexdigest(),
+            support_rule=("existing SupportMonitor: min/max plus max(range,.1)*.2; "
+                          "outside fraction > .05"),
+            empty_close_rule=("previous confirmed raw width < 0, current native command == -1, "
+                              "current gap <= .5 cm"),
+            empty_close_gap_cm=EMPTY_CLOSE_GAP_CM, threshold_fitted=False,
+            persistent_empty_close_latch=False, calibration_refitted=False,
+            qualification_evidence=False,
+        )
+
+    def observe(self, observation, fixture=False):
+        feature = np.asarray(observation.features, dtype=np.float32)
+        if feature.shape != self.support.low.shape:
+            raise ValueError("Live support feature dimension differs from checkpoint TRAIN data")
+        empty = confirmed_empty_close(observation.context)
+        finite = bool(np.isfinite(feature).all())
+        margin = np.maximum(self.support.high - self.support.low, .1) * .2
+        outside = ((feature < self.support.low - margin)
+                   | (feature > self.support.high + margin))
+        support = self.support.unfamiliar(feature)
+        return dict(version=NATURAL_RISK_VERSION, support_unfamiliar=support,
+                    support_features_finite=finite,
+                    support_outside_fraction=float(outside.mean()) if finite else None,
+                    confirmed_empty_close=empty, injected_fixture=bool(fixture),
+                    combined_unfamiliar=bool(support or empty or fixture))
+
+
+def natural_risk_from_training(config, state, digest, *, parent_data=None,
+                               parent_receipt=None, opd_run=None, checkpoint=None):
+    """Called only after the existing frozen loader verifies the selected checkpoint."""
+    if parent_data is not None:
+        demos, rows = parent_data, []
+        data_sha = parent_receipt["parent_binding"]["files"]["training-data.pt"]
+    else:
+        directory = Path(opd_run) / checkpoint
+        binding = opd.verify_binding(directory)
+        if binding["files"].get("checkpoint.pt") != digest:
+            raise ValueError("Risk TRAIN data checkpoint binding differs")
+        replay = torch.load(directory / "data.pt", map_location="cpu", weights_only=True)
+        if opd.verify_binding(directory) != binding:
+            raise ValueError("Risk TRAIN data changed during loading")
+        demos, rows = replay["demonstrations"], replay["corrections"]
+        data_sha = binding["files"]["data.pt"]
+    bootstrap.validate_feature_tensors(demos)
+    provenance = demos["demonstration_provenance"]
+    if provenance["split"] != "train" or provenance["selected_trial_ids"] != [0]:
+        raise ValueError("Support demonstration features must be verified TRAIN0 records")
+    trials = [0] + [row["metadata"]["trial_id"] for row in rows]
+    if (any(type(t) is not int for t in trials) or not set(trials) <= set(config.train_trials)
+            or set(trials).intersection(config.validation_trials)
+            or set(trials).intersection(config.test_trials)):
+        raise ValueError("Support features must be exclusively TRAIN observations")
+    uids = [row["uid"] for row in demos["records"]] + [row["uid"] for row in rows]
+    features = [row.numpy() for row in demos["features"]]
+    features.extend(row["features"].numpy() for row in rows)
+    if len(set(uids)) != len(uids) or len(features) != state["total_labels"]:
+        raise ValueError("Support must count each verified TRAIN state once, independent of K")
+    return NaturalRiskInputs(np.stack(features), dict(
+        checkpoint_sha256=digest, data_sha256=data_sha, training_trial_ids=sorted(set(trials)),
+        demonstration_states=len(demos["features"]), correction_states=len(rows),
+        training_data_verified_by_frozen_loader=True, validation_or_test_features_used=False,
+    ))
 
 
 def source_hashes():
@@ -281,7 +398,7 @@ def dispatch(env, decision, teacher):
 
 
 def episode(env, student, teacher, controller, output, deadline, *, max_actions=MAX_ACTIONS,
-            inject_unfamiliar_after_student=False):
+            inject_unfamiliar_after_student=False, natural_risk=None):
     helper, output = bootstrap.online_helpers(), Path(output)
     control, rng = helper.control, np.random.default_rng(0)
     identity = f"pear-handoff:TRAIN0:{uuid.uuid4().hex}"
@@ -302,15 +419,19 @@ def episode(env, student, teacher, controller, output, deadline, *, max_actions=
             injected_now = bool(inject_unfamiliar_after_student and not injected
                                 and result["student_actions"] > 0)
             injected |= injected_now
+            risk = natural_risk.observe(before, injected_now) if natural_risk is not None else None
+            unfamiliar = risk["combined_unfamiliar"] if risk is not None else injected_now
             row = dict(index=index, observation=control.audit_observation(before, output),
                        student_action=action.tolist(), uncertainty=float(uncertainty),
-                       unfamiliar=injected_now, injected_risk_fixture=injected_now,
+                       unfamiliar=unfamiliar, injected_risk_fixture=injected_now,
                        native_steps_before=before.context["native_steps"], executed=False)
+            if risk is not None:
+                row["risk_inputs"] = risk
             trace.append(row)
             control.write_json(output / "trace.json", trace)
             queries_before, decision_started = teacher.queries, time.monotonic()
             decision, attempts, holds = resolve_robot_handoff(
-                controller, teacher, before, action, uncertainty, injected_now, rng,
+                controller, teacher, before, action, uncertainty, unfamiliar, rng,
                 episode_id=identity, observation_id=index, policy_version=1,
             )
             row.update(decision=asdict(decision), teacher_queries=teacher.queries - queries_before,
@@ -358,6 +479,15 @@ def episode(env, student, teacher, controller, output, deadline, *, max_actions=
             for i in range(len(owners)) for j in range(i + 2, len(owners))
             if owners[j] == "teacher"
         )
+        if natural_risk is not None:
+            result["natural_risk_inputs"] = dict(
+                version=NATURAL_RISK_VERSION,
+                support_flags=sum(row["risk_inputs"]["support_unfamiliar"] for row in trace),
+                confirmed_empty_close_flags=sum(row["risk_inputs"]["confirmed_empty_close"]
+                                                for row in trace),
+                fixture_flags=sum(row["injected_risk_fixture"] for row in trace),
+                qualification_evidence=False,
+            )
         control.write_json(output / "result.json", result)
         control.write_json(output / "controller-final.json", controller.state_dict())
     return result
@@ -366,12 +496,13 @@ def episode(env, student, teacher, controller, output, deadline, *, max_actions=
 def run(output, *, parent=None, parent_source_root=None, opd_run=None, checkpoint=None,
         overrides=None, validation=None, max_actions=MAX_ACTIONS,
         max_teacher_queries=MAX_TEACHER_QUERIES,
-        wall_seconds=480, inject_unfamiliar_after_student=False):
+        wall_seconds=480, inject_unfamiliar_after_student=False, natural_risk_inputs=False):
     if (type(max_actions) is not int or not 1 <= max_actions <= MAX_ACTIONS
             or type(max_teacher_queries) is not int
             or not 1 <= max_teacher_queries <= MAX_TEACHER_QUERIES
             or type(wall_seconds) is not int or not 30 <= wall_seconds <= 600
             or type(inject_unfamiliar_after_student) is not bool
+            or type(natural_risk_inputs) is not bool
             or bool(parent) == bool(opd_run)
             or (parent and (not parent_source_root or checkpoint))
             or (opd_run and (not checkpoint or parent_source_root))):
@@ -379,14 +510,19 @@ def run(output, *, parent=None, parent_source_root=None, opd_run=None, checkpoin
     if Path(output).exists():
         raise FileExistsError("Use a fresh handoff diagnostic directory")
     deadline = opd.Deadline(wall_seconds)
+    parent_data = None
     if parent:
-        student, config, state, _, receipt = opd.load_parent(
+        student, config, state, parent_data, receipt = opd.load_parent(
             parent, parent_source_root, min(120, deadline.remaining()),
         )
         digest = receipt["parent_binding"]["files"]["checkpoint.pt"]
     else:
         student, config, state, digest = opd.load_batch(opd_run, checkpoint, deadline)
         receipt = dict(opd_run=str(Path(opd_run).resolve()), checkpoint=checkpoint)
+    natural_risk = (natural_risk_from_training(
+        config, state, digest, parent_data=parent_data, parent_receipt=receipt,
+        opd_run=opd_run, checkpoint=checkpoint,
+    ) if natural_risk_inputs else None)
     config = opd.live_config(config, overrides or {})
     evidence, validation_receipt = (
         validation_results(validation, digest, config) if validation else ((), None))
@@ -402,6 +538,7 @@ def run(output, *, parent=None, parent_source_root=None, opd_run=None, checkpoin
         risk_fixture_requested=inject_unfamiliar_after_student, manual_phase_injection=False,
         new_labels=0, optimizer_updates=0, trial_id=0, split="train", qualification_evidence=False,
         deployment_qualified=False, long_run_authorized=False,
+        **({"natural_risk_inputs": natural_risk.manifest} if natural_risk is not None else {}),
     ))
     before = {key: value.clone() for key, value in student.state_dict().items()}
     env = raw_teacher = teacher = None
@@ -421,7 +558,8 @@ def run(output, *, parent=None, parent_source_root=None, opd_run=None, checkpoin
         env = opd.make_environment(config, encoder, output)
         result = episode(env, student, teacher, controller, output, deadline,
                          max_actions=max_actions,
-                         inject_unfamiliar_after_student=inject_unfamiliar_after_student)
+                         inject_unfamiliar_after_student=inject_unfamiliar_after_student,
+                         natural_risk=natural_risk)
     except BaseException as exc:
         error = dict(type=type(exc).__name__, message=str(exc))
         raise
@@ -464,6 +602,8 @@ def main():
     parser.add_argument("--max-teacher-queries", type=int, default=MAX_TEACHER_QUERIES)
     parser.add_argument("--wall-seconds", type=int, choices=range(30, 601), default=480)
     parser.add_argument("--inject-unfamiliar-after-student", action="store_true")
+    parser.add_argument("--natural-risk-inputs", action="store_true",
+                        help="Opt-in verified TRAIN support range and confirmed empty-close cue")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not args.worker:
@@ -486,7 +626,8 @@ def main():
         opd_run=args.opd_run, checkpoint=args.checkpoint, overrides=overrides,
         validation=args.validation, max_actions=args.max_actions,
         max_teacher_queries=args.max_teacher_queries, wall_seconds=args.wall_seconds,
-        inject_unfamiliar_after_student=args.inject_unfamiliar_after_student)
+        inject_unfamiliar_after_student=args.inject_unfamiliar_after_student,
+        natural_risk_inputs=args.natural_risk_inputs)
 
 
 if __name__ == "__main__":

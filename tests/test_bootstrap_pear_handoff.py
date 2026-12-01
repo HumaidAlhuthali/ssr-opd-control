@@ -405,3 +405,179 @@ def test_oversized_budget_rejected_before_loading_checkpoint(tmp_path, kwargs):
     with pytest.raises(ValueError, match="bounded"):
         handoff.run(tmp_path / "unused", parent="missing", parent_source_root="missing", **kwargs)
     assert not (tmp_path / "unused").exists()
+
+
+def risk_observation(*, width=-8., gap=.4, command=-1., reset=False):
+    """Synthetic causal context: actual ledger/transition validators, no native process."""
+    from ssr_opd.execution_history import ExecutionLedger
+    from ssr_opd.transition_history import confirmed_transition
+
+    raw = FakeRawEnv([], horizon=280)
+    before = raw.make_observation(0, 0.)
+    before.context.update(robot_episode_id="unit-risk-episode", robot_observation_id=0,
+                          gripper_command=1., previous_transition=None)
+    ledger = ExecutionLedger(allow_unbounded_actions=True)
+    before.context["executed_history"] = ledger.snapshot()
+    if reset:
+        return before
+    after = copy.deepcopy(before)
+    after.context.update(native_steps=12, robot_observation_id=1, gripper_command=command)
+    after.context["state"]["gripper"]["width"] = gap
+    action = encode_action(np.zeros(7), clip=False)
+    action["gripper"]["width"] = width
+    after.context["previous_transition"] = confirmed_transition(
+        before.context, action, after.context, "student", allow_unbounded_actions=True,
+    )
+    ledger.record(before, action, after, actor="student", done=False, success=False)
+    after.context["executed_history"] = ledger.snapshot()
+    return after
+
+
+@pytest.mark.parametrize("width,gap,command,expected", [
+    (-8., .4, -1., True), (-.2, .5, -1., True),  # Declared inclusive boundary.
+    (-8., .6, -1., False), (-8., 4.2, -1., False),
+    (8., .4, -1., False), (0., .4, -1., False),  # OPEN/HOLD are not close events.
+    (-8., .4, 1., False), (-8., .4, 0., False), (-8., .4, -.5, False),
+])
+def test_confirmed_empty_close_uses_previous_action_and_current_proprio(
+    width, gap, command, expected,
+):
+    assert handoff.confirmed_empty_close(risk_observation(
+        width=width, gap=gap, command=command,
+    ).context) is expected
+
+
+def test_reset_does_not_inherit_an_empty_close():
+    assert not handoff.confirmed_empty_close(risk_observation(reset=True).context)
+
+
+@pytest.mark.parametrize("fault", ["gap_nan", "command_nan", "negative_gap", "stale",
+                                   "unconfirmed", "unknown_actor", "history_action",
+                                   "history_state", "reset_history"])
+def test_invalid_risk_context_fails_closed_before_dispatch(fault):
+    from ssr_opd.transition_history import observation_binding
+
+    observation = risk_observation()
+    c = observation.context
+    if fault == "gap_nan":
+        c["state"]["gripper"]["width"] = float("nan")
+    elif fault == "command_nan":
+        c["gripper_command"] = float("nan")
+    elif fault == "negative_gap":
+        c["state"]["gripper"]["width"] = -.1
+        c["previous_transition"]["after_binding"] = observation_binding(c)
+    elif fault == "stale":
+        c["native_steps"] += 1
+    elif fault == "unconfirmed":
+        c["previous_transition"] = None
+    elif fault == "unknown_actor":
+        c["previous_transition"]["actor"] = "unknown"
+    elif fault == "history_action":
+        c["executed_history"]["turns"][-1]["executed_action"]["gripper"]["width"] = 0
+    elif fault == "history_state":
+        c["executed_history"]["turns"][-1]["state_after"]["gripper"]["width"] = 7
+    elif fault == "reset_history":
+        c = risk_observation(reset=True).context
+        c["executed_history"] = observation.context["executed_history"]
+    with pytest.raises(ValueError):
+        handoff.confirmed_empty_close(c)
+
+
+def test_support_empty_close_and_fixture_are_logged_independently():
+    monitor = handoff.NaturalRiskInputs(np.zeros((3, 8)), {"checkpoint_sha256": "unit"})
+    observation = risk_observation()
+    result = monitor.observe(observation)
+    assert result["confirmed_empty_close"] and result["combined_unfamiliar"]
+    assert not result["support_unfamiliar"] and not result["injected_fixture"]
+    observation = risk_observation(width=0)
+    observation.features[0] = 1
+    result = monitor.observe(observation)
+    assert result["support_unfamiliar"] and result["support_outside_fraction"] == .125
+    assert not result["confirmed_empty_close"]
+    observation.features[:] = 0
+    result = monitor.observe(observation, fixture=True)
+    assert result["injected_fixture"] and result["combined_unfamiliar"]
+    assert not result["support_unfamiliar"] and not result["confirmed_empty_close"]
+    observation.features[0] = float("nan")
+    result = monitor.observe(observation)
+    assert result["support_unfamiliar"] and result["support_outside_fraction"] is None
+    assert not result["support_features_finite"]
+
+
+def test_verified_support_counts_unique_rows_once_not_teacher_samples(monkeypatch):
+    demos = dict(features=torch.zeros(8, 4), records=[dict(uid=f"demo-{i}") for i in range(8)],
+                 demonstration_provenance=dict(split="train", selected_trial_ids=[0]))
+    row = dict(uid="student-0", features=torch.ones(4), samples=torch.zeros(2, 7),
+               metadata=dict(trial_id=1))
+    monkeypatch.setattr(handoff.bootstrap, "validate_feature_tensors", lambda data: None)
+    binding = dict(files={"checkpoint.pt": "unit", "data.pt": "unit-data"})
+    monkeypatch.setattr(handoff.opd, "verify_binding", lambda path: binding)
+    monkeypatch.setattr(torch, "load", lambda *args, **kwargs: dict(
+        demonstrations=demos, corrections=[row]))
+    monitor = handoff.natural_risk_from_training(
+        settings(), {"total_labels": 9}, "unit", opd_run="unit", checkpoint="batch-001",
+    )
+    assert monitor.manifest["unique_training_states"] == 9
+    assert monitor.manifest["correction_states"] == 1
+    assert monitor.manifest["training_trial_ids"] == [0, 1]
+    assert not monitor.manifest["validation_or_test_features_used"]
+    assert not monitor.manifest["calibration_refitted"]
+    for trial in (10, 40):
+        row["metadata"]["trial_id"] = trial
+        with pytest.raises(ValueError, match="exclusively TRAIN"):
+            handoff.natural_risk_from_training(
+                settings(), {"total_labels": 9}, "unit", opd_run="unit", checkpoint="batch-001",
+            )
+
+
+def test_opt_in_risk_never_bypasses_startup_or_original_return_patience(tmp_path, monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
+    cfg = config(teacher_timeout_seconds=5.)
+    controller = handoff.make_controller(cfg)  # No fabricated admission evidence here.
+    teacher, requests, _ = fake_teacher(controller, clock, tmp_path)
+    risk = SimpleNamespace(observe=lambda observation, fixture: dict(
+        version=handoff.NATURAL_RISK_VERSION, support_unfamiliar=False,
+        confirmed_empty_close=True, injected_fixture=fixture, combined_unfamiliar=True))
+    result = handoff.episode(Env(), Student(), teacher, controller, tmp_path, clock,
+                             natural_risk=risk)
+    assert controller.phase == Phase.STARTUP and controller.validations == 0
+    assert controller.config.return_patience == 3
+    assert result["teacher_actions"] == len(requests) == 3 and result["student_actions"] == 0
+    assert result["natural_risk_inputs"]["confirmed_empty_close_flags"] == 3
+    assert not result["natural_risk_inputs"]["qualification_evidence"]
+
+
+def test_natural_risk_respects_three_new_observations_before_return(tmp_path, monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
+    controller = handoff.make_controller(config(teacher_timeout_seconds=5.), synthetic_validation())
+    teacher, requests, _ = fake_teacher(controller, clock, tmp_path)
+    # Explicit controller integration fixture; actual sensor semantics tested above.
+    flags = iter((True, False, False, False))
+
+    def observe(observation, fixture):
+        flag = next(flags)
+        return dict(version=handoff.NATURAL_RISK_VERSION, support_unfamiliar=False,
+                    confirmed_empty_close=flag, injected_fixture=fixture,
+                    combined_unfamiliar=flag)
+
+    env = Env(finish=4)
+    result = handoff.episode(env, Student(), teacher, controller, tmp_path, clock,
+                             natural_risk=SimpleNamespace(observe=observe))
+    assert env.owners == ["teacher", "teacher", "teacher", "student"]
+    assert len(requests) == 3 and result["natural_risk_inputs"]["fixture_flags"] == 0
+    assert controller.phase == Phase.TRIAL and controller.validations == 1
+
+
+def test_invalid_natural_risk_context_aborts_before_teacher_or_native(tmp_path, monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
+    controller = handoff.make_controller(settings())
+    teacher, requests, _ = fake_teacher(controller, clock, tmp_path)
+    env = Env()  # Legacy fixture lacks mandatory confirmed transition identity.
+    monitor = handoff.NaturalRiskInputs(np.zeros((1, 8)), {})
+    with pytest.raises(ValueError, match="Transition observation lacks"):
+        handoff.episode(env, Student(), teacher, controller, tmp_path, clock, natural_risk=monitor)
+    assert not requests and not env.owners
+    assert json.loads((tmp_path / "result.json").read_text())["aborted"]

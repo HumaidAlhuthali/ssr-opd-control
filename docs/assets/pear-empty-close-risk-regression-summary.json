@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "kind": "public-archived-frozen500-natural-risk-regression-v1",
+  "report_sha256": "d7b878bb9a78cf317b08f7a905bc04404ac9d2dc35ec01d2047adcd398b83eaa",
+  "adapter_sha256": "e2032b5a7a92464bc31cf69d420c4d1a35f89f0d70a2148d805aa6e9829691b7",
+  "audit_sha256": "fdc136490826a16fe0dd4278d28b6a3f6e52fa5ad45d1ea6639699445b63eb1b",
+  "checkpoint_sha256": "9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f",
+  "evaluation_integrity_sha256": "49befc8f2fa81c6752618056fef6ab9d3ba76771c2e72805ae047dcac4e23c0b",
+  "cpu_trace_summary_sha256": "7d3a1614b1a181f7b2bcefc24404143c65fad9de15d043a47c5667c7adaa08a8",
+  "feature_cache_sha256": "14ed8af7592a762c2518b3280fbffaee3a5c616551433972c7a761cdc3de49fb",
+  "monitor": {
+    "version": "pear-support-confirmed-empty-close-v1",
+    "checkpoint_sha256": "9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f",
+    "data_sha256": "2879029c0a409b9a312ef94b56ccbb1273c12f6ccd1e723f7f08915206b69106",
+    "training_trial_ids": [
+      0,
+      1,
+      3
+    ],
+    "demonstration_states": 8,
+    "correction_states": 17,
+    "training_data_verified_by_frozen_loader": true,
+    "validation_or_test_features_used": false,
+    "unique_training_states": 25,
+    "feature_dim": 4254,
+    "features_sha256": "c3ce577351d692e28642c4e63396a099098d8d25a4b18045f1e83ce802457987",
+    "range_sha256": "edb526be549d47d8fbfb450d31601194e94cb1b4ee5121edb765505a876f596f",
+    "support_rule": "existing SupportMonitor: min/max plus max(range,.1)*.2; outside fraction > .05",
+    "empty_close_rule": "previous confirmed raw width < 0, current native command == -1, current gap <= .5 cm",
+    "empty_close_gap_cm": 0.5,
+    "threshold_fitted": false,
+    "persistent_empty_close_latch": false,
+    "calibration_refitted": false,
+    "qualification_evidence": false
+  },
+  "observations": 55,
+  "support_matches_prior_audit_exactly": true,
+  "support_flags": 20,
+  "empty_close_events": [
+    {
+      "trial_id": 1,
+      "turn": 6,
+      "native_step": 64,
+      "gap_cm": 0.4,
+      "native_command": -1.0,
+      "previous_raw_width": -8.0,
+      "source_turn_sha256": "ebee90e4695b3f94f30ec61c9b96201b0641bd360e2ca5e1b0c476d9cc9a96e5"
+    }
+  ],
+  "combined_flags": 21,
+  "teacher_queries": 0,
+  "native_actions": 0,
+  "optimizer_updates": 0,
+  "qualification_evidence": false,
+  "scope": "Only archived raw camera/state/confirmed history and frozen TRAIN feature cache; no model forward, simulator, teacher or privileged object state",
+  "limitations": [
+    "Immediate post-close event, not a persistent object-possession signal.",
+    "Intentional empty closes or objects thinner than0.5cm can trigger; large obstruction/contact gaps can miss failed grasps.",
+    "No controller rollout or recovery is demonstrated, and admission/return gates remain unchanged."
+  ]
+}

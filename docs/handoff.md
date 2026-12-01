@@ -186,6 +186,33 @@ snapshots migrate conservatively to startup and require fresh evidence.
 
 ## Calibration and eventual LIBERO evaluation
 
+`scripts/bootstrap_pear_handoff.py --natural-risk-inputs` explicitly opts into two
+observed risk inputs. The default diagnostic retains its prior behavior. The
+optional adapter fits the existing `SupportMonitor` only on the selected,
+verified checkpoint's unique TRAIN feature rows; demonstrations count once and
+each K2 observation counts once. It does not fit the student's normalizer or use
+validation/test features. A separate empty-close cue requires an immediately
+preceding confirmed raw CLOSE (`width < 0`), measured native command `-1`, and a
+current gripper gap of at most **0.5 cm**. The previous-transition binding and
+confirmed execution ledger must agree with the current observation. Invalid or
+stale context aborts before a teacher request or robot action.
+
+Support, empty-close and injected-fixture flags are logged separately and combined
+only into the existing `unfamiliar` input. Admission, return patience, hysteresis,
+teacher query limits and single-owner dispatch are unchanged. The empty-close
+event is immediate, not an additional persistent latch; later HOLD actions do not
+re-emit it. PEAR still chooses any recovery action.
+
+An [archived-data regression](assets/pear-empty-close-risk-regression-summary.json)
+on all 55 frozen500 TRAIN0/1/3 observations reproduced the prior 20 support flags
+exactly. The sole additional cue occurred before TRAIN1 turn6/native step64,
+after a confirmed CLOSE left a 0.4 cm gap: nine decisions before its first support
+flag. Neither contact-sized grasp produced that cue. This was offline analysis,
+with no live handoff, new rollout, teacher query or optimizer update. A thin
+object or intentional empty closure can trigger it, and a large gap can reflect
+an obstruction rather than a secure grasp. It is not an object-possession
+classifier, qualification evidence or demonstrated teacher recovery.
+
 The existing `Student.act` reports normalized categorical entropy or clipped mixture action
 standard deviation. Neither is calibrated epistemic uncertainty. `SupportMonitor` is a feature
 range heuristic, not a validated OOD detector. The frozen SmolVLM encoder does not change these
