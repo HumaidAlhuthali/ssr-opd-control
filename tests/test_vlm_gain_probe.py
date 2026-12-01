@@ -52,3 +52,9 @@ def test_expanded_baseline_cannot_read_final_starts(tmp_path):
 def test_cpu_probe_rejects_heldout_starts_before_loading_model(tmp_path):
     with pytest.raises(ValueError, match="small TRAIN cases"):
         probe.cpu_probe(dict(conditions=[["libero_object", 6, 25]]), tmp_path, 0, None)
+
+
+def test_validation_cannot_consume_final_test_or_training_starts(tmp_path):
+    for trials in ([0, 1, 3], list(range(25, 50)), [10, 11, 25]):
+        with pytest.raises(ValueError, match="exactly VAL10"):
+            probe.validation(dict(trial_ids=trials), tmp_path, 0, None)

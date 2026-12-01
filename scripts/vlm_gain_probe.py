@@ -46,7 +46,7 @@ def check(plan):
     if plan.get("kind") != KIND or plan.get("authorized") is not True:
         raise ValueError("Explicit bounded learning-gain plan required")
     if plan["phase"] not in ("demo_control", "evaluate", "expanded_baseline", "larger_prepare",
-                             "cpu_probe"):
+                             "cpu_probe", "gpu_probe", "validation"):
         raise ValueError("Unknown probe phase")
     if not 60 <= plan["wall_seconds"] <= 1800:
         raise ValueError("Invalid probe duration")
@@ -129,6 +129,33 @@ def evaluate(plan, output, deadline, base):
             base.save(output / f"progress-{len(results):03d}.json", results)
     return dict(results=results, teacher_queries=0, optimizer_updates=0,
                 final_heldout_starts_evaluated=False)
+
+
+def validation(plan, output, deadline, base):
+    if plan["trial_ids"] != list(range(10, 20)):
+        raise ValueError("Validation is exactly VAL10–19; final cases remain reserved")
+    evidence = module(Path(plan["evidence_code_root"]) / "scripts/vlm_robot_evidence.py",
+                      "_gain_validation_evidence")
+    base.gpu_idle()
+    encoder = base.encoder_for(plan["models"]["500m"])
+    results = []
+    for candidate, checkpoint in plan["candidates"].items():
+        head, state = base.load_head(checkpoint, encoder)
+        if state["spec"]["objective"] != objective_for(plan):
+            raise ValueError("Validation cannot change the loss family between arms")
+        for trial in plan["trial_ids"]:
+            base.remaining(deadline)
+            directory = output / candidate / f"trial-{trial:03d}"
+            directory.mkdir(parents=True)
+            row = evidence.episode(plan, directory, deadline, base, encoder, head, checkpoint,
+                                   suite="libero_object", task=1, trial=trial)
+            row.update(candidate=candidate, split="VAL", checkpoint_phase=state["phase"],
+                       checkpoint_updates=state["updates"])
+            results.append(row)
+            base.save(output / f"progress-{len(results):03d}.json", results)
+    return dict(results=results, teacher_queries=0, optimizer_updates=0,
+                final_heldout_starts_evaluated=False,
+                validation_is_development_not_final_test=True)
 
 
 def expanded_baseline(plan, output, deadline, base):
@@ -224,6 +251,15 @@ def larger_prepare(plan, output, deadline, base):
 
 def cpu_probe(plan, output, deadline, base):
     """A small matched CPU control while the local teacher serves other requests."""
+    return short_probe(plan, output, deadline, base, "cpu")
+
+
+def gpu_probe(plan, output, deadline, base):
+    """The same small case protocol after the teacher releases the GPU."""
+    return short_probe(plan, output, deadline, base, "cuda")
+
+
+def short_probe(plan, output, deadline, base, device):
     conditions = plan["conditions"]
     if (not 1 <= len(conditions) <= 3 or len({tuple(c) for c in conditions}) != len(conditions)
             or any(suite != "libero_object" or task not in (0, 1, 6) or trial not in (0, 1, 3)
@@ -233,11 +269,13 @@ def cpu_probe(plan, output, deadline, base):
         raise ValueError("At most three frozen CPU comparison arms")
     evidence = module(Path(plan["evidence_code_root"]) / "scripts/vlm_robot_evidence.py",
                       "_gain_cpu_evidence")
-    encoder = evidence.make_encoder(plan, "500m", "cpu", base)
-    base.save(output / "runtime.json", dict(encoder_device="cpu", head_device="cpu",
+    if device == "cuda":
+        base.gpu_idle()
+    encoder = evidence.make_encoder(plan, "500m", device, base)
+    base.save(output / "runtime.json", dict(encoder_device=device, head_device="cpu",
         encoder_dtype=str(next(encoder.model.parameters()).dtype),
         cuda_initialized=torch.cuda.is_initialized(),
-        compare_only_with_same_CPU_runtime=True, encoder_manifest=encoder.manifest))
+        compare_only_with_same_runtime=True, encoder_manifest=encoder.manifest))
     results = []
     for candidate, checkpoint in plan["candidates"].items():
         head, state = base.load_head(checkpoint, encoder)
@@ -250,11 +288,12 @@ def cpu_probe(plan, output, deadline, base):
             row = evidence.episode(plan, directory, deadline, base, encoder, head, checkpoint,
                                    suite=suite, task=task, trial=trial)
             row.update(candidate=candidate, split="TRAIN", checkpoint_phase=state["phase"],
-                       checkpoint_updates=state["updates"], encoder_device="cpu")
+                       checkpoint_updates=state["updates"], encoder_device=device)
             results.append(row)
             base.save(output / f"progress-{len(results):03d}.json", results)
     return dict(results=results, teacher_queries=0, optimizer_updates=0,
-                final_heldout_starts_evaluated=False, GPU_baseline_is_not_a_matched_control=True)
+                final_heldout_starts_evaluated=False,
+                GPU_baseline_is_not_a_matched_control=device == "cpu")
 
 
 def main():
