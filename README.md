@@ -52,7 +52,9 @@ is invalid for the revised protocol, not a teacher qualification failure. The
 request path is fixed and tested. The corrected pilot verified the actual HTTP
 contract, executed five actions, then hit its finite time budget before completing
 the task. New student labels and updates remain zero. Frozen VAL10–29 evaluation
-is running, with no final result yet.
+finished at **11/20 successes (55%)**, with no teacher assistance or weight
+updates. All nine failures reached the native horizon; none was truncated.
+Its 95% Wilson lower bound is 0.3421, below the unchanged 0.6 handoff TRIAL gate.
 
 ### Earlier PEAR diagnostics — separate lineages
 

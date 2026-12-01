@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "public-pear-demonstration-warmstart-milestone-v1",
-  "as_of_utc": "2026-12-01T08:10:00Z",
+  "as_of_utc": "2026-12-01T08:58:14.760701+00:00",
   "task": {
     "backend": "native_libero_mujoco",
     "suite": "libero_object",
@@ -226,11 +226,11 @@
     "interpretation": "Semantic feature sensitivity motivated the fixed-gain retry; counterfactual predictions were never executed and do not establish visual necessity or generalization."
   },
   "planned_correction": {
-    "status": "implemented_not_run_on_this_warmstart",
+    "status": "prepared_not_started",
     "teacher": "actual PEAR",
     "samples_per_new_student_state": 2,
-    "max_new_states": 16,
-    "max_updates": 400,
+    "max_new_states": 8,
+    "max_updates": 200,
     "distributional_opd_result_available": false,
     "teacher_protocol_v2": "corrected_wire_verified_finite_pilot_incomplete",
     "pilot_runner_issue": {
@@ -245,7 +245,14 @@
       "focused_tests_passed": 110,
       "corrected_pilot_status": "five_actions_61_native_steps_then_timeout_incomplete",
       "student_training_authorized": false
-    }
+    },
+    "teacher_reasoning_effort": "xhigh",
+    "teacher_max_tokens": 7000,
+    "training_trials": [
+      1
+    ],
+    "wall_seconds": 1200,
+    "qualification_evidence": false
   },
   "handoff": {
     "status": "unproven",
@@ -306,9 +313,13 @@
   ],
   "qualification_evidence": false,
   "long_run_authorized": false,
-  "held_out_validation_status": {
-    "status": "running",
-    "trial_ids": [
+  "held_out_validation_status": "completed_11_of_20_unassisted_not_admitted",
+  "held_out_validation": {
+    "checkpoint_sha256": "00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238",
+    "successes": 11,
+    "episodes": 20,
+    "success_rate": 0.55,
+    "trials": [
       10,
       11,
       12,
@@ -330,8 +341,199 @@
       28,
       29
     ],
-    "result_available": false,
-    "teacher_queries_planned": 0,
-    "optimizer_updates_planned": 0
+    "native_horizon_failures": 9,
+    "truncated": 0,
+    "aborted": 0,
+    "teacher_queries": 0,
+    "optimizer_updates": 0,
+    "weights_unchanged": true,
+    "source_unchanged": true,
+    "calibration_changed": false,
+    "wilson_lower_95": 0.34208200830759966,
+    "trial_threshold": 0.6,
+    "student_trial_admitted": false,
+    "distinct_tasks": 1,
+    "records": [
+      {
+        "trial_id": 10,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 17,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 11,
+        "success": true,
+        "completed": true,
+        "native_steps": 108,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 12,
+        "success": true,
+        "completed": true,
+        "native_steps": 115,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 13,
+        "success": true,
+        "completed": true,
+        "native_steps": 112,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 14,
+        "success": true,
+        "completed": true,
+        "native_steps": 111,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 15,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 18,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 16,
+        "success": true,
+        "completed": true,
+        "native_steps": 112,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 17,
+        "success": true,
+        "completed": true,
+        "native_steps": 112,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 18,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 17,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 19,
+        "success": true,
+        "completed": true,
+        "native_steps": 113,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 20,
+        "success": true,
+        "completed": true,
+        "native_steps": 109,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 21,
+        "success": true,
+        "completed": true,
+        "native_steps": 112,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 22,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 19,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 23,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 17,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 24,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 17,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 25,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 17,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 26,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 18,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 27,
+        "success": false,
+        "completed": true,
+        "native_steps": 280,
+        "executed_actions": 17,
+        "termination_reason": "native_horizon"
+      },
+      {
+        "trial_id": 28,
+        "success": true,
+        "completed": true,
+        "native_steps": 112,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      },
+      {
+        "trial_id": 29,
+        "success": true,
+        "completed": true,
+        "native_steps": 113,
+        "executed_actions": 8,
+        "termination_reason": "success"
+      }
+    ],
+    "artifact_sha256": {
+      "summary.json": "77dc41e836523db18c3352f824e431f73791d196d6b03f76fdd02e4f6e2c64e4",
+      "manifest.json": "b74f4904d653a3d0501e1902f669383cab19b1424c2e6c53f7c4004826c4d8d9",
+      "integrity.json": "2403b0e17e3eaabd18e09aec92af5892f6f6b7ce780e86567465691358069528",
+      "audit.json": "4a6b08ed6f286d64ae3e617857c59a31c76049764315654ae43e25097e31890e"
+    }
+  },
+  "local_nvfp4_teacher_diagnostic": {
+    "reasoning_effort": "medium",
+    "max_tokens": 4096,
+    "wall_seconds": 600,
+    "confirmed_macros": 14,
+    "native_steps": 167,
+    "native_horizon": 280,
+    "completion_tokens": 14897,
+    "success": false,
+    "completed": false,
+    "teacher_qualified": false,
+    "new_student_labels": 0,
+    "student_updates": 0
   }
 }

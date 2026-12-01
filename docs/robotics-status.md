@@ -91,8 +91,13 @@ corrected pilot verified all five successful HTTP requests, executed five action
 over 61 native steps, and then aborted when the sixth request timed out near its
 finite deadline. It remains incomplete and unqualified. The successful
 full-history demonstration does not qualify this different label protocol.
-Frozen unassisted evaluation on VAL10–29 is now running; no result is available. PEAR/vision handoff
-remains unqualified and unproven. A teacher-assisted episode cannot be reported
+Frozen unassisted evaluation on VAL10–29 completed with **11/20 successes (55%)**.
+All 20 episodes completed, with nine native-horizon failures, no truncations,
+no teacher queries, and no weight or calibration changes. These are starting
+states of one task, not 20 different tasks. The independent audit verified 818
+artifacts, 47 source hashes, and six parent bindings. The 95% Wilson lower bound
+is **0.3421**, below the unchanged **0.6** handoff TRIAL threshold.
+PEAR/vision handoff remains unqualified and unproven. A teacher-assisted episode cannot be reported
 as student-only success, and synthetic switching tests cannot supply native
 qualification evidence.
 
@@ -108,7 +113,18 @@ GB of CPU offloading reduced generation to about two tokens/second. The same
 checkpoint's previously verified zero-offload, .93 GPU allocation, four-image,
 10240-token profile has been restored: 19.75 GiB of weights and 1.11 GiB of KV
 cache fit the 4090. Historical steady generation was about 30.8 tokens/second;
-new task competence still requires its own native result.
+the restored server now generates about 29–31 tokens/second. Its first complete
+600-second diagnostic budget ended after 14 confirmed macros and 167/280 native
+steps without task success. It is an interrupted diagnostic, not a completed
+native-horizon failure. It shows target/grasp confusion despite correct command
+execution, so it supplies no teacher qualification or student labels.
+
+The next bounded diagnostic tests PEAR corrections directly on the warmstarted
+student's TRAIN1 trajectory: K=2 actual samples at up to eight student-visited
+states, higher reasoning effort, and at most 200 updates within 1,200 seconds.
+The eight original K=1 demonstration states remain in replay. This experiment
+is explicitly unqualified; held-out validation and handoff admission remain
+separate, with unchanged thresholds.
 
 ## Planned PEAR comparison
 
