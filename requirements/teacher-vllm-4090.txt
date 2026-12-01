@@ -1,0 +1,12 @@
+# Separate environment: do not install into the Transformers 4 student environment.
+# CUDA 13 wheels match the vLLM 0.28.0 build; NVIDIA driver R580 or newer.
+# uv venv --python 3.12 .venv-vllm
+# uv pip install --python .venv-vllm/bin/python --torch-backend=cu130 -r requirements/teacher-vllm-4090.txt
+vllm==0.28.0
+torch==2.13.0
+torchvision==0.28.0
+transformers==5.10.4
+# Keep JIT compilation aligned with the CUDA 13.0 PyTorch build.
+nvidia-cuda-nvcc==13.0.88
+nvidia-nvvm==13.0.88
+nvidia-cuda-cccl==13.0.85

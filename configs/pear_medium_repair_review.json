@@ -1,0 +1,146 @@
+{
+  "artifact_type": "bounded_actual_pear_medium_protocol_review",
+  "status": "prepared_for_short_teacher_check",
+  "teacher_reference_proposal": {
+    "model_id": "mit-han-lab/Qwen3.8-27B-PEAR",
+    "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "precision": "BF16",
+    "reason_for_reference": "Bounded retry after actual BF16 xhigh reasoning exhausted8192tokens following a missedgrasp. Medium is supported by the pinned template and removes its extra xhigh instruction. No truncated action is executed.",
+    "pear_source_commit": "31fd1cf2052c6fc989579ee77c8046d47fc0a5eb",
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": -1,
+      "repetition_penalty": 1.0,
+      "reasoning_effort": "medium",
+      "enable_thinking": true,
+      "preserve_thinking": true
+    },
+    "prompt": "pinned upstream LIBERO system/environment prompts without added control instructions",
+    "history": "full upstream-style observation/action/assistant-reasoning history for the reference teacher-only baseline",
+    "execution": "upstream relative macro actions in centimeters/radians with no additional 20 cm adapter clipping",
+    "images": "agentview then wrist, upstream 180-degree rotation, 512x512 RGB",
+    "server_proposal": {
+      "max_model_len": 65536,
+      "max_num_seqs": 1,
+      "max_num_batched_tokens": 2048,
+      "gpu_memory_utilization": 0.85,
+      "max_images_per_prompt": 64,
+      "max_image_pixels": 262144,
+      "kv_cache_dtype": "auto",
+      "speculative_decoding": false
+    },
+    "reference_episode_resource_caps": {
+      "macro_requests": 24,
+      "completion_tokens_per_request": 8192,
+      "total_completion_tokens": 32768
+    },
+    "context_and_output_limits": "Must be checked against the final server manifest before launch. These bounds differ from upstream's larger serving limits and are diagnostic resource caps, not benchmark settings. No silent truncation or history dropping. Capacity/time exhaustion is an incomplete diagnostic, not a completed native-horizon episode.",
+    "reference_sequence": "Run training start 0 first; only after success continue with starts 1 and 2 within the same resource window. Stop and diagnose failures, rather than collect student labels.",
+    "first_task": {
+      "suite": "libero_object",
+      "task_id": 1,
+      "description": "pick up the cream cheese and place it in the basket",
+      "native_horizon": 280,
+      "training_start_ids": [
+        0,
+        1,
+        2
+      ]
+    },
+    "optimizer_updates": 0,
+    "reference_success_criterion": "Three completed teacher-only successes on the three predeclared training starts, zero aborts; preliminary competence only, not a benchmark claim."
+  },
+  "scope": {
+    "teacher": "actual PEAR",
+    "student_observations": "camera images, instruction, measured robot proprioception, confirmed previous action",
+    "environment": "native LIBERO simulation",
+    "include": [
+      "distributional student-on-policy distillation",
+      "separate handoff evaluation"
+    ],
+    "exclude": [
+      "scripted or numerical teacher",
+      "DAgger warm start",
+      "privileged object poses",
+      "compute scheduler"
+    ]
+  },
+  "change": {
+    "from_reasoning_effort": "xhigh",
+    "to_reasoning_effort": "medium",
+    "evidence": "runs/pear-vision-repair-20261130/reference-graphs/full_history/trial-0/turn-007/response.txt",
+    "previous_trial_completed": false,
+    "previous_stop": "completion_token_cap_no_final_action",
+    "new_student_updates": 0
+  },
+  "resource_envelope": {
+    "gpu": "B200",
+    "per_sandbox_timeout_seconds": 1800,
+    "absolute_deadline_source": "per-launch modal/session.json plus independent deadline watchdog",
+    "task_usage_ceiling_usd": 20,
+    "allocation": "sequential explicitly budgeted sessions; no automatic launch or generation retry"
+  },
+  "student_prerequisites": {
+    "full_history_successes_required": 3,
+    "one_transition_successes_required": 3,
+    "trial_ids": [
+      0,
+      1,
+      2
+    ],
+    "aborts_allowed": 0,
+    "new_labels_max": 16,
+    "optimizer_updates_max": 1600,
+    "student_teacher_effort_must_match": "medium",
+    "teacher_trajectories_used_for_training": false
+  },
+  "long_run_authorized": false,
+  "heldout_trial_ids": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "transport": {
+    "max_keepalive_connections": 0,
+    "connection_header": "close",
+    "automatic_post_retries": 0
+  }
+}

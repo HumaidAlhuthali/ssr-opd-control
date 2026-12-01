@@ -1,0 +1,56 @@
+{
+  "kind": "short-actual-pear-repair-closeout-v1",
+  "status": "short_test_completed_task_qualification_failed",
+  "model": "mit-han-lab/Qwen3.8-27B-PEAR",
+  "precision": "BF16",
+  "new_student_labels": 4,
+  "teacher_samples": 8,
+  "new_optimizer_updates": 400,
+  "teacher_executed_collection_actions": 0,
+  "qualification_evidence": false,
+  "long_run_started": false,
+  "long_run_authorized": false,
+  "all_modal_gpus_closed": true,
+  "reported_modal_cost_usd": "4.94795602",
+  "final_invoice_verified": false,
+  "conservative_task_reservations_usd": "18.95",
+  "user_budget_usd": 20,
+  "metrics": {
+    "initial": {
+      "sample_nll_on_training_rows": -17.016271591186523,
+      "mean_per_axis_translation_mae_cm": 3.6875,
+      "native_successes": 0,
+      "native_trials": 1
+    },
+    "final": {
+      "sample_nll_on_training_rows": -19.0056095123291,
+      "mean_per_axis_translation_mae_cm": 0.7294581929842631,
+      "native_successes": 0,
+      "native_trials": 1
+    }
+  },
+  "regression_tests": {
+    "passed": 1224,
+    "skipped": 3
+  },
+  "evidence_sha256": {
+    "student-gradient-probe-v5-01/summary.json": "3cbbcc226c829b00e320aff52c699515c645a8b733523c6f9b75f7e1f326eb5a",
+    "student-gradient-probe-analysis.json": "e3236bdb59784c386713d1ad20f1380a87e78666a56600c7b090f5b9706b1c0a",
+    "student-gradient-paired-evaluation.json": "7c3b6a200fe9cb78c12a5a51ad1dba6d0d73ebcbcaac4ab0b2a17ccf2a8fc32e",
+    "student-gradient-feature-audit/summary.json": "2ea42b4d11d0d0c1cff241c73bfacde9a149e6f9e6c6faa4650ce55a01d79286",
+    "teacher-runtime-audit.json": "ab242d99234b4ac1f94ace779f46a3f51799365c577e312d215481b983b73463",
+    "reference-medium-v2/summary.json": "2a102f173053987d8c455c232c9d223e72622ecbba7c91117291dfc2d7faa48d",
+    "encoder-preflight-v5-02.json": "41b109f6c2b67192cd8af87c2ed2a9ecfb68ab099e16ab0daa256cd649daa2fe",
+    "student-gradient-probe-plan.json": "4baf2cdfac18918fde517feefc7932d008e69229e90d581b5c5775c12d86c966",
+    "modal/usage-closeout-20261201T060121Z.json": "0334ec9373d86ede9771824712084fe0725344c6144d1fa430ba9dc836827ed2",
+    "modal/closed-session-reconciliation-v1.json": "896567d600d8da3948323fc3c0053de4903929c1caf961ceeaf1efaa4ac8a2fd",
+    "pytest-closeout.log": "277c89cea10a973fd5a1ed2c68b49e10514203fb13e2eedf2638f4d801022509"
+  },
+  "remaining_issues": [
+    "Teacher competence under one-transition sampling is unqualified; latest full-history medium reference failed its native trial.",
+    "Four fitting states contain no CLOSE or lift targets and do not establish grasp/lift/place learning.",
+    "Closed-loop initial and trained student each failed TRAIN0 at native horizon280.",
+    "Camera dependence, disjoint-episode generalization and useful handoff remain unqualified.",
+    "Strong learned Tanh saturation is observed; its causal impact is not established by this probe."
+  ]
+}

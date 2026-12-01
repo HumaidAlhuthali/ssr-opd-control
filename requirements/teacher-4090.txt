@@ -1,0 +1,7 @@
+# Install in an isolated environment: the student currently uses Transformers 4.
+# Install CUDA PyTorch separately from https://download.pytorch.org/whl/cu130:
+#   uv pip install --python .venv-teacher/bin/python torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cu130
+transformers==5.10.4
+bitsandbytes==0.50.2
+accelerate>=1,<2
+pillow>=10

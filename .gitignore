@@ -1,0 +1,23 @@
+.venv/
+.venv-sim/
+.venv-teacher/
+.venv-vllm/
+.venv-learner/
+.venv-modal/
+.tools/
+external/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+tmp/
+runs/
+dist/
+.env
+*.egg-info/
+.DS_Store
+
+# Local numerical-teacher exports contain private build-path metadata.
+# Preserve the audited original bundles without publishing their binaries.
+artifacts/butter-v4/
+artifacts/cream-cheese-v4/

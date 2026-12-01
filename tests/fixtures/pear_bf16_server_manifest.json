@@ -1,0 +1,124 @@
+{
+  "model_id": "mit-han-lab/Qwen3.8-27B-PEAR",
+  "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+  "max_model_len": 65536,
+  "max_images_per_prompt": 64,
+  "precision": "BF16",
+  "settings": {
+    "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "tokenizer": "mit-han-lab/Qwen3.8-27B-PEAR",
+    "tokenizer_revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "served_model_name": "pear-bf16-65176e4",
+    "dtype": "bfloat16",
+    "max_model_len": 65536,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 2048,
+    "gpu_memory_utilization": 0.85,
+    "compilation_config": {
+      "mode": 0,
+      "cudagraph_mode": "FULL_DECODE_ONLY",
+      "cudagraph_capture_sizes": [
+        1
+      ],
+      "max_cudagraph_capture_size": 1
+    },
+    "limit_mm_per_prompt": {
+      "image": 64,
+      "video": 0
+    },
+    "mm_processor_kwargs": {
+      "max_pixels": 262144
+    },
+    "reasoning_parser": "qwen3",
+    "default_chat_template_kwargs": {
+      "enable_thinking": true,
+      "preserve_thinking": true,
+      "reasoning_effort": "xhigh"
+    },
+    "override_generation_config": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": -1,
+      "repetition_penalty": 1.0
+    },
+    "download_dir": "/opt/pear-hf",
+    "host": "127.0.0.1",
+    "port": 9000
+  },
+  "vllm_version": "0.28.0",
+  "transformers_version": "5.10.4",
+  "weight_manifest": {
+    "model_id": "mit-han-lab/Qwen3.8-27B-PEAR",
+    "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "snapshot": "/opt/pear-hf/models--mit-han-lab--Qwen3.8-27B-PEAR/snapshots/65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "packages": {
+      "vllm": "0.28.0",
+      "transformers": "5.10.4"
+    },
+    "weights": [
+      {
+        "name": "model-00001-of-00002.safetensors",
+        "bytes": 49891035984,
+        "sha256": "d9a150d119cf966ef8b797fa96fd911c88128c2a5b735a6592a941adda1aa790"
+      },
+      {
+        "name": "model-00002-of-00002.safetensors",
+        "bytes": 5744035376,
+        "sha256": "4f0a55d9f3069ad67cfa60bc3058cf917fddbdf42be5911547b4073b02ac28bb"
+      }
+    ],
+    "assets": {
+      "config.json": "1800260965c8239502dd9cc52258f92c362d204a39897d8ecf6a1c109c273f8f",
+      "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "generation_config.json": "9637f94792e17e82fd83297585089af02f5954039e9fcaf22ab96ad6f5a2b784",
+      "processor_config.json": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+      "model.safetensors.index.json": "62682c0c1e09bf9ea6ed287dd076b2641b1105b27f1224e4cb08b6b89870a10b",
+      "tokenizer_config.json": "792fa3f0cb88b111e54ef3134c873531008c4df471d108da17903426e308aa7b",
+      "tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523"
+    }
+  },
+  "command": [
+    "/usr/local/bin/python",
+    "-m",
+    "vllm.entrypoints.cli.main",
+    "serve",
+    "mit-han-lab/Qwen3.8-27B-PEAR",
+    "--revision",
+    "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "--tokenizer",
+    "mit-han-lab/Qwen3.8-27B-PEAR",
+    "--tokenizer-revision",
+    "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "--served-model-name",
+    "pear-bf16-65176e4",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "65536",
+    "--max-num-seqs",
+    "1",
+    "--max-num-batched-tokens",
+    "2048",
+    "--gpu-memory-utilization",
+    "0.85",
+    "--compilation-config",
+    "{\"mode\": 0, \"cudagraph_mode\": \"FULL_DECODE_ONLY\", \"cudagraph_capture_sizes\": [1], \"max_cudagraph_capture_size\": 1}",
+    "--limit-mm-per-prompt",
+    "{\"image\": 64, \"video\": 0}",
+    "--mm-processor-kwargs",
+    "{\"max_pixels\": 262144}",
+    "--reasoning-parser",
+    "qwen3",
+    "--default-chat-template-kwargs",
+    "{\"enable_thinking\": true, \"preserve_thinking\": true, \"reasoning_effort\": \"xhigh\"}",
+    "--override-generation-config",
+    "{\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": -1, \"repetition_penalty\": 1.0}",
+    "--download-dir",
+    "/opt/pear-hf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "9000"
+  ],
+  "api_authentication": "ephemeral_bearer"
+}

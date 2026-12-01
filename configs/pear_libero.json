@@ -1,0 +1,29 @@
+{
+  "environment": "pear_libero",
+  "mode": "opd",
+  "student_encoder": "smolvlm",
+  "vlm_state_encoding": "continuous",
+  "vlm_spatial_side": 16,
+  "pear_root": "/path/to/pear",
+  "simulator_python": "/path/to/work/envs/libero/bin/python",
+  "teacher_url": "http://127.0.0.1:8000/v1",
+  "teacher_model": "qwen3_8_27b",
+  "teacher_control_contract": true,
+  "device": "cuda",
+  "suite": "libero_spatial",
+  "task_id": 0,
+  "teacher_samples": 8,
+  "teacher_workers": 1,
+  "max_pending": 4,
+  "iterations": 20,
+  "labels_per_iteration": 128,
+  "updates_per_iteration": 100,
+  "learning_rate": 0.0003,
+  "max_steps": 220,
+  "handoff": {
+    "min_validation_episodes": 10,
+    "promote_success": 0.7,
+    "teacher_margin": 0.3,
+    "demote_success": 0.5
+  }
+}

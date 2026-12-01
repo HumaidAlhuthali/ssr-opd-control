@@ -1,0 +1,187 @@
+{
+  "kind": "frozen_student_native_libero_demonstration",
+  "task": "cream_cheese",
+  "task_contract": {
+    "suite": "libero_object",
+    "task_id": 1,
+    "object": "cream_cheese_1",
+    "goal": "basket_1",
+    "native_task": true,
+    "kind": "pick_place"
+  },
+  "trial": 0,
+  "split": "training_demo_not_qualification",
+  "teacher_queries": 0,
+  "teacher_executed_moves": 0,
+  "student_executed_moves": 10,
+  "checkpoint": "runs/tonight-20261130/simple-cream_cheese-continuation-v4/checkpoint.pt",
+  "checkpoint_sha256": "e517e8b31ccc18e74879bcdb9e8fd37d7c8b4a32fa07078c043edb13b3bfb3d8",
+  "updates": 3300,
+  "labels": 704,
+  "success": true,
+  "completed": true,
+  "truncated": false,
+  "native_success": true,
+  "steps": [
+    {
+      "macro": 0,
+      "actor": "student",
+      "action": [
+        0.729363739490509,
+        -0.5130849480628967,
+        -0.47495001554489136,
+        0.005630936939269304,
+        -0.016363726928830147,
+        0.00451743183657527,
+        1.0
+      ],
+      "uncertainty": 0.006678132340312004,
+      "native_before": 0,
+      "native_after": 16
+    },
+    {
+      "macro": 1,
+      "actor": "student",
+      "action": [
+        0.19729138910770416,
+        -0.01936923898756504,
+        -0.29031187295913696,
+        -0.004532672930508852,
+        -0.007731150835752487,
+        -0.0008339923806488514,
+        1.0
+      ],
+      "uncertainty": 0.006678238045424223,
+      "native_before": 16,
+      "native_after": 22
+    },
+    {
+      "macro": 2,
+      "actor": "student",
+      "action": [
+        -0.016154875978827477,
+        0.01902238465845585,
+        -0.5137141942977905,
+        -0.0029839519411325455,
+        -0.0004679728299379349,
+        -0.003995002247393131,
+        1.0
+      ],
+      "uncertainty": 0.0066790045239031315,
+      "native_before": 22,
+      "native_after": 32
+    },
+    {
+      "macro": 3,
+      "actor": "student",
+      "action": [
+        0.0027034375816583633,
+        -0.0020954515784978867,
+        -0.0269891619682312,
+        -0.0005782287335023284,
+        -0.0005410816520452499,
+        -0.0023440374061465263,
+        1.0
+      ],
+      "uncertainty": 0.37791112065315247,
+      "native_before": 32,
+      "native_after": 34
+    },
+    {
+      "macro": 4,
+      "actor": "student",
+      "action": [
+        -0.0005604904145002365,
+        -0.0014493223279714584,
+        -0.004234033636748791,
+        -0.0006175102898851037,
+        0.0027086716145277023,
+        0.0013120137155056,
+        -1.0
+      ],
+      "uncertainty": 0.1284865438938141,
+      "native_before": 34,
+      "native_after": 42
+    },
+    {
+      "macro": 5,
+      "actor": "student",
+      "action": [
+        -0.0012968126684427261,
+        0.013924980536103249,
+        0.7463948726654053,
+        -0.00029203889425843954,
+        0.0023756269365549088,
+        0.00044540083035826683,
+        0.0
+      ],
+      "uncertainty": 0.008898330852389336,
+      "native_before": 42,
+      "native_after": 56
+    },
+    {
+      "macro": 6,
+      "actor": "student",
+      "action": [
+        -0.2521067261695862,
+        0.7465242743492126,
+        0.03822368383407593,
+        0.002435002475976944,
+        -0.003541892394423485,
+        -0.00019531277939677238,
+        0.0
+      ],
+      "uncertainty": 0.014407852664589882,
+      "native_before": 56,
+      "native_after": 70
+    },
+    {
+      "macro": 7,
+      "actor": "student",
+      "action": [
+        -0.01069430448114872,
+        0.7437108159065247,
+        0.0064359912648797035,
+        0.0017807051772251725,
+        -0.004051266238093376,
+        -0.0009309921879321337,
+        0.0
+      ],
+      "uncertainty": 0.018822290003299713,
+      "native_before": 70,
+      "native_after": 84
+    },
+    {
+      "macro": 8,
+      "actor": "student",
+      "action": [
+        0.03861731290817261,
+        0.3309996426105499,
+        -0.009272976778447628,
+        0.0006661299848929048,
+        -0.000396164134144783,
+        0.0022119968198239803,
+        0.0
+      ],
+      "uncertainty": 0.11596251279115677,
+      "native_before": 84,
+      "native_after": 92
+    },
+    {
+      "macro": 9,
+      "actor": "student",
+      "action": [
+        0.004192201420664787,
+        0.02478637732565403,
+        -0.003681122325360775,
+        -0.0008519463008269668,
+        -5.648471415042877e-05,
+        -0.0011929459869861603,
+        1.0
+      ],
+      "uncertainty": 0.1806769222021103,
+      "native_before": 92,
+      "native_after": 99
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "artifact_type": "setup_review_not_executable_training_config",
+  "status": "proposed_not_launched",
+  "launch_ready": false,
+  "user_constraint": "Show the setup before launching experiments or paid compute; no long run until actual PEAR-to-vision distillation works.",
+  "scope": {
+    "teacher": "actual PEAR",
+    "student_observations": "camera images, instruction, measured robot proprioception, confirmed previous action",
+    "environment": "native LIBERO simulation",
+    "include": ["distributional student-on-policy distillation", "separate handoff evaluation"],
+    "exclude": ["scripted or numerical teacher", "DAgger warm start", "privileged object poses", "compute scheduler"]
+  },
+  "compute_proposal": {
+    "modal_teacher_gpu": "one H200",
+    "modal_cpu_cores": 4,
+    "modal_memory_gib": 64,
+    "student_and_simulator": "existing Ubuntu RTX 4090 PC",
+    "first_session_timeout_seconds": 1800,
+    "first_session_target_budget_usd": 3,
+    "project_total_usage_ceiling_usd": 20,
+    "rate_source": "https://modal.com/pricing",
+    "listed_usd_per_second": {"h200": 0.001261, "cpu_core": 0.0000131, "memory_gib": 0.00000222},
+    "estimated_first_session_compute_usd": 2.619864,
+    "estimate_excludes": ["image builds", "network egress", "any retained storage"],
+    "cost_controls_required_before_launch": [
+      "verify active account, available credits and current usage without exposing credentials",
+      "verify aggregate usage budget or an equivalent enforced resource-time envelope with overhead reserve",
+      "one ephemeral container, no autoscaling, no automatic retry, no persistent serving deployment",
+      "terminate on timeout or diagnostic completion; retain artifacts locally; account for each session"
+    ],
+    "billing_controls_configured": false,
+    "modal_jobs_launched_by_this_task": 0
+  },
+  "teacher_reference_proposal": {
+    "model_id": "mit-han-lab/Qwen3.8-27B-PEAR",
+    "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+    "precision": "BF16",
+    "reason_for_reference": "Remove the experimental 4090 mixed-NVFP4 serving path as a confound; this does not presume quantization caused the failures.",
+    "pear_source_commit": "31fd1cf2052c6fc989579ee77c8046d47fc0a5eb",
+    "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": -1, "repetition_penalty": 1.0, "reasoning_effort": "xhigh", "enable_thinking": true, "preserve_thinking": true},
+    "prompt": "pinned upstream LIBERO system/environment prompts without added control instructions",
+    "history": "full upstream-style observation/action/assistant-reasoning history for the reference teacher-only baseline",
+    "execution": "upstream relative macro actions in centimeters/radians with no additional 20 cm adapter clipping",
+    "images": "agentview then wrist, upstream 180-degree rotation, 512x512 RGB",
+    "server_proposal": {"max_model_len": 65536, "max_num_seqs": 1, "max_num_batched_tokens": 2048, "gpu_memory_utilization": 0.85, "max_images_per_prompt": 64, "max_image_pixels": 262144, "kv_cache_dtype": "auto", "speculative_decoding": false},
+    "reference_episode_resource_caps": {"macro_requests": 24, "completion_tokens_per_request": 8192, "total_completion_tokens": 32768},
+    "context_and_output_limits": "Must be checked against the final server manifest before launch. These bounds differ from upstream's larger serving limits and are diagnostic resource caps, not benchmark settings. No silent truncation or history dropping. Capacity/time exhaustion is an incomplete diagnostic, not a completed native-horizon episode.",
+    "reference_sequence": "Run training start 0 first; only after success continue with starts 1 and 2 within the same resource window. Stop and diagnose failures, rather than collect student labels.",
+    "first_task": {"suite": "libero_object", "task_id": 1, "description": "pick up the cream cheese and place it in the basket", "native_horizon": 280, "training_start_ids": [0, 1, 2]},
+    "optimizer_updates": 0,
+    "reference_success_criterion": "Three completed teacher-only successes on the three predeclared training starts, zero aborts; preliminary competence only, not a benchmark claim."
+  },
+  "student_proposal_contingent_on_teacher_protocol": {
+    "status": "not_implemented_or_qualified",
+    "teacher_context_for_opd": "one confirmed previous transition plus current observation; teacher must independently pass under this exact protocol before labels are collected",
+    "history_if_teacher_requires_more": "Stop and redesign the shared history interface; do not transfer full-conversation teacher qualification to the one-transition protocol.",
+    "encoder": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "encoder_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+    "frozen_encoder_parameters": 256484928,
+    "single_observation_features": {"semantic": 576, "two_camera_rgb_16x16": 1536, "continuous_proprioception": 11, "total": 2123},
+    "student_input": "previous features + current features + confirmed previous normalized action (7) + history-valid bit (1)",
+    "student_input_dim": 4254,
+    "head": "128 -> 128 Tanh, four-component six-dimensional Gaussian arm mixture with conditional CLOSE/HOLD/OPEN gripper",
+    "head_declared_trainable_parameters": 569408,
+    "fixed_covariance_unused_scale_parameters": 3096,
+    "total_parameters": 257054336,
+    "normalization": "semantic statistics fitted only on training observations; explicit pixel and physical proprioception scaling",
+    "limitations": "Frozen semantic encoding and RGB16 features are unproven for precise grasp localization. Increase trainable visual capacity only if the camera-specific diagnostics show it is needed.",
+    "optimizer": "Adam, proposed learning rate 0.0003; log per-arm/rotation/gripper gradient norms and clipping factors",
+    "covariance": "Use explicitly declared fixed diagnostic widths initially; do not interpret NLL changes across width changes as learning. Revalidate historical near-zero rotation assumptions on new PEAR samples.",
+    "distributional_objective": "Mean negative joint log likelihood of every PEAR action sample at student-visited observations; not teacher-mean regression or an exactly measured teacher KL.",
+    "teacher_samples_per_observation": 2,
+    "first_online_diagnostic_ceiling": {"new_labeled_states": 16, "optimizer_updates": 1600},
+    "collection": "student actions only; fresh raw camera archives and all PEAR responses retained; no teacher rollout replay as warm-start data"
+  },
+  "proposed_progress_gate_not_yet_implemented": {
+    "training_development_start_ids": [0, 1, 2, 3, 4],
+    "teacher_successes_required": 4,
+    "frozen_student_successes_required": 4,
+    "episodes_per_actor": 5,
+    "aborts_allowed": 0,
+    "initial_student_baseline_required": true,
+    "student_only_teacher_queries_and_actions": 0,
+    "interpretation": "Preliminary closed-loop progress screen, not held-out generalization or handoff qualification. Existing executable gate is weaker and must not be treated as satisfying this proposal."
+  },
+  "evidence_required_before_a_long_run": [
+    "Teacher competence under the same effective labeling protocol, independently of the upstream full-history reference",
+    "Per-label request, full response, all original images, model/protocol hashes and response-to-target decoding verified",
+    "No legacy replay reinterpreted as new visual features or a different teacher protocol",
+    "Finite useful gradients and successful fitting of a tiny genuine PEAR subset; no claim of robotics competence from fitting alone",
+    "Episode-disjoint camera-only permutation and proprioception-only controls; all states, actions and instructions held fixed appropriately",
+    "Frozen student-only full-horizon successes on predeclared starts with exactly zero teacher calls and actions; report failures and compare to the pre-training student",
+    "Validation and final test starts remain disjoint from fitting and protocol tuning",
+    "Handoff qualification, actual teacher takeover and return to student evaluated separately; assisted success never counted as student-only success"
+  ],
+  "remaining_blockers": [
+    "Teacher reference and matched one-transition competence have not been established",
+    "Full-history/BF16 token counting, teacher healthcheck identity and serving manifest need implementation and verification",
+    "The upstream-faithful execution adapter must be implemented without silently changing old artifacts",
+    "The two-observation student schema and camera-specific evidence are not implemented",
+    "The PEAR sample trainer still uses global gradient clipping; Gaussian-teacher branch-clipping changes do not apply to it",
+    "Per-label HTTP request/response-to-target provenance is not yet fully bound",
+    "Modal authentication, available credits and enforced usage limit have not been verified"
+  ],
+  "offline_safeguards_fixed_in_this_review": [
+    {"fix": "Normalize saved assistant reasoning aliases exactly as vLLM does before local token counting, while preserving immutable wire request hashes", "focused_tests_passed": 98, "ruff": "passed"},
+    {"fix": "Reject changed teacher model/sampling/history when importing replay in every context mode; require a verified bounded raw chain for qualification-producing conditioning imports", "focused_tests_passed": 142, "ruff": "passed", "remaining_limit": "Verified chain alone still does not establish per-label HTTP response-to-target derivation"}
+  ]
+}

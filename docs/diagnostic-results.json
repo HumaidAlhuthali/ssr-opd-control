@@ -1,0 +1,415 @@
+[
+  {
+    "environment": "pick_place",
+    "mode": "off_policy",
+    "seed": 17,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 18822,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 36,
+    "student_moves": 404,
+    "teacher_moves": 36,
+    "handoff_latency": {
+      "all": {
+        "count": 440,
+        "p50_ms": 0.05991599755361676,
+        "p95_ms": 0.08684020722284913,
+        "p99_ms": 0.1035346242133528,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 404,
+        "p50_ms": 0.05947897443547845,
+        "p95_ms": 0.06878567219246179,
+        "p99_ms": 0.07670569058973334,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 36,
+        "p50_ms": 0.08720849291421473,
+        "p95_ms": 0.10383299377281219,
+        "p99_ms": 0.11265407665632664,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 3
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  },
+  {
+    "environment": "pick_place",
+    "mode": "off_policy",
+    "seed": 27,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 18822,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 36,
+    "student_moves": 401,
+    "teacher_moves": 36,
+    "handoff_latency": {
+      "all": {
+        "count": 437,
+        "p50_ms": 0.05900004180148244,
+        "p95_ms": 0.08630019146949053,
+        "p99_ms": 0.09119286201894283,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 401,
+        "p50_ms": 0.05874998169019818,
+        "p95_ms": 0.06624998059123755,
+        "p99_ms": 0.07454096339643002,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 36,
+        "p50_ms": 0.08672897820360959,
+        "p95_ms": 0.09356249938718975,
+        "p99_ms": 0.09888122731354088,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 3
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  },
+  {
+    "environment": "pick_place",
+    "mode": "off_policy",
+    "seed": 7,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 18822,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 38,
+    "student_moves": 421,
+    "teacher_moves": 38,
+    "handoff_latency": {
+      "all": {
+        "count": 459,
+        "p50_ms": 0.05874998169019818,
+        "p95_ms": 0.08505354053340852,
+        "p99_ms": 0.09741963236592713,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 421,
+        "p50_ms": 0.058542005717754364,
+        "p95_ms": 0.06724998820573092,
+        "p99_ms": 0.08055862272158272,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 38,
+        "p50_ms": 0.08510352927260101,
+        "p95_ms": 0.09862776205409318,
+        "p99_ms": 0.11583232437260456,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 3
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  },
+  {
+    "environment": "pick_place",
+    "mode": "opd",
+    "seed": 17,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 18822,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 36,
+    "student_moves": 404,
+    "teacher_moves": 36,
+    "handoff_latency": {
+      "all": {
+        "count": 440,
+        "p50_ms": 0.061749975429847836,
+        "p95_ms": 0.09090212115552274,
+        "p99_ms": 0.12222688645124449,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 404,
+        "p50_ms": 0.06125000072643161,
+        "p95_ms": 0.07337139977607875,
+        "p99_ms": 0.10957250953651947,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 36,
+        "p50_ms": 0.08997952681966126,
+        "p95_ms": 0.12902049638796598,
+        "p99_ms": 0.15067509375512597,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 3
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  },
+  {
+    "environment": "pick_place",
+    "mode": "opd",
+    "seed": 27,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 18822,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 36,
+    "student_moves": 401,
+    "teacher_moves": 36,
+    "handoff_latency": {
+      "all": {
+        "count": 437,
+        "p50_ms": 0.05908298771828413,
+        "p95_ms": 0.08511701598763466,
+        "p99_ms": 0.09530875599011777,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 401,
+        "p50_ms": 0.05870795575901866,
+        "p95_ms": 0.06695801857858896,
+        "p99_ms": 0.0736669753678143,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 36,
+        "p50_ms": 0.08566598990000784,
+        "p95_ms": 0.09983329800888896,
+        "p99_ms": 0.10376031568739563,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 3
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  },
+  {
+    "environment": "pick_place",
+    "mode": "opd",
+    "seed": 7,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 18822,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 38,
+    "student_moves": 421,
+    "teacher_moves": 38,
+    "handoff_latency": {
+      "all": {
+        "count": 459,
+        "p50_ms": 0.05962501745671034,
+        "p95_ms": 0.08675473509356378,
+        "p99_ms": 0.10449094115756466,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 421,
+        "p50_ms": 0.059375015553086996,
+        "p95_ms": 0.06841699359938502,
+        "p99_ms": 0.0921914237551392,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 38,
+        "p50_ms": 0.08652103133499622,
+        "p95_ms": 0.09704385593067855,
+        "p99_ms": 0.10755356634035709,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 3
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  },
+  {
+    "environment": "reach",
+    "mode": "opd",
+    "seed": 7,
+    "labels": 6144,
+    "updates": 1440,
+    "student_parameters": 19988,
+    "student_success": 1.0,
+    "teacher_success": 1.0,
+    "handoff_success": 1.0,
+    "test_episodes": 50,
+    "teacher_queries": 18,
+    "student_moves": 208,
+    "teacher_moves": 18,
+    "handoff_latency": {
+      "all": {
+        "count": 226,
+        "p50_ms": 0.10368748917244375,
+        "p95_ms": 0.12242702359799296,
+        "p99_ms": 0.1326772617176175,
+        "late_fraction": 0.0
+      },
+      "student": {
+        "count": 208,
+        "p50_ms": 0.10316650150343776,
+        "p95_ms": 0.11778128391597419,
+        "p99_ms": 0.12641050969250503,
+        "late_fraction": 0.0
+      },
+      "teacher": {
+        "count": 18,
+        "p50_ms": 0.12099999003112316,
+        "p95_ms": 0.1319026341661811,
+        "p99_ms": 0.13278054539114237,
+        "late_fraction": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup validation completed",
+        "validation": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted success lower bound passed",
+        "validation": 6
+      }
+    ],
+    "runtime": {
+      "python": "3.11.14",
+      "torch": "2.15.0",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "device": "cpu",
+      "cuda_peak_memory_bytes": null
+    }
+  }
+]

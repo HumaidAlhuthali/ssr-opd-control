@@ -1,0 +1,11 @@
+# Isolated learner on the 4090 host; reserve CUDA memory for the PEAR teacher.
+# Install with uv pip --torch-backend=cpu, alongside this project's [vlm] extra.
+torch==2.13.0
+torchvision==0.28.0
+transformers==4.57.6
+accelerate==1.16.0
+huggingface-hub==0.36.2
+numpy==2.4.6
+pillow==13.0.0
+httpx==0.29.0
+matplotlib==3.11.2

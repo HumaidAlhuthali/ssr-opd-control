@@ -1,0 +1,316 @@
+{
+  "task": "butter",
+  "native_physics": true,
+  "full_libero_benchmark_task": true,
+  "teacher": "privileged numerical controller; not PEAR",
+  "student": {
+    "feature_dim": 33,
+    "action_dim": 7,
+    "kind": "samples",
+    "hidden": 128,
+    "components": 1,
+    "image_side": 0,
+    "gripper_mode": "categorical",
+    "feature_normalization": "standardize",
+    "min_action_std": 0.001,
+    "mean_initialization": "zero",
+    "initial_action_std": null,
+    "covariance_mode": "fixed",
+    "fixed_action_std": [
+      0.01,
+      0.01,
+      0.01,
+      0.002,
+      0.002,
+      0.002
+    ],
+    "separate_gripper_body": true
+  },
+  "parameter_count": 43792,
+  "updates": 4800,
+  "labels": 1024,
+  "checkpoint_sha256": "7f6eed3de8c5223fc35df1fc490e19118721288e2cab1cb013390fef54ce8e44",
+  "evaluated_student_sha256": "87794c3026bf91e21233f551762a552709f8beea160e5595168ae67f7ad7220b",
+  "teacher_validation": {
+    "successes": 30,
+    "attempts": 30,
+    "completed_episodes": 30,
+    "aborted_episodes": 0,
+    "truncated_episodes": 0,
+    "teacher_queries": 330,
+    "teacher_executed_moves": 330,
+    "student_executed_moves": 0,
+    "unverified_dispatches": 0
+  },
+  "student_validation": {
+    "successes": 30,
+    "attempts": 30,
+    "completed_episodes": 30,
+    "aborted_episodes": 0,
+    "truncated_episodes": 0,
+    "teacher_queries": 0,
+    "teacher_executed_moves": 0,
+    "student_executed_moves": 366,
+    "unverified_dispatches": 0
+  },
+  "nominal": {
+    "teacher": {
+      "successes": 10,
+      "attempts": 10,
+      "completed_episodes": 10,
+      "aborted_episodes": 0,
+      "truncated_episodes": 0,
+      "teacher_queries": 110,
+      "teacher_executed_moves": 110,
+      "student_executed_moves": 0,
+      "unverified_dispatches": 0
+    },
+    "student": {
+      "successes": 10,
+      "attempts": 10,
+      "completed_episodes": 10,
+      "aborted_episodes": 0,
+      "truncated_episodes": 0,
+      "teacher_queries": 0,
+      "teacher_executed_moves": 0,
+      "student_executed_moves": 123,
+      "unverified_dispatches": 0
+    },
+    "handoff": {
+      "successes": 10,
+      "attempts": 10,
+      "completed_episodes": 10,
+      "aborted_episodes": 0,
+      "truncated_episodes": 0,
+      "teacher_queries": 10,
+      "teacher_executed_moves": 10,
+      "student_executed_moves": 113,
+      "unverified_dispatches": 0
+    }
+  },
+  "qualification": {
+    "student_primary": true,
+    "batches": [
+      {
+        "batch_id": "task-butter:validation-batch-0",
+        "trial_ids": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "submitted": true,
+        "reason": null,
+        "phase_after": "student_trial"
+      },
+      {
+        "batch_id": "task-butter:validation-batch-1",
+        "trial_ids": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "submitted": true,
+        "reason": null,
+        "phase_after": "student_trial"
+      },
+      {
+        "batch_id": "task-butter:validation-batch-2",
+        "trial_ids": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "submitted": true,
+        "reason": null,
+        "phase_after": "student_primary"
+      }
+    ],
+    "transitions": [
+      {
+        "previous": "teacher_startup",
+        "phase": "student_trial",
+        "reason": "startup_unassisted_evidence_passed",
+        "validation": 1,
+        "policy_version": 1
+      },
+      {
+        "previous": "student_trial",
+        "phase": "student_primary",
+        "reason": "unassisted_success_lower_bound_passed",
+        "validation": 3,
+        "policy_version": 1
+      }
+    ]
+  },
+  "protocol": {
+    "train_trials": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "validation_trials": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "test_trials": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+    ],
+    "validation_batch_size": 10,
+    "startup_trials": [
+      0
+    ],
+    "max_macros": 280,
+    "seed": 7,
+    "evaluate_tests_when_unqualified": false,
+    "handoff": {
+      "startup_validations": 1,
+      "min_validation_episodes": 10,
+      "promote_success": 0.7,
+      "teacher_margin": 0.3,
+      "demote_success": 0.5,
+      "promotion_patience": 2,
+      "recovery_patience": 2,
+      "trial_every": 10,
+      "audit_every": 12,
+      "uncertainty_threshold": 0.75,
+      "uncertainty_return_threshold": 0.5,
+      "return_patience": 3,
+      "failure_limit": 3,
+      "teacher_timeout_seconds": 20,
+      "max_action_age_seconds": 1.0,
+      "event_history_limit": 1000
+    }
+  },
+  "evaluation_source_sha256": {
+    "src/ssr_opd/simple_libero.py": "14f1481b6aa33bcf195c959f568704ea0ed45d7c417c4c13b13c27621ed2398f",
+    "src/ssr_opd/metrics.py": "c4bbd659d900216f887b3f9c36c43a3920e3b05bef17b521e29c293cb901e462",
+    "src/ssr_opd/envs.py": "f75bbd288f8bb27cd386e72a6ad6fc7e5a0d6ca0e7f2ae345a96a99f439c01ef",
+    "src/ssr_opd/robotics_preflight.py": "b5df866ae2acdfe26846dbf0e294d93276fbe861dbe9ebd02053e366fbd03d64",
+    "src/ssr_opd/robot_rollout.py": "88d79207c77588e19d4f36f820bcf444421413e2a96de1d8a491e5abcf6f6961",
+    "src/ssr_opd/gaussian_opd.py": "7eabcf371c52de06e024f0437ac518b18acabed3e0fee317e96c672bd6f7c8e0",
+    "src/ssr_opd/teacher_actions.py": "47d238178f99468b1d840f1ee3a18ccc31bf7569a5860b6c2e340167de360dad",
+    "src/ssr_opd/config.py": "53fa95888a632471782d18aea278ecb2fa7cb3599df9ad2f5eebcf2b1121bf3f",
+    "src/ssr_opd/teacher_control_contract.py": "26c34f1f1f44dd8d60250efd60d09ecfcef9edd70f0dd1c1a74918beec34214c",
+    "src/ssr_opd/diagnostic_continuation.py": "434aca48f050513d20c505f7fec81580016e232cdeeed36b3c5de1175889b427",
+    "src/ssr_opd/transition_history.py": "0158783e59cfcb0261eb8551d1d4836130e83a5d57597e57ac5fffba53fa15b0",
+    "src/ssr_opd/handoff.py": "732071279f4161f00a37e8cb55d67a497773865bf3f438246ec7295913c503a6",
+    "src/ssr_opd/handoff_runtime.py": "b51ec4bda972898cf31c4bfe46d5d8e9f4b5e69bec8c0b4be4a44b7e91201063",
+    "src/ssr_opd/hybrid_distribution.py": "3c1480402f6c64d1de39534038162b615aee20f6a7d5eada0e820770ae91bf45",
+    "src/ssr_opd/policy.py": "b9b188d0146b27d2d74c2e9dc4d5181b8a4d40bfb97f75748812649948a23b76",
+    "src/ssr_opd/__init__.py": "6a922ae031e04587fe8c7ac95c8da394c19b0732ff5114ab582be6dd2690fd6c",
+    "src/ssr_opd/types.py": "3b58fac717cdf91a535ceb0fae03274cee42eee91fb154762a68cebb26792632",
+    "src/ssr_opd/export.py": "d4da30fe8890dff062aa75d0034ca2b78bbfd4a3fd1ecf1f4b2a50d18083629d",
+    "src/ssr_opd/feature_normalization.py": "d371b1a2a05d0bbe41b33de04f4eb888ec6ab6a44557a854039d9b8a28edb42f",
+    "src/ssr_opd/robot_sim.py": "53eb41f57057d343e061c0eba4017f08316e4b45babaee3e3061d54ac3bc7393",
+    "src/ssr_opd/simple_handoff_demo.py": "b0f6a6d4d4648244d6f36d9ae6294f4cedf37e0215d82901c267f73d06e8b919",
+    "src/ssr_opd/vlm.py": "ce38b0a816709cab641ed65665641866d6b3c5c80334e744907646888bdfbc0d",
+    "src/ssr_opd/experiment.py": "71642ab1e56eaa30891a7f4ff9176f6090490adec986bf1d776652a6b9abc486",
+    "src/ssr_opd/simple_libero_worker.py": "f4f747d33e86f21b2dac372d31b6238400fdcf72daf5b49f2be75d44a1d626c5",
+    "src/ssr_opd/replay_identity.py": "403f4a3978b37c7411dc5c9104d0b0e0e81ad012d0d1128939a03cc9537ad098",
+    "src/ssr_opd/replay.py": "87d99bd7f0e94a3e37aa861e835e0a03db34011aa55bfbebd6660cb7845253fd",
+    "src/ssr_opd/cli.py": "934f6807ac832d78d564c9b6e21dada6e6ed89a919a9963915b3ad1fdd643a37",
+    "src/ssr_opd/simple_handoff_eval.py": "c80084ad2d6a30a20ed875288c61d6e8f1c169a942783b735f1cfdcc5aceef34",
+    "src/ssr_opd/observation_archive.py": "db4ffad7f24e5123783a88b278d3cd18eb363099e31119e7ab7aee205e0fb2be",
+    "src/ssr_opd/pear.py": "85fe6c315cca6d6132fb46bfb782efbe2ea21603d9685cf7010373a4b8e4499b",
+    "src/ssr_opd/losses.py": "adf26ad5e64622669b1d3005902592abb55792b911c2904a7b60d058d9cff7d6",
+    "src/ssr_opd/teacher_protocol.py": "d5f24adbe9a2cb607221826afa26ee94a51731f4c9796fe7234516dab3109326",
+    "src/ssr_opd/sim_worker.py": "fe0eeb0f508fbc0cb0adbc6713f2607d3953c89e9ed0a848a18c14c46a53a897",
+    "src/ssr_opd/trainer.py": "bfc7cca485e607c059cbeab35f75e7619d0e9a079a819168bf5c15c3c5b43c73",
+    "src/ssr_opd/async_teacher.py": "ce65378ac800d2649fb2d042596a1897de111bc5808ea58d35baaee5a900edd9",
+    "src/ssr_opd/execution_history.py": "7bd9d89849d2ee6fecc97bb8eeaa5ca60b63488554eeefca85ae2b7db572d690",
+    "src/ssr_opd/teacher_server.py": "ef82e1f229e20874ad160d8a8f7c24758c94a987f9632c3442a9e5e01332902e",
+    "src/ssr_opd/covariance_annealing.py": "11dfe80603717cca442901fa52e3e1fc84fba266242b8f36884fdfb5451567cb",
+    "src/ssr_opd/teacher_prompt_budget.py": "3cd4190aaea41c0d29910ff150288bc4efd357dbed9295e53cab54bf25e5ff38",
+    "scripts/evaluate_simple_libero.py": "9c32eaddc84458ce29e0453bf4bec696c41673bf3f87958e9869a9fe906efa64",
+    "upstream/pear/envs/libero/env.py": "42fb2877237521c98e70eafa1f284c6de17e3ec4ea3316c5c486bba7ac6c4310",
+    "upstream/pear/envs/libero/controller.py": "afe823584c456c903a81ec934dfbc7f778ce4069804ee26ea2648cd7cf24011a",
+    "upstream/pear/agent_loop/protocol.py": "511e71155d44d925945189a00c871a6c9c4d3a1c193bbae11e0f8ce0f13ba99a"
+  },
+  "selection_history": [
+    {
+      "updates": 3900,
+      "labels": 832,
+      "validation_successes": 18,
+      "test_evaluated": false
+    },
+    {
+      "updates": 4200,
+      "labels": 896,
+      "validation_successes": 27,
+      "test_evaluated": false
+    },
+    {
+      "updates": 4800,
+      "labels": 1024,
+      "validation_successes": 30,
+      "test_evaluated": true
+    }
+  ],
+  "pear_vision_transfer": "unfinished",
+  "modal_spend_usd": 0
+}

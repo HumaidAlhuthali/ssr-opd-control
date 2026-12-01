@@ -1,0 +1,9 @@
+{
+  "environment": "pick_place",
+  "mode": "handoff",
+  "iterations": 12,
+  "labels_per_iteration": 512,
+  "updates_per_iteration": 120,
+  "eval_episodes": 50,
+  "seed": 7
+}

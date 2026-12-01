@@ -1,0 +1,69 @@
+{
+  "kind": "verified-local-robotics-status",
+  "date": "2026-11-30",
+  "historical_snapshot": true,
+  "status_scope": "Status, connection attempt, verification counts and Modal spend are historical values recorded on the stated date, not current project status. Experiment results are unchanged.",
+  "teacher": "privileged numerical controller; not PEAR",
+  "student_observation": "measured simulator state",
+  "experiments": {
+    "reach_cream_cheese": {
+      "native_benchmark_task": false,
+      "updates": 600,
+      "labels": 128,
+      "validation": 30,
+      "test": 10,
+      "test_attempts": 10,
+      "handoff_test": 10,
+      "student_test_teacher_queries": 0,
+      "checkpoint_sha256": "b81744c751454cdd9a7b84acbb075d3777a9ccdfba883c43f85db2b7939cb71d",
+      "summary": "simple-reach-v2-evaluation-summary.json"
+    },
+    "cream_cheese": {
+      "native_benchmark_task": true,
+      "updates": 3300,
+      "labels": 704,
+      "validation": 30,
+      "test": 10,
+      "test_attempts": 10,
+      "handoff_test": 10,
+      "student_test_teacher_queries": 0,
+      "checkpoint_sha256": "e517e8b31ccc18e74879bcdb9e8fd37d7c8b4a32fa07078c043edb13b3bfb3d8",
+      "summary": "simple-cream-cheese-v4-evaluation-summary.json",
+      "injected_risk_drill": "takeover_and_return_observed",
+      "export_sha256": "465c3e2a3f2ee938eabf44fcaf2278046a4cfe3fe1d782efca168c002921a756"
+    },
+    "butter": {
+      "native_benchmark_task": true,
+      "updates": 4800,
+      "labels": 1024,
+      "validation": 30,
+      "test": 10,
+      "test_attempts": 10,
+      "handoff_test": 10,
+      "student_test_teacher_queries": 0,
+      "checkpoint_sha256": "7f6eed3de8c5223fc35df1fc490e19118721288e2cab1cb013390fef54ce8e44",
+      "summary": "simple-butter-v4-evaluation-summary.json",
+      "injected_risk_drill": "takeover_and_return_observed",
+      "export_sha256": "b114ad046ad492e7e22950f927936aced2aebd041b2d0b982f0d04eb3b74e4b5"
+    }
+  },
+  "plate_push": {
+    "status": "experimental_not_qualified",
+    "best_training_successes": 2,
+    "best_training_attempts": 3,
+    "final_training_successes": 0,
+    "final_training_attempts": 3,
+    "heldout_evaluated": false
+  },
+  "pear_vision": {
+    "status": "unfinished",
+    "latest_connection_attempt": "timed_out"
+  },
+  "software_verification": {
+    "passed": 1006,
+    "skipped": 3,
+    "ruff": "passed"
+  },
+  "modal_spend_usd": 0,
+  "compute_scheduler": "excluded"
+}
