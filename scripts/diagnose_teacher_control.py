@@ -28,7 +28,16 @@ import numpy as np
 
 from ssr_opd.config import Config
 from ssr_opd.execution_history import execute_action
-from ssr_opd.pear import ARM, SCALE, PearLibero, PearTeacher, decode_action, encode_action
+from ssr_opd.pear import (
+    ARM,
+    PEAR_ACTION_PARSING_VERSION,
+    SCALE,
+    PearLibero,
+    PearTeacher,
+    decode_action,
+    encode_action,
+    extract_choice_action_text,
+)
 from ssr_opd.teacher_control_contract import add_control_observations, control_contract_suffix
 from ssr_opd.teacher_protocol import configured_parameters, context_kwargs, sampling_kwargs
 
@@ -228,7 +237,11 @@ def request_actions(teacher, payload, turn_dir):
         raise ValueError("Teacher sample count differs from the request")
     if any(choice.get("finish_reason") != "stop" for choice in choices):
         raise ValueError("Teacher response truncated or did not finish normally")
-    actions = np.stack([decode_action(choice["message"]["content"]) for choice in choices])
+    parsed = [extract_choice_action_text(choice) for choice in choices]
+    actions = np.stack([decode_action(text) for text, _ in parsed])
+    write_json(turn_dir / "action-parsing.json", dict(
+        version=PEAR_ACTION_PARSING_VERSION, choice_sources=[source for _, source in parsed],
+    ))
     return actions, body
 
 

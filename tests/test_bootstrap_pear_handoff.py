@@ -61,7 +61,8 @@ class Env(FakeRawEnv):
 
 
 def fake_teacher(controller, clock, output, *, delay=0., completion="stop", count=1,
-                 request_limit=3, raw_x=22.123456789123):
+                 request_limit=3, raw_x=22.123456789123, reasoning_only=False,
+                 reasoning_tail=""):
     requests = []
     raw = encode_action(np.zeros(7), clip=False)
     raw["arm"]["x"] = raw_x
@@ -72,9 +73,13 @@ def fake_teacher(controller, clock, output, *, delay=0., completion="stop", coun
         assert body["n"] == 1
         requests.append(body)
         clock.now += delay
+        content = "```json\n" + json.dumps(raw) + "\n```"
+        message = (dict(role="assistant", content=None,
+                        reasoning="Sanitized explanation.\n" + content + reasoning_tail)
+                   if reasoning_only else dict(content=content))
         return httpx.Response(200, json=dict(model="unit-pear", choices=[dict(
             index=i, finish_reason=completion,
-            message=dict(content="```json\n" + json.dumps(raw) + "\n```"),
+            message=message,
         ) for i in range(count)]))
 
     client = httpx.Client(base_url="https://unit.invalid/v1/",
@@ -94,6 +99,33 @@ def synthetic_validation():
     # Test-only fake evidence is explicit; production run uses validation_results().
     return [ValidationResult(1, "unit-batch", tuple(f"unit-{i}" for i in range(20)),
                              20, True, 0, 0)]
+
+
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_handoff_reasoning_fallback_keeps_raw_response_and_action_authority(
+    tmp_path, monkeypatch, ambiguous,
+):
+    clock = Clock()
+    monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
+    controller = handoff.make_controller(settings())
+    teacher, requests, raw = fake_teacher(
+        controller, clock, tmp_path, reasoning_only=True,
+        reasoning_tail="\nUnfinished continuation." if ambiguous else "",
+    )
+    env = Env(finish=1)
+    result = handoff.episode(env, Student(), teacher, controller, tmp_path, clock)
+    assert len(requests) == 1
+    response = json.loads((tmp_path / "teacher-000/response.txt").read_text())
+    assert response["choices"][0]["message"]["content"] is None
+    if ambiguous:
+        assert result["aborted"] and env.owners == []
+        assert not (tmp_path / "teacher-000/parsed-action.json").exists()
+    else:
+        assert result["success"] and env.owners == ["teacher"] and env.last_raw_macro == raw
+        parsed = json.loads((tmp_path / "teacher-000/parsed-action.json").read_text())
+        assert parsed["action_parsing"] == dict(
+            version=handoff.PEAR_ACTION_PARSING_VERSION, source="reasoning",
+        )
 
 
 def test_no_evidence_remains_startup_and_never_admits_student(tmp_path, monkeypatch):

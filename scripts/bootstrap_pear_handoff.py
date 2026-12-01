@@ -29,7 +29,14 @@ import torch
 from ssr_opd.execution_history import execute_action
 from ssr_opd.handoff import HandoffConfig, HandoffController, ValidationResult
 from ssr_opd.handoff_runtime import resolve_robot_handoff
-from ssr_opd.pear import PearTeacher, decode_action, decode_macro_action, encode_action
+from ssr_opd.pear import (
+    PEAR_ACTION_PARSING_VERSION,
+    PearTeacher,
+    decode_action,
+    decode_macro_action,
+    encode_action,
+    extract_choice_action_text,
+)
 from ssr_opd.teacher_protocol import context_kwargs, sampling_kwargs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,12 +237,13 @@ class ArchivedControlTeacher:
                 or len(choices) != 1 or choices[0].get("finish_reason") != "stop"
                 or choices[0].get("index") != 0):
             raise ValueError("Teacher response model/count/finish differs from control request")
-        content = choices[0]["message"]["content"]
+        content, source = extract_choice_action_text(choices[0])
         self.last_action, self.last_macro = decode_action(content), decode_macro_action(content)
         encode_action(self.last_action, clip=False)
         self.deadline.remaining()  # Never return an actionable result after the work deadline.
         bootstrap.write_json(directory / "parsed-action.json", dict(
             normalized=self.last_action.tolist(), raw_macro=self.last_macro,
+            action_parsing=dict(version=PEAR_ACTION_PARSING_VERSION, source=source),
         ))
         return self.last_action.copy()
 

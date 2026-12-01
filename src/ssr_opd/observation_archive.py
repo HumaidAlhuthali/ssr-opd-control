@@ -225,7 +225,7 @@ def _canonical_message_json(messages):
 
 def _verify_teacher_evidence(evidence, uid, observation, target, metadata):
     """Pure request/response verification; never contact a server or load weights."""
-    from .pear import decode_action
+    from .pear import PEAR_ACTION_PARSING_VERSION, decode_action, extract_choice_action_text
     from .teacher_protocol import protocol_sha256
     from .transition_history import transition_messages, user_message
 
@@ -328,7 +328,15 @@ def _verify_teacher_evidence(evidence, uid, observation, target, metadata):
             or [choice.get("index") for choice in choices] != list(range(n))
             or any(choice.get("finish_reason") != "stop" for choice in choices)):
         raise ValueError("Teacher HTTP choices must be complete, unique and normally finished")
-    decoded = np.stack([decode_action(choice["message"]["content"]) for choice in choices])
+    parsed = [extract_choice_action_text(choice) for choice in choices]
+    parsing = dict(version=PEAR_ACTION_PARSING_VERSION,
+                   choice_sources=[source for _, source in parsed])
+    if "action_parsing" in evidence:
+        if evidence["action_parsing"] != parsing:
+            raise ValueError("Teacher HTTP action parsing provenance mismatch")
+    elif any(source != "content" for _, source in parsed):
+        raise ValueError("Reasoning fallback requires explicit action parsing provenance")
+    decoded = np.stack([decode_action(text) for text, _ in parsed])
     if target.kind != "samples" or not np.array_equal(decoded, target.values):
         raise ValueError("Teacher HTTP decoded target differs from archived samples")
     if (metadata.get("teacher_request_id") != body.get("id")
@@ -340,12 +348,17 @@ def _verify_teacher_evidence(evidence, uid, observation, target, metadata):
 
 def make_teacher_evidence(uid, observation, payload, response, http, protocol, prompts, settings):
     """Capture immutable request-local values, including the exact full response bytes."""
+    from .pear import PEAR_ACTION_PARSING_VERSION, extract_choice_action_text
+
+    parsed = [extract_choice_action_text(choice) for choice in json.loads(response)["choices"]]
     return deepcopy(dict(
         kind=HTTP_EVIDENCE_KIND, uid=uid,
         observation_sha256=_sha(_json_bytes(observation.context)),
         request=payload, response=response, http=http, protocol=protocol,
         parameters={k: v for k, v in payload.items() if k not in ("model", "messages")},
         prompts=prompts, diagnostic_settings=settings,
+        action_parsing=dict(version=PEAR_ACTION_PARSING_VERSION,
+                            choice_sources=[source for _, source in parsed]),
     ))
 
 

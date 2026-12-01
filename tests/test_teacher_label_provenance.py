@@ -149,3 +149,46 @@ def test_new_http_archive_preserves_full_response_and_request(parent_factory):
     assert continuation.load_verified_replay_chain(
         parent, require_teacher_evidence=True,
     )["http_response_derivation_verified"]
+
+
+@pytest.mark.parametrize("parsing", ["recorded", "missing", "wrong_version", "wrong_source"])
+def test_reasoning_field_wire_archive_requires_exact_parser_provenance(parent_factory, parsing):
+    from ssr_opd.pear import PEAR_ACTION_PARSING_VERSION
+
+    parent = parent_factory()
+    traces, path, record = record_for(parent)
+    proof = record["teacher_evidence"]
+    body = json.loads(archive._read_blob(parent / "archive", proof["response"], "txt"))
+    message = body["choices"][0]["message"]
+    # Keep the exact target; only model the provider's relocation into reasoning.
+    message["reasoning"] = message["content"]
+    message["content"] = None
+    descriptor, raw = archive._blob(archive._json_bytes(body), "txt")
+    archive._publish(parent / "archive" / descriptor["path"], raw)
+    proof["response"] = descriptor
+    proof["action_parsing"] = dict(version=PEAR_ACTION_PARSING_VERSION,
+                                    choice_sources=["reasoning", "content"])
+    if parsing == "missing":
+        proof.pop("action_parsing")
+    elif parsing == "wrong_version":
+        proof["action_parsing"]["version"] = "arbitrary-last-json"
+    elif parsing == "wrong_source":
+        proof["action_parsing"]["choice_sources"] = ["content", "content"]
+    resign(parent, traces, path, record)
+    if parsing == "recorded":
+        assert continuation.load_verified_replay_chain(
+            parent, require_teacher_evidence=True,
+        )["http_response_derivation_verified"]
+    else:
+        with pytest.raises(ValueError, match="parsing provenance"):
+            continuation.load_verified_replay_chain(parent, require_teacher_evidence=True)
+
+
+def test_legacy_content_archive_needs_no_retroactive_parser_metadata(parent_factory):
+    parent = parent_factory()
+    traces, path, record = record_for(parent)
+    record["teacher_evidence"].pop("action_parsing")
+    resign(parent, traces, path, record)
+    assert continuation.load_verified_replay_chain(
+        parent, require_teacher_evidence=True,
+    )["http_response_derivation_verified"]

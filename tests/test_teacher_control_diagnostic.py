@@ -60,6 +60,66 @@ def teacher_for(config, handler):
     )
 
 
+@pytest.mark.parametrize("primary_content", [False, True])
+@pytest.mark.parametrize("reasoning_field", ["reasoning", "reasoning_content"])
+def test_sanitized_reasoning_only_k2_preserves_raw_http_and_choice_sources(
+    tmp_path, primary_content, reasoning_field,
+):
+    """Structure from raw SHA d8adb948488e96fc63e1c5fb69040ff28986e11c214b988a1293928acd7d6678.
+
+    The fixture removes every original reasoning paragraph; it is not run evidence.
+    """
+    fixture = Path(__file__).parent / "fixtures/pear_null_content_reasoning.json"
+    body = json.loads(fixture.read_text())
+    if reasoning_field == "reasoning_content":
+        message = body["choices"][0]["message"]
+        message["reasoning_content"] = message.pop("reasoning")
+    expected = np.zeros((2, 7), dtype=np.float32)
+    expected[:, -1] = -.125
+    sources = [reasoning_field, "content"]
+    if primary_content:
+        action = encode_action(np.array([.2, 0, 0, 0, 0, 0, 1], dtype=np.float32))
+        body["choices"][0]["message"]["content"] = "```json\n" + json.dumps(action) + "\n```"
+        expected[0] = [.2, 0, 0, 0, 0, 0, 1]
+        sources[0] = "content"
+    cfg = config(tmp_path)
+    teacher = teacher_for(cfg, lambda _: httpx.Response(200, json=body))
+    turn = tmp_path / "turn"
+    turn.mkdir()
+    try:
+        actions, returned = diagnostic.request_actions(teacher, dict(n=2), turn)
+    finally:
+        teacher.close()
+    np.testing.assert_array_equal(actions, expected)
+    assert returned == body == json.loads((turn / "response.txt").read_text())
+    assert json.loads((turn / "action-parsing.json").read_text()) == dict(
+        version=diagnostic.PEAR_ACTION_PARSING_VERSION, choice_sources=sources,
+    )
+
+
+@pytest.mark.parametrize("fault", ["truncated", "trailing_text", "malformed_primary"])
+def test_one_bad_choice_rejects_entire_reasoning_fallback_k2(tmp_path, fault):
+    fixture = Path(__file__).parent / "fixtures/pear_null_content_reasoning.json"
+    body = json.loads(fixture.read_text())
+    if fault == "truncated":
+        body["choices"][0]["finish_reason"] = "length"
+    elif fault == "trailing_text":
+        body["choices"][0]["message"]["reasoning"] += "\nUnfinished continuation."
+    else:
+        body["choices"][0]["message"]["content"] = "No usable action."
+    cfg = config(tmp_path)
+    teacher = teacher_for(cfg, lambda _: httpx.Response(200, json=body))
+    turn = tmp_path / "turn"
+    turn.mkdir()
+    try:
+        with pytest.raises(ValueError):
+            diagnostic.request_actions(teacher, dict(n=2), turn)
+    finally:
+        teacher.close()
+    assert json.loads((turn / "response.txt").read_text()) == body
+    assert not (turn / "action-parsing.json").exists()
+
+
 def test_current_payload_exactly_matches_existing_adapter(tmp_path):
     cfg = config(tmp_path)
     captured = []

@@ -57,7 +57,7 @@ RUNTIME_VERSIONS = {
     "nvidia-nvvm": "13.0.88", "nvidia-cuda-cccl": "13.0.85",
 }
 MARLIN_PATCH_SHA = "ddf19d5377cf8cd12d4c8e9fa41c533fb45b5dc9341670c96943f4dba5835ea0"
-REFERENCE_SHA = "5ac4b3b0e6b45254b187078e19dfa4c07fbbdd44feace1fb1b4c41d83498a324"
+REFERENCE_SHA = "88b880cba3d4a6b7a60cafcf3f91648e51b06fc3ad8074117c242fb680071b93"
 REFERENCE_FIX_COMMIT = "fa15a42"
 LIMITS = dict(macro_requests=24, completion_tokens_per_request=4096, total_completion_tokens=32768)
 SAMPLING = dict(temperature=1., top_p=.95, top_k=-1, repetition_penalty=1.,

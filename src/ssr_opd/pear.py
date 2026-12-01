@@ -42,6 +42,7 @@ from .types import Observation, TeacherTarget
 ARM = ("x", "y", "z", "roll", "pitch", "yaw")
 # Shared normalization and execution clipping, applied to both policies.
 SCALE = np.array([20, 20, 20, np.pi, np.pi, np.pi, 8], dtype=np.float32)
+PEAR_ACTION_PARSING_VERSION = "pear-choice-action-v2-terminal-reasoning"
 
 
 def decode_macro_action(text: str) -> dict:
@@ -70,6 +71,66 @@ def decode_action(text: str) -> np.ndarray:
     if not np.isfinite(normalized.astype(np.float32)).all():
         raise ValueError("Action cannot be represented as float32")
     return normalized.astype(np.float32)
+
+
+def extract_choice_action_text(choice: dict) -> tuple[str, str]:
+    """Select a completed answer without searching reasoning for a convenient action.
+
+    Nonempty content retains the historical codec. Only an absent final answer
+    permits vLLM's documented reasoning / former reasoning_content aliases:
+    https://docs.vllm.ai/en/latest/features/reasoning_outputs/
+    That fallback requires one terminal fenced action, no competing candidate,
+    and no conflicting aliases. Return its text and exact response field for audit.
+    """
+    if not isinstance(choice, dict) or choice.get("finish_reason") != "stop":
+        raise ValueError("Teacher generation did not finish normally")
+    message = choice.get("message")
+    if not isinstance(message, dict) or "content" not in message:
+        raise ValueError("Teacher choice must contain an explicit content field")
+    content = message["content"]
+    if content is not None and not isinstance(content, str):
+        raise ValueError("Teacher content must be text or null")
+    if isinstance(content, str) and content.strip():
+        return content, "content"
+    if message.get("role", "assistant") != "assistant" or any(
+        message.get(name) not in (None, "", [], {})
+        for name in ("refusal", "tool_calls", "function_call", "audio")
+    ):
+        raise ValueError("Reasoning fallback conflicts with another message output type")
+    aliases = {}
+    for name in ("reasoning", "reasoning_content"):
+        value = message.get(name)
+        if value is not None and not isinstance(value, str):
+            raise ValueError("Teacher reasoning must be text or null")
+        if isinstance(value, str) and value.strip():
+            aliases[name] = value
+    if not aliases or len(set(aliases.values())) != 1:
+        raise ValueError("Missing or conflicting teacher reasoning fields")
+    source, text = next(iter(aliases.items()))
+    matches = list(re.finditer(r"```json\s*(\{.*?\})\s*```", text, flags=re.DOTALL))
+    if len(matches) != 1 or text[matches[0].end():].strip():
+        raise ValueError("Reasoning fallback requires exactly one terminal JSON action")
+    block = matches[0]
+    prefix = text[:block.start()]
+    # No earlier JSON-shaped object, including candidates with escaped key names.
+    # Requiring prose here is intentionally stricter than extracting a final JSON.
+    if "```" in prefix or "{" in prefix or "}" in prefix:
+        raise ValueError("Reasoning fallback contains competing action candidates")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Reasoning action contains duplicate JSON keys")
+            result[key] = value
+        return result
+
+    # Strict JSON decoding detects duplicate keys before the unchanged macro
+    # codec validates the exact schema, numeric types and float32 representation.
+    json.loads(block[1], object_pairs_hook=unique_object)
+    selected = block[0]
+    decode_action(selected)
+    return selected, source
 
 
 def encode_action(action: np.ndarray, *, clip: bool = True) -> dict:
@@ -258,7 +319,7 @@ class PearTeacher:
         # conditioning the target distribution on parse success.
         if any(c.get("finish_reason") != "stop" for c in choices):
             raise ValueError("Teacher generation did not finish normally")
-        return np.stack([decode_action(c["message"]["content"]) for c in choices])
+        return np.stack([decode_action(extract_choice_action_text(c)[0]) for c in choices])
 
     def healthcheck(self):
         response = self.client.get("models")

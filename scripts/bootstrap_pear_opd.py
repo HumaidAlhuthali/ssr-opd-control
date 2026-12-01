@@ -66,6 +66,20 @@ MIGRATION_FILES = {
     "src/ssr_opd/pear.py", "src/ssr_opd/teacher_protocol.py",
     "src/ssr_opd/teacher_control_contract.py", "src/ssr_opd/observation_archive.py",
 }
+# Exact, jointly reviewed provider-response repair from frozen bootstrap-opd-code-v3.
+# No model, encoder, action units, optimizer or request protocol migration is allowed.
+# Every parser-related change must match this complete three-file repair.
+REVIEWED_PARSER_SOURCE_MIGRATION = {
+    "src/ssr_opd/pear.py": dict(
+        before="89aa9324b9f84ff8f215912be63b0292b05125d86e4355717b616a730429948e",
+        after="24dc560420542af31fd495445dbf2183eef6070d232650c7abf5d3f0116c2314"),
+    "src/ssr_opd/observation_archive.py": dict(
+        before="7df6b6d8ed72e7b67c9cb470c0efa9803bbdea10d7fd2832dae9477e1ee1f2b6",
+        after="025905007ee1bf6ee75cb96fd2ee58470c7d1af6ccde7030f895a0a04e73727e"),
+    "scripts/diagnose_teacher_control.py": dict(
+        before="b435a39b023e711f3be135195b44706179bc95dd56af3e488f287a00af2d5643",
+        after="d84af320fe6a5bb1e80ff05cb4cceea9dffc76c0246ed2dbbf350d43f3e55b1d"),
+}
 OVERRIDES = {
     "teacher_url", "teacher_model", "teacher_tokenizer_snapshot", "teacher_tokenizer_python",
     "teacher_timeout_seconds", "teacher_max_tokens", "teacher_temperature", "teacher_top_p",
@@ -673,9 +687,13 @@ def verify_continuation_source(frozen_root, saved_sources):
         raise ValueError("Continuation source inventory differs from its pinned checkpoint")
     changed = {name: dict(before=saved_sources[name], after=current[name])
                for name in current if saved_sources[name] != current[name]}
-    if set(changed) - {RUNNER}:
-        raise ValueError("Continuation may migrate only the reviewed OPD runner")
-    return dict(source_before=saved_sources, source_after=current, reviewed_runner_change=changed,
+    parser_changes = {name: value for name, value in changed.items() if name != RUNNER}
+    if parser_changes and parser_changes != REVIEWED_PARSER_SOURCE_MIGRATION:
+        raise ValueError("Continuation source changes differ from the exact reviewed parser repair")
+    return dict(source_before=saved_sources, source_after=current,
+                reviewed_runner_change={name: value for name, value in changed.items()
+                                        if name == RUNNER},
+                **(dict(reviewed_parser_change=parser_changes) if parser_changes else {}),
                 snapshot_sha256=bootstrap.sha256(root / "snapshot-manifest.json"))
 
 

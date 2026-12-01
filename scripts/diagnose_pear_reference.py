@@ -24,7 +24,13 @@ from diagnose_teacher_control import (
     write_json,
 )
 
-from ssr_opd.pear import PearLibero, PearTeacher, decode_macro_action
+from ssr_opd.pear import (
+    PEAR_ACTION_PARSING_VERSION,
+    PearLibero,
+    PearTeacher,
+    decode_macro_action,
+    extract_choice_action_text,
+)
 from ssr_opd.teacher_prompt_budget import BF16_REVISION, LocalPromptBudget
 from ssr_opd.transition_history import (
     observation_binding,
@@ -250,7 +256,8 @@ def evaluate_episode(env, teacher, mode, trial, output, deadline):
             tokens = verified_completion_tokens(body, counted["prompt_tokens"], maximum)
             result["completion_tokens"] += tokens
             message = body["choices"][0]["message"]
-            raw = decode_macro_action(message["content"])
+            action_text, action_source = extract_choice_action_text(body["choices"][0])
+            raw = decode_macro_action(action_text)
             reasoning = message.get("reasoning")
             if reasoning is None:
                 reasoning = message.get("reasoning_content") or ""
@@ -262,6 +269,7 @@ def evaluate_episode(env, teacher, mode, trial, output, deadline):
                 action_executed=False,
                 execution_status="pending",
                 action_contract="upstream",
+                action_parsing=dict(version=PEAR_ACTION_PARSING_VERSION, source=action_source),
             )
             write_json(turn_dir / "action.json", action_record)
             env.timeout = min(180, remaining(deadline))

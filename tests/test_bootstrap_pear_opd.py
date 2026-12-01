@@ -88,6 +88,8 @@ def plumbing(setup, robot, monkeypatch, tmp_path):
             choices.append(dict(index=index,
                                 finish_reason="length" if faults.get("truncated") else "stop",
                                 message=dict(content=text)))
+            if faults.get("reasoning") and index == 0:
+                choices[-1]["message"] = dict(content=None, reasoning=text)
         if faults.get("count"):
             choices.pop()
         return httpx.Response(200, json=dict(id=f"unit-{len(requests)}", model=cfg.teacher_model,
@@ -807,3 +809,74 @@ def test_continuation_model_discovery_ignores_only_ephemeral_fields(
     assert old["created"] == 1 and new["created"] == 2 and old != new
     assert old["permission"][0]["id"] != new["permission"][0]["id"]
     assert provenance["teacher_server_identity"] == opd.stable_discovery(old)
+
+
+def test_reasoning_response_live_loop_and_archive_keep_every_k2_sample(plumbing, tmp_path):
+    from ssr_opd.pear import PEAR_ACTION_PARSING_VERSION
+
+    parent, _, _, requests, faults, _ = plumbing
+    faults["reasoning"] = True
+    output = opd.run(parent, "unused", tmp_path / "reasoning", labels=1, updates_per_batch=1)
+    _, _, state, _ = opd.load_batch(output, "batch-001", opd.Deadline(120))
+    replay = torch.load(output / "batch-001/data.pt", weights_only=True)
+    row = replay["corrections"][0]
+    assert len(requests) == state["teacher_queries"] == state["new_labels"] == 1
+    assert row["samples"].shape == (2, 7)
+    np.testing.assert_allclose(row["samples"][:, 0], [.15, .2])
+    records = list((output / "archive/observations").glob("*.json"))
+    assert len(records) == 1
+    proof = json.loads(records[0].read_text())["teacher_evidence"]
+    assert proof["action_parsing"] == dict(version=PEAR_ACTION_PARSING_VERSION,
+                                           choice_sources=["reasoning", "content"])
+    assert (output / "archive" / proof["response"]["path"]).read_bytes() == (
+        output / "label-000/response.txt"
+    ).read_bytes()
+    parsed = json.loads((output / "label-000/action-parsing.json").read_text())
+    assert parsed == proof["action_parsing"]
+
+
+@pytest.mark.parametrize("fault", [None, "new_hash", "old_hash", "partial", "kernel"])
+def test_parser_source_migration_requires_exact_joint_reviewed_hashes(monkeypatch, tmp_path, fault):
+    import hashlib
+
+    names = ("src/ssr_opd/pear.py", "src/ssr_opd/observation_archive.py",
+             "scripts/diagnose_teacher_control.py")
+    saved, current, reviewed = {}, {}, {}
+    for index, name in enumerate((*names, opd.RUNNER, "src/ssr_opd/policy.py")):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"old source {index}")
+        saved[name] = bootstrap.sha256(path)
+        current[name] = (hashlib.sha256(f"new source {index}".encode()).hexdigest()
+                         if name != "src/ssr_opd/policy.py" else saved[name])
+        if name in names:
+            reviewed[name] = dict(before=saved[name], after=current[name])
+    if fault == "new_hash":
+        current[names[0]] = "unreviewed replacement"
+    elif fault == "old_hash":
+        path = tmp_path / names[0]
+        path.write_text("different old implementation")
+        saved[names[0]] = bootstrap.sha256(path)
+    elif fault == "partial":
+        current[names[0]] = saved[names[0]]
+    elif fault == "kernel":
+        current["src/ssr_opd/policy.py"] = "changed model"
+    bootstrap.write_json(tmp_path / "snapshot-manifest.json", dict(files=saved))
+    monkeypatch.setattr(opd, "source_hashes", lambda: current)
+    monkeypatch.setattr(opd, "REVIEWED_PARSER_SOURCE_MIGRATION", reviewed)
+    if fault:
+        with pytest.raises(ValueError, match="exact reviewed parser repair"):
+            opd.verify_continuation_source(tmp_path, saved)
+    else:
+        receipt = opd.verify_continuation_source(tmp_path, saved)
+        assert receipt["reviewed_parser_change"] == reviewed
+        assert set(receipt["reviewed_runner_change"]) == {opd.RUNNER}
+
+
+def test_reviewed_parser_migration_pins_the_actual_released_sources():
+    expected = {"src/ssr_opd/pear.py", "src/ssr_opd/observation_archive.py",
+                "scripts/diagnose_teacher_control.py"}
+    assert set(opd.REVIEWED_PARSER_SOURCE_MIGRATION) == expected
+    for name, pair in opd.REVIEWED_PARSER_SOURCE_MIGRATION.items():
+        assert len(pair["before"]) == 64 and pair["before"] != pair["after"]
+        assert pair["after"] == bootstrap.sha256(opd.ROOT / name)

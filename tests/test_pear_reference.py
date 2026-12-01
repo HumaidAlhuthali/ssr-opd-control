@@ -112,12 +112,17 @@ def test_enabled_contract_reaches_actual_reference_http(runner, robot, tmp_path)
                 assert '"gripper_command": 1.0' in text
 
 
-def make_teacher(runner, *, finish="stop", counter_error=None, tokens=10, prompt_tokens=100):
+def make_teacher(runner, *, finish="stop", counter_error=None, tokens=10, prompt_tokens=100,
+                 response_message=None):
     requests = []
 
     def transport(request):
         request_body = json.loads(request.content)
         requests.append(request_body)
+        message = (copy.deepcopy(response_message) if response_message is not None else dict(
+            role="assistant", content="```json\n" + json.dumps(raw_action()) + "\n```",
+            reasoning="observed actual previous camera state",
+        ))
         return httpx.Response(
             200,
             json=dict(
@@ -125,11 +130,7 @@ def make_teacher(runner, *, finish="stop", counter_error=None, tokens=10, prompt
                     dict(
                         index=0,
                         finish_reason=finish,
-                        message=dict(
-                            role="assistant",
-                            content="```json\n" + json.dumps(raw_action()) + "\n```",
-                            reasoning="observed actual previous camera state",
-                        ),
+                        message=message,
                     )
                 ],
                 usage=dict(prompt_tokens=prompt_tokens, completion_tokens=tokens),
@@ -159,6 +160,31 @@ def make_teacher(runner, *, finish="stop", counter_error=None, tokens=10, prompt
     teacher.healthcheck = lambda: None
     teacher.close = teacher.client.close
     return teacher, requests
+
+
+@pytest.mark.parametrize("mode", ["full_history", "one_transition"])
+def test_reference_reasoning_fallback_preserves_exact_macro_and_raw_history(
+    runner, robot, tmp_path, mode,
+):
+    text = "```json\n" + json.dumps(raw_action()) + "\n```"
+    message = dict(role="assistant", content=None, reasoning="Sanitized explanation.\n" + text)
+    teacher, requests = make_teacher(runner, response_message=message)
+    result = runner.evaluate_episode(robot, teacher, mode, 0, tmp_path, time.monotonic() + 30)
+    teacher.close()
+    assert result["success"] and robot.commands == [raw_action()] * 3
+    if mode == "full_history":
+        assert requests[1]["messages"][2] == message  # Never invent a returned final answer.
+    else:
+        assert requests[1]["messages"][2]["content"] is not None
+        assert "reasoning" not in requests[1]["messages"][2]
+    for turn in range(3):
+        folder = tmp_path / mode / "trial-0" / f"turn-{turn:03d}"
+        record = json.loads((folder / "action.json").read_text())
+        assert record["executed_macro"] == raw_action()
+        assert record["action_parsing"] == dict(
+            version=runner.PEAR_ACTION_PARSING_VERSION, source="reasoning",
+        )
+        assert json.loads((folder / "response.txt").read_text())["choices"][0]["message"] == message
 
 
 @pytest.mark.parametrize("mode", ["full_history", "one_transition"])
