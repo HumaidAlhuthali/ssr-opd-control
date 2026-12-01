@@ -26,7 +26,15 @@ def precision(budget_module, monkeypatch):
     spec = importlib.util.spec_from_file_location("_precision_test", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    monkeypatch.setattr(module.modal, "__version__", "1.6.4", raising=False)
     return module
+
+
+def api_with_client(client, **kwargs):
+    async def from_env():
+        return client
+
+    return SimpleNamespace(Client=SimpleNamespace(from_env=from_env), **kwargs)
 
 
 @pytest.fixture
@@ -74,19 +82,21 @@ def test_wrong_cached_image_or_server_never_reaches_create(precision, args, faul
 def test_cached_image_has_no_build_fallback(precision, monkeypatch, missing):
     calls = []
 
-    async def lookup(identifier):
-        calls.append(identifier)
+    async def lookup(request):
+        calls.append(request.image_id)
         if missing:
             raise RuntimeError("cached image unavailable")
-        return SimpleNamespace(object_id=identifier)
+        return SimpleNamespace(image_id=request.image_id, metadata={})
 
-    monkeypatch.setattr(precision.modal, "Image", SimpleNamespace(
-        from_id=SimpleNamespace(aio=lookup)), raising=False)
+    client = SimpleNamespace(_stub=SimpleNamespace(ImageFromId=lookup))
+    api = api_with_client(client, proto=SimpleNamespace(ImageFromIdRequest=SimpleNamespace),
+        Image=SimpleNamespace(_new_hydrated=lambda image_id, c, md:
+                              SimpleNamespace(object_id=image_id)))
     if missing:
         with pytest.raises(RuntimeError, match="unavailable"):
-            asyncio.run(precision.Provider().cached_image())
+            asyncio.run(precision.Provider(api).cached_image())
     else:
-        assert asyncio.run(precision.Provider().cached_image()).object_id == precision.IMAGE_ID
+        assert asyncio.run(precision.Provider(api).cached_image()).object_id == precision.IMAGE_ID
     assert calls == [precision.IMAGE_ID]  # No build/image extension API exists in this fake.
 
 
@@ -97,11 +107,9 @@ def test_actual_create_arguments_have_absolute_remote_guard_and_exact_caps(preci
         calls.append((command, kwargs))
         return object()
 
-    monkeypatch.setattr(precision.modal, "Sandbox", SimpleNamespace(
-        create=SimpleNamespace(aio=create)), raising=False)
-    monkeypatch.setattr(precision.modal, "Secret", SimpleNamespace(from_dict=lambda value: value),
-                        raising=False)
-    provider = precision.Provider()
+    client = object()
+    provider = precision.Provider(api_with_client(client, Sandbox=SimpleNamespace(create=create),
+        Secret=SimpleNamespace(from_dict=lambda value: value)))
     provider.app, provider.image = object(), object()
     receipt = dict(nonce="a" * 32, deadline_unix=1480.)
     asyncio.run(provider.create(receipt, "unit-secret"))
@@ -112,6 +120,7 @@ def test_actual_create_arguments_have_absolute_remote_guard_and_exact_caps(preci
     assert kwargs["timeout"] == 480 and kwargs["cpu"] == (4, 4)
     assert kwargs["memory"] == (65536, 65536) and kwargs["gpu"] == "B200"
     assert kwargs["image"] is provider.image
+    assert kwargs["client"] is client
     assert kwargs["env"]["PEAR_ABSOLUTE_DEADLINE_UNIX"] == "1480.0"
     assert kwargs["env"]["PEAR_SERVER_SHA256"] == precision.SERVER_SHA
     assert "unit-secret" not in str(kwargs["env"])
@@ -172,6 +181,10 @@ def test_ambiguous_or_late_creation_consumes_startup_clock_and_is_cleaned(
             clock[0] = 581. if failure == "late_create" else 579.
             return sandbox
 
+        async def tunnels(self, received):
+            assert received is sandbox
+            return await tunnel()
+
         async def owned(self, nonce):
             assert nonce == receipt["nonce"]
             return list(alive)
@@ -224,16 +237,18 @@ def test_provider_refuses_foreign_resource_before_termination(precision, monkeyp
 
     sandbox = SimpleNamespace(
         _app_id="other" if foreign == "app" else precision.budget.REPAIR_APP_ID,
-        get_tags=SimpleNamespace(aio=get_tags))
+        get_tags=get_tags)
+
+    client = object()
 
     async def owned(**kwargs):
-        assert kwargs == dict(app_id=precision.budget.REPAIR_APP_ID, tags=precision.tags("c" * 32))
+        assert kwargs == dict(app_id=precision.budget.REPAIR_APP_ID,
+                              tags=precision.tags("c" * 32), client=client)
         yield sandbox
 
-    monkeypatch.setattr(precision.modal, "Sandbox", SimpleNamespace(
-        list=SimpleNamespace(aio=owned)), raising=False)
     with pytest.raises(RuntimeError, match="outside exact nonce/app ownership"):
-        asyncio.run(precision.Provider().owned("c" * 32))
+        asyncio.run(precision.Provider(api_with_client(
+            client, Sandbox=SimpleNamespace(list=owned))).owned("c" * 32))
 
 
 @pytest.mark.parametrize("failure", ["deadline", "process_create", "worker_error"])
@@ -292,3 +307,216 @@ def test_supervisor_reserves_once_and_always_closes_owned_resources(
     assert (args.output / "api-key").stat().st_mode & 0o777 == 0o600
     with pytest.raises(RuntimeError, match="already consumed"):
         precision.launch(args)
+
+
+def test_raw_provider_uses_one_client_and_loop_for_every_rpc(precision):
+    events, origin = [], []
+    client = SimpleNamespace()
+
+    def check(name, supplied=client):
+        assert supplied is client
+        loop = asyncio.get_running_loop()
+        if not origin:
+            origin.append(loop)
+        assert loop is origin[0]
+        events.append(name)
+
+    async def from_env():
+        check('client')
+        return client
+
+    async def hydrate():
+        check('workspace')
+
+    async def rates():
+        check('rates')
+        return precision.budget.RECONCILIATION_CAPS
+
+    def workspace(*, client):
+        check('workspace_factory', client)
+        return SimpleNamespace(name='surajmvr14', hydrate=hydrate,
+                               billing=SimpleNamespace(rates=rates))
+
+    async def lookup(name, *, create_if_missing, client):
+        check('app', client)
+        assert name == precision.budget.REPAIR_APP_ID and create_if_missing is False
+        return SimpleNamespace(app_id=name)
+
+    async def image(request):
+        check('image')
+        assert request.image_id == precision.IMAGE_ID
+        return SimpleNamespace(image_id=request.image_id, metadata={})
+
+    async def inventory(**kwargs):
+        check('inventory', kwargs['client'])
+        assert kwargs['app_id'] == precision.budget.REPAIR_APP_ID
+        if kwargs.get('tags'):
+            yield sandbox
+
+    async def get_tags():
+        check('tags')
+        return precision.tags('b' * 32)
+
+    async def stop(*, wait):
+        check('stop')
+        assert wait
+
+    async def tunnels():
+        check('tunnels')
+        return {}
+
+    sandbox = SimpleNamespace(_app_id=precision.budget.REPAIR_APP_ID, get_tags=get_tags,
+                              terminate=stop, tunnels=tunnels)
+
+    async def create(*args, **kwargs):
+        check('create', kwargs['client'])
+        return sandbox
+
+    client._stub = SimpleNamespace(ImageFromId=image)
+    api = SimpleNamespace(Client=SimpleNamespace(from_env=from_env),
+        Workspace=SimpleNamespace(from_context=workspace), App=SimpleNamespace(lookup=lookup),
+        Image=SimpleNamespace(_new_hydrated=lambda id, c, m: SimpleNamespace(object_id=id)),
+        Sandbox=SimpleNamespace(list=inventory, create=create),
+        Secret=SimpleNamespace(from_dict=lambda value: value),
+        proto=SimpleNamespace(ImageFromIdRequest=SimpleNamespace))
+    provider = precision.Provider(api)
+
+    async def scenario():
+        await provider.preflight()
+        assert await provider.create(dict(nonce='b' * 32, deadline_unix=1480), 'key') is sandbox
+        assert await provider.owned('b' * 32) == [sandbox]
+        await provider.tunnels(sandbox)
+        await provider.stop(sandbox)
+
+    asyncio.run(scenario())
+    assert events.count('client') == 1
+    assert {'app', 'image', 'create', 'tags', 'stop', 'tunnels'} <= set(events)
+    with pytest.raises(RuntimeError, match='cross asynchronous event loops'):
+        asyncio.run(provider.connect())
+
+
+@pytest.fixture
+def retry_args(precision, args, monkeypatch):
+    m = precision
+    m.budget.reconcile_closed_sessions(args.evidence, args.ledger, version=4)
+    reviewed = m.plan(args.ledger, args.image_record, args.server_source)
+    entry = m.budget.reserve(m.budget.PRECISION_LAUNCH_KIND, 1.45, args.ledger)
+    args.previous = args.ledger.parent / 'failed-attempt'
+    args.previous.mkdir()
+    started = time.time() - 1000
+    reviewed['launcher_sha256'] = m.NO_CREATE_SOURCE
+    reviewed['budget_module_sha256'] = m.NO_CREATE_BUDGET_SOURCE
+    old = dict(kind=m.KIND, nonce='f' * 32, started_unix=started,
+               deadline_unix=started + 480, ledger=str(args.ledger.resolve()),
+               reservation=entry, plan=reviewed)
+    m.budget.save(args.previous / 'launch.json', old)
+    m.budget.save(args.previous / 'closed.json', dict(nonce=old['nonce'], worker_exit_code=1,
+        cleanup_confirmed=True, errors=[], owned_sandboxes_stopped=[], scans=59,
+        closed_unix=started + 150))
+    (args.previous / 'worker.log').write_text('fabricated preflight-only timeout fixture')
+    monkeypatch.setattr(m, 'NO_CREATE_PINS', {
+        name: m.budget.file_sha(args.previous / name) for name in m.NO_CREATE_PINS})
+    return args
+
+
+def test_retry_keeps_ledger_and_original_evidence_exact_and_cannot_repeat(
+    precision, retry_args, monkeypatch,
+):
+    m, args = precision, retry_args
+    ledger_before = args.ledger.read_bytes()
+    evidence_before = {p.name: p.read_bytes() for p in args.previous.iterdir()}
+    calls = []
+
+    def supervise(output, receipt):
+        m.validate_worker_receipt(receipt, output)
+        calls.append(receipt)
+
+    monkeypatch.setattr(m, 'supervise', supervise)
+    assert m.retry_plan(args)['reused_reservation_usd'] == '1.45'
+    m.retry(args)
+    assert args.ledger.read_bytes() == ledger_before
+    assert all((args.previous / name).read_bytes() == raw for name, raw in evidence_before.items())
+    receipt = calls[0]
+    old = json.loads((args.previous / 'launch.json').read_text())
+    assert receipt['reservation'] == old['reservation']
+    assert receipt['nonce'] != old['nonce']
+    assert receipt['started_unix'] > old['deadline_unix']
+    assert receipt['deadline_unix'] - receipt['started_unix'] == 480
+    assert (args.output / 'api-key').stat().st_mode & 0o777 == 0o600
+    args.output = args.output.with_name('second-retry')
+    with pytest.raises(RuntimeError, match='already claimed'):
+        m.retry(args)
+    assert len(calls) == 1 and not args.output.exists()
+
+
+@pytest.mark.parametrize('fault', [
+    'bytes', 'session', 'preflight', 'unexpired', 'cleanup', 'source',
+])
+def test_no_create_retry_rejects_any_ambiguity_before_worker(
+    precision, retry_args, monkeypatch, fault,
+):
+    m, args = precision, retry_args
+    before = args.ledger.read_bytes()
+    if fault == 'bytes':
+        (args.previous / 'worker.log').write_text('changed')
+    elif fault in ('session', 'preflight'):
+        (args.previous / (fault + '.json')).write_text('{}')
+    else:
+        name = 'closed.json' if fault == 'cleanup' else 'launch.json'
+        value = json.loads((args.previous / name).read_text())
+        if fault == 'unexpired':
+            value['started_unix'] = time.time()
+            value['deadline_unix'] = value['started_unix'] + 480
+        elif fault == 'cleanup':
+            value['errors'] = ['unverified resource']
+        else:
+            value['plan']['launcher_sha256'] = 'wrong-source'
+        m.budget.save(args.previous / name, value)
+        # Exercise semantic checks independently of exact-byte binding.
+        monkeypatch.setitem(m.NO_CREATE_PINS, name, m.budget.file_sha(args.previous / name))
+    with pytest.raises(RuntimeError):
+        m.retry(args)
+    assert not args.output.exists() and args.ledger.read_bytes() == before
+    assert not (args.previous / 'retry-claim.json').exists()
+
+
+def test_retry_worker_and_exclusive_claim_cannot_be_replayed(
+    precision, retry_args, monkeypatch,
+):
+    m, args = precision, retry_args
+    monkeypatch.setattr(m, 'supervise', lambda *a: None)
+    m.retry(args)
+    executions = []
+
+    async def fake_worker(provider, receipt, output):
+        executions.append(output)
+
+    monkeypatch.setattr(m, 'run_worker', fake_worker)
+    monkeypatch.setattr(sys, 'argv', ['precision', 'worker', '--output', str(args.output)])
+    m.main()
+    with pytest.raises(FileExistsError):
+        m.main()
+    assert executions == [args.output]
+    claim = args.previous / 'retry-claim.json'
+    claim.write_text(claim.read_text() + ' ')
+    with pytest.raises(RuntimeError, match='exclusive claim'):
+        m.validate_worker_receipt(
+            json.loads((args.output / 'launch.json').read_text()), args.output)
+
+
+@pytest.mark.parametrize('error', [TimeoutError('preflight timeout'),
+                                 RuntimeError('app already has an active sandbox')])
+def test_preflight_failure_never_crosses_create_or_writes_success(precision, tmp_path, error):
+    calls = []
+
+    class FakeProvider:
+        async def preflight(self):
+            raise error
+
+        async def create(self, *args):
+            calls.append('create')
+
+    with pytest.raises(type(error), match=str(error)):
+        asyncio.run(precision.run_worker(
+            FakeProvider(), dict(deadline_unix=time.time() + 480), tmp_path))
+    assert not calls and not list(tmp_path.iterdir())
