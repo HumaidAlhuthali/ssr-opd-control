@@ -300,6 +300,28 @@ def test_cleanup_removes_descendants_after_leader_exits(tmp_path):
     assert not status.stdout.strip() or status.stdout.strip().startswith("Z")
 
 
+@pytest.mark.parametrize("listing", ["", "123 Z\n456 S\n"])
+def test_cleanup_permission_race_requires_no_live_group_members(monkeypatch, listing):
+    def denied(*args):
+        raise PermissionError("orphan reaping race")
+
+    monkeypatch.setattr(baseline.os, "killpg", denied)
+    monkeypatch.setattr(baseline.subprocess, "run", lambda *args, **kwargs:
+                        subprocess.CompletedProcess(args[0], 0, stdout=listing))
+    baseline.signal_owned_group(123, baseline.signal.SIGKILL)
+
+
+def test_cleanup_does_not_hide_live_process_permission_failure(monkeypatch):
+    def denied(*args):
+        raise PermissionError("live group")
+
+    monkeypatch.setattr(baseline.os, "killpg", denied)
+    monkeypatch.setattr(baseline.subprocess, "run", lambda *args, **kwargs:
+                        subprocess.CompletedProcess(args[0], 0, stdout="123 S\n123 Z\n"))
+    with pytest.raises(PermissionError, match="live group"):
+        baseline.signal_owned_group(123, baseline.signal.SIGKILL)
+
+
 def test_tensor_digest_detects_changes_without_optimizing():
     torch = pytest.importorskip("torch")
     model = torch.nn.Linear(3, 2)

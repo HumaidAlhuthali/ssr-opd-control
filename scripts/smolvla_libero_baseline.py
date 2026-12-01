@@ -629,19 +629,32 @@ def run_worker(plan, output, deadline):
     )
 
 
-def cleanup_group(process):
+def signal_owned_group(pid, signum):
     try:
-        os.killpg(process.pid, signal.SIGTERM)
+        os.killpg(pid, signum)
     except ProcessLookupError:
         pass
+    except PermissionError:
+        # macOS can return EPERM while an orphaned, terminated child is being
+        # reaped. Only accept that race when an independent process listing
+        # proves there are no live members; never hide a live cleanup failure.
+        listing = subprocess.run(
+            ["ps", "-axo", "pgid=,stat="], capture_output=True, text=True,
+            check=True, timeout=3,
+        )
+        members = [line.split()[1] for line in listing.stdout.splitlines()
+                   if line.split() and int(line.split()[0]) == pid]
+        if any(not state.startswith("Z") for state in members):
+            raise
+
+
+def cleanup_group(process):
+    signal_owned_group(process.pid, signal.SIGTERM)
     try:
         process.wait(timeout=3)
     except subprocess.TimeoutExpired:
         pass
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
+    signal_owned_group(process.pid, signal.SIGKILL)
     process.wait(timeout=3)
 
 
