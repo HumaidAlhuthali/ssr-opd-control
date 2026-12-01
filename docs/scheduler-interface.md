@@ -42,9 +42,65 @@ Maintain these invariants when integrating:
 | Replay records with observation ID, collection policy version, behavior and target distribution | Implemented in `Example` / `ReplayBuffer`. The bounded `bootstrap_pear_opd.py` runner already counts its eight inherited PEAR demonstration states once, with cumulative labels = 8 + new unique states. A matched teacher-visited versus student-visited comparison with shared initialization and a verified ledger for both arms remains unfinished. |
 | Frozen checkpoint publication and handoff validation contract | Version-bound controller and validation interfaces implemented. `scripts/scheduler_integration_example.py` demonstrates private learner/inference copies, atomic publication at a control boundary, and fresh evidence binding, with synthetic CPU concurrency tests. Actual-device concurrent deployment is not validated by this example. |
 | A qualified PEAR vision checkpoint and exact evaluation configuration | Not available yet. Numerical/state checkpoints and training-row fitting scores are not substitutes. |
-| Device timing and memory profile | Full scheduler-ready profiling is unfinished. Provide encoder + head inference, one update, batch preparation, teacher round trip, dispatch, and peak GPU memory on the actual device. |
+| Device timing and memory profile | Recorded CPU measurements for encoder + head, cached-feature head, replay preparation, a disposable optimizer update and observed teacher HTTP round trips are available below. Actual accelerator memory, concurrent contention and observation-to-dispatch timing remain unmeasured. |
 | Runnable fixed-schedule integration baseline | Collect-then-update runner exists. Deadline-aware concurrent robotics integration and an end-to-end scheduler integration example remain unfinished. |
 | Evaluation contract | Compare fixed and adaptive scheduling at matched teacher-label and training-compute budgets, with handoff thresholds fixed and final test starts untouched. |
+
+## Measured CPU costs, December 1
+
+[`scripts/profile_pear_student.py`](../scripts/profile_pear_student.py) profiles
+verified frozen artifacts without simulator or teacher calls. The
+[sanitized measurement record](assets/pear-student-cpu-profile-summary.json)
+binds the profiler, frozen sources, checkpoints and full local report by SHA-256.
+The machine was an Intel Core i9-14900KF with 32 logical CPUs; this process used
+**one Torch thread, one interop thread and float32 CPU inference**. Software was
+Torch 2.13.0+cpu, Transformers 4.57.6, NumPy 2.4.6 and Pillow 13.0.0.
+
+| Operation | Measured samples | Unit | p50 | p95 | p99 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Warmstart encoder + head | 15 | seconds | 6.496 | 6.556 | 6.584 |
+| Batch100 encoder + head | 15 | seconds | 6.441 | 6.607 | 6.616 |
+| Warmstart head, cached features | 15 | ms | 0.1260 | 0.1344 | 0.1351 |
+| Batch100 head, cached features | 15 | ms | 0.1228 | 0.1289 | 0.1293 |
+| Replay tensor preparation | 30 | ms | 0.0040 | 0.0045 | 0.0076 |
+| Complete disposable Adam update | 30 | ms | 2.092 | 2.136 | 2.142 |
+| Observed PEAR K2 HTTP round trip | 7 | seconds | 133.647 | 180.110 | 183.250 |
+
+Each model had three full encoder/head warmup passes, followed by the same
+15 recorded observations: eight PEAR demonstration states from TRAIN0 and seven
+student-visited TRAIN1 states. All re-encoded features and cached-feature head
+predictions matched exactly. The seven student behavior actions also reproduced
+under their recorded policy versions. Demonstration actions belong to PEAR;
+they were not required to equal the student's predictions. The interrupted
+checkpoint had seven correction rows but retained the batch100 weights.
+
+The encoder processes the previous and current camera frames independently when
+history exists. The two reset observations therefore cost about 3.2 seconds each,
+while the other observations cost about 6.4–6.6 seconds. Cached-feature head
+timing omits that encoder work. Replay preparation measures stacking seven
+cached feature/sample tensors; it excludes encoding and disk I/O.
+
+Optimizer timing used a **private disposable clone**: three warmup steps and
+30 measured steps, with fresh Adam and the exact 15-state replay objective.
+Every demonstration contributes one state and each new state's two samples are
+averaged within that state. Timing includes replay stacking, zeroing gradients,
+forward loss, backward, gradient clipping and `Adam.step`. These 33 profiling
+steps did not change the actor, create a training checkpoint or increase the
+experiment's training-update count. Source and archived run hashes stayed fixed.
+
+Process high-water RSS was **1,959,501,824 bytes (1.825 GiB)**, including model
+loading and artifact verification. This is process memory, not GPU memory or the
+student parameter size. The seven teacher timings came from existing successful
+HTTP response metadata, each returning two complete samples. The eighth request
+timed out and is excluded from those percentiles, with its failure recorded
+separately. No new PEAR requests were issued for profiling.
+
+These percentiles use linear interpolation on small samples; p95/p99 are not
+tail guarantees. No capture, simulator dispatch, IPC, concurrent inference/update
+contention or complete observation-to-command path was timed. The measurements
+do not establish RTX 4090 or edge-device performance, handoff readiness or a
+compute-scheduling policy. The encoder dominates the measured CPU inference cost;
+the scheduler owner still needs the corresponding deployed-device measurements.
 
 ## Snapshot publication example
 

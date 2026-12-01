@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "kind": "public-recorded-pear-student-cpu-profile-v1",
+  "generated_utc": "2026-12-01T09:31:22.099536+00:00",
+  "hardware": {
+    "model": "Intel(R) Core(TM) i9-14900KF",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "logical_cpus": 32,
+    "torch_threads": 1,
+    "torch_interop_threads": 1
+  },
+  "device": "cpu",
+  "dtype": "float32",
+  "software_versions": {
+    "torch": "2.13.0+cpu",
+    "numpy": "2.4.6",
+    "transformers": "4.57.6",
+    "pillow": "13.0.0"
+  },
+  "dataset": {
+    "unique_demonstration_states": 8,
+    "demonstration_samples_per_state": 1,
+    "unique_correction_states": 7,
+    "teacher_samples_per_correction": 2,
+    "splits": [
+      "TRAIN0",
+      "TRAIN1"
+    ],
+    "timed_unique_observations_per_model": 15,
+    "models": [
+      "warmstart_parent",
+      "batch100"
+    ],
+    "interrupted_checkpoint_preserves_batch100_weights": true
+  },
+  "warmup": {
+    "full_encoder_head_passes_per_model": 3,
+    "replay_preparation_calls": 3,
+    "disposable_adam_steps": 3,
+    "encoder_load_seconds": 1.158441071
+  },
+  "measurements": {
+    "parent_encoder_plus_head": {
+      "n": 15,
+      "unit": "ms",
+      "p50": 6495.993362,
+      "p95": 6556.431685999999,
+      "p99": 6583.807879599999,
+      "min": 3194.203998,
+      "max": 6590.651927999999
+    },
+    "parent_cached_feature_head": {
+      "n": 15,
+      "unit": "ms",
+      "p50": 0.12603199999999998,
+      "p95": 0.1344023,
+      "p99": 0.13511406,
+      "min": 0.09294999999999999,
+      "max": 0.135292
+    },
+    "batch100_encoder_plus_head": {
+      "n": 15,
+      "unit": "ms",
+      "p50": 6440.792701,
+      "p95": 6606.556696899999,
+      "p99": 6616.49639058,
+      "min": 3205.718871,
+      "max": 6618.981314
+    },
+    "batch100_cached_feature_head": {
+      "n": 15,
+      "unit": "ms",
+      "p50": 0.12277999999999999,
+      "p95": 0.1288839,
+      "p99": 0.12929438000000001,
+      "min": 0.094168,
+      "max": 0.129397
+    },
+    "replay_preparation": {
+      "n": 30,
+      "unit": "ms",
+      "p50": 0.0040435,
+      "p95": 0.004523849999999999,
+      "p99": 0.007602590000000004,
+      "min": 0.00395,
+      "max": 0.0088
+    },
+    "private_adam_update": {
+      "n": 30,
+      "unit": "ms",
+      "p50": 2.0923015,
+      "p95": 2.1355827499999998,
+      "p99": 2.14209085,
+      "min": 2.064324,
+      "max": 2.1423330000000003
+    },
+    "observed_teacher_http": {
+      "n": 7,
+      "unit": "ms",
+      "p50": 133646.78253299644,
+      "p95": 180109.58417349937,
+      "p99": 183249.9786042999,
+      "min": 10832.905408999068,
+      "max": 184035.07721200003
+    }
+  },
+  "memory": {
+    "metric": "process high-water RSS, including loading and verification; not GPU memory or parameter bytes",
+    "peak_bytes": 1959501824,
+    "peak_gib": 1.8249282836914062
+  },
+  "disposable_training_profile": {
+    "timed_steps": 30,
+    "warmup_steps": 3,
+    "total_private_clone_steps": 33,
+    "actor_updates": 0,
+    "optimizer": "fresh Adam",
+    "unique_replay_states": 15,
+    "scope": "zero_grad; exact state_mean_nll with per-state K averaging and replay stacking; backward; norm clipping at5; Adam.step",
+    "checkpoint_saved": false
+  },
+  "observed_teacher_http": {
+    "completed_requests": 7,
+    "samples_per_request": 2,
+    "completed_samples": 14,
+    "roundtrip_seconds": [
+      119.83526561799954,
+      133.64678253299644,
+      85.96915389599963,
+      10.832905408999068,
+      184.03507721200003,
+      136.52874282500125,
+      170.95010041699788
+    ],
+    "excluded_eighth_request": "ReadTimeout; no completed response or samples",
+    "scope": "Observed HTTP POST round trip for K2; excludes robot actions/encoding; includes server queue/generation/transfer; failures reported separately"
+  },
+  "checks": {
+    "all_30_timed_passes_reproduced_cached_features_and_head_actions_exactly": true,
+    "all_7_correction_behavior_actions_reproduced_with_policy0_or100": true,
+    "demo_teacher_targets_not_compared_for_exact_student_action_equality": true,
+    "actor_models_unchanged": true,
+    "source_files_unchanged": true,
+    "archived_run_files_unchanged": true,
+    "new_teacher_queries": 0,
+    "new_native_actions": 0,
+    "new_cloud_resources": 0,
+    "durable_training_updates": 0
+  },
+  "provenance": {
+    "profiler": "scripts/profile_pear_student.py",
+    "profiler_sha256": "975b0256ec1eda12c8a6b6e6df056fd88cf537dd51c47f5b6a9daa1c888fe341",
+    "frozen_opd_source_commit": "67066e2ade1de799a864520308f379a8a68c8412",
+    "frozen_encoder_source_sha256": "e8a2d125e25752b7ca3868d6b6aab44e27ab822a4f7028ed56d7b9eef13b59ba",
+    "frozen_policy_source_sha256": "b9b188d0146b27d2d74c2e9dc4d5181b8a4d40bfb97f75748812649948a23b76",
+    "frozen_opd_source_sha256": "e290bf9eabcfa1234aff2fb8fff9ab1372ab0a38ddf2b18201e61e33b2763090",
+    "parent_checkpoint_sha256": "00633d39f77fe120ee5f60bb11d6fda265ef0bf9a9efb6fe466da331849a9238",
+    "batch100_checkpoint_sha256": "0fc1bca7e0741697340b60309bed2cc3197c650ec40b6f3bbb3990f84e03a6e3",
+    "interrupted_checkpoint_sha256": "a317021e65ef6ef578247ac2f15b701b1d0d11e5a0e5a123a53feb9c5ac0b871",
+    "run_binding_sha256": "0faf19d1ad4947f646d801e753abe1503ac1a76f0beff862d1fbe2d285e57b55",
+    "local_full_report_file": "student-cpu-profile-v1.json",
+    "local_full_report_sha256": "9fc49f145b6a5def7c672efd4ce73b3771313857da1c028e4e1ef33f2271830c"
+  },
+  "limitations": [
+    "Empirical percentiles use linear interpolation; n15, n30 and n7 do not establish tail guarantees.",
+    "Observation history re-encodes previous and current two-camera frames; resets encode the current frame once.",
+    "Head timing uses cached features; replay preparation only stacks cached tensors and excludes encoding/disk I/O.",
+    "No simulator dispatch, capture, IPC, concurrent training contention, or end-to-end robot latency was measured.",
+    "CPU measurements do not establish RTX4090 or edge-device student performance.",
+    "Profiling does not qualify the policy or implement a compute scheduler."
+  ],
+  "qualification_evidence": false
+}
