@@ -1,0 +1,29 @@
+"""Development/evaluation separation and the no-new-label control contract."""
+
+import importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location(
+    "gain_probe", Path(__file__).parents[1] / "scripts/vlm_gain_probe.py")
+probe = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(probe)
+
+
+def test_locked_evaluation_starts_rejected_before_loading_any_runtime(tmp_path):
+    with pytest.raises(ValueError, match="Only predeclared training"):
+        probe.evaluate(dict(trial_ids=[40, 41], training_trial_ids=list(range(10))),
+                       tmp_path, 0, None)
+
+
+def test_demo_control_cannot_import_a_student_correction(monkeypatch, tmp_path):
+    rows = [dict(origin="teacher_demonstration") for _ in range(7)]
+    rows.append(dict(origin="current_on_policy_pool"))
+    monkeypatch.setattr(probe.torch, "load", lambda *a, **k:
+                        dict(encoder_manifest={}, rows=rows))
+    state = dict(updates=400, phase="demonstrations", spec=dict(objective="forward_kl"))
+    base = SimpleNamespace(load_head=lambda *a, **k: (None, state))
+    with pytest.raises(ValueError, match="original eight demonstrations"):
+        probe.demo_control(dict(feature_file="unit", warmstart="unit"), tmp_path, 0, base)

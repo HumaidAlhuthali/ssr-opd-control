@@ -1,7 +1,10 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-**The current 500M base-VLM student completes 3/3 simple LIBERO development
-rollouts after genuine PEAR distributional OPD, with teacher assistance disabled.**
+**The 500M base-VLM student has working native LIBERO demos, but the tested OPD
+round has not improved success.** A completed ten-start comparison scored
+**10/10 before OPD, 9/10 after OPD, and 9/10 after demonstration-only extra
+training**. The three originally published post-OPD demos still reproduce 3/3
+with teacher assistance disabled.
 The task is LIBERO Object1, putting the cream cheese in the basket. These are
 TRAIN0/1/3 demonstration runs, not held-out generalization or autonomous handoff
 qualification. This is a frozen vision-language backbone with a learned action
@@ -38,7 +41,31 @@ ablation. Neither experiment uses PPO, REINFORCE or an information-gain weight.
 
 The 500M distributional result preserves an already successful demonstration
 initialization; it does **not** prove that this OPD round improved its success
-rate. The 256M regression is retained in the table. Generic prompting of the
+rate. The 256M regression is retained in the table.
+
+The expanded comparison predeclared all TRAIN starts 0–9 and kept final starts
+40–44 unused. All three arms share the unchanged 400-update 500M warmstart;
+both continuations receive 50 additional updates with identical optimizer
+settings and unchanged input normalization. OPD fails start9, while the
+demonstration-only continuation fails start3. Both failures reach the full
+280-step horizon. All 270 recorded commands independently reproduce exactly
+from their saved features and checkpoints, with zero teacher assistance or
+updates during evaluation. Thus neither continuation demonstrates a success
+gain, and additional optimization alone also regresses on this small check.
+These are development results, not held-out generalization or evidence that
+MSE would fix the problem. [Complete comparison and audit](docs/assets/base-vlm-learning-gain/comparison-audit.json)
+· [Predeclared protocol](docs/assets/base-vlm-learning-gain/protocol.json).
+
+The 256M failed rollout closes above the object and then carries an empty
+gripper. Its saved demonstration fit remains good, but commands between those
+examples change: on one identical archived observation the selected mixture
+component changes from a downward command to an upward/sideways command.
+That counterfactual action comparison identifies instability; it is not a
+counterfactual simulator success test.
+[Paired action audit](docs/assets/base-vlm-learning-gain/action-drift-audit.json)
+· [Actual before/after camera observations](docs/assets/base-vlm-learning-gain/256m-before-after-observations.png).
+
+Generic prompting of the
 untouched VLMs scored 0/3; for the fair 500M JSON-format check, one episode
 executed eight valid commands and failed at the full horizon, while two failed
 to produce valid commands. Prompt failure and control failure are kept separate.
