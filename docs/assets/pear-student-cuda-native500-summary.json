@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "kind": "public-frozen500-native-cuda-comparison-v1",
+  "measured_date_utc": "2026-12-01",
+  "checkpoint_sha256": "9cbb0bd8fded3891a63579285c4e917c6926ccc577e487dc37f35ca46f17288f",
+  "frozen_source_snapshot_sha256": "cdd2d8e2f3a8e4ecc4d58fec9b25ee893656d518845351953631ab414a634442",
+  "wrapper_sha256": "dc85f715b9c1d90619a4f41e71caf4fac7b640a5aa80bf49d05aaa30c2fed530",
+  "evaluation_integrity_sha256": "30ab567348c1061a9dff97c5f12a2f45bfba15998f83e52defad1e02dd25cf4f",
+  "summary_sha256": "535721f067e3c13dda2c57f0c8d9341c8c078a2fe2c7fde96f5b28592da87da9",
+  "cpu_evaluation_integrity_sha256": "49befc8f2fa81c6752618056fef6ab9d3ba76771c2e72805ae047dcac4e23c0b",
+  "comparison_sha256": "e45dc576aabb07691b1a17db95b4df572d4a9f03c57133fc8d26d813a72904cb",
+  "closure_proof_sha256": "6bdbd44203e9e20ebc892b93ca9279bf1e4503c6d30464a675193b9cc1936382",
+  "verified_archive_files": 174,
+  "hardware": "NVIDIA GeForce RTX 4090",
+  "encoder_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+  "encoder_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+  "runtime": {
+    "encoder_device": "cuda:0",
+    "head_device": "cpu",
+    "dtype": "float32",
+    "tf32": false,
+    "sdpa_backend": "math",
+    "original_runtime": "CPU encoder and CPU head",
+    "configuration_identical_to_cpu": false,
+    "runtime_proof_sha256": "6e9653e89bd68a0b7e8e04083d7ad6531bb67fd9e1ad55da3e4b5372719efb97"
+  },
+  "bounds": {
+    "wall_seconds": 900,
+    "native_steps_each": 280,
+    "macro_actions_each": 220,
+    "trials": [
+      0,
+      1,
+      3
+    ],
+    "split": "train"
+  },
+  "elapsed_seconds_including_loading_parity_native_and_cleanup": 108.02828168869019,
+  "preflight": {
+    "recorded_cpu_observations": 55,
+    "passed": true,
+    "limits": {
+      "semantic_atol": 0.0003,
+      "semantic_rtol": 0.0001,
+      "arm_atol": 0.0001,
+      "arm_rtol": 1e-05
+    },
+    "max_semantic_abs_difference": 8.296966552734375e-05,
+    "max_normalized_arm_abs_difference": 2.9802322387695312e-06,
+    "nonsemantic_features_exact": true,
+    "gripper_exact": true,
+    "mixture_component_exact": true,
+    "before_native_environment_creation": true
+  },
+  "cpu_successes": 1,
+  "cuda_successes": 1,
+  "episodes": [
+    {
+      "trial_id": 0,
+      "cpu": {
+        "success": true,
+        "executed_actions": 8,
+        "native_steps": 111
+      },
+      "cuda": {
+        "success": true,
+        "executed_actions": 8,
+        "native_steps": 113
+      },
+      "same_reset_camera_pixels": true,
+      "same_reset_proprio": true,
+      "first_action_normalized_arm_difference": 1.4901161193847656e-07,
+      "first_differing_camera_turn": 1,
+      "first_differing_pose_turn": 4
+    },
+    {
+      "trial_id": 1,
+      "cpu": {
+        "success": false,
+        "executed_actions": 30,
+        "native_steps": 280
+      },
+      "cuda": {
+        "success": false,
+        "executed_actions": 29,
+        "native_steps": 280
+      },
+      "same_reset_camera_pixels": true,
+      "same_reset_proprio": true,
+      "first_action_normalized_arm_difference": 2.9802322387695312e-08,
+      "first_differing_camera_turn": 1,
+      "first_differing_pose_turn": 5
+    },
+    {
+      "trial_id": 3,
+      "cpu": {
+        "success": false,
+        "executed_actions": 17,
+        "native_steps": 280
+      },
+      "cuda": {
+        "success": false,
+        "executed_actions": 16,
+        "native_steps": 280
+      },
+      "same_reset_camera_pixels": true,
+      "same_reset_proprio": true,
+      "first_action_normalized_arm_difference": 1.7881393432617188e-07,
+      "first_differing_camera_turn": 1,
+      "first_differing_pose_turn": 4
+    }
+  ],
+  "cuda_native_action_chain_verified": true,
+  "immutable_checks": {
+    "weights_unchanged": true,
+    "encoder_parameter_versions_unchanged": true,
+    "source_unchanged": true,
+    "run_unchanged": true,
+    "cpu_evaluation_unchanged": true
+  },
+  "teacher_queries": 0,
+  "teacher_actions": 0,
+  "optimizer_updates": 0,
+  "calibration_refits": 0,
+  "heldout_validation": false,
+  "handoff_evaluation": false,
+  "qualification_evidence": false,
+  "deployment_qualified": false,
+  "owned_processes_closed": true,
+  "gpu_compute_empty_at_closure": true,
+  "limitations": [
+    "Recorded-state numerical tolerance pass does not imply identical closed-loop trajectories.",
+    "Three TRAIN starts under one checkpoint are a runtime diagnostic, not task breadth or held-out qualification.",
+    "The earlier latency profile measured original warmstart and batch100 with both encoder and head on CUDA; this native test used checkpoint500 with CUDA encoder and CPU head.",
+    "Elapsed runtime is not observation-to-dispatch latency or a real-time guarantee. No live handoff or teacher recovery was evaluated."
+  ]
+}

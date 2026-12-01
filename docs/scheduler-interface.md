@@ -219,10 +219,37 @@ features, gripper choices and selected mixture components matched exactly.
 Maximum semantic-feature difference was **5.01e-5**; maximum normalized arm
 difference was **4.59e-6**. Model tensors, frozen source/run hashes and existing
 environments remained unchanged. This establishes recorded-state numerical
-agreement for these two heads; it does not establish identical native trajectories,
-final500 outcomes, edge-device performance or deployment qualification. These
+agreement for these two heads. The separate native500 check below measures task
+outcomes; neither check establishes edge-device performance or deployment qualification. These
 small-sample percentiles are not tail guarantees, and capture, simulator dispatch,
 IPC and concurrent training contention remain outside the measurement.
+
+### Separate frozen500 native CUDA check
+
+The [native comparison record](assets/pear-student-cuda-native500-summary.json)
+uses the unchanged 500-update checkpoint with a **CUDA float32 encoder and CPU
+head**. Its runtime override is explicit; the earlier latency table used the
+original warmstart/batch100 heads with both encoder and head on CUDA. Before
+creating LIBERO, the native wrapper passed all 55 saved CPU observation comparisons:
+maximum semantic difference **8.30e-5**, normalized arm difference **2.98e-6**, and
+exact nonsemantic features, gripper choices and selected mixture components.
+
+| TRAIN start | CPU outcome | CUDA outcome | CPU / CUDA macro actions | CPU / CUDA native steps |
+| --- | --- | --- | ---: | ---: |
+| 0 | Success | Success | 8 / 8 | 111 / 113 |
+| 1 | Failure | Failure | 30 / 29 | 280 / 280 |
+| 3 | Failure | Failure | 17 / 16 | 280 / 280 |
+
+Both runtimes achieved **1/3** on these TRAIN starts. Reset camera pixels and
+proprioception matched exactly, but later trajectories differed; numerical
+tolerance on saved states does not imply identical closed-loop behavior. Every
+CUDA action/native transition was checked, and weights, normalization, frozen
+source and original CPU evaluation artifacts stayed unchanged. The bounded run
+closed in 108.03 seconds including loading, parity checks and native execution;
+that duration is not an observation-to-dispatch latency measurement. It used no
+teacher queries, updates or handoff intervention, and adds no held-out validation
+or deployment qualification. All owned processes closed and the GPU was idle
+when closure was verified.
 
 ## Snapshot publication example
 
