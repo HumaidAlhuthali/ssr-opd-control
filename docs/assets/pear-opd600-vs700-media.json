@@ -1,0 +1,40 @@
+{
+  "kind": "actual-native-opd600-vs700-media-v1",
+  "inputs": [
+    {
+      "checkpoint_sha256": "609a1cef6cc632fbd3df32871c924b6f4165d50a693545639298b2ebfa95c3b5",
+      "evaluation_integrity_sha256": "5d98bd27577665e042638242333f12fb21b34ab8406425d10aa547ab0cefc62d",
+      "video_sha256": "408ead1b2ed36d7857439f3c9a08ea4f62ac03b7bfb3843f3ff1e828be097aa7",
+      "trial_id": 3,
+      "success": false,
+      "native_steps": 280,
+      "executed_actions": 17,
+      "teacher_queries": 0,
+      "frames": 281
+    },
+    {
+      "checkpoint_sha256": "758b9b4ddf1e8ab0521cf9c33dc57e790009825ed8599c1a6e267c1fcfebb264",
+      "evaluation_integrity_sha256": "3b5d6731c35d601347d892775e5477b3d36ebce2b7d36080802129d4fb624bc8",
+      "video_sha256": "58f9f6b731c72eb9b8dcc39419efbadfd05c3b16229ef7dab1efbc16f6639db2",
+      "trial_id": 3,
+      "success": false,
+      "native_steps": 280,
+      "executed_actions": 35,
+      "teacher_queries": 0,
+      "frames": 281
+    }
+  ],
+  "frames": 281,
+  "fps": 20,
+  "synchronized_by": "native simulator step including initial frame",
+  "source_frames": "All original camera frames preserved; only margins and labels added",
+  "ended_episode_display": "Final frame held with explicit label after its original episode ends",
+  "new_teacher_queries": 0,
+  "new_native_actions": 0,
+  "optimizer_updates": 0,
+  "inference_wall_time_shown": false,
+  "qualification_evidence": false,
+  "render_source_sha256": "4494081db53acdeec1b1a8876810511bfa9f98b593154b89bc845cae3b0874ed",
+  "video_sha256": "e03aeb64cd2c9b6573a0411f9bd90b3c390c63887af217d389e97394d6f2af8f",
+  "poster_sha256": "8b76aa11484315b6b2d05e272ce19cdf142d5d088c98c5607b079a58fef0fc84"
+}

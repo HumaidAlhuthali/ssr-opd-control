@@ -1,7 +1,7 @@
 # PEAR-to-vision robotics status
 
 **The PEAR demonstration warmstart achieved native task success on
-3/4 observed training starts (TRAIN0–3); the latest 600-update OPD checkpoint scores 1/3 on
+3/4 observed training starts (TRAIN0–3); the latest 700-update OPD checkpoint scores 1/3 on
 matched TRAIN0/1/3. The requested OPD + handoff project is still
 unfinished, and no long run has started.** The warmstart succeeded on demonstrated
 TRAIN0 and additional TRAIN2/3 without further fitting; TRAIN1 failed.
@@ -12,6 +12,50 @@ The intended setup is LIBERO/MuJoCo, camera observations, measured robot
 proprioception, actual PEAR samples and student-controlled OPD collection. The
 DAgger-first stage and compute scheduler remain outside this work. Shared PEAR
 demonstration initialization and handoff are in scope.
+
+## 700-update staged OPD result, December 1
+
+The [closed experiment](assets/pear-opd700-summary.json) added two fresh PEAR K2
+labels on archived observations visited by the current frozen GPU600 student.
+These are TRAIN3 observations before turns 8 and 9, at native steps 113 and 125.
+The teacher saw the original camera/proprioception/history context, without future
+frames or action hints. This staged round made two teacher requests and **zero
+new native actions**; it does not claim fresh simulator collection.
+
+After reconstructing the exact GPU features, 100 ordinary marginal-NLL updates
+fitted 31 unique observations: eight inherited K1 demonstrations and 23 K2
+student states. The unchanged 600-update model, Adam state, RNG, earlier data,
+normalizer and covariance were verified before fitting. The new checkpoint is
+`758b9b4ddf1e8ab0521cf9c33dc57e790009825ed8599c1a6e267c1fcfebb264`.
+At the saved basket observation its OPEN probability rose from 1.04% to 99.19%.
+
+That fitting result did **not** become improved native success:
+
+| Frozen GPU700 start | Outcome | Student macros | Native steps |
+| --- | --- | --- | --- |
+| TRAIN0 | Success | 8 | 114 |
+| TRAIN1 | Native-horizon failure | 34 | 280 |
+| TRAIN3 | Native-horizon failure | 35 | 280 |
+
+All 57 same-head saved-state parity checks passed before simulator creation.
+Evaluation used zero teacher queries or optimizer updates, and all episodes,
+causal action chains and resource cleanup completed. The [actual comparison
+video](assets/pear-opd600-vs700.mp4) preserves both complete TRAIN3 camera streams,
+synchronized by native step; both episodes fail. Inference waiting time is omitted.
+
+TRAIN3 grasps and carries, but begins a different lift-and-carry trajectory
+before reaching the labeled release state. It subsequently moves with the
+gripper closed, disturbs the basket and opens after losing its grasp. An
+identical-observation GPU diagnostic shows that **both** heads select vertical
+lift on the recorded600 turn4 state and lift-plus-carry on the recorded700
+turn4 state, with substantial mixture-weight margins. A near-tie decoder change
+is therefore unsupported. The update changed the trajectory enough that its
+saved-state release correction did not transfer.
+
+The next bounded experiment separates the gripper update from the learned arm
+policy. It is a new architecture/lineage with no result yet. Held-out evaluation,
+handoff qualification, breadth and the matched-label-budget comparison remain
+unfinished; no longer training run is authorized by this result.
 
 ## 600-update OPD integration reference, December 1
 
@@ -36,10 +80,10 @@ The later trajectories are a runtime-specific result, not identical CPU replay.
 | 3 | Native-horizon failure | 17 | 280 |
 
 Both failing trajectories now grasp, lift and lower the cream cheese into the basket,
-but never issue OPEN. Overall success remains **1/3**. The next short experiment
-targets release supervision on the preserved GPU-native states, because CPU and
+but never issue OPEN. Overall success remains **1/3**. The subsequent700 experiment
+above uses release supervision on preserved GPU-native states, because CPU and
 GPU closed-loop trajectories can diverge despite tight saved-state parity. Those
-future labels and checkpoints are separate from this immutable reference.
+labels and checkpoints are separate from this immutable reference.
 
 The package includes the head, fixed normalization and a separate range-only
 natural-risk sidecar; it excludes raw training observations, images, teacher

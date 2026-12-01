@@ -23,7 +23,23 @@ Shared initialization is now implemented; the matched comparison has not run.
 
 ## Current PEAR/vision status — December 1
 
-The latest **600-update distributional OPD checkpoint** is available as an
+The latest **700-update distributional OPD experiment still scores 1/3** on
+TRAIN0/1/3. Two fresh PEAR K2 pairs labeled preserved states from the current
+600-update GPU student; 100 ordinary likelihood updates fitted all **31 states**
+(23 K2 corrections plus eight K1 demonstrations). The saved basket observation
+changed from HOLD to OPEN, but the full rollout took a different earlier arm
+trajectory and released too late. Better fitting did **not** improve task success.
+
+All 57 saved-state runtime checks passed before the frozen robot test. TRAIN0
+succeeded in 8 macros/114 native steps; TRAIN1 and TRAIN3 failed at the full
+280-step horizon. There were no teacher actions or updates during evaluation.
+[Measured 700-update result](docs/assets/pear-opd700-summary.json) ·
+[Actual 600 versus 700 TRAIN3 video—both fail](docs/assets/pear-opd600-vs700.mp4).
+No held-out validation or long run follows this failed test. A separate short
+experiment is being prepared to retain the learned arm policy while updating
+the gripper decision; it has no result yet.
+
+The immutable **600-update checkpoint** remains available as an
 [unqualified integration reference](docs/assets/pear-opd600-delivery/README.txt),
 with its exact head, fixed normalizer, external encoder contract and separate
 natural-risk support sidecar. It contains **21 K2 student-state labels plus eight
@@ -33,8 +49,8 @@ reached the 280-step horizon. Both failures now grasp and lower the cream cheese
 the basket, but never issue OPEN. There is no held-out or handoff qualification.
 
 CPU/GPU numerical parity does not ensure identical closed-loop trajectories.
-The next short experiment targets preserved GPU-native release states; it has
-not changed this published checkpoint. [Artifact and measured-result pins](
+The 700-update experiment has not changed this published checkpoint.
+[Artifact and measured-result pins](
 docs/assets/pear-opd600-delivery/delivery.json) ·
 [Loading and scheduler handoff contract](docs/scheduler-interface.md#portable-opd600-integration-reference).
 

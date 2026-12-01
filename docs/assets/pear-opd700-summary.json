@@ -1,0 +1,160 @@
+{
+  "kind": "public-staged-pear-opd700-v1",
+  "as_of_utc": "2026-12-01T15:02:12.673087+00:00",
+  "task": "pick up the cream cheese and place it in the basket",
+  "source_commit": "03ee6770aef1759150de16e3a00222a9e2cf3c47",
+  "checkpoint_sha256": "758b9b4ddf1e8ab0521cf9c33dc57e790009825ed8599c1a6e267c1fcfebb264",
+  "run_integrity_sha256": "77404ddc241807d643461ca81d7c3bd8a7143a969331dabd946ae399f983dbc4",
+  "data_sha256": "1906640b399fcc75baca087245725f56c699db2087b3eb4ddb940f5029807310",
+  "parent_checkpoint_sha256": "609a1cef6cc632fbd3df32871c924b6f4165d50a693545639298b2ebfa95c3b5",
+  "mode": "Fresh PEAR labels on archived states visited by the current frozen600 GPU student, then100 bounded ordinary marginal NLL updates",
+  "staged_round": {
+    "new_K2_states": 2,
+    "new_teacher_queries": 2,
+    "new_optimizer_updates": 100,
+    "new_native_actions": 0,
+    "referenced_historical_native_actions": 2,
+    "source_training_trial": 3,
+    "source_turns": [
+      8,
+      9
+    ],
+    "source_native_steps": [
+      113,
+      125
+    ],
+    "source_observations": "before student actions; no future frames or action hints"
+  },
+  "lineage_counters": {
+    "new_labels": 23,
+    "teacher_queries": 27,
+    "student_executed_actions": 54,
+    "updates": 700
+  },
+  "total_unique_states": 31,
+  "inherited_demonstration_K1_states": 8,
+  "unique_student_K2_states": 23,
+  "teacher": {
+    "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+    "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+    "samples_per_state": 2,
+    "reasoning_effort": "xhigh",
+    "thinking_budget": 6000,
+    "max_tokens_per_sample": 7000,
+    "scripted_teacher": false
+  },
+  "fit_checks": {
+    "initial_model_Adam_RNG_exact_parent": true,
+    "inherited29states_archives_byte_unchanged": true,
+    "calibration_covariance_unchanged": true,
+    "all100updates_finite": true
+  },
+  "paired_training_NLL": {
+    "all31": {
+      "before": -18.813288904005482,
+      "after": -19.092056397468813
+    },
+    "original29": {
+      "before": -19.081232728629278,
+      "after": -19.085204420418574
+    },
+    "demonstrations8": {
+      "before": -19.36413025856018,
+      "after": -19.366864919662476
+    },
+    "fresh2": {
+      "before": -14.92810344696045,
+      "after": -19.191410064697266
+    }
+  },
+  "training_categorical_support": {
+    "before": 30,
+    "after": 31
+  },
+  "release_state": {
+    "teacher_commands": [
+      "OPEN",
+      "OPEN"
+    ],
+    "before": "HOLD",
+    "after": "OPEN",
+    "before_open_probability": 0.010415034368634224,
+    "after_open_probability": 0.9918645024299622,
+    "after_xyz_cm": [
+      -1.2359607219696045,
+      0.7335768938064575,
+      -1.0000240802764893
+    ],
+    "heldout_metric": false
+  },
+  "prior_action_changes": {
+    "largest_xyz_shift_cm": 14.57873821258545,
+    "largest_shift": "Switch between two supported teacher modes at one old K2 state",
+    "other28_max_xyz_shift_cm": 0.3387014865875244
+  },
+  "fit_audit_sha256": "fe32508e27701cf0b352b42de56d7befbd8422b667c9825929852beb5ba3828c",
+  "qualification_evidence": false,
+  "long_run_authorized": false,
+  "native_evaluation_status": "closed",
+  "limitations": [
+    "Training fit improved but frozen native task success remained1/3; this is not a completed OPD improvement result.",
+    "No held-out or handoff qualification, breadth or matched-budget comparison yet.",
+    "CPU/GPU numerical parity does not establish equal closed-loop behavior."
+  ],
+  "native_evaluation": {
+    "runtime": "float32 CUDA encoder,CPU head,math SDPA,TF32 disabled",
+    "same_head_saved_state_parity_cases": 57,
+    "all_parity_passed": true,
+    "complete": true,
+    "successes": 1,
+    "episodes": [
+      {
+        "trial_id": 0,
+        "success": true,
+        "executed_actions": 8,
+        "native_steps": 114,
+        "termination_reason": "success",
+        "aborted": false,
+        "truncated": false,
+        "teacher_queries": 0
+      },
+      {
+        "trial_id": 1,
+        "success": false,
+        "executed_actions": 34,
+        "native_steps": 280,
+        "termination_reason": "native_horizon",
+        "aborted": false,
+        "truncated": false,
+        "teacher_queries": 0
+      },
+      {
+        "trial_id": 3,
+        "success": false,
+        "executed_actions": 35,
+        "native_steps": 280,
+        "termination_reason": "native_horizon",
+        "aborted": false,
+        "truncated": false,
+        "teacher_queries": 0
+      }
+    ],
+    "new_teacher_queries": 0,
+    "new_optimizer_updates": 0,
+    "integrity_sha256": "3b5d6731c35d601347d892775e5477b3d36ebce2b7d36080802129d4fb624bc8",
+    "summary_sha256": "63d6067008445adf79d2565ffc4a5d07590f55306b77957d0402620cf58359f0"
+  },
+  "native_diagnosis": [
+    "TRAIN3 grasps and carries but reaches a different basket state; subsequent closed-gripper motion disturbs the basket before late release.",
+    "Reconstructed identical-state comparison shows both600 and700 select vertical lift on600 turn4 and lift-plus-carry on700 turn4; the large branch difference is not explained by near-equal mixture weights.",
+    "The learned release on the saved600 observation did not transfer to the changed700 trajectory."
+  ],
+  "task_improvement_demonstrated": false,
+  "native_success_counts": {
+    "warmstart_TRAIN013_CPU": 2,
+    "opd600_TRAIN013_CUDA": 1,
+    "opd700_TRAIN013_CUDA": 1,
+    "episodes_per_candidate": 3,
+    "runtime_matched_to_warmstart": false
+  }
+}
