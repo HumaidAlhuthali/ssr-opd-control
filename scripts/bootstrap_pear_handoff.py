@@ -41,6 +41,10 @@ SPEC.loader.exec_module(opd)
 bootstrap = opd.bootstrap
 KIND = "bounded-frozen-pear-handoff-diagnostic-v1"
 VALIDATION_KIND = "pear-vision-unassisted-validation-v1"
+# Three low-risk observations may be required before returning to the student.
+# Leave room for the initial teacher actions and a subsequent teacher takeover.
+MAX_ACTIONS = 12
+MAX_TEACHER_QUERIES = 6
 
 
 def source_hashes():
@@ -268,7 +272,7 @@ def dispatch(env, decision, teacher):
     return execute_action(env, values, "student")
 
 
-def episode(env, student, teacher, controller, output, deadline, *, max_actions=8,
+def episode(env, student, teacher, controller, output, deadline, *, max_actions=MAX_ACTIONS,
             inject_unfamiliar_after_student=False):
     helper, output = bootstrap.online_helpers(), Path(output)
     control, rng = helper.control, np.random.default_rng(0)
@@ -352,16 +356,18 @@ def episode(env, student, teacher, controller, output, deadline, *, max_actions=
 
 
 def run(output, *, parent=None, parent_source_root=None, opd_run=None, checkpoint=None,
-        overrides=None, validation=None, max_actions=8, max_teacher_queries=3,
+        overrides=None, validation=None, max_actions=MAX_ACTIONS,
+        max_teacher_queries=MAX_TEACHER_QUERIES,
         wall_seconds=480, inject_unfamiliar_after_student=False):
-    if (type(max_actions) is not int or not 1 <= max_actions <= 8
-            or type(max_teacher_queries) is not int or not 1 <= max_teacher_queries <= 3
+    if (type(max_actions) is not int or not 1 <= max_actions <= MAX_ACTIONS
+            or type(max_teacher_queries) is not int
+            or not 1 <= max_teacher_queries <= MAX_TEACHER_QUERIES
             or type(wall_seconds) is not int or not 30 <= wall_seconds <= 600
             or type(inject_unfamiliar_after_student) is not bool
             or bool(parent) == bool(opd_run)
             or (parent and (not parent_source_root or checkpoint))
             or (opd_run and (not checkpoint or parent_source_root))):
-        raise ValueError("Select one frozen source and bounded 8-action/3-query/600-second budget")
+        raise ValueError("Select one frozen source and bounded 12-action/6-query/600-second budget")
     if Path(output).exists():
         raise FileExistsError("Use a fresh handoff diagnostic directory")
     deadline = opd.Deadline(wall_seconds)
@@ -446,8 +452,8 @@ def main():
     parser.add_argument("--teacher-overrides")
     parser.add_argument("--validation", help="Bound held-out evidence; absent means STARTUP")
     parser.add_argument("--output", required=True)
-    parser.add_argument("--max-actions", type=int, default=8)
-    parser.add_argument("--max-teacher-queries", type=int, default=3)
+    parser.add_argument("--max-actions", type=int, default=MAX_ACTIONS)
+    parser.add_argument("--max-teacher-queries", type=int, default=MAX_TEACHER_QUERIES)
     parser.add_argument("--wall-seconds", type=int, choices=range(30, 601), default=480)
     parser.add_argument("--inject-unfamiliar-after-student", action="store_true")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)

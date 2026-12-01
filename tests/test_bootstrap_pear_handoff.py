@@ -134,6 +134,37 @@ def test_controller_selects_teacher_student_teacher_with_declared_risk(tmp_path,
     assert all(r["executed"] is True for r in trace)
 
 
+def test_default_return_patience_allows_teacher_student_teacher(tmp_path, monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
+    # Use the actual default hysteresis; settings() shortens it for older fixtures.
+    cfg = config(teacher_timeout_seconds=5.)
+    controller = handoff.make_controller(cfg, synthetic_validation())
+    assert controller.config.return_patience == 3
+    teacher, requests, _ = fake_teacher(
+        controller, clock, tmp_path, request_limit=handoff.MAX_TEACHER_QUERIES,
+    )
+    env = Env(finish=5)
+    result = handoff.episode(
+        env, Student((.9, .1, .1, .1, .1)), teacher, controller, tmp_path, clock,
+        inject_unfamiliar_after_student=True,
+    )
+    assert env.owners == ["teacher", "teacher", "teacher", "student", "teacher"]
+    assert len(requests) == teacher.queries == result["teacher_actions"] == 4
+    assert result["student_actions"] == 1 and result["completed"]
+    assert not result["aborted"] and not result["truncated"]
+    assert result["teacher_student_teacher_sequence_observed"]
+    assert controller.phase == Phase.TRIAL and controller.validations == 1
+    assert controller.metrics["control_switches"] == 2
+    trace = json.loads((tmp_path / "trace.json").read_text())
+    assert [r["injected_risk_fixture"] for r in trace] == [False] * 4 + [True]
+    assert [r["teacher_queries"] for r in trace] == [1, 1, 1, 0, 1]
+    assert all(r["executed"] is True for r in trace)
+    for i in range(4):
+        assert (tmp_path / f"teacher-{i:03d}/request-body.json").exists()
+        assert (tmp_path / f"teacher-{i:03d}/response.txt").exists()
+
+
 @pytest.mark.parametrize("failure", ["late", "deadline", "truncated", "wrong_count"])
 def test_invalid_or_late_teacher_response_never_advances_physics(tmp_path, monkeypatch, failure):
     clock = Clock()
@@ -173,6 +204,32 @@ def test_request_cap_and_macro_cap_are_honest_cutoffs(tmp_path, monkeypatch):
     result = handoff.episode(env, Student(), teacher, controller, other, clock, max_actions=2)
     assert result["truncated"] and not result["completed"]
     assert env.owners == ["student", "student"] and requests == []
+
+
+def test_new_maximum_caps_still_stop_queries_and_macros(tmp_path, monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
+    cfg = config(teacher_timeout_seconds=5.)
+    controller = handoff.make_controller(cfg)
+    teacher, requests, _ = fake_teacher(
+        controller, clock, tmp_path, request_limit=handoff.MAX_TEACHER_QUERIES,
+    )
+    env = Env(finish=99)
+    result = handoff.episode(env, Student(), teacher, controller, tmp_path, clock)
+    assert len(requests) == len(env.owners) == 6
+    assert env.owners == ["teacher"] * 6
+    assert result["aborted"] and result["termination_reason"] == "controller_hold"
+    assert controller.phase == Phase.STARTUP
+
+    other = tmp_path / "macro-cap"
+    other.mkdir()
+    controller = handoff.make_controller(cfg, synthetic_validation())
+    teacher, requests, _ = fake_teacher(controller, clock, other)
+    env = Env(finish=99)
+    result = handoff.episode(env, Student(), teacher, controller, other, clock)
+    assert env.owners == ["student"] * 12 and requests == []
+    assert result["truncated"] and not result["completed"]
+    assert result["termination_reason"] == "diagnostic_macro_limit"
 
 
 def evidence_bundle(path):
@@ -260,7 +317,9 @@ def test_constructor_preserves_label_capacity_while_control_uses_one(monkeypatch
     assert seen["samples"] == 2
 
 
-def test_full_runner_freezes_checkpoint_and_never_trains_or_labels(tmp_path, monkeypatch):
+@pytest.mark.parametrize("budget", [{}, dict(max_actions=12, max_teacher_queries=6,
+                                           wall_seconds=600)])
+def test_full_runner_freezes_checkpoint_and_never_trains_or_labels(tmp_path, monkeypatch, budget):
     clock, cfg = Clock(), settings()
     monkeypatch.setattr(handoff.time, "monotonic", lambda: clock.now)
     controller = handoff.make_controller(cfg)
@@ -291,7 +350,10 @@ def test_full_runner_freezes_checkpoint_and_never_trains_or_labels(tmp_path, mon
     env.recordings = []
     monkeypatch.setattr(handoff.opd, "make_environment", lambda *args: env)
     monkeypatch.setattr(torch.optim, "Adam", lambda *args, **kwargs: pytest.fail("optimizer"))
-    output = handoff.run(tmp_path / "run", parent="unit", parent_source_root="unit")
+    output = handoff.run(tmp_path / "run", parent="unit", parent_source_root="unit", **budget)
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["max_actions"] == 12 and manifest["max_teacher_queries"] == 6
+    assert manifest["wall_seconds"] == budget.get("wall_seconds", 480)
     summary = json.loads((output / "summary.json").read_text())
     assert summary["weights_unchanged"] and summary["source_unchanged"]
     assert summary["optimizer_updates"] == summary["new_labels"] == 0
@@ -304,8 +366,9 @@ def test_full_runner_freezes_checkpoint_and_never_trains_or_labels(tmp_path, mon
         assert handoff.bootstrap.sha256(output / name) == digest
 
 
-@pytest.mark.parametrize("kwargs", [dict(max_actions=9), dict(max_teacher_queries=4),
-                                   dict(wall_seconds=601), dict(max_actions=True)])
+@pytest.mark.parametrize("kwargs", [dict(max_actions=13), dict(max_teacher_queries=7),
+                                   dict(wall_seconds=601), dict(max_actions=True),
+                                   dict(max_teacher_queries=True)])
 def test_oversized_budget_rejected_before_loading_checkpoint(tmp_path, kwargs):
     with pytest.raises(ValueError, match="bounded"):
         handoff.run(tmp_path / "unused", parent="missing", parent_source_root="missing", **kwargs)
