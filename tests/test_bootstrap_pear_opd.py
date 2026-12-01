@@ -527,17 +527,20 @@ def continue_unit(run, frozen, output, checkpoint="batch-001", **kwargs):
 
 
 def test_continuation_preserves_replay_optimizer_rng_and_starts_fresh_training(
-    continuation_plumbing, robot, tmp_path,
+    continuation_plumbing, robot, monkeypatch, tmp_path,
 ):
     parent, frozen = continuation_plumbing
     original = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
     prior_replay = torch.load(parent / "batch-001/data.pt", weights_only=True)
+    monkeypatch.setattr(opd.bootstrap, "fit_student", lambda *a, **k: pytest.fail(
+        "An existing actor must never be refitted through fresh warmstart gain helpers"))
     robot.requests.clear()
     output = continue_unit(parent, frozen, tmp_path / "round2", labels=5, trial_ids=(1,))
     initial = torch.load(output / "initial/checkpoint.pt", weights_only=True)
     final = torch.load(output / "batch-002/checkpoint.pt", weights_only=True)
     replay = torch.load(output / "batch-002/data.pt", weights_only=True)
     assert opd._same(initial["model"], original["model"])
+    assert initial["input_calibration"] == original["input_calibration"]
     assert opd._same(initial["optimizer"], original["optimizer"])
     assert torch.equal(initial["rng_state"], original["rng_state"])
     assert opd._same(replay["demonstrations"], prior_replay["demonstrations"])
@@ -614,16 +617,36 @@ def test_continuation_rejects_source_archive_or_protocol_changes_before_collecti
     assert len(requests) == before and not (tmp_path / "forbidden").exists()
 
 
-def test_continuation_four_round_ceiling_is_not_a_loop(continuation_plumbing, tmp_path):
+def test_continuation_eight_round_ceiling_is_not_a_loop(continuation_plumbing, tmp_path):
     parent, frozen = continuation_plumbing
-    for number in (2, 3, 4):
+    for number in range(2, 9):
         parent = continue_unit(parent, frozen, tmp_path / f"round{number}", labels=1,
                                updates_per_batch=1)
         state = torch.load(parent / "batch-001/checkpoint.pt", weights_only=True)
         assert state["continuation"]["round_index"] == number
-    with pytest.raises(ValueError, match="four rounds"):
-        continue_unit(parent, frozen, tmp_path / "round5", labels=1, updates_per_batch=1)
-    assert not (tmp_path / "round5").exists()
+    with pytest.raises(ValueError, match="eight rounds"):
+        continue_unit(parent, frozen, tmp_path / "round9", labels=1, updates_per_batch=1)
+    assert not (tmp_path / "round9").exists()
+
+
+@pytest.mark.parametrize("counter,value", [("new_labels", 56), ("updates", 1600)])
+def test_more_attempts_do_not_relax_total_state_or_update_budgets(
+    continuation_plumbing, monkeypatch, tmp_path, counter, value,
+):
+    parent, frozen = continuation_plumbing
+    original = opd.load_opd_parent
+
+    def bound_parent(*args):
+        values = original(*args)
+        values[-1]["continuation_parent"]["lineage_counters"][counter] = value
+        return values
+
+    monkeypatch.setattr(opd, "load_opd_parent", bound_parent)
+    monkeypatch.setattr(opd, "make_teacher", lambda *a: pytest.fail("No teacher request"))
+    output = tmp_path / "over-total-budget"
+    with pytest.raises(ValueError, match="64 total states / 1600 updates"):
+        continue_unit(parent, frozen, output, labels=1, updates_per_batch=1)
+    assert not output.exists()
 
 
 def test_frozen_opd_validator_executes_its_own_isolated_cpu_loader(tmp_path):
@@ -880,3 +903,56 @@ def test_reviewed_parser_migration_pins_the_actual_released_sources():
     for name, pair in opd.REVIEWED_PARSER_SOURCE_MIGRATION.items():
         assert len(pair["before"]) == 64 and pair["before"] != pair["after"]
         assert pair["after"] == bootstrap.sha256(opd.ROOT / name)
+
+
+@pytest.mark.parametrize("with_parser", [False, True])
+@pytest.mark.parametrize("fault", [None, "new_hash", "old_hash", "kernel", "partial_parser"])
+def test_fresh_only_bootstrap_helper_migration_is_exact_and_separately_bound(
+    monkeypatch, tmp_path, with_parser, fault,
+):
+    import hashlib
+
+    helper = "scripts/bootstrap_pear_student.py"
+    parser_names = tuple(opd.REVIEWED_PARSER_SOURCE_MIGRATION)
+    names = (helper, *parser_names, opd.RUNNER, "src/ssr_opd/policy.py")
+    saved, current = {}, {}
+    for index, name in enumerate(names):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"original pinned source {index}")
+        saved[name] = bootstrap.sha256(path)
+        change = name in (helper, opd.RUNNER) or (with_parser and name in parser_names)
+        current[name] = (hashlib.sha256(f"new reviewed source {index}".encode()).hexdigest()
+                         if change else saved[name])
+    bootstrap_review = {helper: dict(before=saved[helper], after=current[helper])}
+    parser_review = {name: dict(before=saved[name], after=current[name]) for name in parser_names}
+    if fault == "new_hash":
+        current[helper] = "unreviewed new bootstrap"
+    elif fault == "old_hash":
+        path = tmp_path / helper
+        path.write_text("unreviewed parent helper")
+        saved[helper] = bootstrap.sha256(path)
+    elif fault == "kernel":
+        current["src/ssr_opd/policy.py"] = "changed normalization or model"
+    elif fault == "partial_parser":
+        # When no parser migration was requested, this is an unapproved new parser.
+        current[parser_names[0]] = (saved[parser_names[0]] if with_parser else "new parser")
+    bootstrap.write_json(tmp_path / "snapshot-manifest.json", dict(files=saved))
+    monkeypatch.setattr(opd, "source_hashes", lambda: current)
+    monkeypatch.setattr(opd, "REVIEWED_BOOTSTRAP_SOURCE_MIGRATION", bootstrap_review)
+    monkeypatch.setattr(opd, "REVIEWED_PARSER_SOURCE_MIGRATION", parser_review)
+    if fault:
+        with pytest.raises(ValueError, match="exact reviewed"):
+            opd.verify_continuation_source(tmp_path, saved)
+    else:
+        receipt = opd.verify_continuation_source(tmp_path, saved)
+        assert receipt["reviewed_bootstrap_change"] == bootstrap_review
+        assert receipt.get("reviewed_parser_change", {}) == (parser_review if with_parser else {})
+
+
+def test_reviewed_bootstrap_migration_pins_the_released_default_gain_control():
+    name = "scripts/bootstrap_pear_student.py"
+    assert set(opd.REVIEWED_BOOTSTRAP_SOURCE_MIGRATION) == {name}
+    pair = opd.REVIEWED_BOOTSTRAP_SOURCE_MIGRATION[name]
+    assert pair["before"] == "434d5829a05ddf3654fc781f11d105fb28b22aa29589be3b2a1da4272a89f078"
+    assert pair["after"] == bootstrap.sha256(opd.ROOT / name)

@@ -2,7 +2,7 @@
 
 Each invocation collects at most sixteen K=2 states under its deterministic student.
 Explicit continuation preserves Adam, Torch RNG, all K2 replay and the original
-eight K1 demos, with at most four rounds / 64 total states / 1600 OPD updates.
+eight K1 demos, with at most eight rounds / 64 total states / 1600 OPD updates.
 An optional fixed student prefix remains in one episode; early termination reports
 the query shortfall. Replay-only updates count toward the same 400-update round cap.
 The historical parent did not record Python/NumPy RNG; neither is used for action
@@ -57,6 +57,7 @@ SPEC.loader.exec_module(bootstrap)
 KIND = "bounded-demonstration-initialized-pear-opd-v1"
 COUNTERS = ("new_labels", "teacher_queries", "student_executed_actions", "updates")
 RUNNER = "scripts/bootstrap_pear_opd.py"
+MAX_ROUNDS = 8
 PARENT_FILES = ("manifest.json", "training-data.pt", "initial-checkpoint.pt", "checkpoint.pt",
                 "update-diagnostics.json", "summary.json")
 # These are the reviewed request/archive clarification and bootstrap-loader changes.
@@ -79,6 +80,15 @@ REVIEWED_PARSER_SOURCE_MIGRATION = {
     "scripts/diagnose_teacher_control.py": dict(
         before="b435a39b023e711f3be135195b44706179bc95dd56af3e488f287a00af2d5643",
         after="d84af320fe6a5bb1e80ff05cb4cceea9dffc76c0246ed2dbbf350d43f3e55b1d"),
+}
+# This helper adds an explicit gain only for newly initialized warmstarts. A
+# continuation loads its old actor/calibration under the parent's frozen loader;
+# it never calls fit_student or applies the new transform to an existing actor.
+# The default-gain control reproduced every historical model tensor after 400 steps.
+REVIEWED_BOOTSTRAP_SOURCE_MIGRATION = {
+    "scripts/bootstrap_pear_student.py": dict(
+        before="434d5829a05ddf3654fc781f11d105fb28b22aa29589be3b2a1da4272a89f078",
+        after="f6135e18438ffaef31789b88fcd18dfa10fe888d1d434dff215a1eaea70b45b3"),
 }
 OVERRIDES = {
     "teacher_url", "teacher_model", "teacher_tokenizer_snapshot", "teacher_tokenizer_python",
@@ -373,11 +383,11 @@ def run(parent, frozen_root, output, overrides=None, labels=16, updates_per_batc
         data, rows = replay["demonstrations"], replay["corrections"]
         counters = {key: state[key] for key in COUNTERS}
         prior = receipt["continuation_parent"]
-        if (prior["round_index"] >= 4
+        if (prior["round_index"] >= MAX_ROUNDS
                 or 8 + prior["lineage_counters"]["new_labels"] + labels > 64
                 or prior["lineage_counters"]["updates"]
                 + math.ceil(labels / 4) * updates_per_batch + replay_updates > 1600):
-            raise ValueError("Continuation exceeds four rounds / 64 total states / 1600 updates")
+            raise ValueError("Continuation exceeds eight rounds / 64 total states / 1600 updates")
         optimizer = validate_optimizer(
             student, state["optimizer"], state["updates"], parent_config.learning_rate,
         ).optimizer
@@ -687,13 +697,20 @@ def verify_continuation_source(frozen_root, saved_sources):
         raise ValueError("Continuation source inventory differs from its pinned checkpoint")
     changed = {name: dict(before=saved_sources[name], after=current[name])
                for name in current if saved_sources[name] != current[name]}
-    parser_changes = {name: value for name, value in changed.items() if name != RUNNER}
+    bootstrap_changes = {name: value for name, value in changed.items()
+                         if name in REVIEWED_BOOTSTRAP_SOURCE_MIGRATION}
+    if bootstrap_changes and bootstrap_changes != REVIEWED_BOOTSTRAP_SOURCE_MIGRATION:
+        raise ValueError(
+            "Continuation bootstrap change differs from exact reviewed fresh-only gain")
+    parser_changes = {name: value for name, value in changed.items()
+                      if name != RUNNER and name not in bootstrap_changes}
     if parser_changes and parser_changes != REVIEWED_PARSER_SOURCE_MIGRATION:
         raise ValueError("Continuation source changes differ from the exact reviewed parser repair")
     return dict(source_before=saved_sources, source_after=current,
                 reviewed_runner_change={name: value for name, value in changed.items()
                                         if name == RUNNER},
                 **(dict(reviewed_parser_change=parser_changes) if parser_changes else {}),
+                **(dict(reviewed_bootstrap_change=bootstrap_changes) if bootstrap_changes else {}),
                 snapshot_sha256=bootstrap.sha256(root / "snapshot-manifest.json"))
 
 
@@ -753,7 +770,7 @@ def load_opd_parent(run_dir, checkpoint, frozen_root, expected_sha256, deadline)
             or any(type(counts[key]) is not int or counts[key] < 0
                    or type(lineage[key]) is not int or lineage[key] < counts[key]
                    or summary[key] < counts[key] for key in COUNTERS)
-            or type(round_index) is not int or not 1 <= round_index <= 4):
+            or type(round_index) is not int or not 1 <= round_index <= MAX_ROUNDS):
         raise ValueError("Invalid closed-parent counters or cleanup/source evidence")
     student = Student(**state["model_spec"]).cpu()
     student.load_state_dict(state["model"], strict=True)
@@ -969,7 +986,7 @@ def load_batch(run_dir, checkpoint, deadline):
             or continuation["round_counters"] != delta
             or continuation["lineage_counters"] != lifetime
             or continuation["round_index"] != prior["round_index"] + 1
-            or not 2 <= continuation["round_index"] <= 4
+            or not 2 <= continuation["round_index"] <= MAX_ROUNDS
             or 8 + lifetime["new_labels"] > 64 or lifetime["updates"] > 1600
             or continuation["physical_reset"] is not True):
         raise ValueError("Invalid per-round or cumulative continuation counters")
