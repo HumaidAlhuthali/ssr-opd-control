@@ -98,7 +98,7 @@ CLOSED_SESSIONS_V4 = {
         "egress_allowance_usd": .05,
     },
     "sb-vaSWWNj3M7UZveEaNCr69u": {
-        "gpu": "B200", "created_unix": 1796111988.6956959,
+        "gpu": "B200", "created_unix": 1796111988.6939259,
         "original_reserved_usd": 3.55, "reconciled_reserved_usd": 3.00,
         "supersedes_reserved_usd": 3.55, "original_kind": SHORT_LAUNCH_KIND,
         "local_receipt": "session-gripper-opd-01-closed.json", "never_scheduled": False,

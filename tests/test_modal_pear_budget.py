@@ -435,8 +435,10 @@ def fourth_evidence(budget_module, third_evidence):
     data = json.loads(ledger.read_text())
     identifier = "sb-vaSWWNj3M7UZveEaNCr69u"
     plan = m.CLOSED_SESSIONS_V4[identifier]
+    # Actual immutable reservation precedes the separately recorded launch clock.
+    # Do not derive this identity from the plan: that would hide a wrong plan pin.
     data["entries"].append(dict(kind=m.SHORT_LAUNCH_KIND, reserved_usd=3.55,
-                                created_unix=plan["created_unix"]))
+                                created_unix=1796111988.6939259))
     m.save(ledger, data)
     proof = dict(app_id=m.REPAIR_APP_ID, workspace="surajmvr14", queried_unix=time.time(),
                  rates=m.RECONCILIATION_CAPS.copy(), sandboxes={})
@@ -444,10 +446,11 @@ def fourth_evidence(budget_module, third_evidence):
     h200 = "sb-MuNg6SsOzBXSIiH9XbRpH8"
     proof["sandboxes"][h200] = old["sandboxes"][h200]
     local = ledger.parent / plan["local_receipt"]
-    m.save(local, dict(sandbox_id=identifier, terminated_unix=1796113177.297485))
+    m.save(local, dict(sandbox_id=identifier, created_unix=1796111988.6956959,
+                       terminated_unix=1796113177.297485))
     proof["sandboxes"][identifier] = dict(
         provider=dict(
-            id=identifier, app_id=m.REPAIR_APP_ID, created_at=1796111988.9,
+            id=identifier, app_id=m.REPAIR_APP_ID, created_at=1796111989.017671,
             task_info=dict(id="test-last", started_at=1796112023.230937,
                            finished_at=1796113184.791187,
                            result=dict(status="GENERIC_STATUS_TERMINATED")),
@@ -481,6 +484,22 @@ def test_v4_preserves_original_holds_and_fits_one_absolute480_window(
     with pytest.raises(RuntimeError):
         m.reserve(m.PRECISION_LAUNCH_KIND, 1.45, ledger)
     assert ledger.read_bytes() == before
+
+
+def test_v4_matches_actual_reservation_float_not_later_session_clock(
+    budget_module, fourth_evidence,
+):
+    m = budget_module
+    ledger, evidence, original, proof = fourth_evidence
+    identifier = "sb-vaSWWNj3M7UZveEaNCr69u"
+    plan = m.CLOSED_SESSIONS_V4[identifier]
+    local = json.loads((ledger.parent / plan["local_receipt"]).read_text())
+    assert original["entries"][-1]["created_unix"] == plan["created_unix"] == 1796111988.6939259
+    assert local["created_unix"] == 1796111988.6956959
+    assert Decimal(str(local["created_unix"])) - Decimal(str(plan["created_unix"])) == (
+        Decimal(".0017700"))
+    assert proof["sandboxes"][identifier]["provider"]["created_at"] >= plan["created_unix"]
+    assert m.reconcile_closed_sessions(evidence, ledger, version=4)["encumbered_usd"] == "17.55"
 
 
 @pytest.mark.parametrize("failure", ["h200_late", "b200_late", "scheduled_h200", "rate", "stale",
