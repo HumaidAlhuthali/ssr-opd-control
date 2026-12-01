@@ -427,6 +427,96 @@ def test_terminal_audit_preserves_cpu_and_old_audits_and_allows_one_more_20_minu
         m.reserve(*m.launch_envelope("B200", 1200), ledger)
 
 
+@pytest.fixture
+def fourth_evidence(budget_module, third_evidence):
+    m = budget_module
+    ledger, path, _, _ = third_evidence
+    m.reconcile_closed_sessions(path, ledger, version=3)
+    data = json.loads(ledger.read_text())
+    identifier = "sb-vaSWWNj3M7UZveEaNCr69u"
+    plan = m.CLOSED_SESSIONS_V4[identifier]
+    data["entries"].append(dict(kind=m.SHORT_LAUNCH_KIND, reserved_usd=3.55,
+                                created_unix=plan["created_unix"]))
+    m.save(ledger, data)
+    proof = dict(app_id=m.REPAIR_APP_ID, workspace="surajmvr14", queried_unix=time.time(),
+                 rates=m.RECONCILIATION_CAPS.copy(), sandboxes={})
+    old = json.loads((ledger.parent / "provider-evidence.json").read_text())
+    h200 = "sb-MuNg6SsOzBXSIiH9XbRpH8"
+    proof["sandboxes"][h200] = old["sandboxes"][h200]
+    local = ledger.parent / plan["local_receipt"]
+    m.save(local, dict(sandbox_id=identifier, terminated_unix=1796113177.297485))
+    proof["sandboxes"][identifier] = dict(
+        provider=dict(
+            id=identifier, app_id=m.REPAIR_APP_ID, created_at=1796111988.9,
+            task_info=dict(id="test-last", started_at=1796112023.230937,
+                           finished_at=1796113184.791187,
+                           result=dict(status="GENERIC_STATUS_TERMINATED")),
+            resource_info=dict(gpu_type="B200", milli_cpu=dict(value=4000),
+                               milli_cpu_max=4000, memory_mb=dict(value=65536),
+                               memory_mb_max=65536)),
+        terminal_result=dict(result=dict(status="GENERIC_STATUS_TERMINATED"),
+                             metadata=dict(app_id=m.REPAIR_APP_ID)),
+        local_receipt=dict(file=local.name, sha256=m.file_sha(local)), usage={})
+    path = ledger.parent / "provider-evidence-v4.json"
+    m.save(path, proof)
+    return ledger, path, data, proof
+
+
+def test_v4_preserves_original_holds_and_fits_one_absolute480_window(
+    budget_module, fourth_evidence,
+):
+    m = budget_module
+    ledger, evidence, original, _ = fourth_evidence
+    old = {p: p.read_bytes() for p in ledger.parent.glob("*.json") if p != ledger}
+    assert m.encumbered_usd(original, ledger) == Decimal("18.60")
+    result = m.reconcile_closed_sessions(evidence, ledger, version=4)
+    after = json.loads(ledger.read_text())
+    assert result["encumbered_usd"] == "17.55"
+    assert after["entries"] == original["entries"]
+    assert after["reconciliations"][:3] == original["reconciliations"]
+    assert all(path.read_bytes() == contents for path, contents in old.items())
+    m.reserve(m.PRECISION_LAUNCH_KIND, 1.45, ledger)
+    assert m.encumbered_usd(json.loads(ledger.read_text()), ledger) == Decimal("19.00")
+    before = ledger.read_bytes()
+    with pytest.raises(RuntimeError):
+        m.reserve(m.PRECISION_LAUNCH_KIND, 1.45, ledger)
+    assert ledger.read_bytes() == before
+
+
+@pytest.mark.parametrize("failure", ["h200_late", "b200_late", "scheduled_h200", "rate", "stale",
+                                     "reported_over", "prior_changed"])
+def test_v4_requires_both_closed_cost_bounds_and_preserved_egress(
+    budget_module, fourth_evidence, failure,
+):
+    m = budget_module
+    ledger, path, _, proof = fourth_evidence
+    h200, b200 = proof["sandboxes"].values()
+    if failure == "h200_late":
+        local = ledger.parent / h200["local_receipt"]["file"]
+        value = json.loads(local.read_text())
+        value["terminated_unix"] += 20
+        m.save(local, value)
+        h200["local_receipt"]["sha256"] = m.file_sha(local)
+    elif failure == "b200_late":
+        # Fits3.00 without egress, exceeds it once the mandatory.05 is retained.
+        b200["provider"]["task_info"]["finished_at"] += 25
+    elif failure == "scheduled_h200":
+        h200["provider"]["task_info"]["id"] = "unexpected"
+    elif failure == "rate":
+        proof["rates"]["gpu_hour_cost_b200"] = "6.251"
+    elif failure == "stale":
+        proof["queried_unix"] -= 600
+    elif failure == "reported_over":
+        b200["usage"]["cost"] = "3.01"
+    else:
+        (ledger.parent / "closed-session-reconciliation-v2.json").write_text("{}")
+    m.save(path, proof)
+    before = ledger.read_bytes()
+    with pytest.raises(RuntimeError):
+        m.reconcile_closed_sessions(path, ledger, version=4)
+    assert ledger.read_bytes() == before
+
+
 @pytest.mark.parametrize("fault", [
     "task_active", "wait_active", "missing_finished", "future_finished", "compute_overrun",
     "resource_change", "wrong_app", "reported_cost", "missing_session", "rate", "stale",

@@ -90,10 +90,30 @@ CLOSED_SESSIONS_V3 = {
         "local_receipt": "session-multiround-01-closed.json", "never_scheduled": False,
     },
 }
-RECONCILIATION_PLANS = {1: CLOSED_SESSIONS, 2: CLOSED_SESSIONS_V2, 3: CLOSED_SESSIONS_V3}
+PRECISION_LAUNCH_KIND = "b200_absolute_480_seconds_no_build_with_120_seconds_cleanup"
+CLOSED_SESSIONS_V4 = {
+    "sb-MuNg6SsOzBXSIiH9XbRpH8": {
+        **CLOSED_SESSIONS["sb-MuNg6SsOzBXSIiH9XbRpH8"],
+        "reconciled_reserved_usd": 1.00, "supersedes_reserved_usd": 1.50,
+        "egress_allowance_usd": .05,
+    },
+    "sb-vaSWWNj3M7UZveEaNCr69u": {
+        "gpu": "B200", "created_unix": 1796111988.6956959,
+        "original_reserved_usd": 3.55, "reconciled_reserved_usd": 3.00,
+        "supersedes_reserved_usd": 3.55, "original_kind": SHORT_LAUNCH_KIND,
+        "local_receipt": "session-gripper-opd-01-closed.json", "never_scheduled": False,
+        "egress_allowance_usd": .05,
+    },
+}
+RECONCILIATION_PLANS = {
+    1: CLOSED_SESSIONS, 2: CLOSED_SESSIONS_V2, 3: CLOSED_SESSIONS_V3, 4: CLOSED_SESSIONS_V4,
+}
 
 
 def reconciliation_basis(version):
+    if version == 4:
+        return {"grace_seconds": 60,
+                "window_end": "provider_task_finish_or_confirmed_never_scheduled_termination"}
     if version == 3:
         return {"grace_seconds": 60, "window_end": "provider_confirmed_task_finished_at"}
     return {"grace_seconds": 300}
@@ -198,13 +218,13 @@ def validate_reconciliation(data, reference, directory, version=1):
             + 4 * Decimal(RECONCILIATION_CAPS["cpu_hour_cost_sandbox"])
             + 64 * Decimal(RECONCILIATION_CAPS["mem_gib_hour_cost_sandbox"])
         )
-        window_end = task["finished_at"] if version == 3 else ended
+        window_end = task["finished_at"] if version >= 3 and not plan["never_scheduled"] else ended
         bound = (
             Decimal(str(window_end)) - Decimal(str(plan["created_unix"]))
             + basis["grace_seconds"]
         ) * rate / 3600
         allowance = Decimal(str(plan["reconciled_reserved_usd"]))
-        if bound > allowance:
+        if bound + Decimal(str(plan.get("egress_allowance_usd", 0))) > allowance:
             raise RuntimeError("Audited reserve no longer covers the compute envelope")
         cost = item["usage"].get("cost")
         if cost is not None:
@@ -243,11 +263,11 @@ def encumbered_usd(data, ledger=LEDGER):
             replacements, _ = validate_reconciliation(
                 data, reference, Path(ledger).parent, version,
             )
-            if version != 3 and replaced.intersection(replacements):
+            if version < 3 and replaced.intersection(replacements):
                 raise RuntimeError("A reservation cannot be reconciled twice")
-            if version == 3:
+            if version >= 3:
                 for index, amount in replacements.items():
-                    plans = [plan for plan in CLOSED_SESSIONS_V3.values() if (
+                    plans = [plan for plan in RECONCILIATION_PLANS[version].values() if (
                         plan["created_unix"] == data["entries"][index]["created_unix"]
                     )]
                     if (
@@ -355,6 +375,13 @@ def reserve(kind, amount, ledger=LEDGER):
                 raise RuntimeError(
                     "Only one audited 1200-second B200 reservation per closure is permitted"
                 )
+        if kind == PRECISION_LAUNCH_KIND and (
+            amount != 1.45 or len(data.get("reconciliations", [])) != 4
+            or encumbered_usd(data, ledger) != Decimal("17.55")
+            or any(entry["kind"] == kind for entry in data["entries"])
+        ):
+            raise RuntimeError(
+                "Only one audited no-build 480-second precision reservation is allowed")
         entry = {"kind": kind, "reserved_usd": amount, "created_unix": time.time()}
         data["entries"].append(entry)
         save(ledger, data)
@@ -443,9 +470,10 @@ def snapshot_reconciliation_evidence(output, ledger=LEDGER, version=2):
     encumbered_usd(data, ledger)
     if len(data.get("reconciliations", [])) != version - 1:
         raise RuntimeError("Snapshot must follow the prior reconciliation")
-    if version in (2, 3):
+    if version in (2, 3, 4):
         identifier = (
-            "sb-MYnGRfNEgrKSgBTVeRSybl" if version == 2 else "sb-4m2IqP6nMWSMMxG2uQl1sw"
+            {2: "sb-MYnGRfNEgrKSgBTVeRSybl", 3: "sb-4m2IqP6nMWSMMxG2uQl1sw",
+             4: "sb-vaSWWNj3M7UZveEaNCr69u"}[version]
         )
         sealed = ledger.parent / RECONCILIATION_PLANS[version][identifier]["local_receipt"]
         if not sealed.exists():
@@ -588,7 +616,7 @@ def main():
     )
     parser.add_argument("--gpu", choices=("H200", "B200"), default="H200")
     parser.add_argument("--timeout-seconds", type=int, choices=(1200, 1800), default=1800)
-    parser.add_argument("--reconciliation-version", type=int, choices=(1, 2, 3), default=2)
+    parser.add_argument("--reconciliation-version", type=int, choices=(1, 2, 3, 4), default=2)
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
     if args.command == "launch":
