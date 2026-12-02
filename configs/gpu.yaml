@@ -1,0 +1,41 @@
+# RTX 5090 / 4090 workflow:
+#   1. python -m edge_scheduler.cli profile --config configs/gpu.yaml --output runs/profile.json
+#      (measures surrogate forward-KL / reverse-KL / DAgger action-head steps, inference, probes on the GPU;
+#       tune --hidden/--layers/--chunk-tokens/--vocab to approximate the real student)
+#   2. python -m edge_scheduler.cli compare --config configs/gpu.yaml --set cost_model.source=profile
+#      -> the deterministic mock now resamples MEASURED durations instead of proxies.
+# Replace the surrogate with the real student via edge_scheduler/adapters.py once it exists.
+
+runtime:
+  clock: virtual
+  action_period_ms: 100.0
+  action_deadline_ms: 80.0
+  inference_release_guard_ms: 10.0
+  release_jitter_ms: 2.0
+
+student_training:
+  objective: forward_kl
+  candidate_batch_sizes: [8, 16]
+  candidate_requested_steps: [1, 4]
+
+resource_gate:
+  train_gpu_ms_per_minute: 6000.0
+  gpu_memory_reserved_headroom_mb: 2048
+
+value_planner:
+  time_cost_coefficient: 1.0e-6
+  shrinkage_kappa: 4.0
+  planning_interval_ms: 500.0
+
+cost_model:
+  source: proxy            # switch to `profile` after step 1
+  device: rtx5090          # or rtx4090 (memory/scale labels only when source=profile)
+
+profile_path: runs/profile.json
+
+mock:
+  duration_s: 900
+  release_jitter_ms: 2.0
+
+logging:
+  jsonl_path: runs/gpu/events.jsonl

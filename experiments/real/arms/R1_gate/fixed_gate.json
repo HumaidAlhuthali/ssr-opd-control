@@ -1,0 +1,10 @@
+{
+ "name": "fixed_gate",
+ "objective": "forward_kl",
+ "selection": "uniform",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "gated",
+ "max_updates": 400,
+ "fresh_frac": 0.25
+}

@@ -1,0 +1,11 @@
+{
+ "name": "one_draw_all_states",
+ "objective": "forward_kl",
+ "selection": "uniform",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "none",
+ "max_updates": 400,
+ "fresh_frac": 0.25,
+ "draws": 1
+}

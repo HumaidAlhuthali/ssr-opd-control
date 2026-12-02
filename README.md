@@ -511,3 +511,12 @@ Training writes configuration, encoder metadata, per-iteration metrics, validati
 `robot_sim.py` runs robot physics, `pear.py` supplies remote supervision, `vlm.py` encodes images and language, `policy.py`/`losses.py` define action distributions and the objective, `experiment.py` runs OPD, and `handoff.py` owns control authority. `robot_rollout.py` records robot-camera video.
 
 The grid/reach environments remain fast regression diagnostics. They are not the project demonstration or a substitute for LIBERO evaluation.
+
+## Edge compute scheduler
+
+`edge_scheduler/` decides when the edge GPU trains between real-time student actions and which
+replay samples to train on. Overview, results and usage: [docs/edge_scheduler.md](docs/edge_scheduler.md);
+design rationale: [docs/scheduler_design.md](docs/scheduler_design.md).
+Experiments: simulator pre-screen results in [docs/opd-sim-results.md](docs/opd-sim-results.md); the 4090
+procedure in [docs/experiment-workflow.md](docs/experiment-workflow.md); an agent-executable version in
+[docs/agent-runbook.md](docs/agent-runbook.md) (`experiments/real/` holds the fit, query, selection and report tools).

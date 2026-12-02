@@ -1,0 +1,10 @@
+{
+ "name": "recent_half",
+ "objective": "forward_kl",
+ "selection": "uniform",
+ "replay": "recent_frac:0.5",
+ "decision": "fixed",
+ "promotion": "none",
+ "max_updates": 400,
+ "fresh_frac": 0.25
+}

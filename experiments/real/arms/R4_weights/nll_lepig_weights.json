@@ -1,0 +1,10 @@
+{
+ "name": "nll_lepig_weights",
+ "objective": "forward_kl",
+ "selection": "nll_lepig",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "none",
+ "max_updates": 400,
+ "fresh_frac": 0.25
+}

@@ -1,0 +1,79 @@
+# Deterministic CPU mock (engineering test of the scheduler, NOT evidence of robot task success).
+# Every number below is an example / proxy. Replace cost_model numbers with `cli profile` output.
+
+runtime:
+  clock: virtual
+  action_period_ms: 100.0          # 10 Hz student inference (example; set from the student-only run)
+  action_deadline_ms: 80.0
+  inference_release_guard_ms: 10.0
+  release_jitter_ms: 2.0           # must cover mock.release_jitter_ms (early-arrival bound)
+  release_prediction: announced    # fixed-rate control loop: next release is known
+  max_inference_queue: 2
+
+student_training:
+  component: action_head
+  objective: forward_kl            # dagger_mse | forward_kl | reverse_kl
+  candidate_batch_sizes: [8, 16]
+  candidate_requested_steps: [1, 4]
+  recent_replay_ratio: 0.5
+  recent_window: 256
+
+resource_gate:
+  train_gpu_ms_per_minute: 6000.0  # 10% duty-cycle budget for training+probes (example)
+  train_burst_ms: 300.0
+  charge_probes_to_training_budget: true
+  upper_bound_quantile: 0.99
+  runtime_safety_multiplier: 1.3
+  max_recent_deadline_miss_fraction: 0.02
+
+value_planner:
+  objective: net_value
+  planning_interval_ms: 500.0
+  candidate_strategies: [balanced, recent_only, focus_cluster]
+  ema_rate: 0.2
+  shrinkage_kappa: 4.0
+  exploration_epsilon: 0.10
+  forgetting_penalty: 1.0
+  # Opportunity cost of local GPU time (utility per ms). The spec example 1e-4 makes every
+  # job a SKIP at these proxy gains; see docs/scheduler_design.md (coefficient sensitivity).
+  time_cost_coefficient: 1.0e-6
+  horizon_weight: 1.0
+  min_score_to_train: 0.0
+  baseline_strategy: balanced
+  baseline_batch_size: 16
+  baseline_requested_steps: 4
+  fixed_every_n_obs: 10
+
+probes:
+  min_per_cluster: 16
+
+promotion:
+  enabled: true
+  max_allowed_old_task_normalized_loss_regression: 0.02
+  cooldown_s_after_rejection: 10.0
+
+teacher:
+  query_every_n_obs: 2             # fixed across all scheduler policies
+  max_queries_per_minute: 600
+  invalid_label_prob: 0.01
+
+cost_model:
+  source: proxy
+  device: rtx5090                  # rtx5090 | rtx4090 | jetson_agx_thor | jetson_agx_orin
+  forward_kl_mode: samples
+  forward_kl_teacher_samples: 4
+
+mock:
+  duration_s: 900
+  release_jitter_ms: 2.0
+  probe_size_per_cluster: 32
+  eval_interval_s: 10.0
+  # clusters / transfer / visitation_phases / load_phases use the defaults in config.py:
+  #   A: easy-ish, B: high floor (plateaus early), C: learnable but rare until t=300s
+  #   visitation 70/20/10 -> 20/20/60 (t=300s) -> 55/35/10 (t=600s); A->C negative transfer
+
+logging:
+  jsonl_path: runs/events.jsonl
+  summary_path: runs/summary.json
+  include_candidate_scores: true
+  deterministic_seed: 42
