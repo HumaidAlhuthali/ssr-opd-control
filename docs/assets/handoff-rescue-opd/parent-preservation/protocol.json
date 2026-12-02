@@ -1,0 +1,33 @@
+{
+  "model": "22b",
+  "parent": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+  "data": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-all-features.pt",
+  "states": 29,
+  "updates": 200,
+  "learning_rate": 0.0001,
+  "min_lr": 1e-05,
+  "weight_decay": 0.01,
+  "batch_size": 16,
+  "seed": 7,
+  "betas": [
+    0.0,
+    1.0
+  ],
+  "teacher_state_weighting": "warm18 total2, additions total1",
+  "anchor": "Exact joint KL over gripper, aligned mixture component and Gaussian action; upper bound on marginal action KL",
+  "anchor_states": 28,
+  "anchor_successful_train_starts": [
+    2,
+    3,
+    4
+  ],
+  "anchor_weighting": "Equal episodes, then equal states",
+  "normalization": "Fixed parent calibration",
+  "initialization": "Exact warm parent",
+  "fresh_optimizer": true,
+  "train_gate": "All original successful TRAIN2\u20139 starts retained, and at least one originally failed start solved",
+  "holdout_rule": "Only TRAIN-passing candidates; report as exploratory development on reused starts10\u201349",
+  "original_phase5_unchanged": true,
+  "teacher_queries": 0,
+  "cloud_spend_usd": 0
+}

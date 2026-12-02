@@ -1,0 +1,35 @@
+{
+  "recorded_utc": "2026-12-02T20:30:45.996566+00:00",
+  "parent": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+  "data": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-all-features.pt",
+  "labeled_states": 29,
+  "anchor_states": 28,
+  "anchor_starts": [
+    2,
+    3,
+    4
+  ],
+  "updates": 200,
+  "seed": 7,
+  "learning_rate": 0.0001,
+  "min_lr": 1e-05,
+  "batch_size": 16,
+  "weight_decay": 0.01,
+  "objectives": "Same K2 teacher-sample NLL; warm18 total weight2, new11 total weight1",
+  "representation": "Frozen original arm/gripper MLPs, unchanged parent normalization",
+  "training_noise": "Dropout and feature jitter disabled in both arms because trunks are frozen",
+  "arms": [
+    "free-output-update",
+    "protected-output-update"
+  ],
+  "method": "Output residuals use the same orthonormal hidden-feature basis. Protected arm retains only the nullspace of the 28 augmented hidden vectors; this preserves parent logits, means and scales at those finite anchors.",
+  "ranks": {
+    "arm": 28,
+    "grip": 28
+  },
+  "gate": "Retain all three parent TRAIN successes and gain at least one new TRAIN success",
+  "evaluation": "Only TRAIN-passing candidates receive CUDA starts10-49; exploratory reused evaluation data",
+  "distinction": "This pair changes output-layer constraints only. It is not matched to full-head/dropout-enabled earlier fits.",
+  "teacher_calls": 0,
+  "cloud_spend_usd": 0
+}

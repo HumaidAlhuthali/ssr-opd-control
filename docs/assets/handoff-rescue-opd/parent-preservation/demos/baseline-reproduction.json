@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "trial": 2,
+      "original_success": true,
+      "reproduced_success": true,
+      "original_steps": 119,
+      "reproduced_steps": 119,
+      "same_outcome_and_steps": true,
+      "reset_features_bitwise_equal": true,
+      "first_action_difference": null,
+      "maximum_paired_command_error": 0.0,
+      "original_macros": 8,
+      "reproduced_macros": 8,
+      "maximum_saved_prediction_error": 5.960464477539063e-08
+    },
+    {
+      "trial": 3,
+      "original_success": true,
+      "reproduced_success": true,
+      "original_steps": 129,
+      "reproduced_steps": 129,
+      "same_outcome_and_steps": true,
+      "reset_features_bitwise_equal": true,
+      "first_action_difference": null,
+      "maximum_paired_command_error": 0.0,
+      "original_macros": 12,
+      "reproduced_macros": 12,
+      "maximum_saved_prediction_error": 7.450580596923828e-09
+    },
+    {
+      "trial": 4,
+      "original_success": true,
+      "reproduced_success": true,
+      "original_steps": 105,
+      "reproduced_steps": 105,
+      "same_outcome_and_steps": true,
+      "reset_features_bitwise_equal": true,
+      "first_action_difference": null,
+      "maximum_paired_command_error": 0.0,
+      "original_macros": 8,
+      "reproduced_macros": 8,
+      "maximum_saved_prediction_error": 5.960464477539063e-08
+    },
+    {
+      "trial": 6,
+      "original_success": false,
+      "reproduced_success": false,
+      "original_steps": 280,
+      "reproduced_steps": 280,
+      "same_outcome_and_steps": true,
+      "reset_features_bitwise_equal": true,
+      "first_action_difference": null,
+      "maximum_paired_command_error": 0.0,
+      "original_macros": 16,
+      "reproduced_macros": 16,
+      "maximum_saved_prediction_error": 5.960464477539063e-08
+    },
+    {
+      "trial": 7,
+      "original_success": false,
+      "reproduced_success": false,
+      "original_steps": 280,
+      "reproduced_steps": 280,
+      "same_outcome_and_steps": true,
+      "reset_features_bitwise_equal": true,
+      "first_action_difference": null,
+      "maximum_paired_command_error": 0.0,
+      "original_macros": 21,
+      "reproduced_macros": 21,
+      "maximum_saved_prediction_error": 5.960464477539063e-08
+    },
+    {
+      "trial": 8,
+      "original_success": false,
+      "reproduced_success": false,
+      "original_steps": 280,
+      "reproduced_steps": 280,
+      "same_outcome_and_steps": true,
+      "reset_features_bitwise_equal": true,
+      "first_action_difference": null,
+      "maximum_paired_command_error": 0.0,
+      "original_macros": 20,
+      "reproduced_macros": 20,
+      "maximum_saved_prediction_error": 5.960464477539063e-08
+    }
+  ],
+  "teacher_queries": 0,
+  "additional_statistical_samples": 0,
+  "purpose": "Baseline reproducibility and selected pre/post TRAIN videos; no training or model selection"
+}

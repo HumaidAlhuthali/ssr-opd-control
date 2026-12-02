@@ -1,0 +1,59 @@
+[
+  {
+    "trial": 6,
+    "video": "train6-before-after.mp4",
+    "before_steps": 280,
+    "after_steps": 117,
+    "source_sha256": {
+      "warm-train6.mp4": "b550262f7825f7ac093cb6dac664074cdea7ec0c25c563216957b1a6d9307798",
+      "learned-train6.mp4": "2cc322d881f907821389c50482ae07a4a9d2cbcfa5495336ad38a3ca50e1989d"
+    },
+    "teacher_assistance": false,
+    "evaluation_split": "TRAIN",
+    "teacher_label_starts": [
+      0,
+      1,
+      8
+    ],
+    "edits": "Agent-camera crops, native20fps, successful final frame held, annotations",
+    "new_statistical_samples": 0
+  },
+  {
+    "trial": 7,
+    "video": "train7-before-after.mp4",
+    "before_steps": 280,
+    "after_steps": 122,
+    "source_sha256": {
+      "warm-train7.mp4": "f59f01353709f38254a4d37eecedd534a334cf623e846d02eb4fae6f6509dadd",
+      "learned-train7.mp4": "37d55557968ad09f16d001bf88bf573d8851587fefde90d78266e86819d9e9bd"
+    },
+    "teacher_assistance": false,
+    "evaluation_split": "TRAIN",
+    "teacher_label_starts": [
+      0,
+      1,
+      8
+    ],
+    "edits": "Agent-camera crops, native20fps, successful final frame held, annotations",
+    "new_statistical_samples": 0
+  },
+  {
+    "trial": 8,
+    "video": "train8-before-after.mp4",
+    "before_steps": 280,
+    "after_steps": 137,
+    "source_sha256": {
+      "warm-train8.mp4": "6083b3b4953e1ac2d973a946bcc8b54449a93982f6049d436c547f26122d3d9a",
+      "learned-train8.mp4": "c6495021de858057a70231110ebf6b7c3a1bd582ad31e9e109e36dc78ca4ec9f"
+    },
+    "teacher_assistance": false,
+    "evaluation_split": "TRAIN",
+    "teacher_label_starts": [
+      0,
+      1,
+      8
+    ],
+    "edits": "Agent-camera crops, native20fps, successful final frame held, annotations",
+    "new_statistical_samples": 0
+  }
+]

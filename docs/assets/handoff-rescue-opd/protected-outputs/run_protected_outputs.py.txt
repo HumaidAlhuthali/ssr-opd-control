@@ -1,0 +1,103 @@
+"""Bounded follow-up after core publication; fixed TRAIN gate before any further eval."""
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+from phase5_common import code, env, evaluation, f, p, python, r, run, save
+
+deadline = datetime.fromisoformat('2026-12-02T21:10:00+00:00').timestamp()
+published = json.loads((f / 'phase5-final-publication.json').read_text())
+assert published['pushed_main']
+assert not subprocess.check_output([
+    'nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader'
+], text=True).strip(), 'Do not overlap primary GPU work'
+started = time.time()
+error = None
+result = dict(core_publication=published, teacher_calls=0, cloud_spend_usd=0)
+try:
+    with (f / 'protected-output-fit.log').open('xb') as log:
+        subprocess.run(
+            [str(python), str(p / 'train_protected_outputs.py')], cwd=r,
+            env=dict(env, CUDA_VISIBLE_DEVICES=''), stdout=log, stderr=subprocess.STDOUT,
+            check=True, timeout=120)
+    repair = f / 'protected-output-repair'
+    fits = json.loads((repair / 'summary.json').read_text())
+    source = json.loads((f / 'phase5b-source-22b-train2-9/summary.json').read_text())
+    parent = {e['case']['trial_id']: bool(e['success']) for e in source}
+    assert set(parent) == set(range(2, 10)) and sum(parent.values()) == 3
+    arms = [dict(name=row['name'], checkpoint=row['checkpoint']) for row in fits]
+    left = int(deadline - time.time())
+    if left < 600:
+        raise TimeoutError('Insufficient time for TRAIN gate and orderly closeout')
+    train = run('protected-output-train2-9', 'evaluate',
+                evaluation('22b', arms, range(2, 10), training=True, video=range(5, 10)),
+                limit=min(left, 600))
+    train_episodes = json.loads((train / 'summary.json').read_text())
+    gates = []
+    for arm in arms:
+        episodes = [e for e in train_episodes if e['arm']['name'] == arm['name']]
+        assert len(episodes) == 8 and all(e['complete'] and e['teacher_calls'] == 0
+                                       and e['encoder_device'] == 'cuda' for e in episodes)
+        outcomes = {e['case']['trial_id']: bool(e['success']) for e in episodes}
+        gains = [i for i in parent if outcomes[i] and not parent[i]]
+        losses = [i for i in parent if parent[i] and not outcomes[i]]
+        gates.append(dict(arm=arm, successes=sum(outcomes.values()), count=8,
+                          gained_starts=gains, lost_starts=losses,
+                          passes=bool(gains) and not losses, outcomes=outcomes))
+    save(repair / 'train-gates.json', gates)
+    result.update(train_evaluation=str(train / 'summary.json'), gates=gates)
+    passing = [g['arm'] for g in gates if g['passes']]
+    if passing:
+        left = int(deadline - time.time())
+        # Reserve worst-case twenty seconds per episode plus loading/cleanup.
+        if left < 40 * len(passing) * 20 + 120:
+            result['further_eval_skipped'] = 'Deadline reserve; no partial set presented as complete'
+        else:
+            holdout = run('protected-output-evaluation10-49', 'evaluate',
+                          evaluation('22b', passing, range(10, 50), video=[10, 30]), limit=left)
+            result['additional_evaluation'] = str(holdout / 'summary.json')
+    else:
+        result['further_eval_skipped'] = 'Neither fixed candidate passed the TRAIN gate'
+    # Reload portable heads and independently reconstruct every archived command.
+    sys.path[:0] = [str(code / 'scripts'), str(code / 'src')]
+    import torch
+    from simple_opd_train import load_portable_checkpoint
+    from simple_vlm_experiment import teacher_sample_tensor
+    torch.set_num_threads(4)
+    checks = {}
+    for field in ('train_evaluation', 'additional_evaluation'):
+        if field not in result:
+            continue
+        path = Path(result[field])
+        for episode in json.loads(path.read_text()):
+            assert episode['complete'] and episode['teacher_calls'] == 0
+            name = episode['arm']['name']
+            head, payload = load_portable_checkpoint(Path(episode['arm']['checkpoint']))
+            assert payload['unique_labeled_states'] == 29 and payload['encoder_device'] == 'cuda'
+            check = checks.setdefault(name, dict(episodes=0, commands=0, maximum_error=0.0))
+            check['episodes'] += 1
+            directory = path.parent / name / episode['case']['name']
+            for turn in sorted(directory.glob('turn-*')):
+                action = json.loads((turn / 'action.json').read_text())
+                assert action['owner'] == 'student'
+                features = torch.load(turn / 'features.pt', weights_only=True, map_location='cpu')
+                with torch.no_grad():
+                    actual = head.deterministic_action_tensor(features[None])[0]
+                expected = teacher_sample_tensor([action['raw_macro']])[0]
+                torch.testing.assert_close(actual, expected, atol=1e-6, rtol=1e-5)
+                check['commands'] += 1
+                check['maximum_error'] = max(check['maximum_error'], float((actual - expected).abs().max()))
+    save(repair / 'checks.json', checks)
+    save(repair / 'registry.json', result)
+except BaseException as exc:
+    error = dict(type=type(exc).__name__, message=str(exc))
+    raise
+finally:
+    gpu = subprocess.check_output([
+        'nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv,noheader'
+    ], text=True)
+    save(f / 'protected-output-closeout.json', dict(started_epoch=started, completed_epoch=time.time(),
+         error=error, gpu_compute_processes=gpu, cloud_spend_usd=0, partial_registry=result))

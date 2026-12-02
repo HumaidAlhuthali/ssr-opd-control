@@ -1,0 +1,48 @@
+{
+  "portable_heads": [
+    {
+      "checkpoint": "parent-preservation/parent-continuation.pt",
+      "rows": 29,
+      "shape": [
+        29,
+        7
+      ],
+      "deterministic_cpu_reload": true,
+      "teacher_states": 29
+    },
+    {
+      "checkpoint": "parent-preservation/parent-joint-kl.pt",
+      "rows": 29,
+      "shape": [
+        29,
+        7
+      ],
+      "deterministic_cpu_reload": true,
+      "teacher_states": 29
+    },
+    {
+      "checkpoint": "protected-outputs/free-output-update.pt",
+      "rows": 29,
+      "shape": [
+        29,
+        7
+      ],
+      "deterministic_cpu_reload": true,
+      "teacher_states": 29
+    },
+    {
+      "checkpoint": "protected-outputs/protected-output-update.pt",
+      "rows": 29,
+      "shape": [
+        29,
+        7
+      ],
+      "deterministic_cpu_reload": true,
+      "teacher_states": 29
+    }
+  ],
+  "source_video_hashes_verified": 6,
+  "new_json_files_parsed": 33,
+  "markdown_files_checked": 8,
+  "missing_local_links": []
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "turn": 0,
+    "old_native_steps": 0,
+    "new_native_steps": 0,
+    "rounded_robot_state_equal": true,
+    "cameras": [
+      {
+        "camera": 0,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 0,
+        "total_pixels": 262144,
+        "max_channel_change": 0,
+        "mean_abs_channel_change": 0.0
+      },
+      {
+        "camera": 1,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 0,
+        "total_pixels": 262144,
+        "max_channel_change": 0,
+        "mean_abs_channel_change": 0.0
+      }
+    ]
+  },
+  {
+    "turn": 1,
+    "old_native_steps": 11,
+    "new_native_steps": 11,
+    "rounded_robot_state_equal": true,
+    "cameras": [
+      {
+        "camera": 0,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 0,
+        "total_pixels": 262144,
+        "max_channel_change": 0,
+        "mean_abs_channel_change": 0.0
+      },
+      {
+        "camera": 1,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 0,
+        "total_pixels": 262144,
+        "max_channel_change": 0,
+        "mean_abs_channel_change": 0.0
+      }
+    ]
+  },
+  {
+    "turn": 2,
+    "old_native_steps": 21,
+    "new_native_steps": 21,
+    "rounded_robot_state_equal": true,
+    "cameras": [
+      {
+        "camera": 0,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 2,
+        "total_pixels": 262144,
+        "max_channel_change": 1,
+        "mean_abs_channel_change": 5.086263020833333e-06
+      },
+      {
+        "camera": 1,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 67,
+        "total_pixels": 262144,
+        "max_channel_change": 1,
+        "mean_abs_channel_change": 0.000125885009765625
+      }
+    ]
+  },
+  {
+    "turn": 3,
+    "old_native_steps": 42,
+    "new_native_steps": 42,
+    "rounded_robot_state_equal": true,
+    "cameras": [
+      {
+        "camera": 0,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 1558,
+        "total_pixels": 262144,
+        "max_channel_change": 57,
+        "mean_abs_channel_change": 0.02032470703125
+      },
+      {
+        "camera": 1,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 38109,
+        "total_pixels": 262144,
+        "max_channel_change": 85,
+        "mean_abs_channel_change": 0.16449864705403647
+      }
+    ]
+  },
+  {
+    "turn": 4,
+    "old_native_steps": 50,
+    "new_native_steps": 50,
+    "rounded_robot_state_equal": true,
+    "cameras": [
+      {
+        "camera": 0,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 6054,
+        "total_pixels": 262144,
+        "max_channel_change": 96,
+        "mean_abs_channel_change": 0.09794871012369792
+      },
+      {
+        "camera": 1,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 118755,
+        "total_pixels": 262144,
+        "max_channel_change": 140,
+        "mean_abs_channel_change": 1.5363807678222656
+      }
+    ]
+  },
+  {
+    "turn": 5,
+    "old_native_steps": 65,
+    "new_native_steps": 65,
+    "rounded_robot_state_equal": false,
+    "cameras": [
+      {
+        "camera": 0,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 19830,
+        "total_pixels": 262144,
+        "max_channel_change": 193,
+        "mean_abs_channel_change": 1.1649614969889324
+      },
+      {
+        "camera": 1,
+        "shape": [
+          512,
+          512,
+          3
+        ],
+        "changed_pixels": 188819,
+        "total_pixels": 262144,
+        "max_channel_change": 216,
+        "mean_abs_channel_change": 4.008969624837239
+      }
+    ]
+  }
+]

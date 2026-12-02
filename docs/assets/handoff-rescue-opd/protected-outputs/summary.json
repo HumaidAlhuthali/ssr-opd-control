@@ -1,0 +1,24 @@
+[
+  {
+    "name": "free-output-update",
+    "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/protected-output-repair/free-output-update/checkpoint.pt",
+    "protected": false,
+    "trainable_parameters": 15867,
+    "seconds": 0.23713077799766324,
+    "anchor_max_normalized_action_error": 0.05498206615447998,
+    "anchor_max_parameter_error": 0.12020993232727051,
+    "initial_loss": -5.706165790557861,
+    "final_loss": -7.754242897033691
+  },
+  {
+    "name": "protected-output-update",
+    "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/protected-output-repair/protected-output-update/checkpoint.pt",
+    "protected": true,
+    "trainable_parameters": 12423,
+    "seconds": 0.21469591598724946,
+    "anchor_max_normalized_action_error": 3.5762786865234375e-07,
+    "anchor_max_parameter_error": 2.384185791015625e-06,
+    "initial_loss": -5.706165790557861,
+    "final_loss": -7.5291595458984375
+  }
+]

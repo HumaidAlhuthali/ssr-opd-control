@@ -1,0 +1,12 @@
+{
+  "parent-continuation": {
+    "episodes": 8,
+    "commands": 178,
+    "maximum_error": 5.960464477539063e-08
+  },
+  "parent-joint-kl": {
+    "episodes": 8,
+    "commands": 114,
+    "maximum_error": 5.960464477539063e-08
+  }
+}

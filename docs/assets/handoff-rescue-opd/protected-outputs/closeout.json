@@ -1,0 +1,69 @@
+{
+  "started_epoch": 1796243445.3369267,
+  "completed_epoch": 1796243878.9458854,
+  "error": null,
+  "gpu_compute_processes": "",
+  "cloud_spend_usd": 0,
+  "partial_registry": {
+    "core_publication": {
+      "pushed_main": true,
+      "commit": "3e71ac08ecbda832b3856ad87032bb9340cc39d3",
+      "utc": "2026-12-02T20:14:06.123495+00:00"
+    },
+    "teacher_calls": 0,
+    "cloud_spend_usd": 0,
+    "train_evaluation": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/protected-output-train2-9/summary.json",
+    "gates": [
+      {
+        "arm": {
+          "name": "free-output-update",
+          "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/protected-output-repair/free-output-update/checkpoint.pt"
+        },
+        "successes": 0,
+        "count": 8,
+        "gained_starts": [],
+        "lost_starts": [
+          2,
+          3,
+          4
+        ],
+        "passes": false,
+        "outcomes": {
+          "2": false,
+          "3": false,
+          "4": false,
+          "5": false,
+          "6": false,
+          "7": false,
+          "8": false,
+          "9": false
+        }
+      },
+      {
+        "arm": {
+          "name": "protected-output-update",
+          "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/protected-output-repair/protected-output-update/checkpoint.pt"
+        },
+        "successes": 1,
+        "count": 8,
+        "gained_starts": [],
+        "lost_starts": [
+          2,
+          3
+        ],
+        "passes": false,
+        "outcomes": {
+          "2": false,
+          "3": false,
+          "4": true,
+          "5": false,
+          "6": false,
+          "7": false,
+          "8": false,
+          "9": false
+        }
+      }
+    ],
+    "further_eval_skipped": "Neither fixed candidate passed the TRAIN gate"
+  }
+}

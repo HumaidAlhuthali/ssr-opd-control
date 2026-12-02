@@ -29,6 +29,17 @@ and eleven PEAR actions; the matching student-only parent fails at 280.
 Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
 are used.
 
+The supplemental parent-preservation test produced **three genuine new student-only
+TRAIN successes**: [TRAIN6](docs/assets/handoff-rescue-opd/parent-preservation/demos/train6-before-after.mp4),
+[TRAIN7](docs/assets/handoff-rescue-opd/parent-preservation/demos/train7-before-after.mp4),
+and [TRAIN8](docs/assets/handoff-rescue-opd/parent-preservation/demos/train8-before-after.mp4).
+Sampled PEAR NLL plus a parent-distribution constraint changes success from
+3/8 to 4/8, with three gains and two losses. It fails the preservation gate;
+these demos establish specific learning, not a reliable aggregate OPD gain.
+[All supplemental outcomes](docs/assets/handoff-rescue-opd/parent-preservation/README.md)
+and [the observed visual-feedback instability](docs/assets/handoff-rescue-opd/protected-outputs/README.md)
+are preserved. All GPU jobs are stopped; Modal spend is zero.
+
 The following paragraphs describe the earlier, smaller experiments.
 
 The completed **2.2B** addition uses the same eighteen clean demonstration states,

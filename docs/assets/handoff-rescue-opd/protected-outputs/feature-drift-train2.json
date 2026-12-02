@@ -1,0 +1,68 @@
+[
+  {
+    "turn": 0,
+    "maximum_feature_change": 0.0,
+    "current_semantic_max_change": 0.0,
+    "current_rgb_max_change": 0.0,
+    "current_proprio_max_change": 0.0,
+    "parent_on_changed_features_xyz_drift_cm": 0.0,
+    "protected_same_old_features_xyz_drift_cm": 2.60770320892334e-07,
+    "actual_protected_vs_parent_xyz_drift_cm": 2.60770320892334e-07,
+    "after_restoring_only_clean_current_semantics_xyz_drift_cm": 2.60770320892334e-07
+  },
+  {
+    "turn": 1,
+    "maximum_feature_change": 9.313225746154785e-09,
+    "current_semantic_max_change": 0.0,
+    "current_rgb_max_change": 0.0,
+    "current_proprio_max_change": 0.0,
+    "parent_on_changed_features_xyz_drift_cm": 0.0,
+    "protected_same_old_features_xyz_drift_cm": 4.99192367442447e-07,
+    "actual_protected_vs_parent_xyz_drift_cm": 4.99192367442447e-07,
+    "after_restoring_only_clean_current_semantics_xyz_drift_cm": 4.99192367442447e-07
+  },
+  {
+    "turn": 2,
+    "maximum_feature_change": 0.0743408203125,
+    "current_semantic_max_change": 0.0743408203125,
+    "current_rgb_max_change": 0.003921568393707275,
+    "current_proprio_max_change": 0.0,
+    "parent_on_changed_features_xyz_drift_cm": 0.00358895817771554,
+    "protected_same_old_features_xyz_drift_cm": 2.3888378564151935e-06,
+    "actual_protected_vs_parent_xyz_drift_cm": 0.003353444393724203,
+    "after_restoring_only_clean_current_semantics_xyz_drift_cm": 1.946812517417129e-05
+  },
+  {
+    "turn": 3,
+    "maximum_feature_change": 0.080078125,
+    "current_semantic_max_change": 0.080078125,
+    "current_rgb_max_change": 0.003921568859368563,
+    "current_proprio_max_change": 0.0,
+    "parent_on_changed_features_xyz_drift_cm": 0.0,
+    "protected_same_old_features_xyz_drift_cm": 0.0,
+    "actual_protected_vs_parent_xyz_drift_cm": 0.0,
+    "after_restoring_only_clean_current_semantics_xyz_drift_cm": 0.0
+  },
+  {
+    "turn": 4,
+    "maximum_feature_change": 0.220703125,
+    "current_semantic_max_change": 0.220703125,
+    "current_rgb_max_change": 0.011764734983444214,
+    "current_proprio_max_change": 0.0,
+    "parent_on_changed_features_xyz_drift_cm": 0.21735824644565582,
+    "protected_same_old_features_xyz_drift_cm": 4.3483890976858675e-07,
+    "actual_protected_vs_parent_xyz_drift_cm": 0.23686257004737854,
+    "after_restoring_only_clean_current_semantics_xyz_drift_cm": 0.24034851789474487
+  },
+  {
+    "turn": 5,
+    "maximum_feature_change": 0.265625,
+    "current_semantic_max_change": 0.265625,
+    "current_rgb_max_change": 0.06666666269302368,
+    "current_proprio_max_change": 0.009999990463256836,
+    "parent_on_changed_features_xyz_drift_cm": 0.9307423233985901,
+    "protected_same_old_features_xyz_drift_cm": 2.980232238769531e-07,
+    "actual_protected_vs_parent_xyz_drift_cm": 0.9548909068107605,
+    "after_restoring_only_clean_current_semantics_xyz_drift_cm": 0.28050047159194946
+  }
+]

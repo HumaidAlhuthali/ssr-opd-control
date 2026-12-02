@@ -1,0 +1,38 @@
+[
+  {
+    "trial": 2,
+    "arm": "parent-continuation",
+    "maximum_feature_error": 0.0,
+    "bitwise_equal": true
+  },
+  {
+    "trial": 2,
+    "arm": "parent-joint-kl",
+    "maximum_feature_error": 0.0,
+    "bitwise_equal": true
+  },
+  {
+    "trial": 3,
+    "arm": "parent-continuation",
+    "maximum_feature_error": 0.0,
+    "bitwise_equal": true
+  },
+  {
+    "trial": 3,
+    "arm": "parent-joint-kl",
+    "maximum_feature_error": 0.0,
+    "bitwise_equal": true
+  },
+  {
+    "trial": 4,
+    "arm": "parent-continuation",
+    "maximum_feature_error": 0.0,
+    "bitwise_equal": true
+  },
+  {
+    "trial": 4,
+    "arm": "parent-joint-kl",
+    "maximum_feature_error": 0.0,
+    "bitwise_equal": true
+  }
+]

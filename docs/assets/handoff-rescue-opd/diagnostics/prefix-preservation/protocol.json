@@ -1,0 +1,20 @@
+{
+  "task_id": 1,
+  "starts": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "parent_prefix_macros": 2,
+  "parent": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+  "corrected": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+  "teacher_calls": 0,
+  "updates": 0,
+  "intervention": "Two warm-parent actions followed by the fixed corrected32 head; same encoder",
+  "purpose": "TRAIN-only mechanism diagnostic; not a new trained policy or held-out OPD result"
+}

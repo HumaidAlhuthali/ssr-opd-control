@@ -1,0 +1,28 @@
+{
+  "recorded_utc": "2026-12-02T20:30:44.145990+00:00",
+  "reason": "Soft KL preserves successful TRAIN commands within 0.375 cm but still loses two successes; exact encoder reset features match. Test finite-anchor output preservation against matched free output updates.",
+  "arms": [
+    "free-output-update",
+    "protected-output-update"
+  ],
+  "parent": "same 2.2B warm18",
+  "data": "same29 labeled states",
+  "frozen": "Both MLP trunks, normalization and VLM",
+  "updates": 200,
+  "lr": 0.0001,
+  "min_lr": 1e-05,
+  "batch_size": 16,
+  "weight_decay": 0.01,
+  "seed": 7,
+  "dropout": false,
+  "input_jitter": false,
+  "gate": "All three parent TRAIN2-9 successes retained plus at least one new success. Gate is deliberately protected at finite anchors; further native evaluation is essential.",
+  "evaluation": "Only passing arms, CUDA starts10-49; reused exploratory data; preserve all failures",
+  "statistics": "At most seven exploratory N40 paired contrasts: each passing arm vs warm18, demos32 and fresh rescue29; protected vs free if both pass. Holm family7.",
+  "new_teacher_calls": 0,
+  "cloud_spend_usd": 0,
+  "last_fit_start": "2026-12-02T20:45:00Z",
+  "evaluation_stop": "2026-12-02T21:10:00Z",
+  "final_target": "2026-12-02T21:30:00Z",
+  "scope": "One final fixed pair; no hyperparameter grid and no additional PEAR lease"
+}

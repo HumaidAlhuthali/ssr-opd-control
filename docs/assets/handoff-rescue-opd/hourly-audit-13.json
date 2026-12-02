@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-02T21:00:14.944068+00:00",
+  "command": ".venv/bin/python -m pytest -q --ignore=tests/test_pear_goal_teacher.py",
+  "passed": 2192,
+  "skipped": 4,
+  "warnings": 5,
+  "seconds": 63.32,
+  "scope": "Tracked test suite; the 23 untracked Goal-diagnostic tests and their source remain outside commits",
+  "cloud_spend_usd": 0
+}

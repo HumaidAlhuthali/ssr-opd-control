@@ -1,0 +1,4212 @@
+[
+  {
+    "trial_id": 2,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 125,
+      "first_close": {
+        "before_native_step": 43,
+        "after_native_step": 51,
+        "before_xy_gap_cm": 3.4918452757682843,
+        "before_abs_z_gap_cm": 0.3690772307658553,
+        "min_xy_gap_during_close_cm": 3.4381661096175957,
+        "min_abs_z_gap_during_close_cm": 0.35922778845815584
+      },
+      "min_object_basket_xy_cm": 8.462924349844943,
+      "max_lift_cm": 20.78241308989272,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 12,
+        "success": false,
+        "inference_seconds": 0.24581422898336314
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 21,
+        "success": false,
+        "inference_seconds": 0.05724982899846509
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 43,
+        "success": false,
+        "inference_seconds": 0.060215147997951135
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 51,
+        "success": false,
+        "inference_seconds": 0.058074140979442745
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 61,
+        "success": false,
+        "inference_seconds": 0.05725051200715825
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 71,
+        "success": false,
+        "inference_seconds": 0.055000324005959556
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 81,
+        "success": false,
+        "inference_seconds": 0.05503277000389062
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 93,
+        "success": false,
+        "inference_seconds": 0.056442608998622745
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 108,
+        "success": false,
+        "inference_seconds": 0.05485420499462634
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 117,
+        "success": false,
+        "inference_seconds": 0.05459520799922757
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 128,
+        "success": false,
+        "inference_seconds": 0.053932629991322756
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 134,
+        "success": false,
+        "inference_seconds": 0.05424024100648239
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 143,
+        "success": false,
+        "inference_seconds": 0.0562884800019674
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 149,
+        "success": false,
+        "inference_seconds": 0.05389369002659805
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 157,
+        "success": false,
+        "inference_seconds": 0.054844591999426484
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 163,
+        "success": false,
+        "inference_seconds": 0.05387966401758604
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 168,
+        "success": false,
+        "inference_seconds": 0.0542008180054836
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 172,
+        "success": false,
+        "inference_seconds": 0.05386309698224068
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 185,
+        "success": false,
+        "inference_seconds": 0.05448185701970942
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 189,
+        "success": false,
+        "inference_seconds": 0.05903086098260246
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 197,
+        "success": false,
+        "inference_seconds": 0.05252614099299535
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 200,
+        "success": false,
+        "inference_seconds": 0.059077282989164814
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 203,
+        "success": false,
+        "inference_seconds": 0.05436645998270251
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 205,
+        "success": false,
+        "inference_seconds": 0.05466813998646103
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 207,
+        "success": false,
+        "inference_seconds": 0.054689036012860015
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 208,
+        "success": false,
+        "inference_seconds": 0.05423523500212468
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 210,
+        "success": false,
+        "inference_seconds": 0.05526692801504396
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 211,
+        "success": false,
+        "inference_seconds": 0.055869382980745286
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 213,
+        "success": false,
+        "inference_seconds": 0.05555945399100892
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 216,
+        "success": false,
+        "inference_seconds": 0.055669618013780564
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 219,
+        "success": false,
+        "inference_seconds": 0.054541752993827686
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 221,
+        "success": false,
+        "inference_seconds": 0.05450441301218234
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 222,
+        "success": false,
+        "inference_seconds": 0.05503362600575201
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 223,
+        "success": false,
+        "inference_seconds": 0.054648279008688405
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 224,
+        "success": false,
+        "inference_seconds": 0.05445339999278076
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 225,
+        "success": false,
+        "inference_seconds": 0.05440056501538493
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 228,
+        "success": false,
+        "inference_seconds": 0.0543835700082127
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 231,
+        "success": false,
+        "inference_seconds": 0.054949331999523565
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 232,
+        "success": false,
+        "inference_seconds": 0.055916219018399715
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.05605355600710027
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 235,
+        "success": false,
+        "inference_seconds": 0.055771782994270325
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 236,
+        "success": false,
+        "inference_seconds": 0.05575773000600748
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 237,
+        "success": false,
+        "inference_seconds": 0.055762184027116746
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 238,
+        "success": false,
+        "inference_seconds": 0.05560433701612055
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 239,
+        "success": false,
+        "inference_seconds": 0.05583031600690447
+      },
+      {
+        "macro": 45,
+        "owner": "corrected",
+        "native_steps": 240,
+        "success": false,
+        "inference_seconds": 0.05208918699645437
+      },
+      {
+        "macro": 46,
+        "owner": "corrected",
+        "native_steps": 241,
+        "success": false,
+        "inference_seconds": 0.05456650900305249
+      },
+      {
+        "macro": 47,
+        "owner": "corrected",
+        "native_steps": 242,
+        "success": false,
+        "inference_seconds": 0.0554523509927094
+      },
+      {
+        "macro": 48,
+        "owner": "corrected",
+        "native_steps": 243,
+        "success": false,
+        "inference_seconds": 0.055463900993345305
+      },
+      {
+        "macro": 49,
+        "owner": "corrected",
+        "native_steps": 244,
+        "success": false,
+        "inference_seconds": 0.05594646499957889
+      },
+      {
+        "macro": 50,
+        "owner": "corrected",
+        "native_steps": 245,
+        "success": false,
+        "inference_seconds": 0.05565293997642584
+      },
+      {
+        "macro": 51,
+        "owner": "corrected",
+        "native_steps": 246,
+        "success": false,
+        "inference_seconds": 0.05609140999149531
+      },
+      {
+        "macro": 52,
+        "owner": "corrected",
+        "native_steps": 247,
+        "success": false,
+        "inference_seconds": 0.05576472100801766
+      },
+      {
+        "macro": 53,
+        "owner": "corrected",
+        "native_steps": 248,
+        "success": false,
+        "inference_seconds": 0.05619758501416072
+      },
+      {
+        "macro": 54,
+        "owner": "corrected",
+        "native_steps": 249,
+        "success": false,
+        "inference_seconds": 0.060054939007386565
+      },
+      {
+        "macro": 55,
+        "owner": "corrected",
+        "native_steps": 250,
+        "success": false,
+        "inference_seconds": 0.05922748998273164
+      },
+      {
+        "macro": 56,
+        "owner": "corrected",
+        "native_steps": 251,
+        "success": false,
+        "inference_seconds": 0.05892484600190073
+      },
+      {
+        "macro": 57,
+        "owner": "corrected",
+        "native_steps": 252,
+        "success": false,
+        "inference_seconds": 0.05424224599846639
+      },
+      {
+        "macro": 58,
+        "owner": "corrected",
+        "native_steps": 253,
+        "success": false,
+        "inference_seconds": 0.05347170800087042
+      },
+      {
+        "macro": 59,
+        "owner": "corrected",
+        "native_steps": 254,
+        "success": false,
+        "inference_seconds": 0.05495199598954059
+      },
+      {
+        "macro": 60,
+        "owner": "corrected",
+        "native_steps": 255,
+        "success": false,
+        "inference_seconds": 0.054529103013919666
+      },
+      {
+        "macro": 61,
+        "owner": "corrected",
+        "native_steps": 256,
+        "success": false,
+        "inference_seconds": 0.054818305012304336
+      },
+      {
+        "macro": 62,
+        "owner": "corrected",
+        "native_steps": 257,
+        "success": false,
+        "inference_seconds": 0.054588611994404346
+      },
+      {
+        "macro": 63,
+        "owner": "corrected",
+        "native_steps": 258,
+        "success": false,
+        "inference_seconds": 0.054173026990611106
+      },
+      {
+        "macro": 64,
+        "owner": "corrected",
+        "native_steps": 259,
+        "success": false,
+        "inference_seconds": 0.05448906501987949
+      },
+      {
+        "macro": 65,
+        "owner": "corrected",
+        "native_steps": 260,
+        "success": false,
+        "inference_seconds": 0.05475843898602761
+      },
+      {
+        "macro": 66,
+        "owner": "corrected",
+        "native_steps": 261,
+        "success": false,
+        "inference_seconds": 0.05505062697920948
+      },
+      {
+        "macro": 67,
+        "owner": "corrected",
+        "native_steps": 262,
+        "success": false,
+        "inference_seconds": 0.05505121301393956
+      },
+      {
+        "macro": 68,
+        "owner": "corrected",
+        "native_steps": 263,
+        "success": false,
+        "inference_seconds": 0.05535197799326852
+      },
+      {
+        "macro": 69,
+        "owner": "corrected",
+        "native_steps": 264,
+        "success": false,
+        "inference_seconds": 0.05444654598250054
+      },
+      {
+        "macro": 70,
+        "owner": "corrected",
+        "native_steps": 265,
+        "success": false,
+        "inference_seconds": 0.054589264997048303
+      },
+      {
+        "macro": 71,
+        "owner": "corrected",
+        "native_steps": 266,
+        "success": false,
+        "inference_seconds": 0.052071383979637176
+      },
+      {
+        "macro": 72,
+        "owner": "corrected",
+        "native_steps": 267,
+        "success": false,
+        "inference_seconds": 0.05546198500087485
+      },
+      {
+        "macro": 73,
+        "owner": "corrected",
+        "native_steps": 268,
+        "success": false,
+        "inference_seconds": 0.05454042099881917
+      },
+      {
+        "macro": 74,
+        "owner": "corrected",
+        "native_steps": 269,
+        "success": false,
+        "inference_seconds": 0.054867232975084335
+      },
+      {
+        "macro": 75,
+        "owner": "corrected",
+        "native_steps": 270,
+        "success": false,
+        "inference_seconds": 0.05595518898917362
+      },
+      {
+        "macro": 76,
+        "owner": "corrected",
+        "native_steps": 271,
+        "success": false,
+        "inference_seconds": 0.055878151004435495
+      },
+      {
+        "macro": 77,
+        "owner": "corrected",
+        "native_steps": 272,
+        "success": false,
+        "inference_seconds": 0.055849798023700714
+      },
+      {
+        "macro": 78,
+        "owner": "corrected",
+        "native_steps": 273,
+        "success": false,
+        "inference_seconds": 0.05571866501122713
+      },
+      {
+        "macro": 79,
+        "owner": "corrected",
+        "native_steps": 274,
+        "success": false,
+        "inference_seconds": 0.055615539982682094
+      },
+      {
+        "macro": 80,
+        "owner": "corrected",
+        "native_steps": 275,
+        "success": false,
+        "inference_seconds": 0.056045976001769304
+      },
+      {
+        "macro": 81,
+        "owner": "corrected",
+        "native_steps": 276,
+        "success": false,
+        "inference_seconds": 0.055442329990910366
+      },
+      {
+        "macro": 82,
+        "owner": "corrected",
+        "native_steps": 277,
+        "success": false,
+        "inference_seconds": 0.05530360498232767
+      },
+      {
+        "macro": 83,
+        "owner": "corrected",
+        "native_steps": 278,
+        "success": false,
+        "inference_seconds": 0.05534460098715499
+      },
+      {
+        "macro": 84,
+        "owner": "corrected",
+        "native_steps": 279,
+        "success": false,
+        "inference_seconds": 0.05384161198162474
+      },
+      {
+        "macro": 85,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.055332210002234206
+      }
+    ]
+  },
+  {
+    "trial_id": 3,
+    "task_id": 1,
+    "success": true,
+    "complete": true,
+    "native_steps": 119,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 120,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 67,
+      "first_close": {
+        "before_native_step": 42,
+        "after_native_step": 50,
+        "before_xy_gap_cm": 3.8571927995648134,
+        "before_abs_z_gap_cm": 0.8967855314116236,
+        "min_xy_gap_during_close_cm": 3.847959762166538,
+        "min_abs_z_gap_during_close_cm": 0.88552794524644
+      },
+      "min_object_basket_xy_cm": 8.714501767074552,
+      "max_lift_cm": 21.25739701559676,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 14,
+        "success": false,
+        "inference_seconds": 0.027465200022561476
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 20,
+        "success": false,
+        "inference_seconds": 0.05498858299688436
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 42,
+        "success": false,
+        "inference_seconds": 0.055258786014746875
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 50,
+        "success": false,
+        "inference_seconds": 0.05449559900444001
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 61,
+        "success": false,
+        "inference_seconds": 0.055749721999745816
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 72,
+        "success": false,
+        "inference_seconds": 0.05421763000776991
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 85,
+        "success": false,
+        "inference_seconds": 0.05592223201529123
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 95,
+        "success": false,
+        "inference_seconds": 0.05635911598801613
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 107,
+        "success": false,
+        "inference_seconds": 0.056120649009244516
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 115,
+        "success": false,
+        "inference_seconds": 0.05523822901886888
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 119,
+        "success": true,
+        "inference_seconds": 0.06641154401586391
+      }
+    ]
+  },
+  {
+    "trial_id": 4,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 39,
+        "after_native_step": 54,
+        "before_xy_gap_cm": 6.512755272695743,
+        "before_abs_z_gap_cm": 0.02700356562189074,
+        "min_xy_gap_during_close_cm": 6.423661106362297,
+        "min_abs_z_gap_during_close_cm": 0.02700356562189074
+      },
+      "min_object_basket_xy_cm": 37.09301462550534,
+      "max_lift_cm": 2.3245294578089215e-14,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 13,
+        "success": false,
+        "inference_seconds": 0.03419001601287164
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 18,
+        "success": false,
+        "inference_seconds": 0.055343403975712135
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 39,
+        "success": false,
+        "inference_seconds": 0.05502172399428673
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 54,
+        "success": false,
+        "inference_seconds": 0.05453131700051017
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 63,
+        "success": false,
+        "inference_seconds": 0.055506375996628776
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 73,
+        "success": false,
+        "inference_seconds": 0.05961399499210529
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 85,
+        "success": false,
+        "inference_seconds": 0.060048165993066505
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 97,
+        "success": false,
+        "inference_seconds": 0.055180900992127135
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 99,
+        "success": false,
+        "inference_seconds": 0.054793292976683006
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 101,
+        "success": false,
+        "inference_seconds": 0.054767099005403
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 104,
+        "success": false,
+        "inference_seconds": 0.05464824501541443
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 116,
+        "success": false,
+        "inference_seconds": 0.05385281500639394
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 128,
+        "success": false,
+        "inference_seconds": 0.05406995001249015
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 130,
+        "success": false,
+        "inference_seconds": 0.05392232700251043
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 131,
+        "success": false,
+        "inference_seconds": 0.054186484980164096
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 132,
+        "success": false,
+        "inference_seconds": 0.05408996800542809
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 134,
+        "success": false,
+        "inference_seconds": 0.054278519994113594
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 135,
+        "success": false,
+        "inference_seconds": 0.05428492199280299
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 136,
+        "success": false,
+        "inference_seconds": 0.0540062089858111
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 137,
+        "success": false,
+        "inference_seconds": 0.05384498700732365
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 138,
+        "success": false,
+        "inference_seconds": 0.054322337004123256
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 139,
+        "success": false,
+        "inference_seconds": 0.053871476993663236
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 140,
+        "success": false,
+        "inference_seconds": 0.058435654995264485
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 142,
+        "success": false,
+        "inference_seconds": 0.05827703099930659
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 143,
+        "success": false,
+        "inference_seconds": 0.05176793597638607
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 144,
+        "success": false,
+        "inference_seconds": 0.05395329699967988
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 146,
+        "success": false,
+        "inference_seconds": 0.054880892974324524
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 147,
+        "success": false,
+        "inference_seconds": 0.05475712998304516
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 148,
+        "success": false,
+        "inference_seconds": 0.054596406989730895
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 149,
+        "success": false,
+        "inference_seconds": 0.05488499402417801
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 151,
+        "success": false,
+        "inference_seconds": 0.054847487015649676
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 152,
+        "success": false,
+        "inference_seconds": 0.05379613800323568
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 154,
+        "success": false,
+        "inference_seconds": 0.05361295098555274
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 155,
+        "success": false,
+        "inference_seconds": 0.05771325499517843
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 157,
+        "success": false,
+        "inference_seconds": 0.05620310199446976
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 158,
+        "success": false,
+        "inference_seconds": 0.0576256119820755
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 160,
+        "success": false,
+        "inference_seconds": 0.08168792902142741
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 161,
+        "success": false,
+        "inference_seconds": 0.053573337994748726
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 162,
+        "success": false,
+        "inference_seconds": 0.05376023499411531
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 163,
+        "success": false,
+        "inference_seconds": 0.05378331401152536
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 164,
+        "success": false,
+        "inference_seconds": 0.054018681024899706
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 166,
+        "success": false,
+        "inference_seconds": 0.05346046999329701
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 167,
+        "success": false,
+        "inference_seconds": 0.05377917899750173
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 168,
+        "success": false,
+        "inference_seconds": 0.053385490988148376
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 169,
+        "success": false,
+        "inference_seconds": 0.053935334988636896
+      },
+      {
+        "macro": 45,
+        "owner": "corrected",
+        "native_steps": 170,
+        "success": false,
+        "inference_seconds": 0.054378998989704996
+      },
+      {
+        "macro": 46,
+        "owner": "corrected",
+        "native_steps": 171,
+        "success": false,
+        "inference_seconds": 0.054067053977632895
+      },
+      {
+        "macro": 47,
+        "owner": "corrected",
+        "native_steps": 172,
+        "success": false,
+        "inference_seconds": 0.05364262100192718
+      },
+      {
+        "macro": 48,
+        "owner": "corrected",
+        "native_steps": 173,
+        "success": false,
+        "inference_seconds": 0.05465608797385357
+      },
+      {
+        "macro": 49,
+        "owner": "corrected",
+        "native_steps": 174,
+        "success": false,
+        "inference_seconds": 0.0547886349959299
+      },
+      {
+        "macro": 50,
+        "owner": "corrected",
+        "native_steps": 175,
+        "success": false,
+        "inference_seconds": 0.05507641300209798
+      },
+      {
+        "macro": 51,
+        "owner": "corrected",
+        "native_steps": 176,
+        "success": false,
+        "inference_seconds": 0.055343959014862776
+      },
+      {
+        "macro": 52,
+        "owner": "corrected",
+        "native_steps": 178,
+        "success": false,
+        "inference_seconds": 0.05130895500769839
+      },
+      {
+        "macro": 53,
+        "owner": "corrected",
+        "native_steps": 179,
+        "success": false,
+        "inference_seconds": 0.053687862993683666
+      },
+      {
+        "macro": 54,
+        "owner": "corrected",
+        "native_steps": 180,
+        "success": false,
+        "inference_seconds": 0.05347323298337869
+      },
+      {
+        "macro": 55,
+        "owner": "corrected",
+        "native_steps": 182,
+        "success": false,
+        "inference_seconds": 0.05399672198109329
+      },
+      {
+        "macro": 56,
+        "owner": "corrected",
+        "native_steps": 184,
+        "success": false,
+        "inference_seconds": 0.053859236009884626
+      },
+      {
+        "macro": 57,
+        "owner": "corrected",
+        "native_steps": 185,
+        "success": false,
+        "inference_seconds": 0.05399444999056868
+      },
+      {
+        "macro": 58,
+        "owner": "corrected",
+        "native_steps": 186,
+        "success": false,
+        "inference_seconds": 0.05370510200737044
+      },
+      {
+        "macro": 59,
+        "owner": "corrected",
+        "native_steps": 187,
+        "success": false,
+        "inference_seconds": 0.053529821016127244
+      },
+      {
+        "macro": 60,
+        "owner": "corrected",
+        "native_steps": 188,
+        "success": false,
+        "inference_seconds": 0.05348176998086274
+      },
+      {
+        "macro": 61,
+        "owner": "corrected",
+        "native_steps": 191,
+        "success": false,
+        "inference_seconds": 0.05379761700169183
+      },
+      {
+        "macro": 62,
+        "owner": "corrected",
+        "native_steps": 192,
+        "success": false,
+        "inference_seconds": 0.05494743800954893
+      },
+      {
+        "macro": 63,
+        "owner": "corrected",
+        "native_steps": 195,
+        "success": false,
+        "inference_seconds": 0.05501032099709846
+      },
+      {
+        "macro": 64,
+        "owner": "corrected",
+        "native_steps": 196,
+        "success": false,
+        "inference_seconds": 0.05536493597901426
+      },
+      {
+        "macro": 65,
+        "owner": "corrected",
+        "native_steps": 197,
+        "success": false,
+        "inference_seconds": 0.05489010701421648
+      },
+      {
+        "macro": 66,
+        "owner": "corrected",
+        "native_steps": 199,
+        "success": false,
+        "inference_seconds": 0.05503095599124208
+      },
+      {
+        "macro": 67,
+        "owner": "corrected",
+        "native_steps": 202,
+        "success": false,
+        "inference_seconds": 0.055073327996069565
+      },
+      {
+        "macro": 68,
+        "owner": "corrected",
+        "native_steps": 205,
+        "success": false,
+        "inference_seconds": 0.05986033900990151
+      },
+      {
+        "macro": 69,
+        "owner": "corrected",
+        "native_steps": 208,
+        "success": false,
+        "inference_seconds": 0.060967363009694964
+      },
+      {
+        "macro": 70,
+        "owner": "corrected",
+        "native_steps": 209,
+        "success": false,
+        "inference_seconds": 0.06066453197854571
+      },
+      {
+        "macro": 71,
+        "owner": "corrected",
+        "native_steps": 213,
+        "success": false,
+        "inference_seconds": 0.05391530701308511
+      },
+      {
+        "macro": 72,
+        "owner": "corrected",
+        "native_steps": 219,
+        "success": false,
+        "inference_seconds": 0.052334232022985816
+      },
+      {
+        "macro": 73,
+        "owner": "corrected",
+        "native_steps": 222,
+        "success": false,
+        "inference_seconds": 0.05267965700477362
+      },
+      {
+        "macro": 74,
+        "owner": "corrected",
+        "native_steps": 225,
+        "success": false,
+        "inference_seconds": 0.05443277201266028
+      },
+      {
+        "macro": 75,
+        "owner": "corrected",
+        "native_steps": 226,
+        "success": false,
+        "inference_seconds": 0.05384082201635465
+      },
+      {
+        "macro": 76,
+        "owner": "corrected",
+        "native_steps": 227,
+        "success": false,
+        "inference_seconds": 0.05416508199414238
+      },
+      {
+        "macro": 77,
+        "owner": "corrected",
+        "native_steps": 229,
+        "success": false,
+        "inference_seconds": 0.05430854600854218
+      },
+      {
+        "macro": 78,
+        "owner": "corrected",
+        "native_steps": 230,
+        "success": false,
+        "inference_seconds": 0.05465694298618473
+      },
+      {
+        "macro": 79,
+        "owner": "corrected",
+        "native_steps": 231,
+        "success": false,
+        "inference_seconds": 0.05548453700612299
+      },
+      {
+        "macro": 80,
+        "owner": "corrected",
+        "native_steps": 232,
+        "success": false,
+        "inference_seconds": 0.053891417977865785
+      },
+      {
+        "macro": 81,
+        "owner": "corrected",
+        "native_steps": 233,
+        "success": false,
+        "inference_seconds": 0.05363634799141437
+      },
+      {
+        "macro": 82,
+        "owner": "corrected",
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.053916784992907196
+      },
+      {
+        "macro": 83,
+        "owner": "corrected",
+        "native_steps": 235,
+        "success": false,
+        "inference_seconds": 0.05452622097800486
+      },
+      {
+        "macro": 84,
+        "owner": "corrected",
+        "native_steps": 238,
+        "success": false,
+        "inference_seconds": 0.05396631799521856
+      },
+      {
+        "macro": 85,
+        "owner": "corrected",
+        "native_steps": 240,
+        "success": false,
+        "inference_seconds": 0.05365840398008004
+      },
+      {
+        "macro": 86,
+        "owner": "corrected",
+        "native_steps": 242,
+        "success": false,
+        "inference_seconds": 0.05753740400541574
+      },
+      {
+        "macro": 87,
+        "owner": "corrected",
+        "native_steps": 243,
+        "success": false,
+        "inference_seconds": 0.05773008000687696
+      },
+      {
+        "macro": 88,
+        "owner": "corrected",
+        "native_steps": 244,
+        "success": false,
+        "inference_seconds": 0.05744890499045141
+      },
+      {
+        "macro": 89,
+        "owner": "corrected",
+        "native_steps": 245,
+        "success": false,
+        "inference_seconds": 0.05791572600719519
+      },
+      {
+        "macro": 90,
+        "owner": "corrected",
+        "native_steps": 246,
+        "success": false,
+        "inference_seconds": 0.05333081999560818
+      },
+      {
+        "macro": 91,
+        "owner": "corrected",
+        "native_steps": 249,
+        "success": false,
+        "inference_seconds": 0.053441320022102445
+      },
+      {
+        "macro": 92,
+        "owner": "corrected",
+        "native_steps": 254,
+        "success": false,
+        "inference_seconds": 0.05365528000402264
+      },
+      {
+        "macro": 93,
+        "owner": "corrected",
+        "native_steps": 267,
+        "success": false,
+        "inference_seconds": 0.051241120003396645
+      },
+      {
+        "macro": 94,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.05351655499543995
+      }
+    ]
+  },
+  {
+    "trial_id": 5,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 42,
+        "after_native_step": 54,
+        "before_xy_gap_cm": 3.096012098375482,
+        "before_abs_z_gap_cm": 2.4351624012652664,
+        "min_xy_gap_during_close_cm": 3.088519879856185,
+        "min_abs_z_gap_during_close_cm": 2.4322345789847106
+      },
+      "min_object_basket_xy_cm": 37.98707699139342,
+      "max_lift_cm": 2.3245294578089215e-14,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 14,
+        "success": false,
+        "inference_seconds": 0.027853695006342605
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 20,
+        "success": false,
+        "inference_seconds": 0.05600686799152754
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 42,
+        "success": false,
+        "inference_seconds": 0.05653557099867612
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 54,
+        "success": false,
+        "inference_seconds": 0.05399993900209665
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 61,
+        "success": false,
+        "inference_seconds": 0.05477583801257424
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 77,
+        "success": false,
+        "inference_seconds": 0.05522111299796961
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 94,
+        "success": false,
+        "inference_seconds": 0.05566716400790028
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 95,
+        "success": false,
+        "inference_seconds": 0.055640445003518835
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 111,
+        "success": false,
+        "inference_seconds": 0.05457389299408533
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 116,
+        "success": false,
+        "inference_seconds": 0.05201714200666174
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 118,
+        "success": false,
+        "inference_seconds": 0.054223207000177354
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 120,
+        "success": false,
+        "inference_seconds": 0.05408519698539749
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 123,
+        "success": false,
+        "inference_seconds": 0.0564205750124529
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 134,
+        "success": false,
+        "inference_seconds": 0.058326914004283026
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 137,
+        "success": false,
+        "inference_seconds": 0.05871839000610635
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 139,
+        "success": false,
+        "inference_seconds": 0.0591721509990748
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 141,
+        "success": false,
+        "inference_seconds": 0.05398110899841413
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 144,
+        "success": false,
+        "inference_seconds": 0.05356829598895274
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 147,
+        "success": false,
+        "inference_seconds": 0.053718767972895876
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 150,
+        "success": false,
+        "inference_seconds": 0.05491444899234921
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 165,
+        "success": false,
+        "inference_seconds": 0.0565551619802136
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 168,
+        "success": false,
+        "inference_seconds": 0.055509505997179076
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 171,
+        "success": false,
+        "inference_seconds": 0.055679073004284874
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 173,
+        "success": false,
+        "inference_seconds": 0.054378917993744835
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 175,
+        "success": false,
+        "inference_seconds": 0.05403570597991347
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 177,
+        "success": false,
+        "inference_seconds": 0.053385639999760315
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 179,
+        "success": false,
+        "inference_seconds": 0.05379468301543966
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 181,
+        "success": false,
+        "inference_seconds": 0.05419884400907904
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 183,
+        "success": false,
+        "inference_seconds": 0.05387626399169676
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 184,
+        "success": false,
+        "inference_seconds": 0.05382142498274334
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 185,
+        "success": false,
+        "inference_seconds": 0.05556182799045928
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 186,
+        "success": false,
+        "inference_seconds": 0.057682953018229455
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 187,
+        "success": false,
+        "inference_seconds": 0.05757688599987887
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 188,
+        "success": false,
+        "inference_seconds": 0.059340737003367394
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 189,
+        "success": false,
+        "inference_seconds": 0.05373427001177333
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 190,
+        "success": false,
+        "inference_seconds": 0.05412980398978107
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 191,
+        "success": false,
+        "inference_seconds": 0.05112390898284502
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 192,
+        "success": false,
+        "inference_seconds": 0.05402059300104156
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 193,
+        "success": false,
+        "inference_seconds": 0.0531815430149436
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 194,
+        "success": false,
+        "inference_seconds": 0.053633069997886196
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 195,
+        "success": false,
+        "inference_seconds": 0.05369259798317216
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 196,
+        "success": false,
+        "inference_seconds": 0.05397030999301933
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 197,
+        "success": false,
+        "inference_seconds": 0.053211863996693864
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 198,
+        "success": false,
+        "inference_seconds": 0.053641609993064776
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 199,
+        "success": false,
+        "inference_seconds": 0.05362178001087159
+      },
+      {
+        "macro": 45,
+        "owner": "corrected",
+        "native_steps": 200,
+        "success": false,
+        "inference_seconds": 0.05377575900638476
+      },
+      {
+        "macro": 46,
+        "owner": "corrected",
+        "native_steps": 201,
+        "success": false,
+        "inference_seconds": 0.05355086500640027
+      },
+      {
+        "macro": 47,
+        "owner": "corrected",
+        "native_steps": 203,
+        "success": false,
+        "inference_seconds": 0.05398353299824521
+      },
+      {
+        "macro": 48,
+        "owner": "corrected",
+        "native_steps": 205,
+        "success": false,
+        "inference_seconds": 0.0572145149926655
+      },
+      {
+        "macro": 49,
+        "owner": "corrected",
+        "native_steps": 207,
+        "success": false,
+        "inference_seconds": 0.05456934601534158
+      },
+      {
+        "macro": 50,
+        "owner": "corrected",
+        "native_steps": 208,
+        "success": false,
+        "inference_seconds": 0.05397819200879894
+      },
+      {
+        "macro": 51,
+        "owner": "corrected",
+        "native_steps": 209,
+        "success": false,
+        "inference_seconds": 0.05812440000590868
+      },
+      {
+        "macro": 52,
+        "owner": "corrected",
+        "native_steps": 210,
+        "success": false,
+        "inference_seconds": 0.05378332000691444
+      },
+      {
+        "macro": 53,
+        "owner": "corrected",
+        "native_steps": 212,
+        "success": false,
+        "inference_seconds": 0.05462154300766997
+      },
+      {
+        "macro": 54,
+        "owner": "corrected",
+        "native_steps": 213,
+        "success": false,
+        "inference_seconds": 0.057878302002791315
+      },
+      {
+        "macro": 55,
+        "owner": "corrected",
+        "native_steps": 214,
+        "success": false,
+        "inference_seconds": 0.05852179299108684
+      },
+      {
+        "macro": 56,
+        "owner": "corrected",
+        "native_steps": 215,
+        "success": false,
+        "inference_seconds": 0.06126766401575878
+      },
+      {
+        "macro": 57,
+        "owner": "corrected",
+        "native_steps": 217,
+        "success": false,
+        "inference_seconds": 0.054851007007528096
+      },
+      {
+        "macro": 58,
+        "owner": "corrected",
+        "native_steps": 219,
+        "success": false,
+        "inference_seconds": 0.05582450999645516
+      },
+      {
+        "macro": 59,
+        "owner": "corrected",
+        "native_steps": 220,
+        "success": false,
+        "inference_seconds": 0.053305885987356305
+      },
+      {
+        "macro": 60,
+        "owner": "corrected",
+        "native_steps": 221,
+        "success": false,
+        "inference_seconds": 0.055921700986800715
+      },
+      {
+        "macro": 61,
+        "owner": "corrected",
+        "native_steps": 222,
+        "success": false,
+        "inference_seconds": 0.05485527098062448
+      },
+      {
+        "macro": 62,
+        "owner": "corrected",
+        "native_steps": 223,
+        "success": false,
+        "inference_seconds": 0.053536695981165394
+      },
+      {
+        "macro": 63,
+        "owner": "corrected",
+        "native_steps": 224,
+        "success": false,
+        "inference_seconds": 0.05678000001353212
+      },
+      {
+        "macro": 64,
+        "owner": "corrected",
+        "native_steps": 225,
+        "success": false,
+        "inference_seconds": 0.05210594899835996
+      },
+      {
+        "macro": 65,
+        "owner": "corrected",
+        "native_steps": 226,
+        "success": false,
+        "inference_seconds": 0.05339785001706332
+      },
+      {
+        "macro": 66,
+        "owner": "corrected",
+        "native_steps": 227,
+        "success": false,
+        "inference_seconds": 0.054166151996469125
+      },
+      {
+        "macro": 67,
+        "owner": "corrected",
+        "native_steps": 228,
+        "success": false,
+        "inference_seconds": 0.053821896988665685
+      },
+      {
+        "macro": 68,
+        "owner": "corrected",
+        "native_steps": 229,
+        "success": false,
+        "inference_seconds": 0.053545438015135005
+      },
+      {
+        "macro": 69,
+        "owner": "corrected",
+        "native_steps": 230,
+        "success": false,
+        "inference_seconds": 0.05439514698809944
+      },
+      {
+        "macro": 70,
+        "owner": "corrected",
+        "native_steps": 231,
+        "success": false,
+        "inference_seconds": 0.05395581299671903
+      },
+      {
+        "macro": 71,
+        "owner": "corrected",
+        "native_steps": 232,
+        "success": false,
+        "inference_seconds": 0.054316430003382266
+      },
+      {
+        "macro": 72,
+        "owner": "corrected",
+        "native_steps": 233,
+        "success": false,
+        "inference_seconds": 0.05344305100152269
+      },
+      {
+        "macro": 73,
+        "owner": "corrected",
+        "native_steps": 235,
+        "success": false,
+        "inference_seconds": 0.05441919600707479
+      },
+      {
+        "macro": 74,
+        "owner": "corrected",
+        "native_steps": 236,
+        "success": false,
+        "inference_seconds": 0.05471175498678349
+      },
+      {
+        "macro": 75,
+        "owner": "corrected",
+        "native_steps": 239,
+        "success": false,
+        "inference_seconds": 0.055522602022392675
+      },
+      {
+        "macro": 76,
+        "owner": "corrected",
+        "native_steps": 241,
+        "success": false,
+        "inference_seconds": 0.055209215002832934
+      },
+      {
+        "macro": 77,
+        "owner": "corrected",
+        "native_steps": 243,
+        "success": false,
+        "inference_seconds": 0.058493029995588586
+      },
+      {
+        "macro": 78,
+        "owner": "corrected",
+        "native_steps": 245,
+        "success": false,
+        "inference_seconds": 0.059482648997800425
+      },
+      {
+        "macro": 79,
+        "owner": "corrected",
+        "native_steps": 248,
+        "success": false,
+        "inference_seconds": 0.059060105006210506
+      },
+      {
+        "macro": 80,
+        "owner": "corrected",
+        "native_steps": 258,
+        "success": false,
+        "inference_seconds": 0.10106741701019928
+      },
+      {
+        "macro": 81,
+        "owner": "corrected",
+        "native_steps": 261,
+        "success": false,
+        "inference_seconds": 0.053409795014886186
+      },
+      {
+        "macro": 82,
+        "owner": "corrected",
+        "native_steps": 264,
+        "success": false,
+        "inference_seconds": 0.052887091995216906
+      },
+      {
+        "macro": 83,
+        "owner": "corrected",
+        "native_steps": 267,
+        "success": false,
+        "inference_seconds": 0.052891982020810246
+      },
+      {
+        "macro": 84,
+        "owner": "corrected",
+        "native_steps": 270,
+        "success": false,
+        "inference_seconds": 0.052466663997620344
+      },
+      {
+        "macro": 85,
+        "owner": "corrected",
+        "native_steps": 273,
+        "success": false,
+        "inference_seconds": 0.05240960299852304
+      },
+      {
+        "macro": 86,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.052449014998273924
+      }
+    ]
+  },
+  {
+    "trial_id": 6,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 46,
+      "first_close": {
+        "before_native_step": 41,
+        "after_native_step": 49,
+        "before_xy_gap_cm": 4.169485914938106,
+        "before_abs_z_gap_cm": 0.5851654751861425,
+        "min_xy_gap_during_close_cm": 4.160579900282637,
+        "min_abs_z_gap_during_close_cm": 0.5741992046344158
+      },
+      "min_object_basket_xy_cm": 10.168603460982723,
+      "max_lift_cm": 21.283312675555226,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 13,
+        "success": false,
+        "inference_seconds": 0.028019466990372166
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 19,
+        "success": false,
+        "inference_seconds": 0.05634217101032846
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 41,
+        "success": false,
+        "inference_seconds": 0.056834911985788494
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 49,
+        "success": false,
+        "inference_seconds": 0.05893650799407624
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 59,
+        "success": false,
+        "inference_seconds": 0.06090855298680253
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 69,
+        "success": false,
+        "inference_seconds": 0.05945926599088125
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 80,
+        "success": false,
+        "inference_seconds": 0.055916566983796656
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 92,
+        "success": false,
+        "inference_seconds": 0.0561164710088633
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 104,
+        "success": false,
+        "inference_seconds": 0.0561766600003466
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 119,
+        "success": false,
+        "inference_seconds": 0.056277705007232726
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 129,
+        "success": false,
+        "inference_seconds": 0.05656778800766915
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 140,
+        "success": false,
+        "inference_seconds": 0.05710165700293146
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 146,
+        "success": false,
+        "inference_seconds": 0.05643899799906649
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 160,
+        "success": false,
+        "inference_seconds": 0.05676611099625006
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 162,
+        "success": false,
+        "inference_seconds": 0.05664513798546977
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 163,
+        "success": false,
+        "inference_seconds": 0.05277875199681148
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 164,
+        "success": false,
+        "inference_seconds": 0.05522109899902716
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 165,
+        "success": false,
+        "inference_seconds": 0.05497229000320658
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 167,
+        "success": false,
+        "inference_seconds": 0.054485963977640495
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 170,
+        "success": false,
+        "inference_seconds": 0.05446264101192355
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 173,
+        "success": false,
+        "inference_seconds": 0.05693629800225608
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 175,
+        "success": false,
+        "inference_seconds": 0.05453805599245243
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 178,
+        "success": false,
+        "inference_seconds": 0.054276319016935304
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 180,
+        "success": false,
+        "inference_seconds": 0.054784173000371084
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 182,
+        "success": false,
+        "inference_seconds": 0.0549277349782642
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 184,
+        "success": false,
+        "inference_seconds": 0.05413034500088543
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 186,
+        "success": false,
+        "inference_seconds": 0.05576672300230712
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 188,
+        "success": false,
+        "inference_seconds": 0.06951641500927508
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 190,
+        "success": false,
+        "inference_seconds": 0.05385215301066637
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 192,
+        "success": false,
+        "inference_seconds": 0.05376904897275381
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 194,
+        "success": false,
+        "inference_seconds": 0.054088754986878484
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 196,
+        "success": false,
+        "inference_seconds": 0.05351091898046434
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 198,
+        "success": false,
+        "inference_seconds": 0.054108076001284644
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 200,
+        "success": false,
+        "inference_seconds": 0.053248237003572285
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 202,
+        "success": false,
+        "inference_seconds": 0.05429976701270789
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 204,
+        "success": false,
+        "inference_seconds": 0.05381693100207485
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 205,
+        "success": false,
+        "inference_seconds": 0.05371437600115314
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 207,
+        "success": false,
+        "inference_seconds": 0.05457636099890806
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 209,
+        "success": false,
+        "inference_seconds": 0.054141600005095825
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 211,
+        "success": false,
+        "inference_seconds": 0.058801437000511214
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 213,
+        "success": false,
+        "inference_seconds": 0.05856453601154499
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 216,
+        "success": false,
+        "inference_seconds": 0.05170529699535109
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 218,
+        "success": false,
+        "inference_seconds": 0.054396596999140456
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 219,
+        "success": false,
+        "inference_seconds": 0.05587763199582696
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 221,
+        "success": false,
+        "inference_seconds": 0.055002377019263804
+      },
+      {
+        "macro": 45,
+        "owner": "corrected",
+        "native_steps": 224,
+        "success": false,
+        "inference_seconds": 0.0559000959910918
+      },
+      {
+        "macro": 46,
+        "owner": "corrected",
+        "native_steps": 226,
+        "success": false,
+        "inference_seconds": 0.05522820298210718
+      },
+      {
+        "macro": 47,
+        "owner": "corrected",
+        "native_steps": 229,
+        "success": false,
+        "inference_seconds": 0.05550264401244931
+      },
+      {
+        "macro": 48,
+        "owner": "corrected",
+        "native_steps": 231,
+        "success": false,
+        "inference_seconds": 0.055094677984016016
+      },
+      {
+        "macro": 49,
+        "owner": "corrected",
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.05564852000679821
+      },
+      {
+        "macro": 50,
+        "owner": "corrected",
+        "native_steps": 236,
+        "success": false,
+        "inference_seconds": 0.05528144197887741
+      },
+      {
+        "macro": 51,
+        "owner": "corrected",
+        "native_steps": 239,
+        "success": false,
+        "inference_seconds": 0.05428324098465964
+      },
+      {
+        "macro": 52,
+        "owner": "corrected",
+        "native_steps": 241,
+        "success": false,
+        "inference_seconds": 0.05458224000176415
+      },
+      {
+        "macro": 53,
+        "owner": "corrected",
+        "native_steps": 244,
+        "success": false,
+        "inference_seconds": 0.05530793700017966
+      },
+      {
+        "macro": 54,
+        "owner": "corrected",
+        "native_steps": 246,
+        "success": false,
+        "inference_seconds": 0.054644319985527545
+      },
+      {
+        "macro": 55,
+        "owner": "corrected",
+        "native_steps": 248,
+        "success": false,
+        "inference_seconds": 0.05425286199897528
+      },
+      {
+        "macro": 56,
+        "owner": "corrected",
+        "native_steps": 250,
+        "success": false,
+        "inference_seconds": 0.055121450015576556
+      },
+      {
+        "macro": 57,
+        "owner": "corrected",
+        "native_steps": 251,
+        "success": false,
+        "inference_seconds": 0.05468512000516057
+      },
+      {
+        "macro": 58,
+        "owner": "corrected",
+        "native_steps": 252,
+        "success": false,
+        "inference_seconds": 0.05418064500554465
+      },
+      {
+        "macro": 59,
+        "owner": "corrected",
+        "native_steps": 254,
+        "success": false,
+        "inference_seconds": 0.05437697999877855
+      },
+      {
+        "macro": 60,
+        "owner": "corrected",
+        "native_steps": 255,
+        "success": false,
+        "inference_seconds": 0.05443220099550672
+      },
+      {
+        "macro": 61,
+        "owner": "corrected",
+        "native_steps": 256,
+        "success": false,
+        "inference_seconds": 0.05497350500081666
+      },
+      {
+        "macro": 62,
+        "owner": "corrected",
+        "native_steps": 257,
+        "success": false,
+        "inference_seconds": 0.054781029000878334
+      },
+      {
+        "macro": 63,
+        "owner": "corrected",
+        "native_steps": 258,
+        "success": false,
+        "inference_seconds": 0.0546172049944289
+      },
+      {
+        "macro": 64,
+        "owner": "corrected",
+        "native_steps": 259,
+        "success": false,
+        "inference_seconds": 0.05386581300990656
+      },
+      {
+        "macro": 65,
+        "owner": "corrected",
+        "native_steps": 260,
+        "success": false,
+        "inference_seconds": 0.05447893901146017
+      },
+      {
+        "macro": 66,
+        "owner": "corrected",
+        "native_steps": 261,
+        "success": false,
+        "inference_seconds": 0.05165024200687185
+      },
+      {
+        "macro": 67,
+        "owner": "corrected",
+        "native_steps": 262,
+        "success": false,
+        "inference_seconds": 0.05184631500742398
+      },
+      {
+        "macro": 68,
+        "owner": "corrected",
+        "native_steps": 263,
+        "success": false,
+        "inference_seconds": 0.05332683099550195
+      },
+      {
+        "macro": 69,
+        "owner": "corrected",
+        "native_steps": 264,
+        "success": false,
+        "inference_seconds": 0.05352013200172223
+      },
+      {
+        "macro": 70,
+        "owner": "corrected",
+        "native_steps": 265,
+        "success": false,
+        "inference_seconds": 0.05392184900119901
+      },
+      {
+        "macro": 71,
+        "owner": "corrected",
+        "native_steps": 266,
+        "success": false,
+        "inference_seconds": 0.053646715998183936
+      },
+      {
+        "macro": 72,
+        "owner": "corrected",
+        "native_steps": 267,
+        "success": false,
+        "inference_seconds": 0.05382838801597245
+      },
+      {
+        "macro": 73,
+        "owner": "corrected",
+        "native_steps": 268,
+        "success": false,
+        "inference_seconds": 0.05341727097402327
+      },
+      {
+        "macro": 74,
+        "owner": "corrected",
+        "native_steps": 269,
+        "success": false,
+        "inference_seconds": 0.053191454004263505
+      },
+      {
+        "macro": 75,
+        "owner": "corrected",
+        "native_steps": 270,
+        "success": false,
+        "inference_seconds": 0.0537159779923968
+      },
+      {
+        "macro": 76,
+        "owner": "corrected",
+        "native_steps": 271,
+        "success": false,
+        "inference_seconds": 0.05807811600971036
+      },
+      {
+        "macro": 77,
+        "owner": "corrected",
+        "native_steps": 272,
+        "success": false,
+        "inference_seconds": 0.058004424994578585
+      },
+      {
+        "macro": 78,
+        "owner": "corrected",
+        "native_steps": 273,
+        "success": false,
+        "inference_seconds": 0.05750650700065307
+      },
+      {
+        "macro": 79,
+        "owner": "corrected",
+        "native_steps": 274,
+        "success": false,
+        "inference_seconds": 0.05330114800017327
+      },
+      {
+        "macro": 80,
+        "owner": "corrected",
+        "native_steps": 275,
+        "success": false,
+        "inference_seconds": 0.058029778010677546
+      },
+      {
+        "macro": 81,
+        "owner": "corrected",
+        "native_steps": 276,
+        "success": false,
+        "inference_seconds": 0.05302488899906166
+      },
+      {
+        "macro": 82,
+        "owner": "corrected",
+        "native_steps": 277,
+        "success": false,
+        "inference_seconds": 0.052911734994268045
+      },
+      {
+        "macro": 83,
+        "owner": "corrected",
+        "native_steps": 278,
+        "success": false,
+        "inference_seconds": 0.05356655101059005
+      },
+      {
+        "macro": 84,
+        "owner": "corrected",
+        "native_steps": 279,
+        "success": false,
+        "inference_seconds": 0.053368418011814356
+      },
+      {
+        "macro": 85,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.054262588993879035
+      }
+    ]
+  },
+  {
+    "trial_id": 7,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 228,
+      "first_close": {
+        "before_native_step": 42,
+        "after_native_step": 50,
+        "before_xy_gap_cm": 4.100764180364157,
+        "before_abs_z_gap_cm": 0.05133805806367617,
+        "min_xy_gap_during_close_cm": 4.086628619760104,
+        "min_abs_z_gap_during_close_cm": 0.05133805806367617
+      },
+      "min_object_basket_xy_cm": 15.187597143922895,
+      "max_lift_cm": 18.779697552609854,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 14,
+        "success": false,
+        "inference_seconds": 0.027268615027423948
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 20,
+        "success": false,
+        "inference_seconds": 0.05482242300058715
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 42,
+        "success": false,
+        "inference_seconds": 0.054443776985863224
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 50,
+        "success": false,
+        "inference_seconds": 0.0537740970030427
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 61,
+        "success": false,
+        "inference_seconds": 0.05318758200155571
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 71,
+        "success": false,
+        "inference_seconds": 0.05471010701148771
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 80,
+        "success": false,
+        "inference_seconds": 0.05542691901791841
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 89,
+        "success": false,
+        "inference_seconds": 0.05508535698754713
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 96,
+        "success": false,
+        "inference_seconds": 0.06948753600590862
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 100,
+        "success": false,
+        "inference_seconds": 0.058976541011361405
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 103,
+        "success": false,
+        "inference_seconds": 0.05975435001892038
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 107,
+        "success": false,
+        "inference_seconds": 0.08510621101595461
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 110,
+        "success": false,
+        "inference_seconds": 0.054971820005448535
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 116,
+        "success": false,
+        "inference_seconds": 0.0551950549997855
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 122,
+        "success": false,
+        "inference_seconds": 0.05552140899817459
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 127,
+        "success": false,
+        "inference_seconds": 0.05541965301381424
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 133,
+        "success": false,
+        "inference_seconds": 0.05590186300105415
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 136,
+        "success": false,
+        "inference_seconds": 0.055645341984927654
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 139,
+        "success": false,
+        "inference_seconds": 0.053284535999409854
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 142,
+        "success": false,
+        "inference_seconds": 0.0557395740179345
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 145,
+        "success": false,
+        "inference_seconds": 0.056218722980702296
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 148,
+        "success": false,
+        "inference_seconds": 0.05677041498711333
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 153,
+        "success": false,
+        "inference_seconds": 0.05593367002438754
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 156,
+        "success": false,
+        "inference_seconds": 0.055751660984242335
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 159,
+        "success": false,
+        "inference_seconds": 0.055549684999277815
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 162,
+        "success": false,
+        "inference_seconds": 0.060468879994004965
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 165,
+        "success": false,
+        "inference_seconds": 0.059480477997567505
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 168,
+        "success": false,
+        "inference_seconds": 0.09081974401487969
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 172,
+        "success": false,
+        "inference_seconds": 0.057034147990634665
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 176,
+        "success": false,
+        "inference_seconds": 0.05679306300589815
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 182,
+        "success": false,
+        "inference_seconds": 0.05632028201944195
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 186,
+        "success": false,
+        "inference_seconds": 0.05855568900005892
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 190,
+        "success": false,
+        "inference_seconds": 0.05541216101846658
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 194,
+        "success": false,
+        "inference_seconds": 0.05556380801135674
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 199,
+        "success": false,
+        "inference_seconds": 0.05566952799563296
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 203,
+        "success": false,
+        "inference_seconds": 0.05567411700030789
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 207,
+        "success": false,
+        "inference_seconds": 0.055191636987729
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 211,
+        "success": false,
+        "inference_seconds": 0.0557203060016036
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 233,
+        "success": false,
+        "inference_seconds": 0.05613870397792198
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 239,
+        "success": false,
+        "inference_seconds": 0.057154954003635794
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 245,
+        "success": false,
+        "inference_seconds": 0.05938795697875321
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 251,
+        "success": false,
+        "inference_seconds": 0.052385179995326325
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 259,
+        "success": false,
+        "inference_seconds": 0.05514890199992806
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 273,
+        "success": false,
+        "inference_seconds": 0.05437468900345266
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.05790046599577181
+      }
+    ]
+  },
+  {
+    "trial_id": 8,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 2.3283064365386963e-10,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 56,
+      "first_close": {
+        "before_native_step": 42,
+        "after_native_step": 50,
+        "before_xy_gap_cm": 2.628518453370479,
+        "before_abs_z_gap_cm": 0.144586437438967,
+        "min_xy_gap_during_close_cm": 2.6202199603470797,
+        "min_abs_z_gap_during_close_cm": 0.13350244541301057
+      },
+      "min_object_basket_xy_cm": 10.292192413028655,
+      "max_lift_cm": 23.860579160920274,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 14,
+        "success": false,
+        "inference_seconds": 0.04236035002395511
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 20,
+        "success": false,
+        "inference_seconds": 0.05458438699133694
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 42,
+        "success": false,
+        "inference_seconds": 0.05415329901734367
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 50,
+        "success": false,
+        "inference_seconds": 0.05376400100067258
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 60,
+        "success": false,
+        "inference_seconds": 0.05730522098019719
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 69,
+        "success": false,
+        "inference_seconds": 0.05506418499862775
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 78,
+        "success": false,
+        "inference_seconds": 0.05516121000982821
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 91,
+        "success": false,
+        "inference_seconds": 0.05545711697777733
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 115,
+        "success": false,
+        "inference_seconds": 0.05981588497525081
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 122,
+        "success": false,
+        "inference_seconds": 0.05523007398005575
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 129,
+        "success": false,
+        "inference_seconds": 0.05557484598830342
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 137,
+        "success": false,
+        "inference_seconds": 0.05924851799500175
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 149,
+        "success": false,
+        "inference_seconds": 0.05542509999941103
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 155,
+        "success": false,
+        "inference_seconds": 0.056527679989812896
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 167,
+        "success": false,
+        "inference_seconds": 0.05677113600540906
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 170,
+        "success": false,
+        "inference_seconds": 0.06039371300721541
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 174,
+        "success": false,
+        "inference_seconds": 0.05997454799944535
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 178,
+        "success": false,
+        "inference_seconds": 0.0558293339854572
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 181,
+        "success": false,
+        "inference_seconds": 0.055411414010450244
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 184,
+        "success": false,
+        "inference_seconds": 0.05493180500343442
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 187,
+        "success": false,
+        "inference_seconds": 0.05541237600846216
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 190,
+        "success": false,
+        "inference_seconds": 0.05487872098456137
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 193,
+        "success": false,
+        "inference_seconds": 0.051638423989061266
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 195,
+        "success": false,
+        "inference_seconds": 0.07263613399118185
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 197,
+        "success": false,
+        "inference_seconds": 0.055315773002803326
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 200,
+        "success": false,
+        "inference_seconds": 0.053981859993655235
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 202,
+        "success": false,
+        "inference_seconds": 0.05506022000918165
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 205,
+        "success": false,
+        "inference_seconds": 0.05527812600485049
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 208,
+        "success": false,
+        "inference_seconds": 0.059068742004456
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 211,
+        "success": false,
+        "inference_seconds": 0.058619037008611485
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 214,
+        "success": false,
+        "inference_seconds": 0.05443386599654332
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 216,
+        "success": false,
+        "inference_seconds": 0.05489013501210138
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 218,
+        "success": false,
+        "inference_seconds": 0.054790830006822944
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 220,
+        "success": false,
+        "inference_seconds": 0.055251732002943754
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 221,
+        "success": false,
+        "inference_seconds": 0.05509013100527227
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 222,
+        "success": false,
+        "inference_seconds": 0.05493277299683541
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 224,
+        "success": false,
+        "inference_seconds": 0.05403850300353952
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 227,
+        "success": false,
+        "inference_seconds": 0.051679042022442445
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 229,
+        "success": false,
+        "inference_seconds": 0.054078807996120304
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 231,
+        "success": false,
+        "inference_seconds": 0.058414074999745935
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 232,
+        "success": false,
+        "inference_seconds": 0.05823388398857787
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 233,
+        "success": false,
+        "inference_seconds": 0.05429810000350699
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.05434579402208328
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 235,
+        "success": false,
+        "inference_seconds": 0.054398484993726015
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 236,
+        "success": false,
+        "inference_seconds": 0.05480906800949015
+      },
+      {
+        "macro": 45,
+        "owner": "corrected",
+        "native_steps": 237,
+        "success": false,
+        "inference_seconds": 0.05420371101354249
+      },
+      {
+        "macro": 46,
+        "owner": "corrected",
+        "native_steps": 239,
+        "success": false,
+        "inference_seconds": 0.054620815004454926
+      },
+      {
+        "macro": 47,
+        "owner": "corrected",
+        "native_steps": 241,
+        "success": false,
+        "inference_seconds": 0.054099818982649595
+      },
+      {
+        "macro": 48,
+        "owner": "corrected",
+        "native_steps": 242,
+        "success": false,
+        "inference_seconds": 0.05422837799414992
+      },
+      {
+        "macro": 49,
+        "owner": "corrected",
+        "native_steps": 243,
+        "success": false,
+        "inference_seconds": 0.054167369002243504
+      },
+      {
+        "macro": 50,
+        "owner": "corrected",
+        "native_steps": 244,
+        "success": false,
+        "inference_seconds": 0.054507334978552535
+      },
+      {
+        "macro": 51,
+        "owner": "corrected",
+        "native_steps": 245,
+        "success": false,
+        "inference_seconds": 0.05364515000837855
+      },
+      {
+        "macro": 52,
+        "owner": "corrected",
+        "native_steps": 246,
+        "success": false,
+        "inference_seconds": 0.05396252399077639
+      },
+      {
+        "macro": 53,
+        "owner": "corrected",
+        "native_steps": 247,
+        "success": false,
+        "inference_seconds": 0.055279060994507745
+      },
+      {
+        "macro": 54,
+        "owner": "corrected",
+        "native_steps": 248,
+        "success": false,
+        "inference_seconds": 0.05569454698706977
+      },
+      {
+        "macro": 55,
+        "owner": "corrected",
+        "native_steps": 249,
+        "success": false,
+        "inference_seconds": 0.05484356198576279
+      },
+      {
+        "macro": 56,
+        "owner": "corrected",
+        "native_steps": 250,
+        "success": false,
+        "inference_seconds": 0.052529829990817234
+      },
+      {
+        "macro": 57,
+        "owner": "corrected",
+        "native_steps": 251,
+        "success": false,
+        "inference_seconds": 0.055467904021497816
+      },
+      {
+        "macro": 58,
+        "owner": "corrected",
+        "native_steps": 252,
+        "success": false,
+        "inference_seconds": 0.055142500990768895
+      },
+      {
+        "macro": 59,
+        "owner": "corrected",
+        "native_steps": 253,
+        "success": false,
+        "inference_seconds": 0.05467210602364503
+      },
+      {
+        "macro": 60,
+        "owner": "corrected",
+        "native_steps": 254,
+        "success": false,
+        "inference_seconds": 0.05470724299084395
+      },
+      {
+        "macro": 61,
+        "owner": "corrected",
+        "native_steps": 255,
+        "success": false,
+        "inference_seconds": 0.053934585012029856
+      },
+      {
+        "macro": 62,
+        "owner": "corrected",
+        "native_steps": 256,
+        "success": false,
+        "inference_seconds": 0.05421651600045152
+      },
+      {
+        "macro": 63,
+        "owner": "corrected",
+        "native_steps": 257,
+        "success": false,
+        "inference_seconds": 0.05439470999408513
+      },
+      {
+        "macro": 64,
+        "owner": "corrected",
+        "native_steps": 258,
+        "success": false,
+        "inference_seconds": 0.05420269200112671
+      },
+      {
+        "macro": 65,
+        "owner": "corrected",
+        "native_steps": 259,
+        "success": false,
+        "inference_seconds": 0.05513270600931719
+      },
+      {
+        "macro": 66,
+        "owner": "corrected",
+        "native_steps": 260,
+        "success": false,
+        "inference_seconds": 0.054287803010083735
+      },
+      {
+        "macro": 67,
+        "owner": "corrected",
+        "native_steps": 261,
+        "success": false,
+        "inference_seconds": 0.05450172198470682
+      },
+      {
+        "macro": 68,
+        "owner": "corrected",
+        "native_steps": 262,
+        "success": false,
+        "inference_seconds": 0.05444009500206448
+      },
+      {
+        "macro": 69,
+        "owner": "corrected",
+        "native_steps": 263,
+        "success": false,
+        "inference_seconds": 0.05865838399040513
+      },
+      {
+        "macro": 70,
+        "owner": "corrected",
+        "native_steps": 264,
+        "success": false,
+        "inference_seconds": 0.057972176000475883
+      },
+      {
+        "macro": 71,
+        "owner": "corrected",
+        "native_steps": 265,
+        "success": false,
+        "inference_seconds": 0.07083850298658945
+      },
+      {
+        "macro": 72,
+        "owner": "corrected",
+        "native_steps": 266,
+        "success": false,
+        "inference_seconds": 0.05657764899660833
+      },
+      {
+        "macro": 73,
+        "owner": "corrected",
+        "native_steps": 267,
+        "success": false,
+        "inference_seconds": 0.05579043898615055
+      },
+      {
+        "macro": 74,
+        "owner": "corrected",
+        "native_steps": 268,
+        "success": false,
+        "inference_seconds": 0.05538785699172877
+      },
+      {
+        "macro": 75,
+        "owner": "corrected",
+        "native_steps": 269,
+        "success": false,
+        "inference_seconds": 0.05419757997151464
+      },
+      {
+        "macro": 76,
+        "owner": "corrected",
+        "native_steps": 270,
+        "success": false,
+        "inference_seconds": 0.054862869990756735
+      },
+      {
+        "macro": 77,
+        "owner": "corrected",
+        "native_steps": 271,
+        "success": false,
+        "inference_seconds": 0.051806709001539275
+      },
+      {
+        "macro": 78,
+        "owner": "corrected",
+        "native_steps": 272,
+        "success": false,
+        "inference_seconds": 0.07168611002271064
+      },
+      {
+        "macro": 79,
+        "owner": "corrected",
+        "native_steps": 273,
+        "success": false,
+        "inference_seconds": 0.05494090201682411
+      },
+      {
+        "macro": 80,
+        "owner": "corrected",
+        "native_steps": 274,
+        "success": false,
+        "inference_seconds": 0.054385430994443595
+      },
+      {
+        "macro": 81,
+        "owner": "corrected",
+        "native_steps": 275,
+        "success": false,
+        "inference_seconds": 0.054182913998374715
+      },
+      {
+        "macro": 82,
+        "owner": "corrected",
+        "native_steps": 277,
+        "success": false,
+        "inference_seconds": 0.054327780002495274
+      },
+      {
+        "macro": 83,
+        "owner": "corrected",
+        "native_steps": 279,
+        "success": false,
+        "inference_seconds": 0.054848725005285814
+      },
+      {
+        "macro": 84,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.053911676979623735
+      }
+    ]
+  },
+  {
+    "trial_id": 9,
+    "task_id": 1,
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "updates": 0,
+    "encoder_device": "cuda",
+    "prefix_command_max_error": 0.0,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 62,
+      "first_close": {
+        "before_native_step": 41,
+        "after_native_step": 49,
+        "before_xy_gap_cm": 3.6143416364104444,
+        "before_abs_z_gap_cm": 0.11467545342975297,
+        "min_xy_gap_during_close_cm": 3.5961542011190284,
+        "min_abs_z_gap_during_close_cm": 0.08346649959856192
+      },
+      "min_object_basket_xy_cm": 12.566674273704084,
+      "max_lift_cm": 22.32404940569482,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "macro": 0,
+        "owner": "parent",
+        "native_steps": 13,
+        "success": false,
+        "inference_seconds": 0.03794049599673599
+      },
+      {
+        "macro": 1,
+        "owner": "parent",
+        "native_steps": 19,
+        "success": false,
+        "inference_seconds": 0.05572796400520019
+      },
+      {
+        "macro": 2,
+        "owner": "corrected",
+        "native_steps": 41,
+        "success": false,
+        "inference_seconds": 0.05206395700224675
+      },
+      {
+        "macro": 3,
+        "owner": "corrected",
+        "native_steps": 49,
+        "success": false,
+        "inference_seconds": 0.05419343098765239
+      },
+      {
+        "macro": 4,
+        "owner": "corrected",
+        "native_steps": 59,
+        "success": false,
+        "inference_seconds": 0.053867025999352336
+      },
+      {
+        "macro": 5,
+        "owner": "corrected",
+        "native_steps": 70,
+        "success": false,
+        "inference_seconds": 0.055409744003554806
+      },
+      {
+        "macro": 6,
+        "owner": "corrected",
+        "native_steps": 80,
+        "success": false,
+        "inference_seconds": 0.05616659502265975
+      },
+      {
+        "macro": 7,
+        "owner": "corrected",
+        "native_steps": 91,
+        "success": false,
+        "inference_seconds": 0.058206424000672996
+      },
+      {
+        "macro": 8,
+        "owner": "corrected",
+        "native_steps": 97,
+        "success": false,
+        "inference_seconds": 0.060613655019551516
+      },
+      {
+        "macro": 9,
+        "owner": "corrected",
+        "native_steps": 101,
+        "success": false,
+        "inference_seconds": 0.060417745989980176
+      },
+      {
+        "macro": 10,
+        "owner": "corrected",
+        "native_steps": 108,
+        "success": false,
+        "inference_seconds": 0.05618208201485686
+      },
+      {
+        "macro": 11,
+        "owner": "corrected",
+        "native_steps": 127,
+        "success": false,
+        "inference_seconds": 0.0562368789978791
+      },
+      {
+        "macro": 12,
+        "owner": "corrected",
+        "native_steps": 136,
+        "success": false,
+        "inference_seconds": 0.057652596005937085
+      },
+      {
+        "macro": 13,
+        "owner": "corrected",
+        "native_steps": 148,
+        "success": false,
+        "inference_seconds": 0.05678244199953042
+      },
+      {
+        "macro": 14,
+        "owner": "corrected",
+        "native_steps": 152,
+        "success": false,
+        "inference_seconds": 0.05573544101207517
+      },
+      {
+        "macro": 15,
+        "owner": "corrected",
+        "native_steps": 168,
+        "success": false,
+        "inference_seconds": 0.05469472100958228
+      },
+      {
+        "macro": 16,
+        "owner": "corrected",
+        "native_steps": 171,
+        "success": false,
+        "inference_seconds": 0.05466506700031459
+      },
+      {
+        "macro": 17,
+        "owner": "corrected",
+        "native_steps": 174,
+        "success": false,
+        "inference_seconds": 0.05523938802070916
+      },
+      {
+        "macro": 18,
+        "owner": "corrected",
+        "native_steps": 177,
+        "success": false,
+        "inference_seconds": 0.05549418900045566
+      },
+      {
+        "macro": 19,
+        "owner": "corrected",
+        "native_steps": 180,
+        "success": false,
+        "inference_seconds": 0.05505683500086889
+      },
+      {
+        "macro": 20,
+        "owner": "corrected",
+        "native_steps": 183,
+        "success": false,
+        "inference_seconds": 0.05452171401702799
+      },
+      {
+        "macro": 21,
+        "owner": "corrected",
+        "native_steps": 186,
+        "success": false,
+        "inference_seconds": 0.05477681101183407
+      },
+      {
+        "macro": 22,
+        "owner": "corrected",
+        "native_steps": 190,
+        "success": false,
+        "inference_seconds": 0.05916524899657816
+      },
+      {
+        "macro": 23,
+        "owner": "corrected",
+        "native_steps": 194,
+        "success": false,
+        "inference_seconds": 0.05769547799718566
+      },
+      {
+        "macro": 24,
+        "owner": "corrected",
+        "native_steps": 198,
+        "success": false,
+        "inference_seconds": 0.05112357999314554
+      },
+      {
+        "macro": 25,
+        "owner": "corrected",
+        "native_steps": 202,
+        "success": false,
+        "inference_seconds": 0.05750041498686187
+      },
+      {
+        "macro": 26,
+        "owner": "corrected",
+        "native_steps": 204,
+        "success": false,
+        "inference_seconds": 0.05363828700501472
+      },
+      {
+        "macro": 27,
+        "owner": "corrected",
+        "native_steps": 207,
+        "success": false,
+        "inference_seconds": 0.054301226016832516
+      },
+      {
+        "macro": 28,
+        "owner": "corrected",
+        "native_steps": 210,
+        "success": false,
+        "inference_seconds": 0.05395694600883871
+      },
+      {
+        "macro": 29,
+        "owner": "corrected",
+        "native_steps": 213,
+        "success": false,
+        "inference_seconds": 0.05380024100304581
+      },
+      {
+        "macro": 30,
+        "owner": "corrected",
+        "native_steps": 215,
+        "success": false,
+        "inference_seconds": 0.0543430219986476
+      },
+      {
+        "macro": 31,
+        "owner": "corrected",
+        "native_steps": 217,
+        "success": false,
+        "inference_seconds": 0.05399902199860662
+      },
+      {
+        "macro": 32,
+        "owner": "corrected",
+        "native_steps": 220,
+        "success": false,
+        "inference_seconds": 0.054042848001699895
+      },
+      {
+        "macro": 33,
+        "owner": "corrected",
+        "native_steps": 223,
+        "success": false,
+        "inference_seconds": 0.05468673299765214
+      },
+      {
+        "macro": 34,
+        "owner": "corrected",
+        "native_steps": 226,
+        "success": false,
+        "inference_seconds": 0.05399049699190073
+      },
+      {
+        "macro": 35,
+        "owner": "corrected",
+        "native_steps": 229,
+        "success": false,
+        "inference_seconds": 0.05391638301080093
+      },
+      {
+        "macro": 36,
+        "owner": "corrected",
+        "native_steps": 232,
+        "success": false,
+        "inference_seconds": 0.053839307016460225
+      },
+      {
+        "macro": 37,
+        "owner": "corrected",
+        "native_steps": 237,
+        "success": false,
+        "inference_seconds": 0.0539987999945879
+      },
+      {
+        "macro": 38,
+        "owner": "corrected",
+        "native_steps": 239,
+        "success": false,
+        "inference_seconds": 0.054562597011681646
+      },
+      {
+        "macro": 39,
+        "owner": "corrected",
+        "native_steps": 240,
+        "success": false,
+        "inference_seconds": 0.05437397200148553
+      },
+      {
+        "macro": 40,
+        "owner": "corrected",
+        "native_steps": 241,
+        "success": false,
+        "inference_seconds": 0.05439006199594587
+      },
+      {
+        "macro": 41,
+        "owner": "corrected",
+        "native_steps": 242,
+        "success": false,
+        "inference_seconds": 0.05436547999852337
+      },
+      {
+        "macro": 42,
+        "owner": "corrected",
+        "native_steps": 243,
+        "success": false,
+        "inference_seconds": 0.05405395998968743
+      },
+      {
+        "macro": 43,
+        "owner": "corrected",
+        "native_steps": 244,
+        "success": false,
+        "inference_seconds": 0.05846831400413066
+      },
+      {
+        "macro": 44,
+        "owner": "corrected",
+        "native_steps": 245,
+        "success": false,
+        "inference_seconds": 0.05814651900436729
+      },
+      {
+        "macro": 45,
+        "owner": "corrected",
+        "native_steps": 246,
+        "success": false,
+        "inference_seconds": 0.05825032902066596
+      },
+      {
+        "macro": 46,
+        "owner": "corrected",
+        "native_steps": 247,
+        "success": false,
+        "inference_seconds": 0.0538822170055937
+      },
+      {
+        "macro": 47,
+        "owner": "corrected",
+        "native_steps": 248,
+        "success": false,
+        "inference_seconds": 0.05508486399776302
+      },
+      {
+        "macro": 48,
+        "owner": "corrected",
+        "native_steps": 249,
+        "success": false,
+        "inference_seconds": 0.055827123986091465
+      },
+      {
+        "macro": 49,
+        "owner": "corrected",
+        "native_steps": 250,
+        "success": false,
+        "inference_seconds": 0.051402394979959354
+      },
+      {
+        "macro": 50,
+        "owner": "corrected",
+        "native_steps": 251,
+        "success": false,
+        "inference_seconds": 0.052103494002949446
+      },
+      {
+        "macro": 51,
+        "owner": "corrected",
+        "native_steps": 252,
+        "success": false,
+        "inference_seconds": 0.06973921100143343
+      },
+      {
+        "macro": 52,
+        "owner": "corrected",
+        "native_steps": 253,
+        "success": false,
+        "inference_seconds": 0.05369301198516041
+      },
+      {
+        "macro": 53,
+        "owner": "corrected",
+        "native_steps": 254,
+        "success": false,
+        "inference_seconds": 0.0547379549825564
+      },
+      {
+        "macro": 54,
+        "owner": "corrected",
+        "native_steps": 255,
+        "success": false,
+        "inference_seconds": 0.0545279830112122
+      },
+      {
+        "macro": 55,
+        "owner": "corrected",
+        "native_steps": 256,
+        "success": false,
+        "inference_seconds": 0.054623135016299784
+      },
+      {
+        "macro": 56,
+        "owner": "corrected",
+        "native_steps": 257,
+        "success": false,
+        "inference_seconds": 0.05450881100841798
+      },
+      {
+        "macro": 57,
+        "owner": "corrected",
+        "native_steps": 258,
+        "success": false,
+        "inference_seconds": 0.053970203996868804
+      },
+      {
+        "macro": 58,
+        "owner": "corrected",
+        "native_steps": 259,
+        "success": false,
+        "inference_seconds": 0.0539269539876841
+      },
+      {
+        "macro": 59,
+        "owner": "corrected",
+        "native_steps": 260,
+        "success": false,
+        "inference_seconds": 0.053759798989631236
+      },
+      {
+        "macro": 60,
+        "owner": "corrected",
+        "native_steps": 261,
+        "success": false,
+        "inference_seconds": 0.05407605800428428
+      },
+      {
+        "macro": 61,
+        "owner": "corrected",
+        "native_steps": 262,
+        "success": false,
+        "inference_seconds": 0.05637504899641499
+      },
+      {
+        "macro": 62,
+        "owner": "corrected",
+        "native_steps": 263,
+        "success": false,
+        "inference_seconds": 0.05856230898643844
+      },
+      {
+        "macro": 63,
+        "owner": "corrected",
+        "native_steps": 265,
+        "success": false,
+        "inference_seconds": 0.05832967400783673
+      },
+      {
+        "macro": 64,
+        "owner": "corrected",
+        "native_steps": 267,
+        "success": false,
+        "inference_seconds": 0.08042833398212679
+      },
+      {
+        "macro": 65,
+        "owner": "corrected",
+        "native_steps": 269,
+        "success": false,
+        "inference_seconds": 0.05429163001826964
+      },
+      {
+        "macro": 66,
+        "owner": "corrected",
+        "native_steps": 271,
+        "success": false,
+        "inference_seconds": 0.05441067198989913
+      },
+      {
+        "macro": 67,
+        "owner": "corrected",
+        "native_steps": 273,
+        "success": false,
+        "inference_seconds": 0.05422774900216609
+      },
+      {
+        "macro": 68,
+        "owner": "corrected",
+        "native_steps": 276,
+        "success": false,
+        "inference_seconds": 0.05418211399228312
+      },
+      {
+        "macro": 69,
+        "owner": "corrected",
+        "native_steps": 278,
+        "success": false,
+        "inference_seconds": 0.05415356298908591
+      },
+      {
+        "macro": 70,
+        "owner": "corrected",
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.05404871198697947
+      }
+    ]
+  }
+]

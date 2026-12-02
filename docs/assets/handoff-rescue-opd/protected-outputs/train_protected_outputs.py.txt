@@ -1,0 +1,132 @@
+"""Final bounded NLL test: frozen trunks, matched free versus protected output updates."""
+import copy
+import json
+import sys
+import time
+from datetime import datetime, timezone
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from phase5_common import code, f, reg, save
+
+sys.path[:0] = [str(code / 'scripts'), str(code / 'src')]
+from simple_opd_train import load_portable_checkpoint, save_portable_checkpoint
+
+assert json.loads((f / 'phase5-final-publication.json').read_text())['pushed_main']
+assert time.time() < datetime.fromisoformat('2026-12-02T20:45:00+00:00').timestamp()
+out = f / 'protected-output-repair'
+out.mkdir(exist_ok=False)
+torch.set_num_threads(4)
+parent_path = reg['warm']['22b']['forward_kl']
+parent, payload = load_portable_checkpoint(parent_path)
+data_path = f / '22b-nll-handoff-opd-all-features.pt'
+data = torch.load(data_path, map_location='cpu', weights_only=True)
+x, y, valid = (data[k] for k in ['features', 'targets', 'valid'])
+source = f / 'phase5b-source-22b-train2-9'
+episodes = json.loads((source / 'summary.json').read_text())
+anchors, anchor_rows = [], []
+for episode in episodes:
+    if not episode['success']:
+        continue
+    for turn in sorted((source / 'warm' / episode['case']['name']).glob('turn-*')):
+        anchors.append(torch.load(turn / 'features.pt', map_location='cpu', weights_only=True))
+        anchor_rows.append(dict(trial=episode['case']['trial_id'], source=str(turn)))
+anchors = torch.stack(anchors)
+assert len(anchors) == 28 and len(x) == 29
+assert data['encoder_manifest'] == payload['encoder_manifest']
+torch.save(anchors, out / 'anchor-features.pt')
+save(out / 'anchor-rows.json', anchor_rows)
+with torch.no_grad():
+    normalized = parent.input_normalizer(anchors)
+    hidden = dict(arm=parent.arm_body(normalized), grip=parent.grip_body(normalized))
+    reference_action = parent.deterministic_action_tensor(anchors)
+    reference_parameters = parent.parameters_for(anchors)
+bases, ranks = {}, {}
+for name, h in hidden.items():
+    a = torch.cat([h.double(), torch.ones(len(h), 1, dtype=torch.float64)], -1)
+    _, singular, vh = torch.linalg.svd(a, full_matrices=True)
+    rank = int((singular > singular.max() * 1e-8).sum())
+    assert 0 < rank < a.shape[-1]
+    bases[name] = vh.T.float()
+    ranks[name] = rank
+    assert float((a @ vh.T[:, rank:]).abs().max()) < 1e-10
+
+class ResidualOutput(nn.Module):
+    def __init__(self, linear, basis):
+        super().__init__()
+        self.register_buffer('weight', linear.weight.detach().clone())
+        self.register_buffer('bias', linear.bias.detach().clone())
+        self.register_buffer('basis', basis)
+        self.delta = nn.Parameter(torch.zeros(linear.out_features, basis.shape[1]))
+
+    def forward(self, h):
+        augmented = torch.cat([h, torch.ones(len(h), 1)], -1)
+        return F.linear(h, self.weight, self.bias) + F.linear(augmented @ self.basis, self.delta)
+
+protocol = dict(recorded_utc=datetime.now(timezone.utc).isoformat(), parent=parent_path,
+    data=str(data_path), labeled_states=29, anchor_states=28, anchor_starts=[2, 3, 4],
+    updates=200, seed=7, learning_rate=1e-4, min_lr=1e-5, batch_size=16, weight_decay=.01,
+    objectives='Same K2 teacher-sample NLL; warm18 total weight2, new11 total weight1',
+    representation='Frozen original arm/gripper MLPs, unchanged parent normalization',
+    training_noise='Dropout and feature jitter disabled in both arms because trunks are frozen',
+    arms=['free-output-update', 'protected-output-update'],
+    method='Output residuals use the same orthonormal hidden-feature basis. Protected arm retains only the nullspace of the 28 augmented hidden vectors; this preserves parent logits, means and scales at those finite anchors.',
+    ranks=ranks, gate='Retain all three parent TRAIN successes and gain at least one new TRAIN success',
+    evaluation='Only TRAIN-passing candidates receive CUDA starts10-49; exploratory reused evaluation data',
+    distinction='This pair changes output-layer constraints only. It is not matched to full-head/dropout-enabled earlier fits.',
+    teacher_calls=0, cloud_spend_usd=0)
+save(out / 'protocol.json', protocol)
+weights = torch.ones(len(x)); weights[:18] = 2 / 18; weights[18:] = 1 / 11; weights /= weights.sum()
+summary = []
+for protected, name in [(False, 'free-output-update'), (True, 'protected-output-update')]:
+    torch.manual_seed(7)
+    head = copy.deepcopy(parent).requires_grad_(False).eval()
+    for layer in ['means', 'mix', 'log_scales', 'grip']:
+        group = 'grip' if layer == 'grip' else 'arm'
+        basis = bases[group][:, ranks[group]:] if protected else bases[group]
+        setattr(head, layer, ResidualOutput(getattr(head, layer), basis))
+    trainable = [v for v in head.parameters() if v.requires_grad]
+    opt = torch.optim.AdamW(trainable, lr=1e-4, weight_decay=.01)
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=200, eta_min=1e-5)
+    losses = []; started = time.perf_counter()
+    for step in range(200):
+        selected = torch.multinomial(weights, 16, replacement=True)
+        opt.zero_grad(set_to_none=True)
+        loss = head.state_losses(x[selected], y[selected], valid[selected]).mean()
+        assert torch.isfinite(loss)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(trainable, 5., error_if_nonfinite=True)
+        opt.step(); schedule.step(); losses.append(float(loss.detach()))
+    portable = copy.deepcopy(parent).eval()
+    with torch.no_grad():
+        for layer in ['means', 'mix', 'log_scales', 'grip']:
+            learned = getattr(head, layer)
+            delta = learned.delta @ learned.basis.T
+            target = getattr(portable, layer)
+            target.weight.copy_(learned.weight + delta[:, :-1])
+            target.bias.copy_(learned.bias + delta[:, -1])
+        torch.testing.assert_close(portable.deterministic_action_tensor(x),
+                                   head.deterministic_action_tensor(x), atol=2e-6, rtol=1e-5)
+        action_error = float((portable.deterministic_action_tensor(anchors) - reference_action).abs().max())
+        parameter_error = max(float((a - b).abs().max()) for a, b in zip(
+            portable.parameters_for(anchors), reference_parameters, strict=True))
+        if protected:
+            assert action_error < 2e-6 and parameter_error < 5e-6
+    checkpoint = out / name / 'checkpoint.pt'
+    save_portable_checkpoint(checkpoint, portable, payload['encoder_manifest'], label_count=29,
+        round_name=name, objective='forward_kl', extra=dict(
+            training_rows=data['rows'], training_features=str(data_path), training_indices=list(range(29)),
+            encoder_device='cuda', parent_checkpoint=parent_path, parent_updates=400,
+            updates=200, total_head_updates=600, fresh_adam=True, seed=7,
+            training_recipe=dict(protocol, protected=protected), initialization='warm-parent',
+            demo_anchor_indices=list(range(18)), demo_replay_ratio=2.))
+    result = dict(name=name, checkpoint=str(checkpoint), protected=protected,
+                  trainable_parameters=sum(v.numel() for v in trainable), seconds=time.perf_counter()-started,
+                  anchor_max_normalized_action_error=action_error, anchor_max_parameter_error=parameter_error,
+                  initial_loss=losses[0], final_loss=losses[-1], losses=losses)
+    save(checkpoint.parent / 'training.json', result)
+    summary.append({k: v for k, v in result.items() if k != 'losses'})
+save(out / 'summary.json', summary)
+print(json.dumps(summary, indent=2))

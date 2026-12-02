@@ -1,0 +1,54 @@
+[
+  {
+    "arm": {
+      "name": "parent-continuation",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-preserving-repair/parent-continuation/checkpoint.pt"
+    },
+    "successes": 1,
+    "count": 8,
+    "gained_starts": [],
+    "lost_starts": [
+      2,
+      3
+    ],
+    "passes": false,
+    "outcomes": {
+      "2": false,
+      "3": false,
+      "4": true,
+      "5": false,
+      "6": false,
+      "7": false,
+      "8": false,
+      "9": false
+    }
+  },
+  {
+    "arm": {
+      "name": "parent-joint-kl",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-preserving-repair/parent-joint-kl/checkpoint.pt"
+    },
+    "successes": 4,
+    "count": 8,
+    "gained_starts": [
+      6,
+      7,
+      8
+    ],
+    "lost_starts": [
+      2,
+      3
+    ],
+    "passes": false,
+    "outcomes": {
+      "2": false,
+      "3": false,
+      "4": true,
+      "5": false,
+      "6": true,
+      "7": true,
+      "8": true,
+      "9": false
+    }
+  }
+]

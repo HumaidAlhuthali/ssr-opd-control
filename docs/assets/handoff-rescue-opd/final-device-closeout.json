@@ -1,0 +1,27 @@
+{
+  "utc": "2026-12-02T20:55:16.962416+00:00",
+  "gpu_compute_processes": "",
+  "owned_running_jobs": [],
+  "cloud_spend_usd": 0,
+  "teacher_closed_utc": "2026-12-02T19:16:51Z",
+  "new_teacher_calls_after_core_publication": 0,
+  "core_publication": "3e71ac08ecbda832b3856ad87032bb9340cc39d3",
+  "completed": [
+    "Phase2",
+    "Phase3",
+    "Phase4",
+    "Phase5A",
+    "Phase5B",
+    "soft-parent-anchor comparison",
+    "prefix intervention",
+    "protected-output comparison",
+    "six baseline reproductions"
+  ],
+  "learned_train_starts": [
+    6,
+    7,
+    8
+  ],
+  "reliable_aggregate_opd_gain_established": false,
+  "idle_reverified_utc": "2026-12-02T21:02:17.721443+00:00"
+}

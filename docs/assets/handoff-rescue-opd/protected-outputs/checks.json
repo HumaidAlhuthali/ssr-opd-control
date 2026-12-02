@@ -1,0 +1,12 @@
+{
+  "free-output-update": {
+    "episodes": 8,
+    "commands": 171,
+    "maximum_error": 5.960464477539063e-08
+  },
+  "protected-output-update": {
+    "episodes": 8,
+    "commands": 149,
+    "maximum_error": 5.960464477539063e-08
+  }
+}

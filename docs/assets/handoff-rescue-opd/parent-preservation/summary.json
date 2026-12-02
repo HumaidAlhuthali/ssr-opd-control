@@ -1,0 +1,16 @@
+[
+  {
+    "name": "parent-continuation",
+    "beta": 0.0,
+    "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-preserving-repair/parent-continuation/checkpoint.pt",
+    "seconds": 1.3485382460057735,
+    "anchor_joint_kl": 0.6807688474655151
+  },
+  {
+    "name": "parent-joint-kl",
+    "beta": 1.0,
+    "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-preserving-repair/parent-joint-kl/checkpoint.pt",
+    "seconds": 1.2253686120093334,
+    "anchor_joint_kl": 0.03654591739177704
+  }
+]

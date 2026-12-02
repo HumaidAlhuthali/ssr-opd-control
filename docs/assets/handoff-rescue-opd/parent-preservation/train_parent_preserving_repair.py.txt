@@ -1,0 +1,80 @@
+"""Two short, matched TRAIN-only continuation fits; no VLM forwards or teacher calls."""
+import copy,json,sys,time
+from datetime import datetime
+from pathlib import Path
+import torch
+from torch.nn import functional as F
+from torch.distributions import Normal,kl_divergence
+from phase5_common import r,p,q,f,code,reg,save
+sys.path[:0]=[str(code/'scripts'),str(code/'src')]
+from simple_opd_train import load_portable_checkpoint,save_portable_checkpoint
+publication=json.loads((f/'phase5-final-publication.json').read_text())
+assert publication['pushed_main'] and (f/'phase5-all-checks.json').exists(), 'Publish and verify core Phase5 first'
+if time.time()>datetime.fromisoformat('2026-12-02T20:45:00+00:00').timestamp():
+ raise TimeoutError('Reserve final packaging time; do not start supplemental repair after20:45UTC')
+out=f/'parent-preserving-repair';out.mkdir(exist_ok=False);torch.set_num_threads(4)
+parent_path=Path(reg['warm']['22b']['forward_kl']);parent,payload=load_portable_checkpoint(parent_path)
+assert parent.objective=='forward_kl'
+features_path=f/'22b-nll-handoff-opd-all-features.pt';data=torch.load(features_path,weights_only=True,map_location='cpu')
+assert data['encoder_manifest']==payload['encoder_manifest'] and data['encoder_device']=='cuda'
+x,y,valid=(data[k] for k in ('features','targets','valid'))
+source=f/'phase5b-source-22b-train2-9';episodes=json.loads((source/'summary.json').read_text())
+successful=[e for e in episodes if e['success']];assert len(successful)==3
+anchor,weights,anchor_rows=[],[],[]
+for episode in successful:
+ assert episode['arm']['checkpoint']==str(parent_path) and episode['teacher_calls']==0
+ turns=sorted((source/'warm'/episode['case']['name']).glob('turn-*'))
+ for turn in turns:
+  anchor.append(torch.load(turn/'features.pt',map_location='cpu',weights_only=True));weights.append(1/len(turns))
+  anchor_rows.append(dict(trial=episode['case']['trial_id'],source=str(turn)))
+anchor=torch.stack(anchor);anchor_weights=torch.tensor(weights);anchor_weights/=anchor_weights.sum()
+with torch.no_grad():reference=tuple(t.detach() for t in parent.parameters_for(anchor))
+
+def joint_kl(reference,new):
+ """Exact latent-aligned KL(g,k,a), an upper bound on marginal action KL."""
+ pg,pk,pm,ps=reference;qg,qk,qm,qs=new
+ logpg,logqg=F.log_softmax(pg,-1),F.log_softmax(qg,-1)
+ logpk,logqk=F.log_softmax(pk,-1),F.log_softmax(qk,-1)
+ pgp,pkp=logpg.exp(),logpk.exp()
+ normal=(torch.log(qs/ps)+(ps.square()+(pm-qm).square())/(2*qs.square())-.5).sum(-1)
+ conditional=(pkp*(logpk-logqk+normal)).sum(-1)
+ return (pgp*(logpg-logqg+conditional)).sum(-1)
+# Independent scalar Normal KL checks the nontrivial continuous term.
+ref=tuple(a.double() for a in reference);new=list(ref);new[2]=new[2]+.03;new[3]=new[3]*1.1
+manual=(torch.log(new[3]/ref[3])+(ref[3].square()+(ref[2]-new[2]).square())/(2*new[3].square())-.5)
+assert torch.allclose(manual,kl_divergence(Normal(ref[2],ref[3]),Normal(new[2],new[3])),atol=1e-12,rtol=1e-12)
+assert joint_kl(ref,ref).abs().max()<1e-12
+protocol=dict(model='22b',parent=str(parent_path),data=str(features_path),states=len(x),updates=200,learning_rate=1e-4,
+ min_lr=1e-5,weight_decay=.01,batch_size=16,seed=7,betas=[0.,1.],teacher_state_weighting='warm18 total2, additions total1',
+ anchor='Exact joint KL over gripper, aligned mixture component and Gaussian action; upper bound on marginal action KL',
+ anchor_states=len(anchor),anchor_successful_train_starts=[e['case']['trial_id'] for e in successful],anchor_weighting='Equal episodes, then equal states',
+ normalization='Fixed parent calibration',initialization='Exact warm parent',fresh_optimizer=True,
+ train_gate='All original successful TRAIN2–9 starts retained, and at least one originally failed start solved',
+ holdout_rule='Only TRAIN-passing candidates; report as exploratory development on reused starts10–49',
+ original_phase5_unchanged=True,teacher_queries=0,cloud_spend_usd=0)
+save(out/'protocol.json',protocol);save(out/'anchor-rows.json',anchor_rows)
+state_weights=torch.ones(len(x));state_weights[:18]=2/18;state_weights[18:]=1/(len(x)-18);state_weights/=state_weights.sum()
+results=[]
+for beta in protocol['betas']:
+ name='parent-continuation' if beta==0 else 'parent-joint-kl'
+ torch.manual_seed(7);head=copy.deepcopy(parent).requires_grad_(True)
+ opt=torch.optim.AdamW(head.parameters(),lr=1e-4,weight_decay=.01)
+ schedule=torch.optim.lr_scheduler.CosineAnnealingLR(opt,T_max=200,eta_min=1e-5)
+ losses=[];started=time.perf_counter()
+ for step in range(200):
+  selected=torch.multinomial(state_weights,16,replacement=True);idx=torch.multinomial(anchor_weights,16,replacement=True)
+  opt.zero_grad(set_to_none=True);head.train();teacher_loss=head.state_losses(x[selected],y[selected],valid[selected]).mean()
+  head.eval();anchor_loss=joint_kl(tuple(t[idx] for t in reference),head.parameters_for(anchor[idx])).mean()
+  loss=teacher_loss+beta*anchor_loss
+  if not torch.isfinite(loss):raise FloatingPointError('Nonfinite correction objective')
+  loss.backward();torch.nn.utils.clip_grad_norm_(head.parameters(),5.,error_if_nonfinite=True);opt.step();schedule.step()
+  losses.append(dict(step=step+1,teacher_nll=float(teacher_loss.detach()),latent_joint_kl=float(anchor_loss.detach()),total=float(loss.detach())))
+ head.eval();path=out/name/'checkpoint.pt'
+ save_portable_checkpoint(path,head,payload['encoder_manifest'],label_count=len(x),round_name=name,objective='forward_kl',
+  extra=dict(training_rows=data['rows'],training_features=str(features_path),training_indices=list(range(len(x))),encoder_device='cuda',
+   updates=200,parent_updates=payload['updates'],total_head_updates=payload['updates']+200,seed=7,fresh_adam=True,
+   parent_checkpoint=str(parent_path),initialization='warm-parent',training_recipe=dict(protocol,beta=beta),demo_anchor_indices=list(range(18)),demo_replay_ratio=2.))
+ with torch.no_grad():anchor_kl=float((joint_kl(reference,head.parameters_for(anchor))*anchor_weights).sum())
+ result=dict(name=name,beta=beta,checkpoint=str(path),seconds=time.perf_counter()-started,anchor_joint_kl=anchor_kl,losses=losses)
+ save(path.parent/'training.json',result);results.append({k:v for k,v in result.items() if k!='losses'})
+save(out/'summary.json',results);print(json.dumps(results,indent=2))

@@ -1,0 +1,39 @@
+{
+  "recorded_utc": "2026-12-02T19:39:21.257803+00:00",
+  "priority": "Complete, verify and push original Phase5 first",
+  "source": "Archived TRAIN approach drift, mixture ranking and teacher recovery diagnostics",
+  "new_teacher_queries": 0,
+  "device": "local RTX4090 for native checks; CPU fitting",
+  "candidates": [
+    {
+      "name": "parent-continuation",
+      "beta": 0
+    },
+    {
+      "name": "parent-joint-kl",
+      "beta": 1
+    }
+  ],
+  "common": {
+    "parent": "22b warm18",
+    "dataset": "same Phase5B unfiltered29",
+    "updates": 200,
+    "optimizer": "fresh AdamW",
+    "lr": 0.0001,
+    "min_lr": 1e-05,
+    "weight_decay": 0.01,
+    "batch_size": 16,
+    "seed": 7,
+    "fixed_parent_normalization": true
+  },
+  "anchor": "Exact KL over aligned latent gripper/component/action; upper bound on marginal action KL; TRAIN-successful parent rollouts only",
+  "gate": "TRAIN2\u20139: retain every parent success and solve >=1 parent failure; only passing candidates receive further evaluation",
+  "further_eval": "CUDA Object1 starts10\u201349, zero teacher assistance; same explicit per-start native horizon",
+  "statistics": "Exploratory on reused starts; N40 paired comparisons to warm18, demos32 and fresh all29; direct anchor-vs-no-anchor comparison if both pass TRAIN. At most seven tests with Holm family7. No VAL hyperparameter selection.",
+  "latest_start_utc": "2026-12-02T20:45:00Z",
+  "stop_evaluation_utc": "2026-12-02T21:10:00Z",
+  "target_final_closeout_utc": "2026-12-02T21:30:00Z",
+  "cloud_spend_usd": 0,
+  "analysis_amendment_utc": "2026-12-02T19:59:00Z",
+  "analysis_amendment": "Include the direct matched anchoring contrast before either supplemental fit runs."
+}

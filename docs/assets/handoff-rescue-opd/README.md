@@ -77,3 +77,21 @@ Each requested rescue arm uses fresh 400-update regularized NLL fitting with the
 The rescue fits have different data budgets from their warm/demos32 references. Improvement would establish benefit from the complete interactive-data recipe, not isolate on-policy sampling from added teacher data. Paired one-sided tests report gains and losses; conservative Holm adjustment uses a 48-comparison family across both splits and their overlapping combined report. These tests describe this task and training seed.
 
 The PEAR lease allowed at most four clean rescues within two hours and the 20:15 UTC hard cutoff; it stopped when the allowed attempts were exhausted. Actual attempts, incomplete episodes and lease timing are retained in the collection receipts. Final CUDA work runs with PEAR stopped. Cloud spend is zero. Reverse KL remains excluded because a sampled reasoning-trace conditional probability is not the marginal action probability.
+
+## Completed supplemental diagnosis and three learning demos
+
+After the fixed Phase 5 package was pushed, four bounded candidates tested preservation on TRAIN2–9. No new teacher queries were used, and no candidate passed the predeclared gate requiring all parent successes plus a new success. Therefore none advanced to the forty-start evaluation.
+
+| 2.2B candidate | TRAIN success | Newly solved starts | Earlier successes lost |
+|---|---:|---|---|
+| Original parent | 3/8 | — | — |
+| Full-head continuation | 1/8 | none | 2,3 |
+| Full-head continuation + parent joint KL | 4/8 | 6,7,8 | 2,3 |
+| Frozen bodies, free output updates | 0/8 | none | 2,3,4 |
+| Frozen bodies, protected output updates | 1/8 | none | 2,3 |
+
+The joint-KL checkpoint supplies [three verified before/after demos](parent-preservation/demos/README.md). Teacher labels come only from starts 0,1,8; successful-parent anchor observations come from 2,3,4. These are TRAIN examples, not held-out validation. [All soft-anchor results and portable heads](parent-preservation/README.md).
+
+The protected-output test preserves predictions at saved successful observations to near machine precision, yet loses two successes. The untouched parent reproduces all six checked native trajectories exactly. A recorded TRAIN2 failure exposes a feedback sensitivity: 69 one-level pixel changes precede a semantic-feature shift and growing action differences. [Exact records and limitations](protected-outputs/README.md). Separately, preserving just the first two parent actions restores only one of eight 500M failures, so opening-trajectory drift is not a sufficient explanation. [Prefix intervention](diagnostics/prefix-preservation/README.md).
+
+This investigation identifies teacher-label mistakes, changes in mixture/action proposals, and a fragile visual control loop. It does not establish a single universal cause or a reliable OPD fix. No long follow-up run was started. [Verified GPU-idle closeout](final-device-closeout.json) · [Final test audit](hourly-audit-13.json) · [Portable checkpoint and package checks](supplemental-package-checks.json). The compute scheduler remains with its teammate.

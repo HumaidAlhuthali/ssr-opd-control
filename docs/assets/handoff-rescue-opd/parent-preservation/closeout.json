@@ -1,0 +1,72 @@
+{
+  "started_epoch": 1796242446.1576004,
+  "completed_epoch": 1796242830.9415095,
+  "error": null,
+  "gpu_compute_processes": "",
+  "cloud_spend_usd": 0,
+  "partial_registry": {
+    "core_publication": {
+      "pushed_main": true,
+      "commit": "3e71ac08ecbda832b3856ad87032bb9340cc39d3",
+      "utc": "2026-12-02T20:14:06.123495+00:00"
+    },
+    "teacher_calls": 0,
+    "cloud_spend_usd": 0,
+    "train_evaluation": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-repair-train2-9/summary.json",
+    "gates": [
+      {
+        "arm": {
+          "name": "parent-continuation",
+          "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-preserving-repair/parent-continuation/checkpoint.pt"
+        },
+        "successes": 1,
+        "count": 8,
+        "gained_starts": [],
+        "lost_starts": [
+          2,
+          3
+        ],
+        "passes": false,
+        "outcomes": {
+          "2": false,
+          "3": false,
+          "4": true,
+          "5": false,
+          "6": false,
+          "7": false,
+          "8": false,
+          "9": false
+        }
+      },
+      {
+        "arm": {
+          "name": "parent-joint-kl",
+          "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/parent-preserving-repair/parent-joint-kl/checkpoint.pt"
+        },
+        "successes": 4,
+        "count": 8,
+        "gained_starts": [
+          6,
+          7,
+          8
+        ],
+        "lost_starts": [
+          2,
+          3
+        ],
+        "passes": false,
+        "outcomes": {
+          "2": false,
+          "3": false,
+          "4": true,
+          "5": false,
+          "6": true,
+          "7": true,
+          "8": true,
+          "9": false
+        }
+      }
+    ],
+    "further_eval_skipped": "Neither fixed candidate passed the TRAIN gate"
+  }
+}
