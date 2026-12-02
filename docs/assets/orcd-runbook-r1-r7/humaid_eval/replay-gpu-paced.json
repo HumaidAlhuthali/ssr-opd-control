@@ -1,0 +1,766 @@
+{
+  "provenance": "model",
+  "comparison": "training on/off",
+  "trace_sha256": "32a7053bcb0f561fda420b463105ce39b5994697cd84893e537e01bd52ffbd45",
+  "condition": "demos32-nll",
+  "protocol_hash": "5472b3ee8ee6e20aa3a972e29add67a2f66768a520f065dbff2cd95d97b9fd0e",
+  "interval_ms": 273.73392885,
+  "interval_source": "validation p95",
+  "warmup": 2,
+  "paired_differences": [
+    {
+      "repeat": 0,
+      "matched_actions": true,
+      "training_contrast": "no contrast",
+      "mean_added_service_ms": 0.3903334000001166,
+      "mean_added_response_ms": 0.3925776000000383,
+      "change_in_late_fraction": 0.0
+    },
+    {
+      "repeat": 1,
+      "matched_actions": true,
+      "training_contrast": "no contrast",
+      "mean_added_service_ms": 1.4263589000000252,
+      "mean_added_response_ms": 1.425596399999904,
+      "change_in_late_fraction": 0.0
+    },
+    {
+      "repeat": 2,
+      "matched_actions": true,
+      "training_contrast": "no contrast",
+      "mean_added_service_ms": 0.6834916999999621,
+      "mean_added_response_ms": 0.6866729999999848,
+      "change_in_late_fraction": 0.0
+    },
+    {
+      "repeat": 3,
+      "matched_actions": true,
+      "training_contrast": "no contrast",
+      "mean_added_service_ms": 2.0556433000000425,
+      "mean_added_response_ms": 2.0555311000000245,
+      "change_in_late_fraction": 0.0
+    }
+  ],
+  "runs": [
+    {
+      "repeat": 0,
+      "training": false,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 266.320704,
+          "response_ms": 266.327712,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 246.035686,
+          "response_ms": 246.100742,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 246.557095,
+          "response_ms": 246.618547,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 258.961496,
+          "response_ms": 259.026519,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 263.681022,
+          "response_ms": 263.745672,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 247.088905,
+          "response_ms": 247.153218,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 245.999492,
+          "response_ms": 246.058053,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 255.654317,
+          "response_ms": 255.716727,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 263.32283,
+          "response_ms": 263.384365,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 262.293201,
+          "response_ms": 262.320171,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 0,
+      "training": true,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 269.045498,
+          "response_ms": 269.052226,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 244.539558,
+          "response_ms": 244.603784,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 243.709261,
+          "response_ms": 243.77256,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 264.667665,
+          "response_ms": 264.726851,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 261.680293,
+          "response_ms": 261.740555,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 248.051758,
+          "response_ms": 248.113841,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 254.246092,
+          "response_ms": 254.308306,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 258.908334,
+          "response_ms": 258.967784,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 263.398387,
+          "response_ms": 263.459015,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 251.571236,
+          "response_ms": 251.63258,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 1,
+      "training": true,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 273.613567,
+          "response_ms": 273.621291,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 247.158825,
+          "response_ms": 247.216428,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 243.859024,
+          "response_ms": 243.922203,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 259.198302,
+          "response_ms": 259.262041,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 259.605614,
+          "response_ms": 259.666462,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 249.699143,
+          "response_ms": 249.763233,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 248.890572,
+          "response_ms": 248.954065,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 263.7384,
+          "response_ms": 263.801487,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 270.471908,
+          "response_ms": 270.533309,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 263.574912,
+          "response_ms": 263.637339,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 1,
+      "training": false,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 268.611776,
+          "response_ms": 268.618246,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 248.168515,
+          "response_ms": 248.227722,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 254.33658,
+          "response_ms": 254.41254,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 268.00609,
+          "response_ms": 268.07099,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 259.740715,
+          "response_ms": 259.799925,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 248.348703,
+          "response_ms": 248.409174,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 247.947374,
+          "response_ms": 248.012003,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 259.014048,
+          "response_ms": 259.076807,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 261.297063,
+          "response_ms": 261.358184,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 250.075814,
+          "response_ms": 250.136303,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 2,
+      "training": false,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 266.033927,
+          "response_ms": 266.040402,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 243.577853,
+          "response_ms": 243.635547,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 240.188462,
+          "response_ms": 240.253306,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 255.925043,
+          "response_ms": 255.987564,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 260.122393,
+          "response_ms": 260.185352,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 248.769749,
+          "response_ms": 248.830411,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 247.693806,
+          "response_ms": 247.75824,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 258.841945,
+          "response_ms": 258.905523,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 260.643501,
+          "response_ms": 260.6583,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 253.369864,
+          "response_ms": 253.432773,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 2,
+      "training": true,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 266.779277,
+          "response_ms": 266.785954,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 244.430273,
+          "response_ms": 244.479373,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 240.357618,
+          "response_ms": 240.423102,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 258.834704,
+          "response_ms": 258.896984,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 258.632397,
+          "response_ms": 258.693544,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 248.786673,
+          "response_ms": 248.84628,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 245.967726,
+          "response_ms": 246.03247,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 266.145243,
+          "response_ms": 266.209392,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 260.492733,
+          "response_ms": 260.553115,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 251.574816,
+          "response_ms": 251.633934,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 3,
+      "training": true,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 267.63395,
+          "response_ms": 267.641655,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 251.945762,
+          "response_ms": 252.010434,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 243.087159,
+          "response_ms": 243.142085,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 261.940082,
+          "response_ms": 262.003887,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 259.936061,
+          "response_ms": 259.997482,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 250.275132,
+          "response_ms": 250.336583,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 247.186182,
+          "response_ms": 247.247532,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 264.238139,
+          "response_ms": 264.302267,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 264.657341,
+          "response_ms": 264.722875,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 252.873539,
+          "response_ms": 252.938227,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    },
+    {
+      "repeat": 3,
+      "training": false,
+      "commands": [
+        {
+          "frame": 2,
+          "executed_by": "student",
+          "command_sha256": "5fdc9f953c7f86a3b7cffff1451d23dbe86826e083d80c988692ec259251dcac",
+          "service_ms": 265.344291,
+          "response_ms": 265.350557,
+          "late": false
+        },
+        {
+          "frame": 3,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 248.804855,
+          "response_ms": 248.864855,
+          "late": false
+        },
+        {
+          "frame": 4,
+          "executed_by": "student",
+          "command_sha256": "8156d60524e4ea02b76da0f1b1bd787715e3349ffba6b4a2beb9cc9267ffb166",
+          "service_ms": 243.078389,
+          "response_ms": 243.141401,
+          "late": false
+        },
+        {
+          "frame": 5,
+          "executed_by": "student",
+          "command_sha256": "757bcf92dc47979e904a005984c4f5d0f2a58cd1765164980181473039fdf8cc",
+          "service_ms": 257.504388,
+          "response_ms": 257.569128,
+          "late": false
+        },
+        {
+          "frame": 6,
+          "executed_by": "student",
+          "command_sha256": "b09b4c4f5d86424b7d8de0e69e8752ea90755c623971abd4887fbd3c10459c91",
+          "service_ms": 258.511735,
+          "response_ms": 258.57138,
+          "late": false
+        },
+        {
+          "frame": 7,
+          "executed_by": "student",
+          "command_sha256": "20b5630e02147cca662192ba46aedb4756efbcfde638d839919338824883767f",
+          "service_ms": 251.057405,
+          "response_ms": 251.120818,
+          "late": false
+        },
+        {
+          "frame": 8,
+          "executed_by": "student",
+          "command_sha256": "a04bf6a930ddc4a3b13874010a97222cda3ce0fc92298a69c7a5627ceee93109",
+          "service_ms": 247.546312,
+          "response_ms": 247.609766,
+          "late": false
+        },
+        {
+          "frame": 9,
+          "executed_by": "student",
+          "command_sha256": "9c91bb68c5e8a798830e3e12f348cf1a6ccadf0c2a2aad46d018039e69afa721",
+          "service_ms": 262.028588,
+          "response_ms": 262.095136,
+          "late": false
+        },
+        {
+          "frame": 10,
+          "executed_by": "student",
+          "command_sha256": "8fa8bbf58fb808b0ad3008ad971b14492831609ddc652a4ab6c5afe1d2fc0f79",
+          "service_ms": 258.443457,
+          "response_ms": 258.505639,
+          "late": false
+        },
+        {
+          "frame": 11,
+          "executed_by": "student",
+          "command_sha256": "111d1b6cc015b2ec668303011fe7baca9efba9c553a0ec04e2f4473fb02c2daf",
+          "service_ms": 250.897494,
+          "response_ms": 250.959036,
+          "late": false
+        }
+      ],
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      }
+    }
+  ]
+}
