@@ -40,6 +40,11 @@ def collect_selected(plan, output, base, tokenizer, ready):
         for episode_selection in selection["episodes"]:
             if not episode_selection["selected"] or accepted_total >= arm["max_new_states"]:
                 continue
+            if arm["max_new_states"]-accepted_total < 3:
+                break  # Do not consume a new episode for just one or two arbitrary states.
+            if len(episode_selection["selected"]) < 3:
+                # Report a coverage shortfall instead of querying stuck frames.
+                continue
             trajectory = Path(episode_selection["trajectory"])
             episode = json.loads((trajectory/"summary.json").read_text())
             if (not episode["complete"] or episode["success"] or episode["teacher_calls"] != 0
