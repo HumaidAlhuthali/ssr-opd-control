@@ -63,7 +63,8 @@ def collect_selected(plan, output, base, tokenizer, ready):
                 context_mode="one_transition", student_history_mode="one_transition",
                 action_contract="upstream", tokenizer_snapshot=plan["tokenizer_snapshot"],
                 tokenizer_python=plan["tokenizer_python"], context_limit=12288,
-                ledger_turns=12, prior_reasoning_tokens=512)
+                ledger_turns=12, prior_reasoning_tokens=512,
+                orientation_reference=plan.get("orientation_reference", False))
             attempts, error = [], None
             try:
                 for turn in sorted(trajectory.glob("turn-*")):
