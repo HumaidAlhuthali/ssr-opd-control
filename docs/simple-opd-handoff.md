@@ -13,6 +13,8 @@ Both losses use identical labeled states, two real PEAR samples per state, and e
 
 The NLL becomes **on-policy distillation** when labels come from states visited by the checkpoint being refined. Full PEAR rollouts are demonstrations; PEAR continuations after a legacy student prefix are recovery replay. Those sources stay distinct in checkpoint metadata. Demonstration-only improvement does not establish an OPD gain.
 
+`scripts/simple_student_corrections.py` queries PEAR on archived, teacher-disabled parent rollouts. It verifies the recorded actions against that exact parent, retains both teacher draws, refines with replay, and saves a replay-only control with the same extra updates. Each objective uses its own parent states. Teacher labels are never substituted for executed student actions in the archived trajectory.
+
 The trainer uses fresh Adam each round, full MSE head capacity, a normalized XYZ standard-deviation floor of 0.05 (1 cm), rotation standard deviation 0.1 normalized (0.314 rad), and semantic gain 0.3. The decoder chooses the highest-weight mixture component. The new encoder normalizes previous gripper commands by sign; old checkpoints require their original encoder schema.
 
 Portable checkpoints contain model weights/specification, encoder manifest, input calibration, training rows/indices, loss, label-state count, and round. Use the saved encoder device/precision and schema. Two draws per state means a budget of N states uses 2N teacher action samples.

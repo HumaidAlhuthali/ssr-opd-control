@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Label archived student-controlled states, then refine with replay and a control.
+
+No teacher action is executed. Each loss receives labels from its own frozen
+parent's rollout. This is a short correction round, not a benchmark harness.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import signal
+import time
+from pathlib import Path
+
+import httpx
+import numpy as np
+import torch
+from collect_pear_trajectories import HistoryTeacher, history_entry
+from pear_recovery_probe import module, request
+from simple_opd_train import load_portable_checkpoint, save_portable_checkpoint, train_head
+from simple_vlm_experiment import save, teacher_sample_tensor
+from tokenizers import Tokenizer
+
+from ssr_opd.types import Observation
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    plan, output = json.loads(Path(args.plan).read_text()), Path(args.output)
+    output.mkdir(parents=True, exist_ok=False)
+    save(output/"plan.json", plan)
+    torch.set_num_threads(4)
+    base = module(Path(plan["base_code_root"])/"scripts/vlm_distillation_experiment.py", "_base")
+    tokenizer = Tokenizer.from_file(str(Path(plan["tokenizer_snapshot"])/"tokenizer.json"))
+    ready = json.loads(Path(plan["server_ready"]).read_text())
+    deadline = min(time.time()+plan["wall_seconds"], ready["dispatch_deadline"]-15)
+
+    def stop(*_):
+        raise TimeoutError("Correction labeling deadline")
+
+    signal.signal(signal.SIGALRM, stop)
+    signal.signal(signal.SIGTERM, stop)
+    results = []
+    for arm in plan["arms"]:
+        directory = output/arm["objective"]
+        directory.mkdir()
+        parent, checkpoint = load_portable_checkpoint(Path(arm["checkpoint"]))
+        trajectory = Path(arm["trajectory"])
+        episode = json.loads((trajectory/"summary.json").read_text())
+        if not episode["complete"] or episode["teacher_calls"] != 0:
+            raise ValueError("Need a completed, teacher-disabled parent rollout")
+        if Path(episode["arm"]["checkpoint"]) != Path(arm["checkpoint"]):
+            raise ValueError("Rollout is not from the declared parent")
+        original = torch.load(checkpoint["training_features"],
+                              map_location="cpu", weights_only=True)
+        indices = checkpoint["training_indices"]
+        x, y, valid = (original[k][indices] for k in ("features", "targets", "valid"))
+        rows = [original["rows"][i] for i in indices]
+        if original["encoder_manifest"] != checkpoint["encoder_manifest"]:
+            raise ValueError("Replay feature schema differs")
+        policy_sha = hashlib.sha256(Path(arm["checkpoint"]).read_bytes()).hexdigest()
+        teacher = HistoryTeacher(base_url="http://127.0.0.1:8000/v1",
+            model="pear-27b-nvfp4-550e58fc-low", pear_root=plan["pear_root"], samples=2,
+            temperature=.3, top_p=.95, top_k=-1, repetition_penalty=1., timeout=600,
+            max_tokens=6400, reasoning_effort="medium", control_contract=True,
+            enable_thinking=True, preserve_thinking=True, thinking_token_budget=6000,
+            context_mode="one_transition", student_history_mode="one_transition",
+            action_contract="upstream", tokenizer_snapshot=plan["tokenizer_snapshot"],
+            tokenizer_python=plan["tokenizer_python"], context_limit=12288,
+            ledger_turns=12, prior_reasoning_tokens=512)
+        new_x, new_y, new_rows, attempts = [], [], [], []
+        error = None
+        try:
+            for turn in sorted(trajectory.glob("turn-*")):
+                before = json.loads((turn/"before.json").read_text())
+                action = json.loads((turn/"action.json").read_text())
+                after = json.loads((turn/"after.json").read_text())
+                if action["owner"] != "student":
+                    raise ValueError("Teacher-controlled state in student-only trajectory")
+                if turn.name in arm["turns"]:
+                    features = torch.load(turn/"features.pt", weights_only=True)
+                    with torch.no_grad():
+                        proposal = parent.deterministic_action_tensor(features[None])[0]
+                    torch.testing.assert_close(proposal,
+                        teacher_sample_tensor([action["raw_macro"]])[0], atol=1e-6, rtol=1e-5)
+                    target = directory/turn.name
+                    target.mkdir()
+                    save(target/"before.json", before)
+                    shutil.copyfile(turn/"features.pt", target/"features.pt")
+                    save(target/"source.json", dict(trajectory=str(trajectory), turn=str(turn),
+                        policy_checkpoint=arm["checkpoint"], policy_sha256=policy_sha,
+                        executed_student_action=action["raw_macro"], teacher_actions_executed=0))
+                    attempts.append(dict(turn=turn.name, eligible=None))
+                    _, _, _, _, _, quality = request(teacher,
+                        Observation(np.empty(0, dtype=np.float32), before), 2,
+                        target, deadline, tokenizer, base, None, execute_first=False)
+                    attempts[-1]["eligible"] = quality["eligible"]
+                    if quality["eligible"]:
+                        commands = json.loads((target/"actions.json").read_text())["samples"]
+                        new_x.append(features)
+                        new_y.append(teacher_sample_tensor(commands))
+                        new_rows.append(dict(directory=str(target), origin="student_on_policy",
+                            source_policy_sha256=policy_sha, source_checkpoint=arm["checkpoint"],
+                            task_id=episode["case"]["task_id"],
+                            trial_id=episode["case"]["trial_id"],
+                            group=arm["objective"]+"-own-policy"))
+                teacher.ledger.append(history_entry(before, action["raw_macro"], after))
+                if len(attempts) == len(arm["turns"]):
+                    break
+        except (TimeoutError, httpx.TimeoutException) as exc:
+            error = str(exc)
+        finally:
+            teacher.close()
+        save(directory/"labels.json", dict(attempts=attempts, accepted=len(new_x),
+            source_policy_sha256=policy_sha, rule=arm["selection_rule"], error=error))
+        if not new_x:
+            results.append(dict(objective=arm["objective"], status="no eligible corrections"))
+            continue
+        combined = dict(features=torch.cat([x, torch.stack(new_x)]),
+                        targets=torch.cat([y, torch.stack(new_y)]),
+                        valid=torch.cat([valid, torch.ones(len(new_x), 2, dtype=torch.bool)]),
+                        rows=rows+new_rows, encoder_manifest=checkpoint["encoder_manifest"],
+                        encoder_device=checkpoint["encoder_device"])
+        torch.save(combined, directory/"features.pt")
+        for name, data in (("own-policy", combined),
+                           ("replay-control", dict(features=x, targets=y, valid=valid, rows=rows))):
+            fitted, losses = train_head(features=data["features"], targets=data["targets"],
+                valid=data["valid"], encoder_manifest=checkpoint["encoder_manifest"],
+                objective=arm["objective"], parent_head=parent, updates=plan["updates"])
+            path = directory/name/"checkpoint.pt"
+            save_portable_checkpoint(path, fitted, checkpoint["encoder_manifest"],
+                label_count=len(data["rows"]), round_name=name, objective=arm["objective"],
+                extra=dict(training_rows=data["rows"],
+                    training_features=str(directory/"features.pt"),
+                    training_indices=list(range(len(data["rows"]))),
+                    encoder_device=checkpoint["encoder_device"],
+                    parent_checkpoint=arm["checkpoint"],
+                    parent_sha256=policy_sha, updates=plan["updates"], fresh_adam=True,
+                    new_own_policy_states=len(new_x) if name=="own-policy" else 0))
+            result = dict(objective=arm["objective"], arm=name, checkpoint=str(path),
+                states=len(data["rows"]), teacher_samples=int(data["valid"].sum()),
+                initial_loss=losses[0], final_loss=losses[-1])
+            save(path.parent/"training.json", dict(**result, losses=losses))
+            results.append(result)
+    save(output/"summary.json", results)
+
+
+if __name__ == "__main__":
+    main()
