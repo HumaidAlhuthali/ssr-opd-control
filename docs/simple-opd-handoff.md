@@ -31,6 +31,8 @@ Portable checkpoints contain model weights/specification, encoder manifest, inpu
 4. After executing the chosen action, call `record_step(...)`.
 5. Save `episode_summary(success, native_steps)`.
 
+Use `features["features"][checkpoint["training_indices"]]` as the handoff reference. A packaged feature file can contain correction rows that a replay-only control did not train on.
+
 `scripts/simple_live_handoff.py` implements this loop and also supports label-only teacher queries while the student retains control. This is a small threshold controller, not the compute scheduler or a calibrated risk guarantee. It uses uncertainty, unfamiliar observations, and an empty-close cue. The teacher-call budget is explicit; when exhausted, control returns to the student. A nonempty gripper gap alone does not prove a grasp.
 
 Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted requests, completion, native success, and step count. Simulator/render time is separate. Operational takeover now defaults to one action sample per request; label-only collection still requests two. The older live check below used two samples per request.

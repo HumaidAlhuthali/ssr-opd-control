@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 import time
 from pathlib import Path
 
@@ -192,4 +194,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # The fit command is CPU-only; keep Adam's accelerator checks away from
+    # the separate PEAR server. Encoding/evaluation retain their selected device.
+    if sys.argv[1:2] == ["fit"] and os.environ.get("CUDA_VISIBLE_DEVICES") != "":
+        os.execve(sys.executable, [sys.executable, *sys.argv],
+                  dict(os.environ, CUDA_VISIBLE_DEVICES=""))
     main()
