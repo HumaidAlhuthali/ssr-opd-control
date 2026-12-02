@@ -13,6 +13,8 @@ The matched demonstration comparison uses identical labeled states, two real PEA
 
 The NLL becomes **on-policy distillation** when labels come from states visited by the checkpoint being refined. Full PEAR rollouts are demonstrations; PEAR continuations after a legacy student prefix are recovery replay. Those sources stay distinct in checkpoint metadata. Demonstration-only improvement does not establish an OPD gain.
 
+Reverse KL is excluded from the current experiment. PEAR's action JSON follows a sampled `<think>` trace; conditional token probabilities for that trace do not provide the marginal probability of the action. Exact marginalization over the possible reasoning traces is computationally intractable in this setup, so we retain teacher-action samples and forward-KL/NLL supervision.
+
 `scripts/simple_student_corrections.py` queries PEAR on archived, teacher-disabled parent rollouts. It verifies the recorded actions against that exact parent, retains both teacher draws, refines with replay, and saves a replay-only control with the same extra updates. Each objective uses its own parent states. Teacher labels are never substituted for executed student actions in the archived trajectory.
 
 An additional MSE variant uses the first action actually executed in each successful demonstration, rather than both sampled targets. It succeeded on two demonstrated starts; see the [working student package](assets/simple-opd/README.md). Its own-policy correction arm likewise uses the first sampled point target. The NLL correction arm uses both samples. Their parents and selected failure starts differ, so the within-arm replay controls are the relevant comparison; this is not a controlled ranking of the two algorithms.
