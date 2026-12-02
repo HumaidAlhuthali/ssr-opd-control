@@ -1,0 +1,82 @@
+{
+  "task": "LIBERO Object1 cream cheese to basket",
+  "training_starts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "tuning": {
+    "scores": {
+      "unregularized": 1,
+      "regularized": 6
+    },
+    "chosen": "regularized",
+    "split": "TRAIN2\u20139",
+    "tie_break": "regularized",
+    "selection_metric": "Combined MSE and NLL native successes /16",
+    "frozen_before_validation_epoch": 1796199202.0748577
+  },
+  "recipe": {
+    "weight_decay": 0.01,
+    "dropout": 0.1,
+    "input_jitter_std": 0.02,
+    "batch_size": 16,
+    "optimizer_kind": "adamw",
+    "min_lr": 1e-05
+  },
+  "validation_starts": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "source_registry": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-registry.json",
+  "model": {
+    "500m": {
+      "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "path": "/home/suraj-reddy/ssr-opd-control/external/smolvlm2-500m-video-4cde9d2"
+    },
+    "22b": {
+      "model_id": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+      "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466",
+      "path": "/home/suraj-reddy/ssr-opd-control/external/smolvlm2-2.2b-be92141c"
+    }
+  },
+  "updates_per_fit": 400,
+  "semantic_gain": 0.3,
+  "min_xyz_std": 0.05,
+  "rotation_std": 0.1,
+  "cloud_spend_usd": 0,
+  "teacher_evaluation_queries": 0,
+  "new_teacher_settings": null,
+  "comparison_scope": "500M own-policy; 2.2B replay of the same 500M-visited states",
+  "baseline_labels": {
+    "unique_states": 18,
+    "actual_draws": 28,
+    "second_draw_missing_on_original_eight": true
+  }
+}

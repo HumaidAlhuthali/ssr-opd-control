@@ -1,0 +1,50 @@
+[
+  {
+    "budget": "warm",
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "checkpoint": "warm/500m-forward_kl.pt",
+    "features": "warm/500m-forward_kl-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+    "unique_states": 18,
+    "encoder_parameters": 507482304,
+    "training_seed": 7
+  },
+  {
+    "budget": "warm",
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "mse",
+    "checkpoint": "warm/500m-mse.pt",
+    "features": "warm/500m-mse-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/mse/warm/checkpoint.pt",
+    "unique_states": 18,
+    "encoder_parameters": 507482304,
+    "training_seed": 7
+  },
+  {
+    "budget": "warm",
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "checkpoint": "warm/22b-forward_kl.pt",
+    "features": "warm/22b-forward_kl-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+    "unique_states": 18,
+    "encoder_parameters": 2246784880,
+    "training_seed": 7
+  },
+  {
+    "budget": "warm",
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "mse",
+    "checkpoint": "warm/22b-mse.pt",
+    "features": "warm/22b-mse-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/mse/warm/checkpoint.pt",
+    "unique_states": 18,
+    "encoder_parameters": 2246784880,
+    "training_seed": 7
+  }
+]

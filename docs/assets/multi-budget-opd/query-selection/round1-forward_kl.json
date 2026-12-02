@@ -1,0 +1,4504 @@
+{
+  "episodes": [
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train2",
+      "case": {
+        "name": "object1-train2",
+        "task_id": 1,
+        "trial_id": 2
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+      "telemetry": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            44.3,
+            0.2,
+            26.0
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.009477908723056316,
+          "epistemic_xyz_variance_cm2": [
+            6.770335674285889,
+            3.9034485816955566,
+            0.6995847225189209
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1465274063482411e-08,
+            1.6215108189499006e-07,
+            1.2810451721634308e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.924461364746094,
+            3.625523328781128,
+            4.747100353240967
+          ]
+        },
+        {
+          "turn": "turn-001",
+          "phase": "pre-descent",
+          "native_steps": 12,
+          "xyz_cm": [
+            54.3,
+            -5.8,
+            26.1
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.04089439660310745,
+          "epistemic_xyz_variance_cm2": [
+            2.121356725692749,
+            0.6079676151275635,
+            46.34383010864258
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.8482460006907786e-08,
+            1.743084965255548e-07,
+            1.1266515542729394e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.237681865692139,
+            3.097428798675537,
+            6.200384140014648
+          ]
+        },
+        {
+          "turn": "turn-002",
+          "phase": "pre-descent",
+          "native_steps": 21,
+          "xyz_cm": [
+            60.4,
+            -9.4,
+            26.1
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.022999512031674385,
+          "epistemic_xyz_variance_cm2": [
+            1.4039523601531982,
+            1.486573338508606,
+            24.708662033081055
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.338447646048735e-07,
+            3.0348874702212925e-07,
+            1.3353439953789348e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            24.153593063354492,
+            9.588546752929688,
+            127.37333679199219
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-descent",
+          "native_steps": 39,
+          "xyz_cm": [
+            62.0,
+            -11.4,
+            5.9
+          ],
+          "gripper_width_cm": 8.0,
+          "already_labeled": false,
+          "epistemic_score": 0.12947124242782593,
+          "epistemic_xyz_variance_cm2": [
+            3.9349312782287598,
+            13.739262580871582,
+            82.56322479248047
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0672868862748146,
+            0.07049498707056046,
+            3.8337377191055566e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            15.613740921020508,
+            16.789976119995117,
+            134.68402099609375
+          ]
+        },
+        {
+          "turn": "turn-004",
+          "phase": "pre-close",
+          "native_steps": 49,
+          "xyz_cm": [
+            60.2,
+            -8.0,
+            0.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.15332633256912231,
+          "epistemic_xyz_variance_cm2": [
+            1.3755180835723877,
+            32.067665100097656,
+            0.35564324259757996
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.18607354164123535,
+            0.1893811672925949,
+            2.7235833840677515e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            3.383875608444214,
+            8.478852272033691,
+            5.295166492462158
+          ]
+        },
+        {
+          "turn": "turn-005",
+          "phase": "post-close",
+          "native_steps": 64,
+          "xyz_cm": [
+            60.3,
+            -8.1,
+            1.0
+          ],
+          "gripper_width_cm": 0.6,
+          "already_labeled": false,
+          "epistemic_score": 0.08626963198184967,
+          "epistemic_xyz_variance_cm2": [
+            6.999345779418945,
+            41.59001922607422,
+            54.923160552978516
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1861817256431095e-05,
+            1.5360901670646854e-05,
+            3.6667552194558084e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.820057392120361,
+            11.614143371582031,
+            47.344852447509766
+          ]
+        },
+        {
+          "turn": "turn-006",
+          "phase": "post-close",
+          "native_steps": 79,
+          "xyz_cm": [
+            60.5,
+            -7.3,
+            16.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14699304103851318,
+          "epistemic_xyz_variance_cm2": [
+            2.6014857292175293,
+            112.86589050292969,
+            60.92411422729492
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.657177754552322e-08,
+            2.243573078430927e-07,
+            1.1473288452634733e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.141202926635742,
+            23.22447967529297,
+            76.8685531616211
+          ]
+        },
+        {
+          "turn": "turn-007",
+          "phase": "post-close",
+          "native_steps": 95,
+          "xyz_cm": [
+            56.8,
+            10.4,
+            23.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11824949085712433,
+          "epistemic_xyz_variance_cm2": [
+            1.6434391736984253,
+            5.6829681396484375,
+            133.9381866455078
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0007118246867321432,
+            0.0008673858246766031,
+            7.788374205119908e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            17.054548263549805,
+            14.228877067565918,
+            145.287841796875
+          ]
+        },
+        {
+          "turn": "turn-008",
+          "phase": "post-close",
+          "native_steps": 101,
+          "xyz_cm": [
+            59.5,
+            15.5,
+            23.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1711236834526062,
+          "epistemic_xyz_variance_cm2": [
+            0.8928787112236023,
+            21.05921745300293,
+            78.01532745361328
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.12972187995910645,
+            0.13367922604084015,
+            5.1417911890894175e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.280715942382812,
+            8.901041030883789,
+            79.02809143066406
+          ]
+        },
+        {
+          "turn": "turn-009",
+          "phase": "post-close",
+          "native_steps": 113,
+          "xyz_cm": [
+            58.4,
+            17.9,
+            14.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14787645637989044,
+          "epistemic_xyz_variance_cm2": [
+            3.1423494815826416,
+            13.27043628692627,
+            160.22122192382812
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0009577771415933967,
+            0.0010810766834765673,
+            5.510140908882022e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.678265571594238,
+            6.790432929992676,
+            67.9568862915039
+          ]
+        },
+        {
+          "turn": "turn-010",
+          "phase": "post-close",
+          "native_steps": 116,
+          "xyz_cm": [
+            58.3,
+            18.2,
+            14.4
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.14688745141029358,
+          "epistemic_xyz_variance_cm2": [
+            4.968527793884277,
+            0.6992248296737671,
+            170.5937042236328
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.965406449424336e-06,
+            4.59103603134281e-06,
+            1.567072018815452e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.82530689239502,
+            6.595029830932617,
+            54.48579788208008
+          ]
+        },
+        {
+          "turn": "turn-011",
+          "phase": "post-close",
+          "native_steps": 119,
+          "xyz_cm": [
+            58.3,
+            18.2,
+            14.4
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.15029069781303406,
+          "epistemic_xyz_variance_cm2": [
+            4.879702091217041,
+            0.3628562092781067,
+            175.10498046875
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5070874042066862e-06,
+            1.646772261665319e-06,
+            1.1339303540580659e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.831437110900879,
+            6.175970077514648,
+            50.510398864746094
+          ]
+        },
+        {
+          "turn": "turn-012",
+          "phase": "post-close",
+          "native_steps": 122,
+          "xyz_cm": [
+            58.4,
+            18.3,
+            14.4
+          ],
+          "gripper_width_cm": 0.3,
+          "already_labeled": false,
+          "epistemic_score": 0.1348007619380951,
+          "epistemic_xyz_variance_cm2": [
+            6.302168846130371,
+            0.08134778589010239,
+            155.3767852783203
+          ],
+          "epistemic_gripper_probability_variance": [
+            7.104824817361077e-07,
+            7.501312211388722e-07,
+            1.0127201477416747e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.10300064086914,
+            7.118463516235352,
+            57.02507019042969
+          ]
+        },
+        {
+          "turn": "turn-013",
+          "phase": "post-close",
+          "native_steps": 130,
+          "xyz_cm": [
+            59.7,
+            18.3,
+            15.3
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.13261903822422028,
+          "epistemic_xyz_variance_cm2": [
+            5.995034694671631,
+            0.44449013471603394,
+            152.70289611816406
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.668243036576314e-07,
+            4.979792151971196e-07,
+            1.0047403975477209e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.296181678771973,
+            7.904312610626221,
+            65.6326675415039
+          ]
+        },
+        {
+          "turn": "turn-014",
+          "phase": "post-close",
+          "native_steps": 136,
+          "xyz_cm": [
+            60.7,
+            18.3,
+            15.5
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.09463991969823837,
+          "epistemic_xyz_variance_cm2": [
+            1.793135166168213,
+            0.7529089450836182,
+            111.02172088623047
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.8505835792411744e-08,
+            1.7200933655203698e-07,
+            1.1171626823625047e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            13.524550437927246,
+            9.571645736694336,
+            73.50939178466797
+          ]
+        },
+        {
+          "turn": "turn-015",
+          "phase": "post-close",
+          "native_steps": 141,
+          "xyz_cm": [
+            61.5,
+            18.5,
+            15.8
+          ],
+          "gripper_width_cm": 0.3,
+          "already_labeled": false,
+          "epistemic_score": 0.14103159308433533,
+          "epistemic_xyz_variance_cm2": [
+            3.879803419113159,
+            11.727696418762207,
+            153.5979461669922
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.774307333515026e-05,
+            4.295000326237641e-05,
+            4.2780163767019985e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.378836631774902,
+            6.211363315582275,
+            48.23607635498047
+          ]
+        },
+        {
+          "turn": "turn-016",
+          "phase": "post-close",
+          "native_steps": 146,
+          "xyz_cm": [
+            62.1,
+            18.9,
+            15.9
+          ],
+          "gripper_width_cm": 0.5,
+          "already_labeled": false,
+          "epistemic_score": 0.09689006209373474,
+          "epistemic_xyz_variance_cm2": [
+            4.808673858642578,
+            0.3560241162776947,
+            111.10322570800781
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1437503388833647e-07,
+            1.5191049840268533e-07,
+            1.0477702261368904e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.531804084777832,
+            8.763151168823242,
+            61.290313720703125
+          ]
+        },
+        {
+          "turn": "turn-017",
+          "phase": "post-close",
+          "native_steps": 154,
+          "xyz_cm": [
+            64.4,
+            18.8,
+            16.5
+          ],
+          "gripper_width_cm": 0.7,
+          "already_labeled": false,
+          "epistemic_score": 0.1156863123178482,
+          "epistemic_xyz_variance_cm2": [
+            6.482971668243408,
+            0.22324132919311523,
+            132.11708068847656
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.019817995664198e-07,
+            2.968948820125661e-07,
+            9.439078496598086e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.780933380126953,
+            7.199244022369385,
+            49.46695327758789
+          ]
+        },
+        {
+          "turn": "turn-018",
+          "phase": "post-close",
+          "native_steps": 163,
+          "xyz_cm": [
+            66.4,
+            18.9,
+            16.8
+          ],
+          "gripper_width_cm": 0.8,
+          "already_labeled": false,
+          "epistemic_score": 0.10461359471082687,
+          "epistemic_xyz_variance_cm2": [
+            5.523697853088379,
+            0.16698724031448364,
+            119.84553527832031
+          ],
+          "epistemic_gripper_probability_variance": [
+            6.275181618775605e-08,
+            7.52800275449772e-08,
+            1.011480321722047e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.529794692993164,
+            6.860355377197266,
+            43.16926956176758
+          ]
+        },
+        {
+          "turn": "turn-019",
+          "phase": "post-close",
+          "native_steps": 173,
+          "xyz_cm": [
+            68.1,
+            19.5,
+            16.9
+          ],
+          "gripper_width_cm": 0.8,
+          "already_labeled": false,
+          "epistemic_score": 0.048111677169799805,
+          "epistemic_xyz_variance_cm2": [
+            5.456657886505127,
+            1.5096337795257568,
+            50.76760482788086
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.4421826338993924e-08,
+            1.479080253830034e-07,
+            1.079371259038453e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            14.374359130859375,
+            8.766193389892578,
+            75.43984985351562
+          ]
+        },
+        {
+          "turn": "turn-020",
+          "phase": "post-close",
+          "native_steps": 182,
+          "xyz_cm": [
+            68.5,
+            20.6,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14223289489746094,
+          "epistemic_xyz_variance_cm2": [
+            3.259502410888672,
+            8.944900512695312,
+            158.2499542236328
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0002648649679031223,
+            0.0002964698360301554,
+            1.4459337762673385e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.870370864868164,
+            7.286215782165527,
+            69.0281982421875
+          ]
+        },
+        {
+          "turn": "turn-021",
+          "phase": "post-close",
+          "native_steps": 190,
+          "xyz_cm": [
+            67.2,
+            22.4,
+            10.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14163817465305328,
+          "epistemic_xyz_variance_cm2": [
+            2.900334596633911,
+            0.8833990693092346,
+            166.1804656982422
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.7104612197726965e-06,
+            2.1656444459949853e-06,
+            1.530369928559594e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.087546348571777,
+            7.719662189483643,
+            61.010528564453125
+          ]
+        },
+        {
+          "turn": "turn-022",
+          "phase": "post-close",
+          "native_steps": 199,
+          "xyz_cm": [
+            66.2,
+            24.5,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11547497659921646,
+          "epistemic_xyz_variance_cm2": [
+            2.5490126609802246,
+            2.8884811401367188,
+            133.1183624267578
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.550660999782849e-05,
+            1.9361072190804407e-05,
+            4.3980793407172314e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.177568435668945,
+            8.004558563232422,
+            59.25040817260742
+          ]
+        },
+        {
+          "turn": "turn-023",
+          "phase": "post-close",
+          "native_steps": 209,
+          "xyz_cm": [
+            65.0,
+            27.1,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12211039662361145,
+          "epistemic_xyz_variance_cm2": [
+            2.5513267517089844,
+            10.08686351776123,
+            130.3950653076172
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.004247457254678011,
+            0.004495813511312008,
+            4.782747055287473e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.762149333953857,
+            5.991589069366455,
+            49.31541442871094
+          ]
+        },
+        {
+          "turn": "turn-024",
+          "phase": "post-close",
+          "native_steps": 216,
+          "xyz_cm": [
+            64.1,
+            28.8,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12511642277240753,
+          "epistemic_xyz_variance_cm2": [
+            2.821150541305542,
+            0.2276504635810852,
+            147.08460998535156
+          ],
+          "epistemic_gripper_probability_variance": [
+            7.255277978401864e-06,
+            8.306376003019977e-06,
+            1.629883286113909e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.434211730957031,
+            6.602437973022461,
+            45.126190185546875
+          ]
+        },
+        {
+          "turn": "turn-025",
+          "phase": "post-close",
+          "native_steps": 220,
+          "xyz_cm": [
+            64.8,
+            28.7,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.10913465172052383,
+          "epistemic_xyz_variance_cm2": [
+            1.3691444396972656,
+            1.1518936157226562,
+            128.4402313232422
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.242976447381807e-07,
+            3.4569586659927154e-07,
+            9.814618806558428e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.241351127624512,
+            7.977048873901367,
+            49.92369842529297
+          ]
+        },
+        {
+          "turn": "turn-026",
+          "phase": "post-close",
+          "native_steps": 225,
+          "xyz_cm": [
+            66.2,
+            28.5,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11860436946153641,
+          "epistemic_xyz_variance_cm2": [
+            1.939385175704956,
+            0.4788634479045868,
+            139.90640258789062
+          ],
+          "epistemic_gripper_probability_variance": [
+            6.030053327776841e-07,
+            7.464650479960255e-07,
+            1.224566545943162e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.986374855041504,
+            7.493006229400635,
+            50.17091751098633
+          ]
+        },
+        {
+          "turn": "turn-027",
+          "phase": "post-close",
+          "native_steps": 230,
+          "xyz_cm": [
+            67.5,
+            28.5,
+            10.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.13404184579849243,
+          "epistemic_xyz_variance_cm2": [
+            2.29360294342041,
+            0.5483755469322205,
+            157.99803161621094
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1848300346173346e-05,
+            1.349033755104756e-05,
+            1.8945425495076051e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.920184135437012,
+            6.327661037445068,
+            38.4157829284668
+          ]
+        },
+        {
+          "turn": "turn-028",
+          "phase": "post-close",
+          "native_steps": 235,
+          "xyz_cm": [
+            68.7,
+            28.3,
+            10.0
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1589428186416626,
+          "epistemic_xyz_variance_cm2": [
+            3.082467794418335,
+            1.531085729598999,
+            186.11703491210938
+          ],
+          "epistemic_gripper_probability_variance": [
+            9.59654244070407e-07,
+            9.814186796575086e-07,
+            8.164832365764596e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.661763191223145,
+            7.349203586578369,
+            65.61709594726562
+          ]
+        },
+        {
+          "turn": "turn-029",
+          "phase": "post-close",
+          "native_steps": 239,
+          "xyz_cm": [
+            69.1,
+            28.3,
+            10.0
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.20745091140270233,
+          "epistemic_xyz_variance_cm2": [
+            1.3757020235061646,
+            1.4744338989257812,
+            246.08438110351562
+          ],
+          "epistemic_gripper_probability_variance": [
+            7.661269592063036e-06,
+            8.647927643323783e-06,
+            1.5421190369124815e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.708864212036133,
+            8.133275985717773,
+            69.12559509277344
+          ]
+        },
+        {
+          "turn": "turn-030",
+          "phase": "post-close",
+          "native_steps": 245,
+          "xyz_cm": [
+            67.5,
+            29.1,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1825137734413147,
+          "epistemic_xyz_variance_cm2": [
+            0.776496410369873,
+            6.198063373565674,
+            206.79290771484375
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0064116232097148895,
+            0.006705851759761572,
+            5.166033133718884e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.758679389953613,
+            6.258253574371338,
+            62.71085739135742
+          ]
+        },
+        {
+          "turn": "turn-031",
+          "phase": "post-close",
+          "native_steps": 254,
+          "xyz_cm": [
+            67.6,
+            27.2,
+            18.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.13056904077529907,
+          "epistemic_xyz_variance_cm2": [
+            2.024136781692505,
+            1.685963749885559,
+            152.9722900390625
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.657976771544782e-07,
+            4.807925506611355e-07,
+            8.156266062542272e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.411911487579346,
+            6.380351543426514,
+            41.605194091796875
+          ]
+        },
+        {
+          "turn": "turn-032",
+          "phase": "post-close",
+          "native_steps": 264,
+          "xyz_cm": [
+            67.6,
+            24.9,
+            26.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.08111470937728882,
+          "epistemic_xyz_variance_cm2": [
+            1.3720721006393433,
+            1.9860718250274658,
+            93.97938537597656
+          ],
+          "epistemic_gripper_probability_variance": [
+            8.496551018311038e-09,
+            1.582299091751338e-07,
+            1.1354220674775206e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            13.406014442443848,
+            11.032025337219238,
+            72.37784576416016
+          ]
+        },
+        {
+          "turn": "turn-033",
+          "phase": "post-close",
+          "native_steps": 279,
+          "xyz_cm": [
+            67.1,
+            26.8,
+            14.1
+          ],
+          "gripper_width_cm": 1.0,
+          "already_labeled": false,
+          "epistemic_score": 0.13621576130390167,
+          "epistemic_xyz_variance_cm2": [
+            3.309857130050659,
+            12.028080940246582,
+            147.9836883544922
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0001609530736459419,
+            0.00018113596888724715,
+            1.1373110737622483e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.180710792541504,
+            7.249265670776367,
+            68.43079376220703
+          ]
+        }
+      ],
+      "selected": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            44.3,
+            0.2,
+            26.0
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.009477908723056316,
+          "epistemic_xyz_variance_cm2": [
+            6.770335674285889,
+            3.9034485816955566,
+            0.6995847225189209
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1465274063482411e-08,
+            1.6215108189499006e-07,
+            1.2810451721634308e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.924461364746094,
+            3.625523328781128,
+            4.747100353240967
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-descent",
+          "native_steps": 39,
+          "xyz_cm": [
+            62.0,
+            -11.4,
+            5.9
+          ],
+          "gripper_width_cm": 8.0,
+          "already_labeled": false,
+          "epistemic_score": 0.12947124242782593,
+          "epistemic_xyz_variance_cm2": [
+            3.9349312782287598,
+            13.739262580871582,
+            82.56322479248047
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0672868862748146,
+            0.07049498707056046,
+            3.8337377191055566e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            15.613740921020508,
+            16.789976119995117,
+            134.68402099609375
+          ]
+        },
+        {
+          "turn": "turn-004",
+          "phase": "pre-close",
+          "native_steps": 49,
+          "xyz_cm": [
+            60.2,
+            -8.0,
+            0.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.15332633256912231,
+          "epistemic_xyz_variance_cm2": [
+            1.3755180835723877,
+            32.067665100097656,
+            0.35564324259757996
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.18607354164123535,
+            0.1893811672925949,
+            2.7235833840677515e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            3.383875608444214,
+            8.478852272033691,
+            5.295166492462158
+          ]
+        },
+        {
+          "turn": "turn-029",
+          "phase": "post-close",
+          "native_steps": 239,
+          "xyz_cm": [
+            69.1,
+            28.3,
+            10.0
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.20745091140270233,
+          "epistemic_xyz_variance_cm2": [
+            1.3757020235061646,
+            1.4744338989257812,
+            246.08438110351562
+          ],
+          "epistemic_gripper_probability_variance": [
+            7.661269592063036e-06,
+            8.647927643323783e-06,
+            1.5421190369124815e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.708864212036133,
+            8.133275985717773,
+            69.12559509277344
+          ]
+        },
+        {
+          "turn": "turn-030",
+          "phase": "post-close",
+          "native_steps": 245,
+          "xyz_cm": [
+            67.5,
+            29.1,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1825137734413147,
+          "epistemic_xyz_variance_cm2": [
+            0.776496410369873,
+            6.198063373565674,
+            206.79290771484375
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0064116232097148895,
+            0.006705851759761572,
+            5.166033133718884e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.758679389953613,
+            6.258253574371338,
+            62.71085739135742
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train3",
+      "skipped": "native_success",
+      "selected": []
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train4",
+      "case": {
+        "name": "object1-train4",
+        "task_id": 1,
+        "trial_id": 4
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+      "telemetry": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            45.3,
+            1.0,
+            26.1
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.013682710006833076,
+          "epistemic_xyz_variance_cm2": [
+            7.082458019256592,
+            4.512661457061768,
+            4.823991775512695
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.0856578747109324e-08,
+            2.111008825522731e-07,
+            1.3047208824445988e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.560023784637451,
+            2.95975923538208,
+            4.206515789031982
+          ]
+        },
+        {
+          "turn": "turn-001",
+          "phase": "pre-descent",
+          "native_steps": 13,
+          "xyz_cm": [
+            56.4,
+            -6.2,
+            26.2
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.054657403379678726,
+          "epistemic_xyz_variance_cm2": [
+            7.620041847229004,
+            0.3652297854423523,
+            57.60348892211914
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.0004691236863437e-08,
+            1.8043832028524776e-07,
+            1.1354797635476643e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.690705299377441,
+            5.787580490112305,
+            22.131052017211914
+          ]
+        },
+        {
+          "turn": "turn-002",
+          "phase": "pre-descent",
+          "native_steps": 18,
+          "xyz_cm": [
+            58.2,
+            -7.6,
+            26.1
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.04175330325961113,
+          "epistemic_xyz_variance_cm2": [
+            0.8662092685699463,
+            3.4044861793518066,
+            45.818363189697266
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.6170622984645888e-05,
+            2.0597222828655504e-05,
+            4.988292516827642e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            23.54666519165039,
+            11.174702644348145,
+            151.87783813476562
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-close",
+          "native_steps": 41,
+          "xyz_cm": [
+            58.7,
+            -7.6,
+            0.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.16186267137527466,
+          "epistemic_xyz_variance_cm2": [
+            0.8204883933067322,
+            30.810701370239258,
+            6.233697891235352
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.19433945417404175,
+            0.1965731680393219,
+            1.315897134190891e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            2.1685328483581543,
+            3.984349250793457,
+            5.693320274353027
+          ]
+        },
+        {
+          "turn": "turn-004",
+          "phase": "post-close",
+          "native_steps": 55,
+          "xyz_cm": [
+            58.7,
+            -7.7,
+            1.0
+          ],
+          "gripper_width_cm": 0.5,
+          "already_labeled": false,
+          "epistemic_score": 0.10175088793039322,
+          "epistemic_xyz_variance_cm2": [
+            4.016265869140625,
+            43.47785949707031,
+            74.6053237915039
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.6904562016861746e-06,
+            2.2066710698709358e-06,
+            1.5139946185627196e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.149077415466309,
+            9.770805358886719,
+            43.6942024230957
+          ]
+        },
+        {
+          "turn": "turn-005",
+          "phase": "post-close",
+          "native_steps": 67,
+          "xyz_cm": [
+            59.7,
+            -6.3,
+            13.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14532971382141113,
+          "epistemic_xyz_variance_cm2": [
+            3.749743938446045,
+            102.87948608398438,
+            67.76628875732422
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.0496420439239955e-08,
+            2.198893156446502e-07,
+            1.1743277639197913e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.825011253356934,
+            18.366134643554688,
+            74.39797973632812
+          ]
+        },
+        {
+          "turn": "turn-006",
+          "phase": "post-close",
+          "native_steps": 81,
+          "xyz_cm": [
+            57.1,
+            8.6,
+            19.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.19485293328762054,
+          "epistemic_xyz_variance_cm2": [
+            5.529208183288574,
+            33.96800994873047,
+            193.836669921875
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0005386010743677616,
+            0.0006773138884454966,
+            8.214976332965307e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.864828109741211,
+            10.931418418884277,
+            79.89879608154297
+          ]
+        },
+        {
+          "turn": "turn-007",
+          "phase": "post-close",
+          "native_steps": 92,
+          "xyz_cm": [
+            60.6,
+            14.3,
+            21.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.15459831058979034,
+          "epistemic_xyz_variance_cm2": [
+            1.824080228805542,
+            15.615846633911133,
+            168.07427978515625
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.5572779779613484e-06,
+            5.475181296787923e-06,
+            3.412514217870921e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.397061347961426,
+            8.122380256652832,
+            68.19976806640625
+          ]
+        },
+        {
+          "turn": "turn-008",
+          "phase": "post-close",
+          "native_steps": 105,
+          "xyz_cm": [
+            60.7,
+            16.0,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.15979406237602234,
+          "epistemic_xyz_variance_cm2": [
+            5.2199482917785645,
+            5.459998607635498,
+            180.92044067382812
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.00017643843602854759,
+            0.0002033684722846374,
+            1.408016601089912e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.272183418273926,
+            6.4272260665893555,
+            66.01094055175781
+          ]
+        },
+        {
+          "turn": "turn-009",
+          "phase": "post-close",
+          "native_steps": 109,
+          "xyz_cm": [
+            61.1,
+            16.1,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.15899942815303802,
+          "epistemic_xyz_variance_cm2": [
+            4.3889384269714355,
+            0.37261947989463806,
+            186.0374298095703
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.448582504006481e-07,
+            3.6601778674594243e-07,
+            1.0148355045203061e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.03576374053955,
+            5.70530891418457,
+            51.596378326416016
+          ]
+        },
+        {
+          "turn": "turn-010",
+          "phase": "post-close",
+          "native_steps": 116,
+          "xyz_cm": [
+            60.5,
+            16.4,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14429537951946259,
+          "epistemic_xyz_variance_cm2": [
+            4.378273010253906,
+            0.9727926254272461,
+            167.8025360107422
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.0330895747756585e-06,
+            1.0355263384553837e-06,
+            9.083924368269436e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.660792827606201,
+            5.555764675140381,
+            43.9240608215332
+          ]
+        },
+        {
+          "turn": "turn-011",
+          "phase": "post-close",
+          "native_steps": 119,
+          "xyz_cm": [
+            60.5,
+            16.4,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12924161553382874,
+          "epistemic_xyz_variance_cm2": [
+            5.966680526733398,
+            0.6852395534515381,
+            148.4379119873047
+          ],
+          "epistemic_gripper_probability_variance": [
+            8.376501625662058e-08,
+            1.0327322286229901e-07,
+            1.0285337737059308e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.348007202148438,
+            5.94542932510376,
+            49.33049011230469
+          ]
+        },
+        {
+          "turn": "turn-012",
+          "phase": "post-close",
+          "native_steps": 122,
+          "xyz_cm": [
+            60.6,
+            16.4,
+            10.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1394195407629013,
+          "epistemic_xyz_variance_cm2": [
+            5.032158374786377,
+            0.7185752987861633,
+            161.5526123046875
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.135119707233571e-08,
+            1.0586211374175036e-07,
+            1.0863959687412716e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.740341186523438,
+            6.647899150848389,
+            57.65401077270508
+          ]
+        },
+        {
+          "turn": "turn-013",
+          "phase": "post-close",
+          "native_steps": 125,
+          "xyz_cm": [
+            60.8,
+            16.3,
+            10.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1431770920753479,
+          "epistemic_xyz_variance_cm2": [
+            4.606754779815674,
+            0.007628758437931538,
+            167.19798278808594
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.0385552684510913e-07,
+            1.2724169096145488e-07,
+            1.0716041742853122e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.506078720092773,
+            6.24506950378418,
+            50.58604431152344
+          ]
+        },
+        {
+          "turn": "turn-014",
+          "phase": "post-close",
+          "native_steps": 128,
+          "xyz_cm": [
+            61.2,
+            16.3,
+            10.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1294754594564438,
+          "epistemic_xyz_variance_cm2": [
+            5.317287921905518,
+            0.44380441308021545,
+            149.60935974121094
+          ],
+          "epistemic_gripper_probability_variance": [
+            6.928961227004038e-08,
+            8.799442952067693e-08,
+            1.028747078635206e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.194488525390625,
+            6.4910888671875,
+            57.39301300048828
+          ]
+        },
+        {
+          "turn": "turn-015",
+          "phase": "post-close",
+          "native_steps": 133,
+          "xyz_cm": [
+            61.7,
+            16.3,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.13693903386592865,
+          "epistemic_xyz_variance_cm2": [
+            5.2758026123046875,
+            0.11445535719394684,
+            158.93643188476562
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.2433753227014677e-07,
+            1.2759620915403502e-07,
+            1.0109253167911447e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.14290714263916,
+            6.222698211669922,
+            56.22596740722656
+          ]
+        },
+        {
+          "turn": "turn-016",
+          "phase": "post-close",
+          "native_steps": 136,
+          "xyz_cm": [
+            62.0,
+            16.3,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11713769286870956,
+          "epistemic_xyz_variance_cm2": [
+            2.7875819206237793,
+            4.04448938369751,
+            133.73304748535156
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.4880900067737457e-08,
+            1.3499473539013707e-07,
+            1.0834570218776207e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            12.610697746276855,
+            10.468591690063477,
+            96.38648986816406
+          ]
+        },
+        {
+          "turn": "turn-017",
+          "phase": "post-close",
+          "native_steps": 139,
+          "xyz_cm": [
+            61.8,
+            16.6,
+            10.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17352578043937683,
+          "epistemic_xyz_variance_cm2": [
+            2.8358001708984375,
+            12.621232986450195,
+            192.74447631835938
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.4310065530007705e-05,
+            3.889263098244555e-05,
+            3.9474201685152366e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.452547073364258,
+            6.26821756362915,
+            52.92330551147461
+          ]
+        },
+        {
+          "turn": "turn-018",
+          "phase": "post-close",
+          "native_steps": 154,
+          "xyz_cm": [
+            60.8,
+            15.0,
+            18.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1506938636302948,
+          "epistemic_xyz_variance_cm2": [
+            3.6885995864868164,
+            0.7932285070419312,
+            176.3507080078125
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.2366583958018964e-08,
+            1.2359994627786364e-07,
+            1.1326286397661534e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.030765533447266,
+            6.792805194854736,
+            61.17696762084961
+          ]
+        },
+        {
+          "turn": "turn-019",
+          "phase": "post-close",
+          "native_steps": 166,
+          "xyz_cm": [
+            59.1,
+            17.8,
+            14.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1621064841747284,
+          "epistemic_xyz_variance_cm2": [
+            5.164763927459717,
+            0.7580975294113159,
+            188.60157775878906
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.9170390664367005e-06,
+            4.324483597883955e-06,
+            1.1279244915840536e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.996068954467773,
+            6.06001615524292,
+            56.73734664916992
+          ]
+        },
+        {
+          "turn": "turn-020",
+          "phase": "post-close",
+          "native_steps": 175,
+          "xyz_cm": [
+            60.1,
+            17.6,
+            15.0
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11862309277057648,
+          "epistemic_xyz_variance_cm2": [
+            0.7473178505897522,
+            1.0643501281738281,
+            140.5359649658203
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.0885932034152574e-08,
+            6.716191336408883e-08,
+            1.036915335816957e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.34843921661377,
+            8.230711936950684,
+            47.7162971496582
+          ]
+        },
+        {
+          "turn": "turn-021",
+          "phase": "post-close",
+          "native_steps": 191,
+          "xyz_cm": [
+            63.2,
+            16.3,
+            15.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14914903044700623,
+          "epistemic_xyz_variance_cm2": [
+            2.4292726516723633,
+            1.34905207157135,
+            175.1977081298828
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.2641491998219863e-06,
+            3.655997034002212e-06,
+            1.1629361296172647e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.212142467498779,
+            5.748007774353027,
+            44.4279670715332
+          ]
+        },
+        {
+          "turn": "turn-022",
+          "phase": "post-close",
+          "native_steps": 200,
+          "xyz_cm": [
+            64.1,
+            16.4,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1287604570388794,
+          "epistemic_xyz_variance_cm2": [
+            2.7938685417175293,
+            6.508968830108643,
+            145.2095947265625
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1246099163031431e-08,
+            1.3530525677651895e-07,
+            1.0978273223827273e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            12.802502632141113,
+            11.721479415893555,
+            87.58157348632812
+          ]
+        },
+        {
+          "turn": "turn-023",
+          "phase": "post-close",
+          "native_steps": 203,
+          "xyz_cm": [
+            63.9,
+            16.6,
+            10.6
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.15288637578487396,
+          "epistemic_xyz_variance_cm2": [
+            2.869898557662964,
+            11.38712215423584,
+            169.18405151367188
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.546557880123146e-05,
+            3.0403969503822736e-05,
+            5.294720608617354e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.457720756530762,
+            7.628882884979248,
+            69.34795379638672
+          ]
+        },
+        {
+          "turn": "turn-024",
+          "phase": "post-close",
+          "native_steps": 211,
+          "xyz_cm": [
+            63.7,
+            16.2,
+            16.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1683042198419571,
+          "epistemic_xyz_variance_cm2": [
+            2.8519790172576904,
+            1.8120614290237427,
+            197.299560546875
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.6056702634159592e-06,
+            1.8598013866721885e-06,
+            1.4581917184841586e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.595528602600098,
+            6.799141883850098,
+            61.8654899597168
+          ]
+        },
+        {
+          "turn": "turn-025",
+          "phase": "post-close",
+          "native_steps": 220,
+          "xyz_cm": [
+            63.2,
+            14.2,
+            24.6
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12196344882249832,
+          "epistemic_xyz_variance_cm2": [
+            2.5786361694335938,
+            2.938483238220215,
+            140.83888244628906
+          ],
+          "epistemic_gripper_probability_variance": [
+            9.831902403334425e-09,
+            1.7467964141815173e-07,
+            1.204557094069969e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            13.444620132446289,
+            12.073034286499023,
+            94.76115417480469
+          ]
+        },
+        {
+          "turn": "turn-026",
+          "phase": "post-close",
+          "native_steps": 226,
+          "xyz_cm": [
+            62.9,
+            19.0,
+            25.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.07940683513879776,
+          "epistemic_xyz_variance_cm2": [
+            2.926391839981079,
+            11.761680603027344,
+            80.59699249267578
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.6319094104110263e-06,
+            4.778726179210935e-06,
+            4.103567903257499e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            16.4394588470459,
+            9.980332374572754,
+            100.76202392578125
+          ]
+        },
+        {
+          "turn": "turn-027",
+          "phase": "post-close",
+          "native_steps": 240,
+          "xyz_cm": [
+            64.1,
+            19.4,
+            14.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14341959357261658,
+          "epistemic_xyz_variance_cm2": [
+            5.240933418273926,
+            13.012922286987305,
+            152.46690368652344
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0016660654218867421,
+            0.001787775894626975,
+            3.0184999104676535e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.379777908325195,
+            6.242533206939697,
+            66.64954376220703
+          ]
+        },
+        {
+          "turn": "turn-028",
+          "phase": "post-close",
+          "native_steps": 246,
+          "xyz_cm": [
+            63.5,
+            19.7,
+            14.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1439250409603119,
+          "epistemic_xyz_variance_cm2": [
+            3.070450782775879,
+            1.2782604694366455,
+            168.36109924316406
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.8380426070052636e-07,
+            2.965635985674453e-07,
+            1.083295586568056e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            12.672638893127441,
+            8.338637351989746,
+            89.5610122680664
+          ]
+        },
+        {
+          "turn": "turn-029",
+          "phase": "post-close",
+          "native_steps": 249,
+          "xyz_cm": [
+            63.9,
+            19.8,
+            14.5
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.1872614622116089,
+          "epistemic_xyz_variance_cm2": [
+            3.805971145629883,
+            2.1040966510772705,
+            218.7906494140625
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5154227185121272e-05,
+            1.7181093426188454e-05,
+            2.3856901520957763e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.069669723510742,
+            6.240506172180176,
+            66.97093200683594
+          ]
+        },
+        {
+          "turn": "turn-030",
+          "phase": "post-close",
+          "native_steps": 252,
+          "xyz_cm": [
+            63.7,
+            20.0,
+            14.5
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.12829478085041046,
+          "epistemic_xyz_variance_cm2": [
+            1.0639218091964722,
+            1.6141122579574585,
+            151.2755584716797
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.120883628251249e-08,
+            1.7715733235945663e-07,
+            1.1265341726129918e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            13.423994064331055,
+            9.263216018676758,
+            92.61682891845703
+          ]
+        },
+        {
+          "turn": "turn-031",
+          "phase": "post-close",
+          "native_steps": 255,
+          "xyz_cm": [
+            63.9,
+            20.1,
+            14.5
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.17162048816680908,
+          "epistemic_xyz_variance_cm2": [
+            3.9430222511291504,
+            7.999882221221924,
+            193.95126342773438
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.858123040525243e-05,
+            6.687433779006824e-05,
+            5.964571414551756e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.350089073181152,
+            6.945175647735596,
+            71.8016357421875
+          ]
+        },
+        {
+          "turn": "turn-032",
+          "phase": "post-close",
+          "native_steps": 266,
+          "xyz_cm": [
+            63.2,
+            22.2,
+            14.2
+          ],
+          "gripper_width_cm": 1.7,
+          "already_labeled": false,
+          "epistemic_score": 0.15554575622081757,
+          "epistemic_xyz_variance_cm2": [
+            2.9299261569976807,
+            5.200090408325195,
+            178.52415466308594
+          ],
+          "epistemic_gripper_probability_variance": [
+            8.006882694644446e-07,
+            9.710308859212091e-07,
+            1.2726225406822778e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.891448974609375,
+            7.337673187255859,
+            85.72051239013672
+          ]
+        },
+        {
+          "turn": "turn-033",
+          "phase": "post-close",
+          "native_steps": 273,
+          "xyz_cm": [
+            63.5,
+            23.4,
+            14.0
+          ],
+          "gripper_width_cm": 3.0,
+          "already_labeled": false,
+          "epistemic_score": 0.12416279315948486,
+          "epistemic_xyz_variance_cm2": [
+            3.6339304447174072,
+            3.4152355194091797,
+            141.9452667236328
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.0217452199867694e-06,
+            1.1650286069198046e-06,
+            1.2188117182176939e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            11.294350624084473,
+            7.7429399490356445,
+            79.77751922607422
+          ]
+        }
+      ],
+      "selected": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            45.3,
+            1.0,
+            26.1
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.013682710006833076,
+          "epistemic_xyz_variance_cm2": [
+            7.082458019256592,
+            4.512661457061768,
+            4.823991775512695
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.0856578747109324e-08,
+            2.111008825522731e-07,
+            1.3047208824445988e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.560023784637451,
+            2.95975923538208,
+            4.206515789031982
+          ]
+        },
+        {
+          "turn": "turn-001",
+          "phase": "pre-descent",
+          "native_steps": 13,
+          "xyz_cm": [
+            56.4,
+            -6.2,
+            26.2
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.054657403379678726,
+          "epistemic_xyz_variance_cm2": [
+            7.620041847229004,
+            0.3652297854423523,
+            57.60348892211914
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.0004691236863437e-08,
+            1.8043832028524776e-07,
+            1.1354797635476643e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.690705299377441,
+            5.787580490112305,
+            22.131052017211914
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-close",
+          "native_steps": 41,
+          "xyz_cm": [
+            58.7,
+            -7.6,
+            0.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.16186267137527466,
+          "epistemic_xyz_variance_cm2": [
+            0.8204883933067322,
+            30.810701370239258,
+            6.233697891235352
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.19433945417404175,
+            0.1965731680393219,
+            1.315897134190891e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            2.1685328483581543,
+            3.984349250793457,
+            5.693320274353027
+          ]
+        },
+        {
+          "turn": "turn-006",
+          "phase": "post-close",
+          "native_steps": 81,
+          "xyz_cm": [
+            57.1,
+            8.6,
+            19.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.19485293328762054,
+          "epistemic_xyz_variance_cm2": [
+            5.529208183288574,
+            33.96800994873047,
+            193.836669921875
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0005386010743677616,
+            0.0006773138884454966,
+            8.214976332965307e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.864828109741211,
+            10.931418418884277,
+            79.89879608154297
+          ]
+        },
+        {
+          "turn": "turn-029",
+          "phase": "post-close",
+          "native_steps": 249,
+          "xyz_cm": [
+            63.9,
+            19.8,
+            14.5
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.1872614622116089,
+          "epistemic_xyz_variance_cm2": [
+            3.805971145629883,
+            2.1040966510772705,
+            218.7906494140625
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5154227185121272e-05,
+            1.7181093426188454e-05,
+            2.3856901520957763e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.069669723510742,
+            6.240506172180176,
+            66.97093200683594
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train5",
+      "case": {
+        "name": "object1-train5",
+        "task_id": 1,
+        "trial_id": 5
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+      "telemetry": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            45.8,
+            -0.9,
+            27.9
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.01701788417994976,
+          "epistemic_xyz_variance_cm2": [
+            10.715455055236816,
+            5.340393543243408,
+            4.365401744842529
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.4270328796992544e-08,
+            3.314751779726066e-07,
+            1.5915830431367795e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.816500186920166,
+            3.097198247909546,
+            4.298306465148926
+          ]
+        },
+        {
+          "turn": "turn-001",
+          "phase": "pre-descent",
+          "native_steps": 14,
+          "xyz_cm": [
+            58.8,
+            -9.4,
+            27.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.05250154063105583,
+          "epistemic_xyz_variance_cm2": [
+            2.6744608879089355,
+            1.3133437633514404,
+            59.0139045715332
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.1208658001748972e-08,
+            2.0347590634628432e-07,
+            1.3118793162902875e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.944387435913086,
+            4.2291460037231445,
+            12.846628189086914
+          ]
+        },
+        {
+          "turn": "turn-002",
+          "phase": "pre-descent",
+          "native_steps": 20,
+          "xyz_cm": [
+            61.9,
+            -11.4,
+            27.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.060637716203927994,
+          "epistemic_xyz_variance_cm2": [
+            0.8435042500495911,
+            2.471606969833374,
+            69.43440246582031
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5554493074887432e-05,
+            2.3012682504486293e-05,
+            7.958583978506795e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            17.37094497680664,
+            10.221037864685059,
+            129.24679565429688
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-close",
+          "native_steps": 42,
+          "xyz_cm": [
+            62.6,
+            -11.3,
+            2.6
+          ],
+          "gripper_width_cm": 8.0,
+          "already_labeled": false,
+          "epistemic_score": 0.1629915088415146,
+          "epistemic_xyz_variance_cm2": [
+            1.4448798894882202,
+            23.420324325561523,
+            6.569208145141602
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.20426712930202484,
+            0.20609979331493378,
+            2.1570105673163198e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            2.936474084854126,
+            4.7868123054504395,
+            41.466758728027344
+          ]
+        },
+        {
+          "turn": "turn-004",
+          "phase": "post-close",
+          "native_steps": 57,
+          "xyz_cm": [
+            62.7,
+            -11.3,
+            2.6
+          ],
+          "gripper_width_cm": 0.5,
+          "already_labeled": false,
+          "epistemic_score": 0.099929079413414,
+          "epistemic_xyz_variance_cm2": [
+            7.4794158935546875,
+            23.00598907470703,
+            89.29925537109375
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.00014499222743324935,
+            0.00017855792248155922,
+            2.035672196143423e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            3.733691692352295,
+            13.815736770629883,
+            48.699275970458984
+          ]
+        },
+        {
+          "turn": "turn-005",
+          "phase": "post-close",
+          "native_steps": 72,
+          "xyz_cm": [
+            61.6,
+            -5.8,
+            17.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11786255240440369,
+          "epistemic_xyz_variance_cm2": [
+            2.9923412799835205,
+            69.05557250976562,
+            69.38701629638672
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.752918331656474e-08,
+            1.906282562913475e-07,
+            9.997994254717923e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.333782196044922,
+            15.971328735351562,
+            92.68659210205078
+          ]
+        },
+        {
+          "turn": "turn-006",
+          "phase": "post-close",
+          "native_steps": 91,
+          "xyz_cm": [
+            56.9,
+            15.4,
+            22.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1931794434785843,
+          "epistemic_xyz_variance_cm2": [
+            0.35659506916999817,
+            27.6845760345459,
+            141.82476806640625
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.07580085098743439,
+            0.07902754098176956,
+            4.509078644332476e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.570013046264648,
+            10.627429008483887,
+            77.26524353027344
+          ]
+        },
+        {
+          "turn": "turn-007",
+          "phase": "post-close",
+          "native_steps": 97,
+          "xyz_cm": [
+            58.2,
+            20.1,
+            24.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.05004942789673805,
+          "epistemic_xyz_variance_cm2": [
+            2.04532790184021,
+            9.145390510559082,
+            48.765464782714844
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.00010858436144189909,
+            0.00014637404819950461,
+            2.8708157060464146e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            17.47466468811035,
+            10.055146217346191,
+            97.79696655273438
+          ]
+        },
+        {
+          "turn": "turn-008",
+          "phase": "post-close",
+          "native_steps": 110,
+          "xyz_cm": [
+            58.7,
+            21.3,
+            14.2
+          ],
+          "gripper_width_cm": 0.7,
+          "already_labeled": false,
+          "epistemic_score": 0.15109524130821228,
+          "epistemic_xyz_variance_cm2": [
+            2.136915445327759,
+            39.57506561279297,
+            59.38069152832031
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.09920345991849899,
+            0.10131194442510605,
+            3.861293225781992e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.854182720184326,
+            4.895162105560303,
+            56.61642074584961
+          ]
+        },
+        {
+          "turn": "turn-009",
+          "phase": "post-close",
+          "native_steps": 116,
+          "xyz_cm": [
+            58.4,
+            23.4,
+            14.3
+          ],
+          "gripper_width_cm": 2.6,
+          "already_labeled": false,
+          "epistemic_score": 0.12028226256370544,
+          "epistemic_xyz_variance_cm2": [
+            5.542295455932617,
+            0.6234272122383118,
+            138.1717529296875
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.4730395605511148e-06,
+            1.5404903024318628e-06,
+            9.834265313202195e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.49630355834961,
+            5.719465255737305,
+            40.62472915649414
+          ]
+        },
+        {
+          "turn": "turn-010",
+          "phase": "post-close",
+          "native_steps": 121,
+          "xyz_cm": [
+            58.7,
+            24.6,
+            14.2
+          ],
+          "gripper_width_cm": 3.8,
+          "already_labeled": false,
+          "epistemic_score": 0.10863146930932999,
+          "epistemic_xyz_variance_cm2": [
+            7.62510871887207,
+            0.42762070894241333,
+            122.3046646118164
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.330470630975469e-07,
+            3.80740118544054e-07,
+            9.16465268119282e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.907135963439941,
+            6.406117916107178,
+            42.61146545410156
+          ]
+        },
+        {
+          "turn": "turn-011",
+          "phase": "post-close",
+          "native_steps": 130,
+          "xyz_cm": [
+            59.9,
+            24.6,
+            14.9
+          ],
+          "gripper_width_cm": 3.0,
+          "already_labeled": false,
+          "epistemic_score": 0.11093579977750778,
+          "epistemic_xyz_variance_cm2": [
+            6.675998687744141,
+            0.7214470505714417,
+            125.72344207763672
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.495891521903104e-06,
+            2.580966793175321e-06,
+            8.791065653213082e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.46813678741455,
+            6.1842241287231445,
+            36.344573974609375
+          ]
+        },
+        {
+          "turn": "turn-012",
+          "phase": "post-close",
+          "native_steps": 138,
+          "xyz_cm": [
+            62.3,
+            24.3,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.09196089953184128,
+          "epistemic_xyz_variance_cm2": [
+            7.309606075286865,
+            1.6855196952819824,
+            101.35782623291016
+          ],
+          "epistemic_gripper_probability_variance": [
+            9.366164732682591e-08,
+            1.120367016937962e-07,
+            1.02499953413826e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.752625465393066,
+            8.067506790161133,
+            53.29608917236328
+          ]
+        },
+        {
+          "turn": "turn-013",
+          "phase": "post-close",
+          "native_steps": 146,
+          "xyz_cm": [
+            64.7,
+            24.1,
+            10.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.11637899279594421,
+          "epistemic_xyz_variance_cm2": [
+            2.6379523277282715,
+            1.2332375049591064,
+            135.78150939941406
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.613252718219883e-06,
+            2.539122078815126e-06,
+            6.221146975349257e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.227163791656494,
+            6.365890979766846,
+            42.49786376953125
+          ]
+        },
+        {
+          "turn": "turn-014",
+          "phase": "post-close",
+          "native_steps": 155,
+          "xyz_cm": [
+            67.7,
+            23.7,
+            11.0
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12436696887016296,
+          "epistemic_xyz_variance_cm2": [
+            4.251910209655762,
+            1.7205252647399902,
+            143.26698303222656
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.2293257896089926e-06,
+            1.1022464150300948e-06,
+            6.880377156903705e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.522701263427734,
+            6.395615577697754,
+            50.11395263671875
+          ]
+        },
+        {
+          "turn": "turn-015",
+          "phase": "post-close",
+          "native_steps": 166,
+          "xyz_cm": [
+            69.6,
+            23.8,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.15607041120529175,
+          "epistemic_xyz_variance_cm2": [
+            3.642345905303955,
+            0.4652370810508728,
+            183.17269897460938
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.098371275380487e-06,
+            5.3487201512325555e-06,
+            7.2324702671267e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.801758766174316,
+            5.562274932861328,
+            49.23447799682617
+          ]
+        },
+        {
+          "turn": "turn-016",
+          "phase": "post-close",
+          "native_steps": 169,
+          "xyz_cm": [
+            69.6,
+            24.1,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1696898490190506,
+          "epistemic_xyz_variance_cm2": [
+            3.049612045288086,
+            0.5158174633979797,
+            200.04420471191406
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.168437094951514e-05,
+            2.3662520106881857e-05,
+            1.3050086522525817e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.363656997680664,
+            5.367593765258789,
+            47.64198303222656
+          ]
+        },
+        {
+          "turn": "turn-017",
+          "phase": "post-close",
+          "native_steps": 173,
+          "xyz_cm": [
+            68.9,
+            24.5,
+            10.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1614435762166977,
+          "epistemic_xyz_variance_cm2": [
+            4.111195087432861,
+            0.18602222204208374,
+            189.43202209472656
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.6637588891608175e-06,
+            3.864498012262629e-06,
+            9.166338799104778e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.6707072257995605,
+            5.966277599334717,
+            57.24805450439453
+          ]
+        },
+        {
+          "turn": "turn-018",
+          "phase": "post-close",
+          "native_steps": 180,
+          "xyz_cm": [
+            68.5,
+            24.5,
+            10.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16584047675132751,
+          "epistemic_xyz_variance_cm2": [
+            3.013103485107422,
+            0.0548962727189064,
+            195.9209442138672
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.319664963579271e-05,
+            2.5699360776343383e-05,
+            1.683642807392971e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.7812347412109375,
+            5.6770710945129395,
+            50.132049560546875
+          ]
+        },
+        {
+          "turn": "turn-019",
+          "phase": "post-close",
+          "native_steps": 185,
+          "xyz_cm": [
+            68.8,
+            24.4,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16389088332653046,
+          "epistemic_xyz_variance_cm2": [
+            3.029123544692993,
+            0.08450450748205185,
+            193.5441131591797
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.3493701771949418e-05,
+            1.4685232599731535e-05,
+            1.0993476706744332e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.799189567565918,
+            5.699800491333008,
+            52.96995544433594
+          ]
+        },
+        {
+          "turn": "turn-020",
+          "phase": "post-close",
+          "native_steps": 190,
+          "xyz_cm": [
+            69.3,
+            24.3,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1639862060546875,
+          "epistemic_xyz_variance_cm2": [
+            2.830801010131836,
+            0.3947102427482605,
+            193.55528259277344
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.2036846278060693e-06,
+            3.3407393402740126e-06,
+            8.207826596162704e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.218111991882324,
+            5.995009422302246,
+            60.151893615722656
+          ]
+        },
+        {
+          "turn": "turn-021",
+          "phase": "post-close",
+          "native_steps": 193,
+          "xyz_cm": [
+            69.6,
+            24.4,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17650951445102692,
+          "epistemic_xyz_variance_cm2": [
+            3.491697072982788,
+            0.24462640285491943,
+            208.07345581054688
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.9727165181393502e-06,
+            2.0593463432305725e-06,
+            9.412876522674196e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.526216506958008,
+            6.046255588531494,
+            60.38813018798828
+          ]
+        },
+        {
+          "turn": "turn-022",
+          "phase": "post-close",
+          "native_steps": 199,
+          "xyz_cm": [
+            69.1,
+            25.6,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.18707479536533356,
+          "epistemic_xyz_variance_cm2": [
+            2.6809144020080566,
+            0.8229244351387024,
+            220.97994995117188
+          ],
+          "epistemic_gripper_probability_variance": [
+            6.981120804994134e-06,
+            7.778652616252657e-06,
+            1.3528273257179535e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.491180896759033,
+            5.987966060638428,
+            56.74755096435547
+          ]
+        },
+        {
+          "turn": "turn-023",
+          "phase": "post-close",
+          "native_steps": 206,
+          "xyz_cm": [
+            68.2,
+            27.1,
+            10.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1805911362171173,
+          "epistemic_xyz_variance_cm2": [
+            2.748823642730713,
+            1.3462966680526733,
+            211.9039764404297
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.000852954457513988,
+            0.0009210875141434371,
+            1.6116138112920453e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.033380031585693,
+            5.5504631996154785,
+            56.14714050292969
+          ]
+        },
+        {
+          "turn": "turn-024",
+          "phase": "post-close",
+          "native_steps": 211,
+          "xyz_cm": [
+            67.7,
+            27.7,
+            10.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1767658293247223,
+          "epistemic_xyz_variance_cm2": [
+            2.964942216873169,
+            0.03285706415772438,
+            209.11505126953125
+          ],
+          "epistemic_gripper_probability_variance": [
+            7.261310202011373e-06,
+            7.972655112098437e-06,
+            1.0206102984966492e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.941299915313721,
+            5.642889976501465,
+            51.44871520996094
+          ]
+        },
+        {
+          "turn": "turn-025",
+          "phase": "post-close",
+          "native_steps": 214,
+          "xyz_cm": [
+            67.9,
+            27.7,
+            10.6
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17509712278842926,
+          "epistemic_xyz_variance_cm2": [
+            2.5982415676116943,
+            0.0493856780230999,
+            207.43650817871094
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.826861211564392e-05,
+            4.251206701155752e-05,
+            2.094593725132654e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.721971035003662,
+            5.554462432861328,
+            51.24053955078125
+          ]
+        },
+        {
+          "turn": "turn-026",
+          "phase": "post-close",
+          "native_steps": 217,
+          "xyz_cm": [
+            68.1,
+            27.7,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16426154971122742,
+          "epistemic_xyz_variance_cm2": [
+            2.551699161529541,
+            0.06949230283498764,
+            194.49049377441406
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.656438482517842e-06,
+            2.7398862130212365e-06,
+            7.948840163862769e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.561613082885742,
+            5.709074974060059,
+            49.21221923828125
+          ]
+        },
+        {
+          "turn": "turn-027",
+          "phase": "post-close",
+          "native_steps": 220,
+          "xyz_cm": [
+            68.3,
+            27.8,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17157571017742157,
+          "epistemic_xyz_variance_cm2": [
+            3.4032273292541504,
+            0.08666756004095078,
+            202.38377380371094
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.0306952137616463e-05,
+            2.2476891899714246e-05,
+            1.50482733829449e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.006491661071777,
+            5.545621395111084,
+            51.19538879394531
+          ]
+        },
+        {
+          "turn": "turn-028",
+          "phase": "post-close",
+          "native_steps": 223,
+          "xyz_cm": [
+            68.4,
+            28.0,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16950206458568573,
+          "epistemic_xyz_variance_cm2": [
+            2.8593289852142334,
+            0.030334997922182083,
+            200.50973510742188
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.6984217786084628e-06,
+            3.895799636666197e-06,
+            8.520244421106327e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.638644695281982,
+            5.638601779937744,
+            49.83311462402344
+          ]
+        },
+        {
+          "turn": "turn-029",
+          "phase": "post-close",
+          "native_steps": 226,
+          "xyz_cm": [
+            68.6,
+            28.1,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17799949645996094,
+          "epistemic_xyz_variance_cm2": [
+            3.214259386062622,
+            0.18585391342639923,
+            210.19338989257812
+          ],
+          "epistemic_gripper_probability_variance": [
+            6.991442660364555e-06,
+            7.597440799145261e-06,
+            1.0099581970735017e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.397522926330566,
+            5.926825523376465,
+            55.771732330322266
+          ]
+        },
+        {
+          "turn": "turn-030",
+          "phase": "post-close",
+          "native_steps": 229,
+          "xyz_cm": [
+            69.1,
+            28.0,
+            10.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.18523462116718292,
+          "epistemic_xyz_variance_cm2": [
+            2.672074556350708,
+            0.631036102771759,
+            218.97247314453125
+          ],
+          "epistemic_gripper_probability_variance": [
+            7.0337855504476465e-06,
+            7.761312190268654e-06,
+            1.0753802826002357e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.987020969390869,
+            6.372605323791504,
+            60.354530334472656
+          ]
+        },
+        {
+          "turn": "turn-031",
+          "phase": "post-close",
+          "native_steps": 232,
+          "xyz_cm": [
+            69.5,
+            28.0,
+            10.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1862781047821045,
+          "epistemic_xyz_variance_cm2": [
+            1.687208890914917,
+            1.9427627325057983,
+            219.90298461914062
+          ],
+          "epistemic_gripper_probability_variance": [
+            8.632482604298275e-07,
+            9.64795390245854e-07,
+            9.289443880788895e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.4343900680542,
+            7.603849411010742,
+            76.36363220214844
+          ]
+        },
+        {
+          "turn": "turn-032",
+          "phase": "post-close",
+          "native_steps": 238,
+          "xyz_cm": [
+            69.1,
+            28.7,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1638164520263672,
+          "epistemic_xyz_variance_cm2": [
+            2.2808101177215576,
+            6.6690778732299805,
+            171.95909118652344
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.019241204485297203,
+            0.019928330555558205,
+            7.3796491051325575e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.51375675201416,
+            5.5670390129089355,
+            62.343711853027344
+          ]
+        },
+        {
+          "turn": "turn-033",
+          "phase": "post-close",
+          "native_steps": 244,
+          "xyz_cm": [
+            67.8,
+            29.3,
+            11.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.18049660325050354,
+          "epistemic_xyz_variance_cm2": [
+            2.1694161891937256,
+            0.1151721328496933,
+            214.3095245361328
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.1883633962715976e-06,
+            2.2247149900067598e-06,
+            8.175155841172455e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.904365062713623,
+            5.981332778930664,
+            55.68295669555664
+          ]
+        },
+        {
+          "turn": "turn-034",
+          "phase": "post-close",
+          "native_steps": 248,
+          "xyz_cm": [
+            67.6,
+            29.5,
+            11.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17946437001228333,
+          "epistemic_xyz_variance_cm2": [
+            2.012394666671753,
+            0.8227266073226929,
+            212.4932098388672
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.4171003790106624e-05,
+            3.788720641750842e-05,
+            2.1002630035127368e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.489631652832031,
+            5.632067680358887,
+            48.89211654663086
+          ]
+        },
+        {
+          "turn": "turn-035",
+          "phase": "post-close",
+          "native_steps": 252,
+          "xyz_cm": [
+            67.1,
+            29.8,
+            11.6
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16771380603313446,
+          "epistemic_xyz_variance_cm2": [
+            1.8702534437179565,
+            0.06816472113132477,
+            199.31640625
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.1525672764255432e-06,
+            2.161204974981956e-06,
+            8.019235053779994e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.50801420211792,
+            5.937418460845947,
+            51.38167190551758
+          ]
+        },
+        {
+          "turn": "turn-036",
+          "phase": "post-close",
+          "native_steps": 256,
+          "xyz_cm": [
+            66.8,
+            30.1,
+            11.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.17472928762435913,
+          "epistemic_xyz_variance_cm2": [
+            1.784117341041565,
+            0.2959030568599701,
+            207.59153747558594
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.380505743029062e-06,
+            4.543541763268877e-06,
+            8.280839836061205e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.69782829284668,
+            5.946481227874756,
+            53.067420959472656
+          ]
+        },
+        {
+          "turn": "turn-037",
+          "phase": "post-close",
+          "native_steps": 261,
+          "xyz_cm": [
+            65.9,
+            30.7,
+            12.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16644097864627838,
+          "epistemic_xyz_variance_cm2": [
+            1.8161572217941284,
+            0.4092945158481598,
+            197.5019989013672
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.142710627595079e-06,
+            2.111573166985181e-06,
+            8.461837808226846e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.779271125793457,
+            6.288326740264893,
+            52.58863067626953
+          ]
+        },
+        {
+          "turn": "turn-038",
+          "phase": "post-close",
+          "native_steps": 267,
+          "xyz_cm": [
+            64.3,
+            31.7,
+            12.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1568908393383026,
+          "epistemic_xyz_variance_cm2": [
+            1.7401913404464722,
+            1.2815881967544556,
+            185.24276733398438
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.370879080146551e-06,
+            5.666414381266804e-06,
+            9.353590968430581e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.699775218963623,
+            6.048989295959473,
+            50.830238342285156
+          ]
+        },
+        {
+          "turn": "turn-039",
+          "phase": "post-close",
+          "native_steps": 272,
+          "xyz_cm": [
+            63.3,
+            32.5,
+            13.0
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12783250212669373,
+          "epistemic_xyz_variance_cm2": [
+            3.0946600437164307,
+            0.3557150363922119,
+            149.94834899902344
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.3301043345090875e-07,
+            2.7196864493816975e-07,
+            9.651351717820944e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.189762115478516,
+            6.776817321777344,
+            58.215110778808594
+          ]
+        },
+        {
+          "turn": "turn-040",
+          "phase": "post-close",
+          "native_steps": 279,
+          "xyz_cm": [
+            61.1,
+            33.5,
+            13.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.12562143802642822,
+          "epistemic_xyz_variance_cm2": [
+            3.3030524253845215,
+            0.36431410908699036,
+            147.07818603515625
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5800208075233968e-07,
+            1.6229222410402144e-07,
+            1.0380805548493299e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.504138946533203,
+            7.136429786682129,
+            60.74496078491211
+          ]
+        }
+      ],
+      "selected": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            45.8,
+            -0.9,
+            27.9
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.01701788417994976,
+          "epistemic_xyz_variance_cm2": [
+            10.715455055236816,
+            5.340393543243408,
+            4.365401744842529
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.4270328796992544e-08,
+            3.314751779726066e-07,
+            1.5915830431367795e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.816500186920166,
+            3.097198247909546,
+            4.298306465148926
+          ]
+        },
+        {
+          "turn": "turn-002",
+          "phase": "pre-descent",
+          "native_steps": 20,
+          "xyz_cm": [
+            61.9,
+            -11.4,
+            27.9
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.060637716203927994,
+          "epistemic_xyz_variance_cm2": [
+            0.8435042500495911,
+            2.471606969833374,
+            69.43440246582031
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5554493074887432e-05,
+            2.3012682504486293e-05,
+            7.958583978506795e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            17.37094497680664,
+            10.221037864685059,
+            129.24679565429688
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-close",
+          "native_steps": 42,
+          "xyz_cm": [
+            62.6,
+            -11.3,
+            2.6
+          ],
+          "gripper_width_cm": 8.0,
+          "already_labeled": false,
+          "epistemic_score": 0.1629915088415146,
+          "epistemic_xyz_variance_cm2": [
+            1.4448798894882202,
+            23.420324325561523,
+            6.569208145141602
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.20426712930202484,
+            0.20609979331493378,
+            2.1570105673163198e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            2.936474084854126,
+            4.7868123054504395,
+            41.466758728027344
+          ]
+        },
+        {
+          "turn": "turn-006",
+          "phase": "post-close",
+          "native_steps": 91,
+          "xyz_cm": [
+            56.9,
+            15.4,
+            22.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1931794434785843,
+          "epistemic_xyz_variance_cm2": [
+            0.35659506916999817,
+            27.6845760345459,
+            141.82476806640625
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.07580085098743439,
+            0.07902754098176956,
+            4.509078644332476e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.570013046264648,
+            10.627429008483887,
+            77.26524353027344
+          ]
+        },
+        {
+          "turn": "turn-022",
+          "phase": "post-close",
+          "native_steps": 199,
+          "xyz_cm": [
+            69.1,
+            25.6,
+            10.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.18707479536533356,
+          "epistemic_xyz_variance_cm2": [
+            2.6809144020080566,
+            0.8229244351387024,
+            220.97994995117188
+          ],
+          "epistemic_gripper_probability_variance": [
+            6.981120804994134e-06,
+            7.778652616252657e-06,
+            1.3528273257179535e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.491180896759033,
+            5.987966060638428,
+            56.74755096435547
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train6",
+      "case": {
+        "name": "object1-train6",
+        "task_id": 1,
+        "trial_id": 6
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+      "telemetry": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            45.7,
+            -0.8,
+            26.6
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.014171794056892395,
+          "epistemic_xyz_variance_cm2": [
+            7.800225734710693,
+            4.110442638397217,
+            5.095330238342285
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.3343663063380973e-08,
+            2.3559326223221433e-07,
+            1.4002822013026162e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.616916179656982,
+            2.9414947032928467,
+            4.19748067855835
+          ]
+        },
+        {
+          "turn": "turn-001",
+          "phase": "pre-descent",
+          "native_steps": 13,
+          "xyz_cm": [
+            57.5,
+            -8.6,
+            26.6
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.05392737314105034,
+          "epistemic_xyz_variance_cm2": [
+            0.2797463834285736,
+            0.5198320746421814,
+            63.913143157958984
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.4540522563777358e-08,
+            1.7507912275505078e-07,
+            1.2122045234264078e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.751229286193848,
+            4.821733474731445,
+            17.09784507751465
+          ]
+        },
+        {
+          "turn": "turn-002",
+          "phase": "pre-descent",
+          "native_steps": 19,
+          "xyz_cm": [
+            60.3,
+            -10.2,
+            26.6
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.026701129972934723,
+          "epistemic_xyz_variance_cm2": [
+            1.1262035369873047,
+            3.799410820007324,
+            27.113374710083008
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.4479013518430293e-06,
+            3.3052556318580173e-06,
+            1.660669965986017e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            20.36503791809082,
+            11.274504661560059,
+            126.65142059326172
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-close",
+          "native_steps": 40,
+          "xyz_cm": [
+            61.1,
+            -10.5,
+            2.3
+          ],
+          "gripper_width_cm": 8.0,
+          "already_labeled": false,
+          "epistemic_score": 0.16138821840286255,
+          "epistemic_xyz_variance_cm2": [
+            0.9763388633728027,
+            36.38038635253906,
+            0.8514015078544617
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.1932407021522522,
+            0.19539231061935425,
+            1.131942008214537e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            1.6671059131622314,
+            3.291369676589966,
+            5.372996807098389
+          ]
+        },
+        {
+          "turn": "turn-004",
+          "phase": "post-close",
+          "native_steps": 56,
+          "xyz_cm": [
+            61.2,
+            -10.6,
+            2.4
+          ],
+          "gripper_width_cm": 1.0,
+          "already_labeled": false,
+          "epistemic_score": 0.08081891387701035,
+          "epistemic_xyz_variance_cm2": [
+            7.704501628875732,
+            37.29875946044922,
+            51.9600944519043
+          ],
+          "epistemic_gripper_probability_variance": [
+            2.0767485693795606e-05,
+            2.7038860935135745e-05,
+            5.398992470873054e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            4.879879951477051,
+            13.460341453552246,
+            55.37411117553711
+          ]
+        },
+        {
+          "turn": "turn-005",
+          "phase": "post-close",
+          "native_steps": 71,
+          "xyz_cm": [
+            61.0,
+            -8.7,
+            18.3
+          ],
+          "gripper_width_cm": 0.2,
+          "already_labeled": false,
+          "epistemic_score": 0.132647305727005,
+          "epistemic_xyz_variance_cm2": [
+            1.9245150089263916,
+            111.75102233886719,
+            45.50109100341797
+          ],
+          "epistemic_gripper_probability_variance": [
+            3.959924299579143e-08,
+            2.193804959915724e-07,
+            1.170104511061254e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.3329439163208,
+            24.02965545654297,
+            75.17814636230469
+          ]
+        },
+        {
+          "turn": "turn-006",
+          "phase": "post-close",
+          "native_steps": 89,
+          "xyz_cm": [
+            57.9,
+            11.2,
+            23.6
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16598431766033173,
+          "epistemic_xyz_variance_cm2": [
+            4.247842788696289,
+            33.78486251831055,
+            160.8208465576172
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.00035934473271481693,
+            0.0004540175141301006,
+            5.683415110979695e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            12.318611145019531,
+            10.352017402648926,
+            76.72740936279297
+          ]
+        },
+        {
+          "turn": "turn-007",
+          "phase": "post-close",
+          "native_steps": 103,
+          "xyz_cm": [
+            58.3,
+            13.4,
+            10.2
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.1356785148382187,
+          "epistemic_xyz_variance_cm2": [
+            3.577462911605835,
+            7.561889171600342,
+            148.32398986816406
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.003909169230610132,
+            0.004450068809092045,
+            1.794604213500861e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            12.328839302062988,
+            9.265069961547852,
+            102.75425720214844
+          ]
+        },
+        {
+          "turn": "turn-008",
+          "phase": "post-close",
+          "native_steps": 107,
+          "xyz_cm": [
+            58.9,
+            13.5,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.15844003856182098,
+          "epistemic_xyz_variance_cm2": [
+            0.7211888432502747,
+            5.664368152618408,
+            153.0628204345703
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.03765671327710152,
+            0.03902433440089226,
+            1.8148066374124028e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.0137553215026855,
+            6.843865871429443,
+            67.6908950805664
+          ]
+        },
+        {
+          "turn": "turn-009",
+          "phase": "post-close",
+          "native_steps": 117,
+          "xyz_cm": [
+            58.0,
+            14.3,
+            20.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16816937923431396,
+          "epistemic_xyz_variance_cm2": [
+            2.6345160007476807,
+            1.5897718667984009,
+            197.57879638671875
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.299698340062605e-07,
+            1.8675783053367923e-07,
+            1.0312480469565344e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.780280113220215,
+            9.244622230529785,
+            61.54234313964844
+          ]
+        },
+        {
+          "turn": "turn-010",
+          "phase": "post-close",
+          "native_steps": 127,
+          "xyz_cm": [
+            56.0,
+            18.2,
+            30.4
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.049538351595401764,
+          "epistemic_xyz_variance_cm2": [
+            2.3941445350646973,
+            4.913081645965576,
+            52.13858413696289
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.8555535531468195e-08,
+            3.258324454691319e-07,
+            1.354529075570099e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            17.10564613342285,
+            11.329951286315918,
+            76.59539794921875
+          ]
+        },
+        {
+          "turn": "turn-011",
+          "phase": "post-close",
+          "native_steps": 144,
+          "xyz_cm": [
+            55.3,
+            19.6,
+            14.2
+          ],
+          "gripper_width_cm": 0.7,
+          "already_labeled": false,
+          "epistemic_score": 0.1920647770166397,
+          "epistemic_xyz_variance_cm2": [
+            0.6124343276023865,
+            22.01806640625,
+            16.945049285888672
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.23599661886692047,
+            0.24119268357753754,
+            6.61558224237524e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            3.8013505935668945,
+            5.305417537689209,
+            37.69462585449219
+          ]
+        },
+        {
+          "turn": "turn-012",
+          "phase": "post-close",
+          "native_steps": 149,
+          "xyz_cm": [
+            55.2,
+            21.2,
+            14.2
+          ],
+          "gripper_width_cm": 2.1,
+          "already_labeled": false,
+          "epistemic_score": 0.14040853083133698,
+          "epistemic_xyz_variance_cm2": [
+            3.278588056564331,
+            4.50514030456543,
+            160.50625610351562
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.00023115790099836886,
+            0.0002672947011888027,
+            2.1351754639908904e-06
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.358790397644043,
+            7.095376968383789,
+            49.438961029052734
+          ]
+        },
+        {
+          "turn": "turn-013",
+          "phase": "post-close",
+          "native_steps": 155,
+          "xyz_cm": [
+            54.7,
+            23.3,
+            14.2
+          ],
+          "gripper_width_cm": 4.1,
+          "already_labeled": false,
+          "epistemic_score": 0.10995680838823318,
+          "epistemic_xyz_variance_cm2": [
+            3.2708380222320557,
+            4.920969486236572,
+            122.26297760009766
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0017421003431081772,
+            0.001980516593903303,
+            1.084660198102938e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.391391754150391,
+            6.007771968841553,
+            41.80232620239258
+          ]
+        },
+        {
+          "turn": "turn-014",
+          "phase": "post-close",
+          "native_steps": 160,
+          "xyz_cm": [
+            55.1,
+            23.5,
+            14.1
+          ],
+          "gripper_width_cm": 4.1,
+          "already_labeled": false,
+          "epistemic_score": 0.08996682614088058,
+          "epistemic_xyz_variance_cm2": [
+            5.357206344604492,
+            3.6241297721862793,
+            96.87468719482422
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.0024493103846907616,
+            0.0027978522703051567,
+            1.3253031283966266e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.039898872375488,
+            6.751760005950928,
+            35.04661178588867
+          ]
+        },
+        {
+          "turn": "turn-015",
+          "phase": "post-close",
+          "native_steps": 166,
+          "xyz_cm": [
+            55.3,
+            23.7,
+            14.0
+          ],
+          "gripper_width_cm": 4.1,
+          "already_labeled": false,
+          "epistemic_score": 0.08597766607999802,
+          "epistemic_xyz_variance_cm2": [
+            5.729240417480469,
+            5.799760341644287,
+            91.63949584960938
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.264932497084374e-06,
+            6.3120551203610376e-06,
+            1.8770593612771336e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.360936164855957,
+            9.986241340637207,
+            52.032291412353516
+          ]
+        },
+        {
+          "turn": "turn-016",
+          "phase": "post-close",
+          "native_steps": 172,
+          "xyz_cm": [
+            55.4,
+            23.8,
+            13.9
+          ],
+          "gripper_width_cm": 4.1,
+          "already_labeled": false,
+          "epistemic_score": 0.13558360934257507,
+          "epistemic_xyz_variance_cm2": [
+            3.3436458110809326,
+            0.8835184574127197,
+            95.46029663085938
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.07678083330392838,
+            0.08067644387483597,
+            7.494055171264336e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.453129291534424,
+            6.746645927429199,
+            54.336124420166016
+          ]
+        },
+        {
+          "turn": "turn-017",
+          "phase": "post-close",
+          "native_steps": 187,
+          "xyz_cm": [
+            57.9,
+            25.1,
+            13.8
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.08996567130088806,
+          "epistemic_xyz_variance_cm2": [
+            1.5843586921691895,
+            4.712530136108398,
+            96.04846954345703
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.006699026096612215,
+            0.007317106705158949,
+            1.7472610124968924e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.043606281280518,
+            6.155941963195801,
+            34.5380859375
+          ]
+        },
+        {
+          "turn": "turn-018",
+          "phase": "post-close",
+          "native_steps": 199,
+          "xyz_cm": [
+            58.5,
+            28.1,
+            11.6
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.06545090675354004,
+          "epistemic_xyz_variance_cm2": [
+            2.487457752227783,
+            11.36752700805664,
+            64.6727066040039
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.5038790479593445e-05,
+            1.804778366931714e-05,
+            4.0081971519612125e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            6.712831497192383,
+            6.255275726318359,
+            19.283628463745117
+          ]
+        },
+        {
+          "turn": "turn-019",
+          "phase": "post-close",
+          "native_steps": 210,
+          "xyz_cm": [
+            59.0,
+            30.5,
+            11.3
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.03633969649672508,
+          "epistemic_xyz_variance_cm2": [
+            4.726728439331055,
+            5.529018402099609,
+            33.35146713256836
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.567719085775025e-07,
+            3.988558603396086e-07,
+            1.009973047416679e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            10.672237396240234,
+            7.770837306976318,
+            28.97604751586914
+          ]
+        },
+        {
+          "turn": "turn-020",
+          "phase": "post-close",
+          "native_steps": 223,
+          "xyz_cm": [
+            59.2,
+            32.9,
+            11.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.06495324522256851,
+          "epistemic_xyz_variance_cm2": [
+            3.8909270763397217,
+            4.907768249511719,
+            69.14485931396484
+          ],
+          "epistemic_gripper_probability_variance": [
+            4.793283210346999e-07,
+            2.9073009955027374e-07,
+            7.579797767220953e-08
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.348592758178711,
+            6.319515228271484,
+            31.595081329345703
+          ]
+        },
+        {
+          "turn": "turn-021",
+          "phase": "post-close",
+          "native_steps": 234,
+          "xyz_cm": [
+            59.2,
+            35.5,
+            10.5
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.07631173729896545,
+          "epistemic_xyz_variance_cm2": [
+            4.048491477966309,
+            9.527579307556152,
+            77.99783325195312
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.6294622184886975e-07,
+            1.7078480141208274e-07,
+            1.2155611273101385e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.755361557006836,
+            6.228464126586914,
+            31.76729965209961
+          ]
+        },
+        {
+          "turn": "turn-022",
+          "phase": "post-close",
+          "native_steps": 248,
+          "xyz_cm": [
+            58.8,
+            39.3,
+            7.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.09463602304458618,
+          "epistemic_xyz_variance_cm2": [
+            3.359374523162842,
+            16.50367546081543,
+            93.70001220703125
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.3988073988002725e-07,
+            1.7092455095735204e-07,
+            1.1160634016960103e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.730780601501465,
+            6.1022467613220215,
+            31.559219360351562
+          ]
+        },
+        {
+          "turn": "turn-023",
+          "phase": "post-close",
+          "native_steps": 263,
+          "xyz_cm": [
+            59.3,
+            39.5,
+            7.1
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.09716369956731796,
+          "epistemic_xyz_variance_cm2": [
+            4.003026485443115,
+            8.726271629333496,
+            103.86705017089844
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.701388008257254e-08,
+            8.869158563129531e-08,
+            1.139811374173405e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            9.328471183776855,
+            8.602790832519531,
+            39.9522705078125
+          ]
+        },
+        {
+          "turn": "turn-024",
+          "phase": "post-close",
+          "native_steps": 271,
+          "xyz_cm": [
+            60.2,
+            38.5,
+            6.9
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.10402953624725342,
+          "epistemic_xyz_variance_cm2": [
+            0.061207544058561325,
+            2.6063497066497803,
+            122.16776275634766
+          ],
+          "epistemic_gripper_probability_variance": [
+            5.2442640452454725e-08,
+            1.1927021148494532e-07,
+            1.1483290762726028e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.575909614562988,
+            7.021458625793457,
+            26.283872604370117
+          ]
+        }
+      ],
+      "selected": [
+        {
+          "turn": "turn-000",
+          "phase": "approach",
+          "native_steps": 0,
+          "xyz_cm": [
+            45.7,
+            -0.8,
+            26.6
+          ],
+          "gripper_width_cm": 7.7,
+          "already_labeled": false,
+          "epistemic_score": 0.014171794056892395,
+          "epistemic_xyz_variance_cm2": [
+            7.800225734710693,
+            4.110442638397217,
+            5.095330238342285
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.3343663063380973e-08,
+            2.3559326223221433e-07,
+            1.4002822013026162e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            5.616916179656982,
+            2.9414947032928467,
+            4.19748067855835
+          ]
+        },
+        {
+          "turn": "turn-001",
+          "phase": "pre-descent",
+          "native_steps": 13,
+          "xyz_cm": [
+            57.5,
+            -8.6,
+            26.6
+          ],
+          "gripper_width_cm": 7.9,
+          "already_labeled": false,
+          "epistemic_score": 0.05392737314105034,
+          "epistemic_xyz_variance_cm2": [
+            0.2797463834285736,
+            0.5198320746421814,
+            63.913143157958984
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.4540522563777358e-08,
+            1.7507912275505078e-07,
+            1.2122045234264078e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            7.751229286193848,
+            4.821733474731445,
+            17.09784507751465
+          ]
+        },
+        {
+          "turn": "turn-003",
+          "phase": "pre-close",
+          "native_steps": 40,
+          "xyz_cm": [
+            61.1,
+            -10.5,
+            2.3
+          ],
+          "gripper_width_cm": 8.0,
+          "already_labeled": false,
+          "epistemic_score": 0.16138821840286255,
+          "epistemic_xyz_variance_cm2": [
+            0.9763388633728027,
+            36.38038635253906,
+            0.8514015078544617
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.1932407021522522,
+            0.19539231061935425,
+            1.131942008214537e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            1.6671059131622314,
+            3.291369676589966,
+            5.372996807098389
+          ]
+        },
+        {
+          "turn": "turn-009",
+          "phase": "post-close",
+          "native_steps": 117,
+          "xyz_cm": [
+            58.0,
+            14.3,
+            20.7
+          ],
+          "gripper_width_cm": 0.1,
+          "already_labeled": false,
+          "epistemic_score": 0.16816937923431396,
+          "epistemic_xyz_variance_cm2": [
+            2.6345160007476807,
+            1.5897718667984009,
+            197.57879638671875
+          ],
+          "epistemic_gripper_probability_variance": [
+            1.299698340062605e-07,
+            1.8675783053367923e-07,
+            1.0312480469565344e-07
+          ],
+          "within_head_xyz_variance_cm2": [
+            8.780280113220215,
+            9.244622230529785,
+            61.54234313964844
+          ]
+        },
+        {
+          "turn": "turn-011",
+          "phase": "post-close",
+          "native_steps": 144,
+          "xyz_cm": [
+            55.3,
+            19.6,
+            14.2
+          ],
+          "gripper_width_cm": 0.7,
+          "already_labeled": false,
+          "epistemic_score": 0.1920647770166397,
+          "epistemic_xyz_variance_cm2": [
+            0.6124343276023865,
+            22.01806640625,
+            16.945049285888672
+          ],
+          "epistemic_gripper_probability_variance": [
+            0.23599661886692047,
+            0.24119268357753754,
+            6.61558224237524e-05
+          ],
+          "within_head_xyz_variance_cm2": [
+            3.8013505935668945,
+            5.305417537689209,
+            37.69462585449219
+          ]
+        }
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train7",
+      "skipped": "native_success",
+      "selected": []
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train8",
+      "skipped": "native_success",
+      "selected": []
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tuning-train2-9/regularized-forward_kl/object1-train9",
+      "skipped": "native_success",
+      "selected": []
+    }
+  ],
+  "members": [
+    {
+      "seed": 101,
+      "indices": [
+        15,
+        13,
+        7,
+        10,
+        1,
+        9,
+        17,
+        3,
+        15,
+        3,
+        1,
+        8,
+        4,
+        9,
+        4
+      ],
+      "final_loss": -9.219646453857422
+    },
+    {
+      "seed": 211,
+      "indices": [
+        12,
+        4,
+        14,
+        2,
+        8,
+        10,
+        0,
+        17,
+        10,
+        6,
+        8,
+        1,
+        14,
+        9,
+        9
+      ],
+      "final_loss": -8.901044845581055
+    },
+    {
+      "seed": 307,
+      "indices": [
+        7,
+        15,
+        10,
+        13,
+        3,
+        16,
+        7,
+        15,
+        5,
+        0,
+        11,
+        17,
+        15,
+        7,
+        2
+      ],
+      "final_loss": -8.829133987426758
+    },
+    {
+      "seed": 401,
+      "indices": [
+        0,
+        6,
+        15,
+        15,
+        11,
+        4,
+        8,
+        6,
+        7,
+        14,
+        7,
+        11,
+        0,
+        10,
+        8
+      ],
+      "final_loss": -8.380839347839355
+    },
+    {
+      "seed": 503,
+      "indices": [
+        1,
+        2,
+        13,
+        7,
+        3,
+        16,
+        13,
+        14,
+        3,
+        0,
+        16,
+        0,
+        11,
+        1,
+        10
+      ],
+      "final_loss": -8.584855079650879
+    }
+  ],
+  "fit_seconds": 3.089805058989441,
+  "teacher_queries": 0,
+  "vlm_calls": 0,
+  "selected_states": 20,
+  "estimator": "Between independently bootstrapped heads: variance of distribution means",
+  "ranking": "mean(normalized XYZ variance) + mean(gripper probability variance)",
+  "coverage": "Action-based phase heuristics; >=4 native steps and distinct proprioception",
+  "limitation": "Uncalibrated epistemic proxy; not exact mutual information or safety guarantee",
+  "reference": "https://arxiv.org/abs/1807.08364"
+}

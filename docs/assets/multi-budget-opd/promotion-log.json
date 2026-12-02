@@ -1,0 +1,114 @@
+[
+  {
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "mse",
+    "budget": "warm",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "500m/off-policy/mse/warm",
+        "successes": 7,
+        "count": 20,
+        "lower_bound": 0.1811895478679446,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+  },
+  {
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "budget": "warm",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "500m/off-policy/forward_kl/warm",
+        "successes": 4,
+        "count": 20,
+        "lower_bound": 0.08065635327119998,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+  },
+  {
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "mse",
+    "budget": "warm",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "22b/off-policy/mse/warm",
+        "successes": 3,
+        "count": 20,
+        "lower_bound": 0.05236779195949582,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+  },
+  {
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "budget": "warm",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "22b/off-policy/forward_kl/warm",
+        "successes": 5,
+        "count": 20,
+        "lower_bound": 0.11186005278940306,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+  }
+]

@@ -1,0 +1,314 @@
+{
+  "rows": [
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "warm",
+      "unique_teacher_states": 18,
+      "successes": 7,
+      "count": 20,
+      "wilson95": [
+        0.18119182410108206,
+        0.5671457233147638
+      ],
+      "outcomes": {
+        "30": true,
+        "31": true,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": true,
+        "38": true,
+        "39": false,
+        "40": false,
+        "41": true,
+        "42": true,
+        "43": false,
+        "44": true,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 12,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 6.207485165171535,
+        "first_close_mean_abs_z_gap_cm": 1.1838653579045926
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/mse/warm/checkpoint.pt"
+    },
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "warm",
+      "unique_teacher_states": 18,
+      "successes": 4,
+      "count": 20,
+      "wilson95": [
+        0.08065766257979806,
+        0.41601743225189364
+      ],
+      "outcomes": {
+        "30": true,
+        "31": true,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": true,
+        "39": false,
+        "40": true,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 9,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 3.8239920753522165,
+        "first_close_mean_abs_z_gap_cm": 1.2758701771442638
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt"
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "warm",
+      "unique_teacher_states": 18,
+      "successes": 3,
+      "count": 20,
+      "wilson95": [
+        0.052368745896216595,
+        0.36041886474075696
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": true,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": true,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": true
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 7,
+        "first_close_observed": 18,
+        "first_close_mean_xy_gap_cm": 4.811955329022438,
+        "first_close_mean_abs_z_gap_cm": 1.2768436633955
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/mse/warm/checkpoint.pt"
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "warm",
+      "unique_teacher_states": 18,
+      "successes": 5,
+      "count": 20,
+      "wilson95": [
+        0.11186170140766569,
+        0.468700877618744
+      ],
+      "outcomes": {
+        "30": false,
+        "31": true,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": true,
+        "40": false,
+        "41": false,
+        "42": true,
+        "43": false,
+        "44": true,
+        "45": false,
+        "46": false,
+        "47": true,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 7,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 4.212508400985009,
+        "first_close_mean_abs_z_gap_cm": 1.0674150704727599
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    }
+  ],
+  "promotions": [
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "warm",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "500m/off-policy/mse/warm",
+          "successes": 7,
+          "count": 20,
+          "lower_bound": 0.1811895478679446,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+    },
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "warm",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "500m/off-policy/forward_kl/warm",
+          "successes": 4,
+          "count": 20,
+          "lower_bound": 0.08065635327119998,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "warm",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "22b/off-policy/mse/warm",
+          "successes": 3,
+          "count": 20,
+          "lower_bound": 0.05236779195949582,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "warm",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "22b/off-policy/forward_kl/warm",
+          "successes": 5,
+          "count": 20,
+          "lower_bound": 0.11186005278940306,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+    }
+  ],
+  "task_id": 1,
+  "validation_starts": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "tuning_split": "TRAIN2\u20139 only",
+  "statistical_unit": "Paired initial states; one training seed, not independent training runs",
+  "multiple_comparisons": "Holm correction with conservative prespecified family size 32",
+  "larger_model_corrections": "Same 500M-collected states re-encoded; not 2.2B own-policy",
+  "teacher_queries_during_evaluation": 0
+}
