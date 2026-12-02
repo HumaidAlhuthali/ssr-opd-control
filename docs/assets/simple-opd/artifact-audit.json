@@ -1,0 +1,74 @@
+{
+  "reproduction_tolerance": {
+    "atol": 1e-06,
+    "rtol": 1e-05
+  },
+  "total_student_actions": 210,
+  "episodes": [
+    {
+      "arm": "mse-own-policy",
+      "case": "object0-train0",
+      "actions": 25,
+      "max_normalized_reproduction_error": 2.8312206268310547e-07,
+      "mean_xyz_drift_vs_parent_cm": 6.917437553405762,
+      "gripper_disagreement_vs_parent": 0
+    },
+    {
+      "arm": "mse-own-policy",
+      "case": "object0-train1",
+      "actions": 24,
+      "max_normalized_reproduction_error": 2.980232238769531e-07,
+      "mean_xyz_drift_vs_parent_cm": 6.429011821746826,
+      "gripper_disagreement_vs_parent": 1
+    },
+    {
+      "arm": "mse-replay-control",
+      "case": "object0-train0",
+      "actions": 13,
+      "max_normalized_reproduction_error": 2.980232238769531e-07,
+      "mean_xyz_drift_vs_parent_cm": 0.9868875741958618,
+      "gripper_disagreement_vs_parent": 0
+    },
+    {
+      "arm": "mse-replay-control",
+      "case": "object0-train1",
+      "actions": 25,
+      "max_normalized_reproduction_error": 2.980232238769531e-07,
+      "mean_xyz_drift_vs_parent_cm": 1.9155075550079346,
+      "gripper_disagreement_vs_parent": 1
+    },
+    {
+      "arm": "forward_kl-own-policy",
+      "case": "object0-train0",
+      "actions": 51,
+      "max_normalized_reproduction_error": 4.76837158203125e-07,
+      "mean_xyz_drift_vs_parent_cm": 11.352962493896484,
+      "gripper_disagreement_vs_parent": 6
+    },
+    {
+      "arm": "forward_kl-own-policy",
+      "case": "object0-train1",
+      "actions": 31,
+      "max_normalized_reproduction_error": 4.76837158203125e-07,
+      "mean_xyz_drift_vs_parent_cm": 7.38974666595459,
+      "gripper_disagreement_vs_parent": 3
+    },
+    {
+      "arm": "forward_kl-replay-control",
+      "case": "object0-train0",
+      "actions": 20,
+      "max_normalized_reproduction_error": 3.5762786865234375e-07,
+      "mean_xyz_drift_vs_parent_cm": 2.4259915351867676,
+      "gripper_disagreement_vs_parent": 0
+    },
+    {
+      "arm": "forward_kl-replay-control",
+      "case": "object0-train1",
+      "actions": 21,
+      "max_normalized_reproduction_error": 4.76837158203125e-07,
+      "mean_xyz_drift_vs_parent_cm": 2.398113489151001,
+      "gripper_disagreement_vs_parent": 1
+    }
+  ],
+  "interpretation": "Parent drift compares predictions on the evaluated model's recorded observations. It is not a parent rollout, recovery metric, or evidence of success."
+}

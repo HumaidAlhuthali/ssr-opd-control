@@ -4,8 +4,10 @@ The current small demo package is in [docs/assets/simple-opd](docs/assets/simple
 the 500M MSE student succeeds on Object0 TRAIN0 (129 native steps) and Object1 TRAIN0
 (100), with zero teacher calls. Both starts were demonstrated. The package includes
 the before/after teaching video, portable heads, features, and measured CPU latency.
-Fresh student-state corrections and matched replay controls are being checked separately;
-these two demonstration successes do not establish an OPD gain.
+The completed six-state-per-arm correction round scored **0/2 for DAgger-MSE versus
+1/2 for its replay control**, and **0/2 for distributional OPD versus 0/2 for its
+replay control**, on Object0 TRAIN0/1. Both controls received the same 200 extra
+updates. These demonstration successes therefore do not establish an OPD gain.
 [Simple handoff interface and observed outcomes](docs/simple-opd-handoff.md).
 
 The larger historical comparisons below remain available, including their failures.

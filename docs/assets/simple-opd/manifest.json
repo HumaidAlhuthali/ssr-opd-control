@@ -39,6 +39,66 @@
       "file": "demo18-executed-features.pt",
       "source": "runs/pear-recovery-20261201-evening/mse-executed-demo-01/features.pt",
       "sha256": "d7eb22dcf816b773061cc81a75e0f94aacf391aeeae7bac33c4c5514f533b1d2"
+    },
+    {
+      "file": "post-mse.pt",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02/mse/own-policy/checkpoint.pt",
+      "sha256": "b0a8693c10ddc0248c541f5f2e3aa3836ca7f34ea7ef21af40610d7655841efc"
+    },
+    {
+      "file": "post-mse-training.json",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02/mse/own-policy/training.json",
+      "sha256": "af74b528125cb72844d70c1415d1413110443d663d747590126627a8ada6fde4"
+    },
+    {
+      "file": "post-mse-features.pt",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02/mse/features.pt",
+      "sha256": "1ae054f7331ab257a79a566ecd2178a00766794c04a5129e71e8d58b78fe50ac"
+    },
+    {
+      "file": "post-mse-labels.json",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02/mse/labels.json",
+      "sha256": "08f6c42c1146c64b5d3c3582929db86345e0511ca25b20d9eaf223947f42a1a1"
+    },
+    {
+      "file": "replay-mse.pt",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02/mse/replay-control/checkpoint.pt",
+      "sha256": "9fd00322a32612e2c4c640a63372ee6fc10667a3ffc6800b1494ede69ff7ef44"
+    },
+    {
+      "file": "replay-mse-training.json",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02/mse/replay-control/training.json",
+      "sha256": "e066d09d3526bd7cb6837e65dbae3c71182723ee82da97dfdf9e8bd657c47033"
+    },
+    {
+      "file": "post-nll.pt",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/own-policy/checkpoint.pt",
+      "sha256": "53231375bc006a30c2f60bdbf4dfedd814e0af2dc08b2eb7bb62fe6927fff069"
+    },
+    {
+      "file": "post-nll-training.json",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/own-policy/training.json",
+      "sha256": "ec51847f92fba8d0f5e9255f601aee5bacbdb6f33092217ff7d517c0a4450842"
+    },
+    {
+      "file": "post-nll-features.pt",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/features.pt",
+      "sha256": "df0af43666238b19b579af161e6e67c8c1f9644e19d28b78b97b95ddcf8f8d1e"
+    },
+    {
+      "file": "post-nll-labels.json",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/labels.json",
+      "sha256": "ddd7d5dfa71e38b41f94cf6cc611ea91e21475b6f1297a3dbd907714bdcdace1"
+    },
+    {
+      "file": "replay-nll.pt",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/replay-control/checkpoint.pt",
+      "sha256": "fb8b1735fed42ae4327a4bb0f956819cd93a17860dfff0fc5ff0d8df04670655"
+    },
+    {
+      "file": "replay-nll-training.json",
+      "source": "runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/replay-control/training.json",
+      "sha256": "06b6bce73e79a9a18a2a7ff30f0efd0778bf841bf47ef5acc5b7262b05dd65ab"
     }
   ],
   "results": [
@@ -223,11 +283,116 @@
       "complete": true,
       "native_steps": 280,
       "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "mse-own-policy",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "mse-own-policy",
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "mse-replay-control",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 136,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "mse-replay-control",
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "forward_kl-own-policy",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "forward_kl-own-policy",
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "forward_kl-replay-control",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-own-policy-02",
+      "arm": "forward_kl-replay-control",
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
     }
   ],
-  "interpretation": "Demonstration learning shown on Object0 TRAIN0. No OPD gain or statistical significance claimed. The executed-demo MSE uses one first-draw target per state; two-draw MSE and NLL are separately preserved.",
+  "interpretation": "Demonstration learning succeeds on Object0 TRAIN0 and Object1 TRAIN0. The completed six-state-per-arm correction round shows no gain: MSE0/2 versus replay1/2; NLL0/2 versus replay0/2. Small TRAIN checks, not statistical significance.",
   "backbone_parameters": 507482304,
   "point_mse_head_parameters": 1323169,
   "nll_head_parameters": 1334779,
-  "video": "Before/after uses original agent-view crops at native20fps. Successful panel freezes at episode termination while initial panel continues to its horizon."
+  "video": "Original simulation frames at20fps; inference pauses omitted. The successful comparison panel freezes at termination while the initial panel continues.",
+  "post_opd_results": "post-opd-results.json"
 }

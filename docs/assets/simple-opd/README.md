@@ -4,7 +4,7 @@
 
 On **LIBERO Object0 TRAIN0**, the initial MSE student failed at 280 native steps. After adding the executed actions from one clean PEAR soup-can demonstration, the student succeeded at 129 steps with **zero teacher calls**. PEAR completed its demonstration at 125. The same student also succeeded on Object1 TRAIN0 at 100 steps, while Object0 TRAIN1 and TRAIN2 failed at 280. Both successful starts appeared in demonstration training.
 
-This establishes demonstration learning on a training start. It is **not yet an OPD gain, a held-out benchmark, or statistical significance**. Fresh student-state correction runs are separate.
+This establishes demonstration learning on demonstrated starts. It is **not an OPD gain, a held-out benchmark, or statistical significance**. The completed student-state correction comparison below did not improve success.
 
 | File | Labeled states | Targets used | Meaning |
 |---|---:|---:|---|
@@ -13,6 +13,23 @@ This establishes demonstration learning on a training start. It is **not yet an 
 | `demo18-mse-two-draw.pt` | 18 | 28 | Both samples from each new Object0 state |
 | `demo18-nll.pt` | 18 | 28 | Same data, distributional NLL |
 | `demo18-mse-executed.pt` | 18 | 18 | MSE on each demonstration's actually executed first sample; working Object0 TRAIN0 demo |
+
+## Completed student-state correction round
+
+`own-policy-02` queried six states visited by each exact frozen parent. All 12 pairs passed the reasoning-budget screen; all 24 new action draws are retained. Each correction and replay-control continuation received 200 updates with fresh Adam. MSE uses one first-draw point target; NLL uses both draws. Evaluation disabled PEAR and performed no training.
+
+| Packaged checkpoint | Training states / targets | Object0 TRAIN0 | Object0 TRAIN1 |
+|---|---:|---|---|
+| `post-mse.pt` — DAgger-MSE | 24 / 24 | Failure, 280 | Failure, 280 |
+| `replay-mse.pt` — replay control | 18 / 18 | Success, 136 | Failure, 280 |
+| `post-nll.pt` — distributional OPD | 24 / 40 | Failure, 280 | Failure, 280 |
+| `replay-nll.pt` — replay control | 18 / 28 | Failure, 280 | Failure, 280 |
+
+**Neither correction arm showed a success gain.** The MSE parent succeeded TRAIN0 at 129 and failed TRAIN1; its corrected child lost that success. The NLL parent failed the checked TRAIN0; its TRAIN1 baseline was not measured in this round. Parents and source starts differ between losses, so this is a within-arm control comparison, not a controlled algorithm ranking. These are small TRAIN diagnostics.
+
+[Complete training and evaluation results](post-opd-results.json) include the label-quality counts. [Artifact checks](artifact-audit.json) reproduce recorded student actions and report XYZ action drift versus each parent on the same observations; drift is not a success or recovery metric. Low fitting loss did not predict closed-loop success here. Keep `demo18-mse-executed.pt` for the two working demonstrations.
+
+Use `post-mse-features.pt` for both new MSE checkpoints and `post-nll-features.pt` for both new NLL checkpoints. Select each checkpoint's `training_indices`; replay controls exclude the six new correction rows. `post-*-labels.json` records the exact source parent and accepted states, and `*-training.json` contains the loss traces. The [manifest](manifest.json) includes source paths and hashes.
 
 The two-draw 18-state MSE and NLL students both failed the checked Object0 TRAIN0 and Object1 TRAIN1 episodes. One clean teacher pair differed by 22 cm in Z (alignment versus descent); the point-target variant avoids averaging those two commands. Both draws remain archived. 28 samples were collected for the 18-state dataset even though this variant uses 18.
 

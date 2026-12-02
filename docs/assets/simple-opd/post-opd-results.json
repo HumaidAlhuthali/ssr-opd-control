@@ -1,0 +1,284 @@
+{
+  "training": [
+    {
+      "objective": "mse",
+      "arm": "own-policy",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02/mse/own-policy/checkpoint.pt",
+      "states": 24,
+      "teacher_samples_used": 24,
+      "new_teacher_samples_requested": 12,
+      "new_teacher_samples_accepted": 12,
+      "initial_loss": 0.815725564956665,
+      "final_loss": 8.404247637372464e-06
+    },
+    {
+      "objective": "mse",
+      "arm": "replay-control",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02/mse/replay-control/checkpoint.pt",
+      "states": 18,
+      "teacher_samples_used": 18,
+      "new_teacher_samples_requested": 12,
+      "new_teacher_samples_accepted": 12,
+      "initial_loss": 0.00012659307685680687,
+      "final_loss": 1.6888313894014573e-06
+    },
+    {
+      "objective": "forward_kl",
+      "arm": "own-policy",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/own-policy/checkpoint.pt",
+      "states": 24,
+      "teacher_samples_used": 40,
+      "new_teacher_samples_requested": 12,
+      "new_teacher_samples_accepted": 12,
+      "initial_loss": -8.01680850982666,
+      "final_loss": -9.884964942932129
+    },
+    {
+      "objective": "forward_kl",
+      "arm": "replay-control",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/replay-control/checkpoint.pt",
+      "states": 18,
+      "teacher_samples_used": 28,
+      "new_teacher_samples_requested": 12,
+      "new_teacher_samples_accepted": 12,
+      "initial_loss": -9.879207611083984,
+      "final_loss": -9.888461112976074
+    }
+  ],
+  "evaluation": [
+    {
+      "arm": {
+        "name": "mse-own-policy",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02/mse/own-policy/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "mse-own-policy",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02/mse/own-policy/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "mse-replay-control",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02/mse/replay-control/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 136,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "mse-replay-control",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02/mse/replay-control/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "forward_kl-own-policy",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/own-policy/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "forward_kl-own-policy",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/own-policy/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "forward_kl-replay-control",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/replay-control/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "arm": {
+        "name": "forward_kl-replay-control",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/pear-recovery-20261201-evening/own-policy-02-nll/forward_kl/replay-control/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    }
+  ],
+  "label_quality": [
+    {
+      "objective": "mse",
+      "turn": "turn-001",
+      "eligible": true,
+      "reasoning_tokens": [
+        955,
+        1717
+      ]
+    },
+    {
+      "objective": "mse",
+      "turn": "turn-002",
+      "eligible": true,
+      "reasoning_tokens": [
+        1487,
+        963
+      ]
+    },
+    {
+      "objective": "mse",
+      "turn": "turn-003",
+      "eligible": true,
+      "reasoning_tokens": [
+        2169,
+        1491
+      ]
+    },
+    {
+      "objective": "mse",
+      "turn": "turn-004",
+      "eligible": true,
+      "reasoning_tokens": [
+        271,
+        264
+      ]
+    },
+    {
+      "objective": "mse",
+      "turn": "turn-005",
+      "eligible": true,
+      "reasoning_tokens": [
+        315,
+        339
+      ]
+    },
+    {
+      "objective": "mse",
+      "turn": "turn-006",
+      "eligible": true,
+      "reasoning_tokens": [
+        733,
+        1250
+      ]
+    },
+    {
+      "objective": "forward_kl",
+      "turn": "turn-001",
+      "eligible": true,
+      "reasoning_tokens": [
+        2852,
+        1008
+      ]
+    },
+    {
+      "objective": "forward_kl",
+      "turn": "turn-002",
+      "eligible": true,
+      "reasoning_tokens": [
+        496,
+        1992
+      ]
+    },
+    {
+      "objective": "forward_kl",
+      "turn": "turn-003",
+      "eligible": true,
+      "reasoning_tokens": [
+        1667,
+        859
+      ]
+    },
+    {
+      "objective": "forward_kl",
+      "turn": "turn-004",
+      "eligible": true,
+      "reasoning_tokens": [
+        308,
+        623
+      ]
+    },
+    {
+      "objective": "forward_kl",
+      "turn": "turn-005",
+      "eligible": true,
+      "reasoning_tokens": [
+        1141,
+        686
+      ]
+    },
+    {
+      "objective": "forward_kl",
+      "turn": "turn-006",
+      "eligible": true,
+      "reasoning_tokens": [
+        341,
+        1464
+      ]
+    }
+  ],
+  "updates_per_continuation": 200,
+  "teacher_disabled_during_evaluation": true,
+  "interpretation": "Small TRAIN diagnostic. Compare each correction arm with its own parent and replay control. MSE and NLL parents/source starts differ; this is not a controlled ranking or held-out significance test.",
+  "request_count_note": "In training summaries, new_teacher_samples_requested/accepted describe the arm's collected pool, including on the replay-control row. The replay control uses zero new corrections; teacher_samples_used and checkpoint new_own_policy_states give actual training exposure."
+}

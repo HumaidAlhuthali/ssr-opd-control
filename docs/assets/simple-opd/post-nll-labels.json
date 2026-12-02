@@ -1,0 +1,32 @@
+{
+  "attempts": [
+    {
+      "turn": "turn-001",
+      "eligible": true
+    },
+    {
+      "turn": "turn-002",
+      "eligible": true
+    },
+    {
+      "turn": "turn-003",
+      "eligible": true
+    },
+    {
+      "turn": "turn-004",
+      "eligible": true
+    },
+    {
+      "turn": "turn-005",
+      "eligible": true
+    },
+    {
+      "turn": "turn-006",
+      "eligible": true
+    }
+  ],
+  "accepted": 6,
+  "source_policy_sha256": "bdf57df55cb0f1d394fa04e131ccdefae0919bdee18e0db79460e761f4b4ee7b",
+  "rule": "First six nonreset parent states cover observed approach divergence, descent, and failed contact before the long stalled tail; same macro-index rule for both losses. TRAIN diagnostic, not held-out evaluation.",
+  "error": null
+}
