@@ -1,0 +1,174 @@
+{
+  "episodes": [
+    {
+      "trial_id": 2,
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/completion-demo-object1-train2/completion-demo-object1-train2",
+      "success": false,
+      "complete": false,
+      "native_steps": 270,
+      "original_stop_reason": "episode_time_limit",
+      "teacher_queries": 0,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 271,
+        "sustained_lift_achieved": true,
+        "longest_lifted_grasp_steps": 91,
+        "first_close": {
+          "before_native_step": 44,
+          "after_native_step": 56,
+          "before_xy_gap_cm": 7.123471270958998,
+          "before_abs_z_gap_cm": 1.1515662368895305,
+          "min_xy_gap_during_close_cm": 7.114422049602459,
+          "min_abs_z_gap_during_close_cm": 1.141378766498665
+        },
+        "min_object_basket_xy_cm": 6.884155438169938,
+        "max_lift_cm": 20.40978613742574,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "exact_physical_replay_verified": true
+    },
+    {
+      "trial_id": 3,
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/expanded-demo-object1-train3/expanded-demo-object1-train3",
+      "success": true,
+      "complete": true,
+      "native_steps": 204,
+      "original_stop_reason": "native_success",
+      "teacher_queries": 0,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 205,
+        "sustained_lift_achieved": true,
+        "longest_lifted_grasp_steps": 150,
+        "first_close": {
+          "before_native_step": 43,
+          "after_native_step": 51,
+          "before_xy_gap_cm": 3.4296831024427266,
+          "before_abs_z_gap_cm": 1.122563195496002,
+          "min_xy_gap_during_close_cm": 3.3438019178557736,
+          "min_abs_z_gap_during_close_cm": 1.1044142642416372
+        },
+        "min_object_basket_xy_cm": 2.6564907120200103,
+        "max_lift_cm": 25.17791016965062,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "exact_physical_replay_verified": true
+    },
+    {
+      "trial_id": 4,
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/completion-demo-object1-train4/completion-demo-object1-train4",
+      "success": false,
+      "complete": false,
+      "native_steps": 269,
+      "original_stop_reason": "episode_time_limit",
+      "teacher_queries": 0,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 270,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": {
+          "before_native_step": 33,
+          "after_native_step": 45,
+          "before_xy_gap_cm": 6.206152374398631,
+          "before_abs_z_gap_cm": 1.2895097501857016,
+          "min_xy_gap_during_close_cm": 6.1969845844373985,
+          "min_abs_z_gap_during_close_cm": 1.2709294501984083
+        },
+        "min_object_basket_xy_cm": 37.09301462550534,
+        "max_lift_cm": 2.3245294578089215e-14,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "exact_physical_replay_verified": true
+    },
+    {
+      "trial_id": 5,
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/expanded-demo-object1-train5/expanded-demo-object1-train5",
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "original_stop_reason": "native_horizon",
+      "teacher_queries": 0,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": true,
+        "longest_lifted_grasp_steps": 130,
+        "first_close": {
+          "before_native_step": 48,
+          "after_native_step": 56,
+          "before_xy_gap_cm": 2.316967714825616,
+          "before_abs_z_gap_cm": 1.018799713025819,
+          "min_xy_gap_during_close_cm": 2.292218694123177,
+          "min_abs_z_gap_during_close_cm": 1.015578147638086
+        },
+        "min_object_basket_xy_cm": 17.23498830875327,
+        "max_lift_cm": 22.149465962586085,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "exact_physical_replay_verified": true
+    },
+    {
+      "trial_id": 6,
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/expanded-demo-object1-train6/expanded-demo-object1-train6",
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "original_stop_reason": "native_horizon",
+      "teacher_queries": 0,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": true,
+        "longest_lifted_grasp_steps": 82,
+        "first_close": {
+          "before_native_step": 41,
+          "after_native_step": 53,
+          "before_xy_gap_cm": 1.1441239543336286,
+          "before_abs_z_gap_cm": 3.751482690944886,
+          "min_xy_gap_during_close_cm": 1.1394269446219387,
+          "min_abs_z_gap_during_close_cm": 3.738374556039228
+        },
+        "min_object_basket_xy_cm": 13.788414844407296,
+        "max_lift_cm": 20.43388061633085,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "exact_physical_replay_verified": true
+    },
+    {
+      "trial_id": 7,
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/completion-demo-object1-train7/completion-demo-object1-train7",
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "original_stop_reason": "native_horizon",
+      "teacher_queries": 0,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": {
+          "before_native_step": 34,
+          "after_native_step": 46,
+          "before_xy_gap_cm": 6.4154225191339,
+          "before_abs_z_gap_cm": 1.5152828485416332,
+          "min_xy_gap_during_close_cm": 6.406190038491904,
+          "min_abs_z_gap_during_close_cm": 1.4989159928685194
+        },
+        "min_object_basket_xy_cm": 34.70172022556706,
+        "max_lift_cm": 0.17853985158120778,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "exact_physical_replay_verified": true
+    }
+  ],
+  "teacher_queries": 0,
+  "diagnostic_only": true
+}

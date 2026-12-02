@@ -11,6 +11,16 @@ The matched demonstration comparison uses identical labeled states, two real PEA
 - **MSE:** squared normalized arm-action error, plus categorical gripper cross-entropy.
 - **Distributional NLL:** negative log likelihood of the PEAR samples under the student's conditional Gaussian-mixture/categorical distribution. This estimates the forward-KL gradient with teacher entropy omitted. There is no policy-gradient or simulator gradient.
 
+For a collected state `o_i` with `K_i` real PEAR draws, its loss is
+`L_i = -(1/K_i) sum_j log pi_student(a_ij | o_i)`. Training differentiates only
+the student log likelihood, treating the collected states and teacher samples as
+fixed. This is the usual distillation semi-gradient; it does not differentiate
+the student-induced state distribution. MSE instead fits the first draw's arm
+command and gripper class. Missing second draws are masked, never duplicated.
+The new multi-budget experiment selects uncertain, phase-diverse student states
+and replays demonstrations. Its state weighting therefore differs from an
+unbiased average over the entire current student's rollout distribution.
+
 The NLL becomes **on-policy distillation** when labels come from states visited by the checkpoint being refined. Full PEAR rollouts are demonstrations; PEAR continuations after a legacy student prefix are recovery replay. Those sources stay distinct in checkpoint metadata. Demonstration-only improvement does not establish an OPD gain.
 
 Reverse KL is excluded from the current experiment. PEAR's action JSON follows a sampled `<think>` trace; conditional token probabilities for that trace do not provide the marginal probability of the action. Exact marginalization over the possible reasoning traces is computationally intractable in this setup, so we retain teacher-action samples and forward-KL/NLL supervision.

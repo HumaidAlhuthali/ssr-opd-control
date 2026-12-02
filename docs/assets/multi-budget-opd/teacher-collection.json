@@ -1,0 +1,3746 @@
+{
+  "demonstration_attempts": [
+    {
+      "path": "expanded-demo-object1-train2/expanded-demo-object1-train2/summary.json",
+      "requests": {
+        "fresh_requests_started": 19,
+        "fresh_requests_completed": 18,
+        "reused_pairs": 0,
+        "completed_request_wall_seconds": 1044.009711265564
+      },
+      "case": {
+        "name": "expanded-demo-object1-train2",
+        "task_id": 1,
+        "trial_id": 2
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 247,
+      "accepted_states": 18,
+      "stop_reason": "episode_time_limit"
+    },
+    {
+      "path": "expanded-demo-object1-train3/expanded-demo-object1-train3/summary.json",
+      "requests": {
+        "fresh_requests_started": 14,
+        "fresh_requests_completed": 14,
+        "reused_pairs": 0,
+        "completed_request_wall_seconds": 580.9680097103119
+      },
+      "case": {
+        "name": "expanded-demo-object1-train3",
+        "task_id": 1,
+        "trial_id": 3
+      },
+      "success": true,
+      "clean": true,
+      "native_steps": 204,
+      "accepted_states": 14,
+      "stop_reason": "native_success"
+    },
+    {
+      "path": "expanded-demo-object1-train4/expanded-demo-object1-train4/summary.json",
+      "requests": {
+        "fresh_requests_started": 17,
+        "fresh_requests_completed": 16,
+        "reused_pairs": 0,
+        "completed_request_wall_seconds": 1060.338918685913
+      },
+      "case": {
+        "name": "expanded-demo-object1-train4",
+        "task_id": 1,
+        "trial_id": 4
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 229,
+      "accepted_states": 16,
+      "stop_reason": "episode_time_limit"
+    },
+    {
+      "path": "expanded-demo-object1-train5/expanded-demo-object1-train5/summary.json",
+      "requests": {
+        "fresh_requests_started": 19,
+        "fresh_requests_completed": 19,
+        "reused_pairs": 0,
+        "completed_request_wall_seconds": 685.6706421375275
+      },
+      "case": {
+        "name": "expanded-demo-object1-train5",
+        "task_id": 1,
+        "trial_id": 5
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 280,
+      "accepted_states": 19,
+      "stop_reason": "native_horizon"
+    },
+    {
+      "path": "expanded-demo-object1-train6/expanded-demo-object1-train6/summary.json",
+      "requests": {
+        "fresh_requests_started": 18,
+        "fresh_requests_completed": 18,
+        "reused_pairs": 0,
+        "completed_request_wall_seconds": 941.9655003547668
+      },
+      "case": {
+        "name": "expanded-demo-object1-train6",
+        "task_id": 1,
+        "trial_id": 6
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 280,
+      "accepted_states": 18,
+      "stop_reason": "native_horizon"
+    },
+    {
+      "path": "expanded-demo-object1-train7/expanded-demo-object1-train7/summary.json",
+      "requests": {
+        "fresh_requests_started": 18,
+        "fresh_requests_completed": 17,
+        "reused_pairs": 0,
+        "completed_request_wall_seconds": 1035.2247245311737
+      },
+      "case": {
+        "name": "expanded-demo-object1-train7",
+        "task_id": 1,
+        "trial_id": 7
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 274,
+      "accepted_states": 17,
+      "stop_reason": "episode_time_limit"
+    },
+    {
+      "path": "completion-demo-object1-train2/completion-demo-object1-train2/summary.json",
+      "requests": {
+        "fresh_requests_started": 3,
+        "fresh_requests_completed": 2,
+        "reused_pairs": 18,
+        "completed_request_wall_seconds": 160.81741881370544
+      },
+      "case": {
+        "name": "completion-demo-object1-train2",
+        "task_id": 1,
+        "trial_id": 2,
+        "reuse_episode": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/expanded-demo-object1-train2/expanded-demo-object1-train2"
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 270,
+      "accepted_states": 20,
+      "stop_reason": "episode_time_limit"
+    },
+    {
+      "path": "completion-demo-object1-train4/completion-demo-object1-train4/summary.json",
+      "requests": {
+        "fresh_requests_started": 4,
+        "fresh_requests_completed": 3,
+        "reused_pairs": 16,
+        "completed_request_wall_seconds": 200.0004699230194
+      },
+      "case": {
+        "name": "completion-demo-object1-train4",
+        "task_id": 1,
+        "trial_id": 4,
+        "reuse_episode": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/expanded-demo-object1-train4/expanded-demo-object1-train4"
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 269,
+      "accepted_states": 19,
+      "stop_reason": "episode_time_limit"
+    },
+    {
+      "path": "completion-demo-object1-train7/completion-demo-object1-train7/summary.json",
+      "requests": {
+        "fresh_requests_started": 1,
+        "fresh_requests_completed": 1,
+        "reused_pairs": 17,
+        "completed_request_wall_seconds": 94.20051503181458
+      },
+      "case": {
+        "name": "completion-demo-object1-train7",
+        "task_id": 1,
+        "trial_id": 7,
+        "reuse_episode": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/expanded-demo-object1-train7/expanded-demo-object1-train7"
+      },
+      "success": false,
+      "clean": true,
+      "native_steps": 280,
+      "accepted_states": 18,
+      "stop_reason": "native_horizon"
+    }
+  ],
+  "correction_rounds": {
+    "round1-labels": [
+      {
+        "case": {
+          "name": "object1-train2",
+          "task_id": 1,
+          "trial_id": 2
+        },
+        "objective": "mse",
+        "accepted_states": 4,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 4,
+          "fresh_requests_completed": 4,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 208.32949829101562
+        },
+        "pairs": [
+          {
+            "turn": "turn-000",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1132,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1074,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2206,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-000",
+              "phase": "approach",
+              "native_steps": 0,
+              "xyz_cm": [
+                44.3,
+                0.2,
+                26.0
+              ],
+              "gripper_width_cm": 7.7,
+              "already_labeled": false,
+              "epistemic_score": 0.014946076087653637,
+              "epistemic_xyz_variance_cm2": [
+                12.625969886779785,
+                4.555671691894531,
+                0.7536433339118958
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.2408911675976242e-09,
+                8.89784335100785e-09,
+                1.0728654409319915e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.119930267333984,
+                25.04762077331543,
+                25.000804901123047
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 12,
+                  "y": -4,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 15.0,
+                  "y": -7.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 4.242640687119285
+          },
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 654,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 723,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1377,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 11,
+              "xyz_cm": [
+                53.7,
+                -5.7,
+                26.1
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.016334746032953262,
+              "epistemic_xyz_variance_cm2": [
+                2.7667620182037354,
+                3.314622163772583,
+                13.520299911499023
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.8067647378217089e-09,
+                1.5746886461442955e-08,
+                1.1235752772620344e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.05879783630371,
+                25.021474838256836,
+                25.034015655517578
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": -1.0,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.23606797749979
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 59,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 60,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 119,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 43,
+              "xyz_cm": [
+                61.7,
+                -10.9,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.17200805246829987,
+              "epistemic_xyz_variance_cm2": [
+                0.04477047547698021,
+                21.5372257232666,
+                26.210790634155273
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.19775749742984772,
+                0.19878250360488892,
+                2.2093865936767543e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.009531021118164,
+                25.130647659301758,
+                25.457605361938477
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-012",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1094,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1586,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2680,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-012",
+              "phase": "post-close",
+              "native_steps": 234,
+              "xyz_cm": [
+                69.8,
+                42.9,
+                10.2
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.2391575574874878,
+              "epistemic_xyz_variance_cm2": [
+                3.8759448528289795,
+                10.721195220947266,
+                60.221946716308594
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.26472875475883484,
+                0.2656888961791992,
+                7.272852144524222e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.021495819091797,
+                25.508060455322266,
+                35.872108459472656
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 15,
+                  "z": 15,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 21.213203435596427
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train2",
+          "task_id": 1,
+          "trial_id": 2
+        },
+        "objective": "forward_kl",
+        "accepted_states": 5,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 5,
+          "fresh_requests_completed": 5,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 161.275057554245
+        },
+        "pairs": [
+          {
+            "turn": "turn-000",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1367,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 638,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2005,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-000",
+              "phase": "approach",
+              "native_steps": 0,
+              "xyz_cm": [
+                44.3,
+                0.2,
+                26.0
+              ],
+              "gripper_width_cm": 7.7,
+              "already_labeled": false,
+              "epistemic_score": 0.009477908723056316,
+              "epistemic_xyz_variance_cm2": [
+                6.770335674285889,
+                3.9034485816955566,
+                0.6995847225189209
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.1465274063482411e-08,
+                1.6215108189499006e-07,
+                1.2810451721634308e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                6.924461364746094,
+                3.625523328781128,
+                4.747100353240967
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 12.0,
+                  "y": -5.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 6.0,
+                  "y": -2.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 6.708203932499369
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 63,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 68,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 131,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-descent",
+              "native_steps": 39,
+              "xyz_cm": [
+                62.0,
+                -11.4,
+                5.9
+              ],
+              "gripper_width_cm": 8.0,
+              "already_labeled": false,
+              "epistemic_score": 0.12947124242782593,
+              "epistemic_xyz_variance_cm2": [
+                3.9349312782287598,
+                13.739262580871582,
+                82.56322479248047
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.0672868862748146,
+                0.07049498707056046,
+                3.8337377191055566e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                15.613740921020508,
+                16.789976119995117,
+                134.68402099609375
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-004",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 65,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 165,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 230,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-004",
+              "phase": "pre-close",
+              "native_steps": 49,
+              "xyz_cm": [
+                60.2,
+                -8.0,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.15332633256912231,
+              "epistemic_xyz_variance_cm2": [
+                1.3755180835723877,
+                32.067665100097656,
+                0.35564324259757996
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.18607354164123535,
+                0.1893811672925949,
+                2.7235833840677515e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                3.383875608444214,
+                8.478852272033691,
+                5.295166492462158
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-029",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 604,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 585,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1189,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-029",
+              "phase": "post-close",
+              "native_steps": 239,
+              "xyz_cm": [
+                69.1,
+                28.3,
+                10.0
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.20745091140270233,
+              "epistemic_xyz_variance_cm2": [
+                1.3757020235061646,
+                1.4744338989257812,
+                246.08438110351562
+              ],
+              "epistemic_gripper_probability_variance": [
+                7.661269592063036e-06,
+                8.647927643323783e-06,
+                1.5421190369124815e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                8.708864212036133,
+                8.133275985717773,
+                69.12559509277344
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 2.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.0
+          },
+          {
+            "turn": "turn-030",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 473,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 523,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 996,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-030",
+              "phase": "post-close",
+              "native_steps": 245,
+              "xyz_cm": [
+                67.5,
+                29.1,
+                10.4
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.1825137734413147,
+              "epistemic_xyz_variance_cm2": [
+                0.776496410369873,
+                6.198063373565674,
+                206.79290771484375
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.0064116232097148895,
+                0.006705851759761572,
+                5.166033133718884e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                6.758679389953613,
+                6.258253574371338,
+                62.71085739135742
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train3",
+          "task_id": 1,
+          "trial_id": 3
+        },
+        "objective": "mse",
+        "accepted_states": 4,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 4,
+          "fresh_requests_completed": 4,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 109.72027850151062
+        },
+        "pairs": [
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 816,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 377,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1193,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 14,
+              "xyz_cm": [
+                58.0,
+                -9.6,
+                25.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.03945212438702583,
+              "epistemic_xyz_variance_cm2": [
+                2.0660741329193115,
+                3.2046611309051514,
+                42.07180404663086
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.7373386063113117e-09,
+                1.4734476749822534e-08,
+                1.0866060939918043e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.026094436645508,
+                25.01146697998047,
+                25.137434005737305
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": 1.5,
+                  "z": -23.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 3.905124837953327
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 64,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 61,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 125,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 39,
+              "xyz_cm": [
+                62.5,
+                -10.0,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.17682458460330963,
+              "epistemic_xyz_variance_cm2": [
+                1.4719414710998535,
+                30.170652389526367,
+                3.0232040882110596
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.2218545824289322,
+                0.22194769978523254,
+                6.979390491324011e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.333541870117188,
+                29.655656814575195,
+                26.734834671020508
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-004",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 191,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 260,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 451,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-004",
+              "phase": "post-close",
+              "native_steps": 47,
+              "xyz_cm": [
+                62.5,
+                -10.1,
+                1.0
+              ],
+              "gripper_width_cm": 4.2,
+              "already_labeled": false,
+              "epistemic_score": 0.0873144268989563,
+              "epistemic_xyz_variance_cm2": [
+                3.354726791381836,
+                47.340614318847656,
+                54.081844329833984
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.4781552692966216e-07,
+                1.4233451395284646e-07,
+                1.093374635274813e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.008647918701172,
+                25.10969352722168,
+                25.17843246459961
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 15.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 15.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-005",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 530,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 707,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1237,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-005",
+              "phase": "post-close",
+              "native_steps": 63,
+              "xyz_cm": [
+                62.6,
+                -10.4,
+                18.6
+              ],
+              "gripper_width_cm": 4.2,
+              "already_labeled": false,
+              "epistemic_score": 0.08821044117212296,
+              "epistemic_xyz_variance_cm2": [
+                3.2182748317718506,
+                76.98291778564453,
+                25.651315689086914
+              ],
+              "epistemic_gripper_probability_variance": [
+                2.960201639368165e-09,
+                1.7696924814458725e-08,
+                1.4375491019791298e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.004907608032227,
+                25.150585174560547,
+                25.05779266357422
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 5.0,
+                  "y": 25.0,
+                  "z": 5.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": 22.0,
+                  "z": 2.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 5.196152422706632
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train4",
+          "task_id": 1,
+          "trial_id": 4
+        },
+        "objective": "forward_kl",
+        "accepted_states": 5,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 5,
+          "fresh_requests_completed": 5,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 270.1184997558594
+        },
+        "pairs": [
+          {
+            "turn": "turn-000",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1357,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1061,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2418,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-000",
+              "phase": "approach",
+              "native_steps": 0,
+              "xyz_cm": [
+                45.3,
+                1.0,
+                26.1
+              ],
+              "gripper_width_cm": 7.7,
+              "already_labeled": false,
+              "epistemic_score": 0.013682710006833076,
+              "epistemic_xyz_variance_cm2": [
+                7.082458019256592,
+                4.512661457061768,
+                4.823991775512695
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.0856578747109324e-08,
+                2.111008825522731e-07,
+                1.3047208824445988e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                5.560023784637451,
+                2.95975923538208,
+                4.206515789031982
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 8,
+                  "y": -5,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 8.0,
+                  "y": -6.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 1.0
+          },
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 778,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 624,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1402,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 13,
+              "xyz_cm": [
+                56.4,
+                -6.2,
+                26.2
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.054657403379678726,
+              "epistemic_xyz_variance_cm2": [
+                7.620041847229004,
+                0.3652297854423523,
+                57.60348892211914
+              ],
+              "epistemic_gripper_probability_variance": [
+                2.0004691236863437e-08,
+                1.8043832028524776e-07,
+                1.1354797635476643e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                9.690705299377441,
+                5.787580490112305,
+                22.131052017211914
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 1.0,
+                  "y": -1.5,
+                  "z": -24.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": -1.0,
+                  "z": -24.5,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 1.224744871391589
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 46,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 61,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 107,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 41,
+              "xyz_cm": [
+                58.7,
+                -7.6,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.16186267137527466,
+              "epistemic_xyz_variance_cm2": [
+                0.8204883933067322,
+                30.810701370239258,
+                6.233697891235352
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.19433945417404175,
+                0.1965731680393219,
+                1.315897134190891e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                2.1685328483581543,
+                3.984349250793457,
+                5.693320274353027
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-006",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 757,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1629,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2386,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-006",
+              "phase": "post-close",
+              "native_steps": 81,
+              "xyz_cm": [
+                57.1,
+                8.6,
+                19.9
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.19485293328762054,
+              "epistemic_xyz_variance_cm2": [
+                5.529208183288574,
+                33.96800994873047,
+                193.836669921875
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.0005386010743677616,
+                0.0006773138884454966,
+                8.214976332965307e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                10.864828109741211,
+                10.931418418884277,
+                79.89879608154297
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": -2.0,
+                  "y": -2.0,
+                  "z": -18.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 18.2208671582886
+          },
+          {
+            "turn": "turn-029",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 633,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1304,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1937,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-029",
+              "phase": "post-close",
+              "native_steps": 249,
+              "xyz_cm": [
+                63.9,
+                19.8,
+                14.5
+              ],
+              "gripper_width_cm": 0.2,
+              "already_labeled": false,
+              "epistemic_score": 0.1872614622116089,
+              "epistemic_xyz_variance_cm2": [
+                3.805971145629883,
+                2.1040966510772705,
+                218.7906494140625
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.5154227185121272e-05,
+                1.7181093426188454e-05,
+                2.3856901520957763e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                9.069669723510742,
+                6.240506172180176,
+                66.97093200683594
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 3.0,
+                  "y": -5.0,
+                  "z": -10.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 11.575836902790225
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train4",
+          "task_id": 1,
+          "trial_id": 4
+        },
+        "objective": "mse",
+        "accepted_states": 3,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 3,
+          "fresh_requests_completed": 3,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 166.15080451965332
+        },
+        "pairs": [
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 783,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 856,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1639,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 12,
+              "xyz_cm": [
+                55.9,
+                -5.5,
+                24.4
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.02341403067111969,
+              "epistemic_xyz_variance_cm2": [
+                2.5712084770202637,
+                3.4656994342803955,
+                22.059907913208008
+              ],
+              "epistemic_gripper_probability_variance": [
+                5.248210754871252e-09,
+                3.0316076760072974e-08,
+                1.467113452946478e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.040969848632812,
+                25.015783309936523,
+                25.086828231811523
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 5.0,
+                  "y": -2.0,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": -2.0,
+                  "y": -1.0,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 7.0710678118654755
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 60,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 59,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 119,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 39,
+              "xyz_cm": [
+                61.4,
+                -7.0,
+                0.9
+              ],
+              "gripper_width_cm": 8.0,
+              "already_labeled": false,
+              "epistemic_score": 0.15676073729991913,
+              "epistemic_xyz_variance_cm2": [
+                0.213817298412323,
+                21.474119186401367,
+                16.821027755737305
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.18640317022800446,
+                0.1876004934310913,
+                6.1290202211239375e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.264549255371094,
+                28.55652618408203,
+                25.758821487426758
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-006",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1002,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 2325,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 3327,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-006",
+              "phase": "post-close",
+              "native_steps": 81,
+              "xyz_cm": [
+                59.9,
+                11.3,
+                22.0
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.20572440326213837,
+              "epistemic_xyz_variance_cm2": [
+                0.8730214834213257,
+                48.41282653808594,
+                50.01390075683594
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.18277621269226074,
+                0.18613068759441376,
+                1.693688682280481e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.30293083190918,
+                26.136869430541992,
+                67.6739501953125
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": -12.0,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 23.40939982143925
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train5",
+          "task_id": 1,
+          "trial_id": 5
+        },
+        "objective": "forward_kl",
+        "accepted_states": 5,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 5,
+          "fresh_requests_completed": 5,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 256.2843551635742
+        },
+        "pairs": [
+          {
+            "turn": "turn-000",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 750,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 713,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1463,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-000",
+              "phase": "approach",
+              "native_steps": 0,
+              "xyz_cm": [
+                45.8,
+                -0.9,
+                27.9
+              ],
+              "gripper_width_cm": 7.7,
+              "already_labeled": false,
+              "epistemic_score": 0.01701788417994976,
+              "epistemic_xyz_variance_cm2": [
+                10.715455055236816,
+                5.340393543243408,
+                4.365401744842529
+              ],
+              "epistemic_gripper_probability_variance": [
+                3.4270328796992544e-08,
+                3.314751779726066e-07,
+                1.5915830431367795e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                5.816500186920166,
+                3.097198247909546,
+                4.298306465148926
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 8,
+                  "y": -4,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 6,
+                  "y": -3,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.23606797749979
+          },
+          {
+            "turn": "turn-002",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 276,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 339,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 615,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-002",
+              "phase": "pre-descent",
+              "native_steps": 20,
+              "xyz_cm": [
+                61.9,
+                -11.4,
+                27.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.060637716203927994,
+              "epistemic_xyz_variance_cm2": [
+                0.8435042500495911,
+                2.471606969833374,
+                69.43440246582031
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.5554493074887432e-05,
+                2.3012682504486293e-05,
+                7.958583978506795e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                17.37094497680664,
+                10.221037864685059,
+                129.24679565429688
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.5,
+                  "z": -27.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.5,
+                  "y": 0.5,
+                  "z": -25.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.0615528128088303
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 59,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 63,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 122,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 42,
+              "xyz_cm": [
+                62.6,
+                -11.3,
+                2.6
+              ],
+              "gripper_width_cm": 8.0,
+              "already_labeled": false,
+              "epistemic_score": 0.1629915088415146,
+              "epistemic_xyz_variance_cm2": [
+                1.4448798894882202,
+                23.420324325561523,
+                6.569208145141602
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.20426712930202484,
+                0.20609979331493378,
+                2.1570105673163198e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                2.936474084854126,
+                4.7868123054504395,
+                41.466758728027344
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-006",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 930,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1579,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2509,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-006",
+              "phase": "post-close",
+              "native_steps": 91,
+              "xyz_cm": [
+                56.9,
+                15.4,
+                22.7
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.1931794434785843,
+              "epistemic_xyz_variance_cm2": [
+                0.35659506916999817,
+                27.6845760345459,
+                141.82476806640625
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.07580085098743439,
+                0.07902754098176956,
+                4.509078644332476e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                10.570013046264648,
+                10.627429008483887,
+                77.26524353027344
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 12,
+                  "z": -5,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": 10.0,
+                  "z": -12.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 7.54983443527075
+          },
+          {
+            "turn": "turn-022",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1787,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1308,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 3095,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-022",
+              "phase": "post-close",
+              "native_steps": 199,
+              "xyz_cm": [
+                69.1,
+                25.6,
+                10.4
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.18707479536533356,
+              "epistemic_xyz_variance_cm2": [
+                2.6809144020080566,
+                0.8229244351387024,
+                220.97994995117188
+              ],
+              "epistemic_gripper_probability_variance": [
+                6.981120804994134e-06,
+                7.778652616252657e-06,
+                1.3528273257179535e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                7.491180896759033,
+                5.987966060638428,
+                56.74755096435547
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 5.0,
+                  "y": 15.0,
+                  "z": -7.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 17.291616465790582
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train6",
+          "task_id": 1,
+          "trial_id": 6
+        },
+        "objective": "mse",
+        "accepted_states": 3,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 3,
+          "fresh_requests_completed": 3,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 170.32397198677063
+        },
+        "pairs": [
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1306,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 783,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2089,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 13,
+              "xyz_cm": [
+                57.5,
+                -8.0,
+                23.1
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.033402759581804276,
+              "epistemic_xyz_variance_cm2": [
+                0.2926486134529114,
+                0.7782168984413147,
+                39.01243209838867
+              ],
+              "epistemic_gripper_probability_variance": [
+                3.5606171344682025e-09,
+                1.9299749354217965e-08,
+                1.15316520776787e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.011045455932617,
+                25.00661277770996,
+                25.285587310791016
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": -1,
+                  "z": -21,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": 0.0,
+                  "z": -21.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.23606797749979
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 49,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 62,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 111,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 36,
+              "xyz_cm": [
+                60.5,
+                -7.4,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.15931397676467896,
+              "epistemic_xyz_variance_cm2": [
+                1.8853363990783691,
+                35.4365119934082,
+                4.503237247467041
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.18599052727222443,
+                0.18738169968128204,
+                6.974453754082788e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.190649032592773,
+                25.68457794189453,
+                28.529375076293945
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-005",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 685,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 2285,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2970,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-005",
+              "phase": "post-close",
+              "native_steps": 64,
+              "xyz_cm": [
+                61.1,
+                -6.8,
+                14.7
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.1789783239364624,
+              "epistemic_xyz_variance_cm2": [
+                0.9129499197006226,
+                128.932861328125,
+                84.92814636230469
+              ],
+              "epistemic_gripper_probability_variance": [
+                3.7937248897890186e-09,
+                1.714254693752082e-08,
+                1.2578399655183148e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.00086212158203,
+                25.2048397064209,
+                25.074010848999023
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -13.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.5,
+                  "y": 0.3,
+                  "z": -13.5,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.7681145747868608
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train6",
+          "task_id": 1,
+          "trial_id": 6
+        },
+        "objective": "forward_kl",
+        "accepted_states": 5,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 5,
+          "fresh_requests_completed": 5,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 334.39140701293945
+        },
+        "pairs": [
+          {
+            "turn": "turn-000",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1720,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1311,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 3031,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-000",
+              "phase": "approach",
+              "native_steps": 0,
+              "xyz_cm": [
+                45.7,
+                -0.8,
+                26.6
+              ],
+              "gripper_width_cm": 7.7,
+              "already_labeled": false,
+              "epistemic_score": 0.014171794056892395,
+              "epistemic_xyz_variance_cm2": [
+                7.800225734710693,
+                4.110442638397217,
+                5.095330238342285
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.3343663063380973e-08,
+                2.3559326223221433e-07,
+                1.4002822013026162e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                5.616916179656982,
+                2.9414947032928467,
+                4.19748067855835
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 10,
+                  "y": -3,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 12,
+                  "y": -4,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.23606797749979
+          },
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 395,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 440,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 835,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 13,
+              "xyz_cm": [
+                57.5,
+                -8.6,
+                26.6
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.05392737314105034,
+              "epistemic_xyz_variance_cm2": [
+                0.2797463834285736,
+                0.5198320746421814,
+                63.913143157958984
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.4540522563777358e-08,
+                1.7507912275505078e-07,
+                1.2122045234264078e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                7.751229286193848,
+                4.821733474731445,
+                17.09784507751465
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": -20,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -22.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.0
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 60,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 60,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 120,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 40,
+              "xyz_cm": [
+                61.1,
+                -10.5,
+                2.3
+              ],
+              "gripper_width_cm": 8.0,
+              "already_labeled": false,
+              "epistemic_score": 0.16138821840286255,
+              "epistemic_xyz_variance_cm2": [
+                0.9763388633728027,
+                36.38038635253906,
+                0.8514015078544617
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.1932407021522522,
+                0.19539231061935425,
+                1.131942008214537e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                1.6671059131622314,
+                3.291369676589966,
+                5.372996807098389
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-009",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1181,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1505,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2686,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-009",
+              "phase": "post-close",
+              "native_steps": 117,
+              "xyz_cm": [
+                58.0,
+                14.3,
+                20.7
+              ],
+              "gripper_width_cm": 0.1,
+              "already_labeled": false,
+              "epistemic_score": 0.16816937923431396,
+              "epistemic_xyz_variance_cm2": [
+                2.6345160007476807,
+                1.5897718667984009,
+                197.57879638671875
+              ],
+              "epistemic_gripper_probability_variance": [
+                1.299698340062605e-07,
+                1.8675783053367923e-07,
+                1.0312480469565344e-07
+              ],
+              "within_head_xyz_variance_cm2": [
+                8.780280113220215,
+                9.244622230529785,
+                61.54234313964844
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 15,
+                  "z": 2,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": 0
+                }
+              },
+              {
+                "arm": {
+                  "x": 2.0,
+                  "y": 12.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 4.123105625617661
+          },
+          {
+            "turn": "turn-011",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1993,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 1767,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 3760,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-011",
+              "phase": "post-close",
+              "native_steps": 144,
+              "xyz_cm": [
+                55.3,
+                19.6,
+                14.2
+              ],
+              "gripper_width_cm": 0.7,
+              "already_labeled": false,
+              "epistemic_score": 0.1920647770166397,
+              "epistemic_xyz_variance_cm2": [
+                0.6124343276023865,
+                22.01806640625,
+                16.945049285888672
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.23599661886692047,
+                0.24119268357753754,
+                6.61558224237524e-05
+              ],
+              "within_head_xyz_variance_cm2": [
+                3.8013505935668945,
+                5.305417537689209,
+                37.69462585449219
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 5.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 3.0,
+                  "y": 2.0,
+                  "z": -8.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 13.490737563232042
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train7",
+          "task_id": 1,
+          "trial_id": 7
+        },
+        "objective": "mse",
+        "accepted_states": 3,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 3,
+          "fresh_requests_completed": 3,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 82.86142611503601
+        },
+        "pairs": [
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 401,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 498,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 899,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 13,
+              "xyz_cm": [
+                57.4,
+                -8.1,
+                25.5
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.0430399551987648,
+              "epistemic_xyz_variance_cm2": [
+                1.8056625127792358,
+                3.928581714630127,
+                45.913692474365234
+              ],
+              "epistemic_gripper_probability_variance": [
+                7.444692085023519e-10,
+                9.7196624082585e-09,
+                1.0184270315960475e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.023895263671875,
+                25.009044647216797,
+                25.166547775268555
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -15.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.5,
+                  "z": -20.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 5.024937810560445
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 76,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 63,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 139,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 39,
+              "xyz_cm": [
+                62.3,
+                -8.2,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.15264934301376343,
+              "epistemic_xyz_variance_cm2": [
+                0.7242869138717651,
+                28.93423080444336,
+                1.1121560335159302
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.19022318720817566,
+                0.19078929722309113,
+                8.838759640639182e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.379837036132812,
+                32.003353118896484,
+                25.995800018310547
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          },
+          {
+            "turn": "turn-005",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 661,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 560,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 1221,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-005",
+              "phase": "post-close",
+              "native_steps": 63,
+              "xyz_cm": [
+                61.9,
+                -6.7,
+                17.6
+              ],
+              "gripper_width_cm": 4.2,
+              "already_labeled": false,
+              "epistemic_score": 0.13669845461845398,
+              "epistemic_xyz_variance_cm2": [
+                2.3152811527252197,
+                128.0028839111328,
+                33.7199592590332
+              ],
+              "epistemic_gripper_probability_variance": [
+                4.456278457354301e-09,
+                1.9082465385622527e-08,
+                1.3834167589266144e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.00162124633789,
+                25.19245719909668,
+                25.052160263061523
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 5.0,
+                  "y": 22.0,
+                  "z": 5.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": -10.0,
+                  "y": 18.0,
+                  "z": 5.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 15.524174696260024
+          }
+        ]
+      },
+      {
+        "case": {
+          "name": "object1-train8",
+          "task_id": 1,
+          "trial_id": 8
+        },
+        "objective": "mse",
+        "accepted_states": 3,
+        "error": null,
+        "teacher_actions_executed": 0,
+        "requests": {
+          "fresh_requests_started": 3,
+          "fresh_requests_completed": 3,
+          "reused_pairs": 0,
+          "completed_request_wall_seconds": 122.4001715183258
+        },
+        "pairs": [
+          {
+            "turn": "turn-000",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 1559,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 951,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 2510,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-000",
+              "phase": "approach",
+              "native_steps": 0,
+              "xyz_cm": [
+                45.0,
+                -0.5,
+                26.3
+              ],
+              "gripper_width_cm": 7.7,
+              "already_labeled": false,
+              "epistemic_score": 0.013562312349677086,
+              "epistemic_xyz_variance_cm2": [
+                12.511534690856934,
+                2.7650275230407715,
+                0.9981996417045593
+              ],
+              "epistemic_gripper_probability_variance": [
+                2.200279736186417e-09,
+                1.6624031928813565e-08,
+                1.274475902590666e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.13650131225586,
+                25.059833526611328,
+                25.002735137939453
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 8.0,
+                  "y": -4.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 10.0,
+                  "y": -4.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.0
+          },
+          {
+            "turn": "turn-001",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 482,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 493,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 975,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-001",
+              "phase": "pre-descent",
+              "native_steps": 14,
+              "xyz_cm": [
+                57.4,
+                -8.8,
+                27.6
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.04026610776782036,
+              "epistemic_xyz_variance_cm2": [
+                2.8490097522735596,
+                7.552183628082275,
+                37.91812515258789
+              ],
+              "epistemic_gripper_probability_variance": [
+                2.2874833138786244e-09,
+                1.5511625761632786e-08,
+                1.1441811054169193e-08
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.028350830078125,
+                25.01392936706543,
+                25.06853675842285
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 2.0,
+                  "z": -25.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": -25.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": 0.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 2.0
+          },
+          {
+            "turn": "turn-003",
+            "quality": {
+              "eligible": true,
+              "flags": [],
+              "choices": [
+                {
+                  "index": 0,
+                  "retokenized_reasoning_tokens": 76,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                },
+                {
+                  "index": 1,
+                  "retokenized_reasoning_tokens": 59,
+                  "flags": [],
+                  "warnings": [],
+                  "eligible": true
+                }
+              ],
+              "thinking_token_budget": 6000,
+              "conservative_margin_tokens": 50,
+              "reported_reasoning_tokens": 135,
+              "interpretation": "Eligibility screen, not a correctness or native-success guarantee"
+            },
+            "query_selection": {
+              "turn": "turn-003",
+              "phase": "pre-close",
+              "native_steps": 44,
+              "xyz_cm": [
+                62.3,
+                -10.0,
+                0.9
+              ],
+              "gripper_width_cm": 7.9,
+              "already_labeled": false,
+              "epistemic_score": 0.14660882949829102,
+              "epistemic_xyz_variance_cm2": [
+                0.21395748853683472,
+                23.1383113861084,
+                5.388227462768555
+              ],
+              "epistemic_gripper_probability_variance": [
+                0.18356741964817047,
+                0.18439896404743195,
+                8.860850357450545e-06
+              ],
+              "within_head_xyz_variance_cm2": [
+                25.387052536010742,
+                29.674285888671875,
+                26.082754135131836
+              ]
+            },
+            "samples": [
+              {
+                "arm": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0,
+                  "roll": 0.0,
+                  "pitch": 0.0,
+                  "yaw": 0.0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              },
+              {
+                "arm": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0,
+                  "roll": 0,
+                  "pitch": 0,
+                  "yaw": 0
+                },
+                "gripper": {
+                  "width": -1.0
+                }
+              }
+            ],
+            "sample_xyz_disagreement_cm": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "matched_budgets": {
+    "budget50": {
+      "new_states": 14,
+      "states": 32,
+      "nominal_budget": 50,
+      "budget_shortfall": 18,
+      "accepted": {
+        "mse": 20,
+        "forward_kl": 20
+      }
+    }
+  },
+  "cloud_spend_usd": 0,
+  "interpretation": "Cap-screen eligibility is not action correctness. Only native-success, clean full trajectories enter the off-policy pool. The curve counts unique training states used, not all attempted queries or unused labels. Exact cached prefixes can appear in multiple attempt records and are not new teacher queries."
+}

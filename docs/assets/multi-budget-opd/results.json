@@ -167,6 +167,466 @@
         "first_close_mean_abs_z_gap_cm": 1.0674150704727599
       },
       "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    {
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 0,
+      "count": 20,
+      "wilson95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 0,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 6.756712168112342,
+        "first_close_mean_abs_z_gap_cm": 2.2730286163008757
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-mse/mse/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 0,
+          "lost": 7,
+          "discordant": 7,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        },
+        "matched_off_policy": {
+          "gained": 0,
+          "lost": 1,
+          "discordant": 1,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": true,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 1,
+      "count": 20,
+      "wilson95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": true,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 3,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 5.365330910651515,
+        "first_close_mean_abs_z_gap_cm": 1.360001683632654
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-500m-mse/mse/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 1,
+          "lost": 7,
+          "discordant": 8,
+          "exact_one_sided_p": 0.99609375,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 3,
+      "count": 20,
+      "wilson95": [
+        0.052368745896216595,
+        0.36041886474075696
+      ],
+      "outcomes": {
+        "30": true,
+        "31": false,
+        "32": false,
+        "33": true,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": true,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 5,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 6.303364440679607,
+        "first_close_mean_abs_z_gap_cm": 0.7028234522487767
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 2,
+          "lost": 3,
+          "discordant": 5,
+          "exact_one_sided_p": 0.8125,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        },
+        "matched_off_policy": {
+          "gained": 3,
+          "lost": 5,
+          "discordant": 8,
+          "exact_one_sided_p": 0.85546875,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": true,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 5,
+      "count": 20,
+      "wilson95": [
+        0.11186170140766569,
+        0.468700877618744
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": true,
+        "37": true,
+        "38": true,
+        "39": false,
+        "40": false,
+        "41": true,
+        "42": false,
+        "43": false,
+        "44": true,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 8,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 4.56846232754599,
+        "first_close_mean_abs_z_gap_cm": 0.6404330111617924
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 4,
+          "lost": 3,
+          "discordant": 7,
+          "exact_one_sided_p": 0.5,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 0,
+      "count": 20,
+      "wilson95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 2,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 5.502237679229515,
+        "first_close_mean_abs_z_gap_cm": 2.015369616810823
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-22b-mse/mse/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 0,
+          "lost": 3,
+          "discordant": 3,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        },
+        "matched_off_policy": {
+          "gained": 0,
+          "lost": 4,
+          "discordant": 4,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": true,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 4,
+      "count": 20,
+      "wilson95": [
+        0.08065766257979806,
+        0.41601743225189364
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": true,
+        "41": false,
+        "42": true,
+        "43": true,
+        "44": true,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 12,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 4.7636935474235464,
+        "first_close_mean_abs_z_gap_cm": 1.5486772203933872
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-mse/mse/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 2,
+          "lost": 1,
+          "discordant": 3,
+          "exact_one_sided_p": 0.5,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 2,
+      "count": 20,
+      "wilson95": [
+        0.027866481213768224,
+        0.3010336452284873
+      ],
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": true,
+        "34": false,
+        "35": false,
+        "36": true,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 5,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 5.665173609918629,
+        "first_close_mean_abs_z_gap_cm": 0.39275108794771596
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 2,
+          "lost": 5,
+          "discordant": 7,
+          "exact_one_sided_p": 0.9375,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 1.0
+        },
+        "matched_off_policy": {
+          "gained": 1,
+          "lost": 15,
+          "discordant": 16,
+          "exact_one_sided_p": 0.9999847412109375,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": true,
+          "holm_p_planned_family32": 1.0
+        }
+      }
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "unique_teacher_states": 32,
+      "successes": 16,
+      "count": 20,
+      "wilson95": [
+        0.5839825677481064,
+        0.919342337420202
+      ],
+      "outcomes": {
+        "30": true,
+        "31": true,
+        "32": true,
+        "33": true,
+        "34": true,
+        "35": true,
+        "36": false,
+        "37": false,
+        "38": true,
+        "39": true,
+        "40": true,
+        "41": true,
+        "42": true,
+        "43": true,
+        "44": true,
+        "45": false,
+        "46": true,
+        "47": true,
+        "48": false,
+        "49": true
+      },
+      "stage_metrics": {
+        "sustained_lift_count": 17,
+        "first_close_observed": 20,
+        "first_close_mean_xy_gap_cm": 2.583049908340107,
+        "first_close_mean_abs_z_gap_cm": 0.558503387774369
+      },
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "comparisons": {
+        "warmstart": {
+          "gained": 11,
+          "lost": 0,
+          "discordant": 11,
+          "exact_one_sided_p": 0.00048828125,
+          "alternative": "candidate success > reference success",
+          "equal_label_budget": false,
+          "holm_p_planned_family32": 0.015625
+        }
+      }
     }
   ],
   "promotions": [
@@ -279,6 +739,238 @@
           "successes": 5,
           "count": 20,
           "lower_bound": 0.11186005278940306,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "500m/on-policy/mse/budget50",
+          "successes": 0,
+          "count": 20,
+          "lower_bound": -1.1641658116749259e-17,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "500m/off-policy/mse/budget50",
+          "successes": 1,
+          "count": 20,
+          "lower_bound": 0.008881219432873143,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "500m/on-policy/forward_kl/budget50",
+          "successes": 3,
+          "count": 20,
+          "lower_bound": 0.05236779195949582,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "500m/off-policy/forward_kl/budget50",
+          "successes": 5,
+          "count": 20,
+          "lower_bound": 0.11186005278940306,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "22b/on-policy/mse/budget50",
+          "successes": 0,
+          "count": 20,
+          "lower_bound": -1.1641658116749259e-17,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "22b/off-policy/mse/budget50",
+          "successes": 4,
+          "count": 20,
+          "lower_bound": 0.08065635327119998,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "22b/on-policy/forward_kl/budget50",
+          "successes": 2,
+          "count": 20,
+          "lower_bound": 0.027865893984153196,
+          "promotion_threshold": 0.85
+        }
+      ],
+      "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+    },
+    {
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "budget": "budget50",
+      "phase": "teacher_startup",
+      "events": [
+        {
+          "sequence": 1,
+          "kind": "policy_activated",
+          "policy_version": 1,
+          "phase": "teacher_startup"
+        },
+        {
+          "sequence": 2,
+          "kind": "validation",
+          "policy_version": 1,
+          "phase": "teacher_startup",
+          "batch_id": "22b/off-policy/forward_kl/budget50",
+          "successes": 16,
+          "count": 20,
+          "lower_bound": 0.5839782779742402,
           "promotion_threshold": 0.85
         }
       ],

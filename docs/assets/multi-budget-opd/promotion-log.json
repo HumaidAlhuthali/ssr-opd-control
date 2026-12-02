@@ -114,5 +114,237 @@
     "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
     "best_possible_wilson_lower_at_n20": 0.8388748419471806,
     "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "500m",
+    "branch": "on-policy",
+    "objective": "mse",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "500m/on-policy/mse/budget50",
+        "successes": 0,
+        "count": 20,
+        "lower_bound": -1.1641658116749259e-17,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "mse",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "500m/off-policy/mse/budget50",
+        "successes": 1,
+        "count": 20,
+        "lower_bound": 0.008881219432873143,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "500m",
+    "branch": "on-policy",
+    "objective": "forward_kl",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "500m/on-policy/forward_kl/budget50",
+        "successes": 3,
+        "count": 20,
+        "lower_bound": 0.05236779195949582,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "500m/off-policy/forward_kl/budget50",
+        "successes": 5,
+        "count": 20,
+        "lower_bound": 0.11186005278940306,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "22b",
+    "branch": "on-policy",
+    "objective": "mse",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "22b/on-policy/mse/budget50",
+        "successes": 0,
+        "count": 20,
+        "lower_bound": -1.1641658116749259e-17,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "mse",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "22b/off-policy/mse/budget50",
+        "successes": 4,
+        "count": 20,
+        "lower_bound": 0.08065635327119998,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "22b",
+    "branch": "on-policy",
+    "objective": "forward_kl",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "22b/on-policy/forward_kl/budget50",
+        "successes": 2,
+        "count": 20,
+        "lower_bound": 0.027865893984153196,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
+  },
+  {
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "budget": "budget50",
+    "phase": "teacher_startup",
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "policy_activated",
+        "policy_version": 1,
+        "phase": "teacher_startup"
+      },
+      {
+        "sequence": 2,
+        "kind": "validation",
+        "policy_version": 1,
+        "phase": "teacher_startup",
+        "batch_id": "22b/off-policy/forward_kl/budget50",
+        "successes": 16,
+        "count": 20,
+        "lower_bound": 0.5839782779742402,
+        "promotion_threshold": 0.85
+      }
+    ],
+    "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
+    "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+    "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
   }
 ]

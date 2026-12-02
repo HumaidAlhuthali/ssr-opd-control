@@ -1,0 +1,74 @@
+[
+  {
+    "model": "500m",
+    "arm": "on-policy-mse",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 412,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.25
+  },
+  {
+    "model": "500m",
+    "arm": "off-policy-mse",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 519,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.25
+  },
+  {
+    "model": "500m",
+    "arm": "on-policy-forward_kl",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 1356,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.04999999701976776
+  },
+  {
+    "model": "500m",
+    "arm": "off-policy-forward_kl",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 455,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.04999999701976776
+  },
+  {
+    "model": "22b",
+    "arm": "on-policy-mse",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 382,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.25
+  },
+  {
+    "model": "22b",
+    "arm": "off-policy-mse",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 368,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.25
+  },
+  {
+    "model": "22b",
+    "arm": "on-policy-forward_kl",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 1631,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.04999999701976776
+  },
+  {
+    "model": "22b",
+    "arm": "off-policy-forward_kl",
+    "unique_causal_inputs": 32,
+    "saved_actions_reproduced": 212,
+    "max_normalized_action_error": 5.960464477539063e-08,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.04999999701976776
+  }
+]

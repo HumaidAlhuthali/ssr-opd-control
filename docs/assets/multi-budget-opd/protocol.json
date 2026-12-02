@@ -53,7 +53,7 @@
     48,
     49
   ],
-  "source_registry": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-registry.json",
+  "source_registry": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-registry.json",
   "model": {
     "500m": {
       "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
@@ -72,7 +72,16 @@
   "rotation_std": 0.1,
   "cloud_spend_usd": 0,
   "teacher_evaluation_queries": 0,
-  "new_teacher_settings": null,
+  "new_teacher_settings": {
+    "orientation_reference": true,
+    "temperature": 0.3,
+    "reasoning_effort": "medium",
+    "ledger_turns": 12,
+    "prior_reasoning_tokens": 512,
+    "thinking_token_budget": 6000,
+    "max_tokens": 6400,
+    "context_limit": 12288
+  },
   "comparison_scope": "500M own-policy; 2.2B replay of the same 500M-visited states",
   "baseline_labels": {
     "unique_states": 18,

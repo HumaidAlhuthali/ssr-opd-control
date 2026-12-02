@@ -46,5 +46,101 @@
     "unique_states": 18,
     "encoder_parameters": 2246784880,
     "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "checkpoint": "budget50/500m-off-policy-forward_kl.pt",
+    "features": "budget50/500m-off-policy-forward_kl-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 507482304,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "500m",
+    "branch": "off-policy",
+    "objective": "mse",
+    "checkpoint": "budget50/500m-off-policy-mse.pt",
+    "features": "budget50/500m-off-policy-mse-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-500m-mse/mse/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 507482304,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "500m",
+    "branch": "on-policy",
+    "objective": "forward_kl",
+    "checkpoint": "budget50/500m-on-policy-forward_kl.pt",
+    "features": "budget50/500m-on-policy-forward_kl-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 507482304,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "500m",
+    "branch": "on-policy",
+    "objective": "mse",
+    "checkpoint": "budget50/500m-on-policy-mse.pt",
+    "features": "budget50/500m-on-policy-mse-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-mse/mse/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 507482304,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "forward_kl",
+    "checkpoint": "budget50/22b-off-policy-forward_kl.pt",
+    "features": "budget50/22b-off-policy-forward_kl-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 2246784880,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "22b",
+    "branch": "off-policy",
+    "objective": "mse",
+    "checkpoint": "budget50/22b-off-policy-mse.pt",
+    "features": "budget50/22b-off-policy-mse-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-mse/mse/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 2246784880,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "22b",
+    "branch": "on-policy",
+    "objective": "forward_kl",
+    "checkpoint": "budget50/22b-on-policy-forward_kl.pt",
+    "features": "budget50/22b-on-policy-forward_kl-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 2246784880,
+    "training_seed": 7
+  },
+  {
+    "budget": "budget50",
+    "model": "22b",
+    "branch": "on-policy",
+    "objective": "mse",
+    "checkpoint": "budget50/22b-on-policy-mse.pt",
+    "features": "budget50/22b-on-policy-mse-features.pt",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-22b-mse/mse/budget50/checkpoint.pt",
+    "unique_states": 32,
+    "encoder_parameters": 2246784880,
+    "training_seed": 7
   }
 ]

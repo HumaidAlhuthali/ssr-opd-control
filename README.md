@@ -1,13 +1,19 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-[500M student results](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
+[Latest Object1 learning curves](docs/assets/multi-budget-opd/README.md) · [Earlier 500M demos](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
 
-The [local four-phase extension](docs/phased-opd-status.md) is in progress. Phase 1
-reuses the completed 2.2B comparison. Phase 2's new paired Object1 handoff check
-scored **0/3 student-only and 0/3 adaptive**, with all six complete rollouts and
-telemetry preserved. No Modal resources are used.
+The [local four-phase extension](docs/phased-opd-status.md) has completed its first
+matched Object1 budget. **2.2B demonstration-NLL improves 5/20 → 16/20** on the
+same held-out starts (11 gains, no losses; Holm-adjusted paired p=0.015625).
+This is **off-policy PEAR distillation**. The on-policy correction arms regress;
+all counts, failures, checkpoints and paired videos are in the
+[learning-curve package](docs/assets/multi-budget-opd/README.md).
+The next collection round and device profile remain in progress. Phase 2 scored
+**0/3 student-only and 0/3 adaptive**. No Modal resources are used.
+
+The following paragraphs describe the earlier, smaller experiments.
 
 The completed **2.2B** addition uses the same eighteen clean demonstration states,
 new CUDA features and five independent 400-update heads. Executed-action MSE

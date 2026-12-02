@@ -6,7 +6,7 @@ User-authorized December 2, 2026. Use only the existing local RTX 4090; no Modal
 |---|---|---|
 | 1: 2.2B demonstration comparison | Complete; reuse the exact requested run | [Five checkpoints, twenty native checks, timing and memory](assets/simple-opd-2.2b/README.md), originally pushed as `a4ef155` |
 | 2: Three paired adaptive rescue checks | Complete: student-only 0/3, adaptive 0/3 | [All six episodes and telemetry](assets/simple-handoff/object1-paired-20261202/results.json); no rejected teacher responses |
-| 3: Teacher-state versus student-state label curves | Object1 gate passed; collection in progress | User requested Object1 pivot; tune TRAIN2–9 and use Object1 starts30–49 if the gate succeeds |
+| 3: Teacher-state versus student-state label curves | First matched budget complete: 18 → 32 states | [Curves, all paired outcomes, twelve checkpoints and videos](assets/multi-budget-opd/README.md); second round pending publication |
 | 4: Concurrent shadow-student profile | Pending | Teacher server stopped; measured local compute with replayed teacher delays |
 
 Phase 1 used the same eighteen clean states, newly encoded with the pinned 2.2B model. All five heads received independent 400-update fresh-Adam fits with the requested calibration and variance settings. The executed-action MSE model scored 2/4, the other four models 1/4, with zero teacher queries. Package checks and GPU shutdown are already recorded; duplicating the experiment would add no requested evidence.
@@ -15,7 +15,7 @@ Phase 2 used the original 3/10 MSE warmstart. All six episodes completed at 280 
 
 The [no-thinking diagnostic](assets/simple-opd/no-think-ablation.json) reported zero reasoning tokens for all seventeen completed requests (median 3.15 seconds), but stopped at native step 208 under its 180-second wall limit. It is incomplete, not a completed native failure or proof of reduced competence. Historical low/medium/xhigh rows have explicit context and validator differences.
 
-Revised Phase 3: use two full Object0 TRAIN0/1 demonstrations for initialization, then five and nine demonstrations for the off-policy reference. Select a single regularized/unregularized recipe using TRAIN2–9; the user explicitly approved keeping VAL10–29 frozen. Regularized fitting uses hidden-layer dropout 0.1, normalized continuous-input jitter 0.02 (discrete gripper signals and history-valid mask excluded), minibatch AdamW with weight decay 0.01, batch size 16, and cosine learning rate 3e-4 to 1e-5. Fit each cumulative dataset afresh. Use the same selected recipe across branches. Encode and evaluate both backbones on CUDA with PEAR stopped.
+Current Phase 3 uses Object1 TRAIN0/1 demonstrations for initialization and held-out starts30–49. All recipe selection uses TRAIN2–9 only. Regularized fitting uses hidden-layer dropout 0.1, normalized continuous-input jitter 0.02 (discrete gripper signals and history-valid mask excluded), minibatch AdamW with weight decay 0.01, batch size 16, and cosine learning rate 3e-4 to 1e-5. Fit each cumulative dataset afresh. Use the same selected recipe across branches. Encode and evaluate both backbones on CUDA with PEAR stopped.
 
 The 500M MSE and NLL correction collectors use their respective current parents and 3–5 distinct states per failing TRAIN2–9 episode. Retain two teacher draws, using the first point target for MSE. Match actual cumulative unique-state budgets to the teacher-state reference where collection permits, with a declared 2:1 initialization-demo versus added-state weighting. Publish the first expanded budget before starting the final expansion. Report twenty-start success counts, Wilson intervals, paired exact one-sided McNemar tests and stage metrics. Positive gains are not guaranteed; do not alter training based on VAL results or weaken promotion thresholds.
 
@@ -34,3 +34,16 @@ Object1 gate result: native success130, ten cleanK=2 pairs. The initial300-secon
 The two-demo warmstart contains 18 unique states and 28 actual teacher draws. TRAIN2–9 tuning selected the regularized recipe (combined MSE/NLL native successes 6/16 versus 1/16 without regularization), frozen before held-out evaluation. On Object1 starts30–49, 500M MSE/NLL score 7/20 and 4/20; 2.2B MSE/NLL score 3/20 and 5/20. These are initialization results, not OPD gains.
 
 Expanded-data teacher clarification, chosen from TRAIN failures before collecting new labels: enable the existing static robot kinematic reference, explaining that roll near either signed pi is the downward pose and near-zero gripper width is the empty closed limit. It supplies no object pose or scripted action. Apply it identically to all new demonstration and correction queries. The original two demonstrations predate this clarification; this is not a controlled prompt ablation. Earlier uncapped but unsuccessful TRAIN2/3/4 collection remains archived and excluded from successful demonstrations.
+
+First expanded budget: three successful clean demonstrations yield 32 states. Both correction collectors returned 20 eligible K=2 pairs; matching the available off-policy data uses 14 new states per arm. The 160 expanded held-out CUDA episodes completed without teacher calls. Every saved candidate command (5,335 total) reproduced from its checkpoint and features.
+
+| Model / loss | Warm, 18 states | Teacher demos, 32 | Student-state correction, 32 |
+|---|---:|---:|---:|
+| 500M MSE | 7/20 | 1/20 | 0/20 |
+| 500M NLL | 4/20 | 5/20 | 3/20 |
+| 2.2B MSE | 3/20 | 4/20 | 0/20 |
+| 2.2B NLL | 5/20 | 16/20 | 2/20 |
+
+The 2.2B demonstration-NLL gain has 11 gained starts and zero lost starts: exact one-sided paired p=0.000488, Holm-adjusted p=0.015625. It is off-policy demonstration distillation. No on-policy branch improves aggregate success. The 500M own-policy NLL checkpoint does newly solve start33 at103, while its warmstart and matched demonstration control fail at280; the package preserves both that illustrative gain and the aggregate regression.
+
+The second round retains the frozen recipe and actual matched label counts. It first queries new failing TRAIN states, then seeks additional clean full teacher trajectories within a bounded local lease. Exact cached prefixes can be continued; a failed cached completion may receive one fresh reset attempt if time remains. All attempts stay archived, and only clean native successes enter the demonstration pool. No positive gain or nominal 80–100-state completion is assumed. Hourly audit4:2,114 passed,4 skipped, five existing warnings.
