@@ -85,7 +85,7 @@ class HistoryTeacher(PearTeacher):
 
 
 def reuse_pair(source, teacher, current, turn, tokenizer, base):
-    """Reuse both original draws after a false-positive screen; never resample."""
+    """Reuse both original draws only after exact input/settings verification."""
     source = Path(source)
     saved = json.loads((source/"before.json").read_text())
     payload = json.loads((source/"request.json").read_text())
@@ -100,7 +100,7 @@ def reuse_pair(source, teacher, current, turn, tokenizer, base):
         shutil.copyfile(source/name, turn/name)
     base.save(turn/"quality.json", quality)
     base.save(turn/"reused-pair.json", dict(source=str(source), fresh_teacher_queries=0,
-        reason="Complete numeric action lists falsely flagged by prior punctuation screen"))
+        reason="Exact cached teacher input and both original action draws reused"))
     return (actions[0], payload, body, (source/"response.bin").read_bytes(),
             dict(elapsed_seconds=0), quality)
 
