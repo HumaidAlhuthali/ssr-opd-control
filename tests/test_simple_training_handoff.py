@@ -63,6 +63,54 @@ def test_refinement_has_fresh_adam_and_keeps_mse_trunk_trainable():
         torch.testing.assert_close(first.state_dict()[key], second.state_dict()[key])
 
 
+def test_regularization_keeps_discrete_inputs_and_is_disabled_at_evaluation(tmp_path):
+    # Two 17-value observations + seven previous-action fields + history-valid.
+    excluded = [16, 33, 40, 41]
+    model = training.StableMacroHead(42, "forward_kl", hidden=8, dropout=.1,
+        input_jitter_std=.02, jitter_excluded_indices=excluded)
+    model.input_normalizer.configure_fixed(torch.zeros(42), torch.ones(42), feature_schema="test")
+    x = torch.ones(64, 42)
+    seen = []
+    handle = model.arm_body.register_forward_pre_hook(lambda _, args: seen.append(args[0].clone()))
+    model.train()
+    model.parameters_for(x)
+    handle.remove()
+    torch.testing.assert_close(seen[0][:, excluded], x[:, excluded], atol=0, rtol=0)
+    continuous = [i for i in range(42) if i not in excluded]
+    assert .015 < float((seen[0][:, continuous]-x[:, continuous]).std()) < .025
+    assert isinstance(model.arm_body[0], torch.nn.Linear)
+    assert isinstance(model.arm_body[2], torch.nn.Dropout)
+    model.eval()
+    first, second = model.parameters_for(x), model.parameters_for(x)
+    for a, b in zip(first, second, strict=True):
+        torch.testing.assert_close(a, b, atol=0, rtol=0)
+    path = tmp_path / "regularized.pt"
+    training.save_portable_checkpoint(path, model, {}, label_count=64,
+                                     round_name="test", objective="forward_kl")
+    restored, _ = training.load_portable_checkpoint(path)
+    assert not restored.training
+    torch.testing.assert_close(restored.deterministic_action_tensor(x),
+                               model.deterministic_action_tensor(x), atol=0, rtol=0)
+
+
+def test_minibatch_regularization_replays_deterministically_and_rejects_bad_weights():
+    model = head("mse")
+    x = torch.randn(10, 5)
+    y, valid = torch.zeros(10, 2, 7), torch.ones(10, 2, dtype=torch.bool)
+    y[..., 0] = .2
+    options = dict(features=x, targets=y, valid=valid, encoder_manifest={}, objective="mse",
+        parent_head=model, updates=12, batch_size=16, optimizer_kind="adamw", weight_decay=.01,
+        min_lr=1e-5, state_weights=torch.tensor([2/3]*3+[1/7]*7))
+    first, loss1 = training.train_head(**options)
+    second, loss2 = training.train_head(**options)
+    assert loss1 == loss2 and len(loss1) == 12
+    for key in first.state_dict():
+        torch.testing.assert_close(
+            first.state_dict()[key], second.state_dict()[key], atol=0, rtol=0)
+    with pytest.raises(ValueError, match="weights"):
+        training.train_head(**{**options, "state_weights": torch.zeros(10)})
+
+
 def test_empty_grasp_reads_native_nested_width_and_budget_applies():
     policy = handoff.SimpleAdaptiveHandoff(head("mse"), torch.randn(4, 5),
         handoff.SimpleHandoffConfig(uncertainty_threshold=100, ood_distance_threshold=100,

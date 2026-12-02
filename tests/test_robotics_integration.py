@@ -80,3 +80,27 @@ def test_real_gripper_open_close_and_exact_hold_preserve_measured_gap():
         assert gaps[3] > 6 and gaps[4] > 6  # Open, then retain the open command.
     finally:
         env.close()
+
+
+def test_native_progress_observer_preserves_pixels_and_physics():
+    root = Path(__file__).resolve().parents[1]
+    boundaries = []
+    for progress in (None, "task_object"):
+        env = PearLibero(str(root/"external/pear"), str(root/".venv-sim/bin/python"),
+            suite="libero_object", task_id=0, action_contract="upstream", progress_target=progress)
+        try:
+            obs = env.reset(2)
+            case = []
+            for command in (0, -1, 1):
+                action = np.array([0, 0, .1, 0, 0, 0, command], dtype=np.float32)
+                obs, _, _ = env.step(action)
+                case.append({k:obs.context[k] for k in (
+                    "images", "state", "native_steps", "gripper_command")})
+            boundaries.append(case)
+            if progress:
+                assert env.evaluation_metrics["native_frames"] == obs.context["native_steps"] + 1
+                assert env.evaluation_metrics["first_close"] is not None
+                assert "evaluation_metrics" not in obs.context
+        finally:
+            env.close()
+    assert boundaries[0] == boundaries[1]

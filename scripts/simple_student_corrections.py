@@ -28,6 +28,94 @@ from tokenizers import Tokenizer
 from ssr_opd.types import Observation
 
 
+def collect_selected(plan, output, base, tokenizer, ready):
+    """Label ensemble-selected multi-episode states; leave cumulative fitting separate."""
+    deadline = min(time.time()+plan["wall_seconds"], ready["dispatch_deadline"]-15)
+    results = []
+    for arm in plan["arms"]:
+        parent, checkpoint = load_portable_checkpoint(Path(arm["checkpoint"]))
+        policy_sha = hashlib.sha256(Path(arm["checkpoint"]).read_bytes()).hexdigest()
+        selection = json.loads(Path(arm["selection"]).read_text())
+        accepted_total = 0
+        for episode_selection in selection["episodes"]:
+            if not episode_selection["selected"] or accepted_total >= arm["max_new_states"]:
+                continue
+            trajectory = Path(episode_selection["trajectory"])
+            episode = json.loads((trajectory/"summary.json").read_text())
+            if (not episode["complete"] or episode["success"] or episode["teacher_calls"] != 0
+                    or episode["case"]["trial_id"] not in range(2, 10)
+                    or episode["case"]["task_id"] != plan["task_id"]
+                    or Path(episode["arm"]["checkpoint"]) != Path(arm["checkpoint"])):
+                raise ValueError("Need a failing student-only TRAIN2–9 rollout of this parent")
+            selected = {s["turn"]:s for s in episode_selection["selected"]}
+            directory = output/arm["objective"]/episode["case"]["name"]
+            directory.mkdir(parents=True)
+            teacher = HistoryTeacher(base_url="http://127.0.0.1:8000/v1",
+                model="pear-27b-nvfp4-550e58fc-low", pear_root=plan["pear_root"], samples=2,
+                temperature=.3, top_p=.95, top_k=-1, repetition_penalty=1., timeout=600,
+                max_tokens=6400, reasoning_effort="medium", control_contract=True,
+                enable_thinking=True, preserve_thinking=True, thinking_token_budget=6000,
+                context_mode="one_transition", student_history_mode="one_transition",
+                action_contract="upstream", tokenizer_snapshot=plan["tokenizer_snapshot"],
+                tokenizer_python=plan["tokenizer_python"], context_limit=12288,
+                ledger_turns=12, prior_reasoning_tokens=512)
+            attempts, error = [], None
+            try:
+                for turn in sorted(trajectory.glob("turn-*")):
+                    before = json.loads((turn/"before.json").read_text())
+                    action = json.loads((turn/"action.json").read_text())
+                    after = json.loads((turn/"after.json").read_text())
+                    if action["owner"] != "student":
+                        raise ValueError("Nonstudent action in query trajectory")
+                    if turn.name in selected:
+                        features = torch.load(turn/"features.pt", weights_only=True)
+                        with torch.no_grad():
+                            proposal = parent.deterministic_action_tensor(features[None])[0]
+                        torch.testing.assert_close(proposal,
+                            teacher_sample_tensor([action["raw_macro"]])[0], atol=1e-6, rtol=1e-5)
+                        target = directory/turn.name
+                        target.mkdir()
+                        save(target/"before.json", before)
+                        save(target/"after.json", after)  # The archived STUDENT action's outcome.
+                        shutil.copyfile(turn/"features.pt", target/"features.pt")
+                        save(target/"source.json", dict(trajectory=str(trajectory), turn=str(turn),
+                            policy_checkpoint=arm["checkpoint"], policy_sha256=policy_sha,
+                            executed_student_action=action["raw_macro"], teacher_actions_executed=0,
+                            query_selection=selected[turn.name]))
+                        attempts.append(dict(turn=turn.name, eligible=None,
+                                             query_selection=selected[turn.name]))
+                        _, _, _, _, _, quality = request(teacher,
+                            Observation(np.empty(0, dtype=np.float32), before), 2,
+                            target, deadline, tokenizer, base, None, execute_first=False)
+                        attempts[-1]["eligible"] = quality["eligible"]
+                        if not quality["eligible"]:
+                            error = "rejected_teacher_pair; skipped remaining episode queries"
+                            break
+                        accepted_total += 1
+                        if accepted_total >= arm["max_new_states"]:
+                            break
+                    teacher.ledger.append(history_entry(before, action["raw_macro"], after))
+                    if len(attempts) == len(selected):
+                        break
+            except (TimeoutError, httpx.TimeoutException) as exc:
+                error = str(exc)
+            finally:
+                teacher.close()
+            result = dict(case=episode["case"], objective=arm["objective"],
+                source_policy_sha256=policy_sha, directory=str(directory), attempts=attempts,
+                accepted_states=sum(a["eligible"] is True for a in attempts), error=error,
+                success=False, clean=error is None, teacher_actions_executed=0,
+                encoder_manifest=checkpoint["encoder_manifest"])
+            save(directory/"summary.json", result)
+            results.append(result)
+            print(json.dumps({k:v for k,v in result.items()
+                              if k not in ("attempts", "encoder_manifest")}), flush=True)
+            if time.time() >= deadline-15:
+                break
+    save(output/"summary.json", dict(results=results, training_updates=0,
+        teacher_actions_executed=0, completed_epoch=time.time()))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", required=True)
@@ -47,6 +135,9 @@ def main():
 
     signal.signal(signal.SIGALRM, stop)
     signal.signal(signal.SIGTERM, stop)
+    if plan.get("collect_only"):
+        collect_selected(plan, output, base, tokenizer, ready)
+        return
     results = []
     for arm in plan["arms"]:
         directory = output/arm["objective"]

@@ -122,11 +122,22 @@ def fit(plan, output):
             if len(indices) != len(set(indices)):
                 raise ValueError("Duplicate indices change state weighting")
             x, y, v = (data[k][indices] for k in ("features", "targets", "valid"))
+            if plan.get("first_draw_mse", False) and objective == "mse":
+                v = v.clone()
+                v[:, 1:] = False
+            recipe = dict(plan.get("training", {}))
+            anchor = set(plan.get("demo_anchor_indices", []))
+            weights = None
+            if anchor and any(i not in anchor for i in indices):
+                is_demo = torch.tensor([i in anchor for i in indices])
+                ratio = float(plan.get("demo_replay_ratio", 2.0))
+                weights = torch.where(is_demo, ratio / is_demo.sum(),
+                                      1.0 / (~is_demo).sum()).float()
             start = time.perf_counter()
             head, losses = train_head(features=x, targets=y, valid=v,
                 encoder_manifest=data["encoder_manifest"], objective=objective,
                 updates=budget["updates"], lr=budget.get("lr", 3e-4),
-                semantic_gain=.3, parent_head=parent, seed=7)
+                semantic_gain=.3, parent_head=parent, seed=7, state_weights=weights, **recipe)
             path = output/objective/budget["name"]/"checkpoint.pt"
             sources = [data["rows"][i] for i in indices]
             save_portable_checkpoint(path, head, data["encoder_manifest"], label_count=len(indices),
@@ -134,11 +145,15 @@ def fit(plan, output):
                 extra=dict(training_rows=sources, training_features=str(plan["features"]),
                            training_indices=indices, updates=budget["updates"], seed=7,
                            encoder_device=data["encoder_device"], fresh_adam=True,
+                           training_recipe=recipe, first_draw_mse=plan.get("first_draw_mse", False),
+                           demo_anchor_indices=sorted(anchor),
+                           demo_replay_ratio=plan.get("demo_replay_ratio", 2.0),
                            initialization="fresh" if parent is None else "previous_budget"))
             result = dict(objective=objective, budget=budget["name"], states=len(indices),
                 initial_loss=losses[0], final_loss=losses[-1],
                 seconds=time.perf_counter()-start, checkpoint=str(path),
                 teacher_samples_used=int(v.sum()),
+                updates=budget["updates"], training_recipe=recipe,
                 origin_counts={k:sum(r["origin"] == k for r in sources)
                                for k in sorted({r["origin"] for r in sources})})
             save(path.parent/"training.json", dict(**result, losses=losses))
@@ -167,6 +182,7 @@ def evaluate(plan, output):
             env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
                 suite="libero_object", task_id=case["task_id"], timeout=120,
                 teacher_context_mode="one_transition", action_contract="upstream",
+                progress_target="task_object" if plan.get("measure_progress", False) else None,
                 record_dir=str(directory))
             success, done, trace = False, False, []
             try:
@@ -207,6 +223,7 @@ def evaluate(plan, output):
                               peak_cuda_reserved_bytes=(
                                   torch.cuda.max_memory_reserved(encoder.device)
                                   if cuda else None),
+                              stage_metrics=env.evaluation_metrics,
                               trace=trace)
                 save(directory/"summary.json", result)
                 results.append(result)

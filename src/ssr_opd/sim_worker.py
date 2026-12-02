@@ -29,6 +29,7 @@ def main():
                             request["task_id"],
                             request["trial_id"],
                             request.get("record_path"),
+                            progress_target=request.get("progress_target"),
                         )
                         result = environment.result()
                     else:

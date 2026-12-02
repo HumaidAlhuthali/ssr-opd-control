@@ -382,6 +382,7 @@ class PearLibero:
         record_dir: str | None = None,
         teacher_context_mode: str = "legacy",
         action_contract: str = "bounded",
+        progress_target: str | None = None,
     ):
         if backend not in ("persistent", "replay"):
             raise ValueError("Unknown simulator backend")
@@ -393,6 +394,7 @@ class PearLibero:
         self.action_contract = action_contract
         self._robot_episode_id, self._robot_observation_id = None, 0
         self.backend, self.record_dir = backend, record_dir
+        self.progress_target, self.evaluation_metrics = progress_target, None
         self.image_side = image_side
         self.feature_dim = 6 * image_side**2 + 7
         self.timeout = timeout
@@ -472,6 +474,9 @@ class PearLibero:
         return result
 
     def _observe(self, result):
+        # Privileged measurements are a separate evaluation side channel. Never
+        # include them in Observation.context, its history, or teacher requests.
+        self.evaluation_metrics = result.get("evaluation_metrics")
         images = result["images"]
         if images is None:
             image_features = np.zeros(6 * self.image_side**2, dtype=np.float32)
@@ -517,6 +522,7 @@ class PearLibero:
                 task_id=self.task_id,
                 trial_id=seed,
                 backend=self.backend,
+                progress_target=getattr(self, "progress_target", None),
                 record_path=str(Path(self.record_dir) / f"trial-{seed}.mp4")
                 if self.record_dir
                 else None,

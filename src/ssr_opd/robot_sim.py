@@ -35,13 +35,19 @@ def environment_class():
 class RobotSimulation:
     """Persistent scene; each macro command advances the real MuJoCo physics."""
 
-    def __init__(self, suite, task_id, trial_id, record_path=None):
+    def __init__(self, suite, task_id, trial_id, record_path=None, progress_target=None):
         self.env = environment_class()(suite, task_id, trial_id)
         self.writer = None
         self.native_steps = 0
         self.done = False
+        self.progress = None
         try:
             self.observation = self.env._open_scene()
+            if progress_target:
+                from .native_progress import NativeProgress
+
+                self.progress = NativeProgress(
+                    self.env.scene.env, progress_target, self.observation)
             if record_path:
                 import imageio.v2 as imageio
 
@@ -49,11 +55,15 @@ class RobotSimulation:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 self.writer = imageio.get_writer(str(path), fps=20, codec="libx264", quality=7)
                 self._record(self.observation)
+            if self.writer or self.progress:
                 original_step = self.env.scene.step
 
                 def recorded_step(action):
                     result = original_step(action)
-                    self._record(result[0])
+                    if self.writer:
+                        self._record(result[0])
+                    if self.progress:
+                        self.progress.record(result[0])
                     return result
 
                 self.env.scene.step = recorded_step
@@ -83,7 +93,7 @@ class RobotSimulation:
             r"\b(left|right)\b", lambda m: self.env.MIRRORED_SIDE_BY_SIDE[m.group(1)], instruction
         )
         success = bool(self.env.scene.check_success())
-        return dict(
+        result = dict(
             images=images,
             state=MotionController.state(self.env.scene, obs),
             instruction=instruction,
@@ -97,6 +107,9 @@ class RobotSimulation:
             native_step_limit=self.env.MAX_STEP_N_BY_SUITE[self.env.suite],
             gripper_command=float(self.env.scene.robots[0].gripper.current_action[0]),
         )
+        if self.progress:
+            result["evaluation_metrics"] = self.progress.summary()
+        return result
 
     def step(self, action):
         from pear.agent_loop.protocol import JsonBlockProtocol
@@ -110,6 +123,9 @@ class RobotSimulation:
             self.observation, actions, rewards, self.done, outcome = MotionController(
                 self.env.scene, self.observation, action
             ).move(remaining)
+        if self.progress:
+            self.progress.close_boundary(
+                action, self.native_steps, self.native_steps + len(actions))
         self.native_steps += len(actions)
         # Reaching a macro target on the very last allowed native step can make
         # MotionController return "reached" instead of "budget". The episode
