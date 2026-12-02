@@ -1,68 +1,40 @@
-PEAR-to-base-VLM robot distillation: current plan and context
-Updated 2026-12-01 23:38 UTC. This is a coordination brief, not a claim that every planned result is complete.
+PEAR-to-base-VLM sprint: context for the evaluation and scheduler teammates
+Updated 2026-12-02 01:48 UTC. Running work is distinguished from completed evidence.
 
-1. Goal and scope
-Deliver 1–3 real LIBERO simulation demonstrations, a useful quantitative comparison, and the existing simple teacher/student handoff within a few hours. Compare PEAR teaching through DAgger-style MSE and distributional OPD. Full task success and meaningful partial progress both matter; changed motion alone is not success. Preserve failures and regressions. Another teammate owns the compute scheduler.
+Goal: a few actual LIBERO demonstrations, matched MSE/NLL student checkpoints, and a simple adaptive student/PEAR handoff. Teammates own broad evaluation and the compute scheduler. Work is local on the RTX4090; no new Modal spending. Use main, not a codex/ branch.
 
-Use base VLMs, not robotics-pretrained VLAs or scripted/numerical teachers. Focus now on LIBERO Object1: cream cheese into a basket. The user offered technical suggestions as hypotheses, not a mandatory checklist. Larger-model experiments and the 75-case final statistical test are deferred while we establish a small defensible result.
+Current collection: runs/pear-recovery-20261201-evening/clean-01 on the Ubuntu PC. Teacher is actual mit-han-lab/Qwen3.8-27B-PEAR-NVFP4, revision550e58fc944fce57739253a9a880b7615177acc5. Temperature0.3, low reasoning, two samples/state, last transition's four original images plus12 compact measured-state/executed-action records. No object poses, scripted teacher, inferred task phase, or privileged success cue enters either policy. Every prompt is token-checked; quality screening rejects near-cap reasoning per choice. A rejected pair ends only its episode. Only clean, successful full episodes enter the queued demonstration fit.
 
-2. Current setup
-Teacher: actual PEAR, locally served mit-han-lab/Qwen3.8-27B-PEAR-NVFP4, pinned revision550e58fc944fce57739253a9a880b7615177acc5. Student-state requests use two genuine action samples, one confirmed previous transition plus the current observation, temperature1, top_p0.95. Teacher inputs contain cameras, instruction and measured robot state; not privileged object poses or future observations.
+Completed teacher-usefulness comparison, same failing500M MSE Object1 TRAIN1 prefix:
+  T0.3: native success at170,3 student prefix macros +10 PEAR macros;3 teacher turns capped.
+  T1.0: failure at280,3 student prefix macros +18 PEAR macros;7 teacher turns capped.
+This establishes real rescue ability for one teacher rollout, not a clean training trajectory, a statistical temperature effect, or student learning. Current low-reasoning/12-history recovery has passed its first12 pairs without cap hits; native completion is still pending. History causality has not been isolated.
 
-Current main student: HuggingFaceTB/SmolVLM2-500M-Video-Instruct, revision4cde9d208e19519c36917aa170fffc7e381aa0ad, 507,482,304 backbone parameters. It is frozen. The learned ConditionalMacroHead consumes5,022 features from two visual observations, coarse RGB, proprioception and previous action. The backbone is not a VLA. Earlier256M experiments are a separate lineage.
+Student: frozen HuggingFaceTB/SmolVLM2-500M-Video-Instruct, revision4cde9d208e19519c36917aa170fffc7e381aa0ad,507,482,304 backbone parameters plus a learned action head. Base VLM, not a VLA. The new pipeline uses semantic gain0.3, fresh Adam each round, full trainable MSE trunks, XYZ std floor0.05 normalized (1cm), rotation std0.1 normalized (0.314rad). Decoder remains maximum mixture weight. New history features canonicalize previous gripper commands by sign: +/-1 and +/-8 have identical actuator semantics. This schema is recorded in encoder_manifest and is not silently applied to old checkpoints.
 
-Initialization: eight genuine PEAR demonstration states,400 head updates. This is off-policy demonstration learning, not student-state OPD. Original corrections contain K2 samples from student-visited TRAIN states. The early shared pool had only2 own-policy states and6 cross-student states per learner; newer tests isolate each exact parent's own states.
+Algorithms:
+  MSE: fixed-scale arm regression plus CLOSE/HOLD/OPEN categorical cross entropy.
+  NLL: equal states, then equal genuine PEAR draws, under a conditional Gaussian-mixture action density; sampled forward-KL supervision up to teacher entropy. No policy-gradient estimator, PPO, teacher backpropagation, or simulator gradients.
+  Teacher rollouts are demonstrations. Multi-step PEAR continuations are recovery replay. Only their first boundary is visited by the archived weak student, which is not automatically the same policy as a newly trained checkpoint. Fresh student-controlled labels must identify their source checkpoint to qualify as that policy's OPD data. Do not label all successful teacher trajectories as on-policy student training or claim algorithmic gain from a demo-only fit.
 
-MSE objective: weighted arm regression plus categorical CLOSE/HOLD/OPEN cross-entropy. Distributional objective: state-balanced mean teacher-sample negative log likelihood under a conditional Gaussian-mixture action head. This approximates forward KL up to teacher entropy in the transformed action space. States are collected from a frozen parent and reused for a short update batch with demonstration replay; this is an approximate staged OPD procedure, not continuous resampling from each updated policy. No PPO, REINFORCE, teacher gradients or simulator gradients. The two heads also differ in density capacity and learned variance, so comparisons are not pure loss-only ablations. Gripper labels retain direction, not continuous width magnitude.
+Ready code:
+  scripts/collect_pear_trajectories.py: native teacher demonstrations/recoveries, quality-gated pairs.
+  scripts/simple_opd_train.py: StableMacroHead, train_head, save_portable_checkpoint, load_portable_checkpoint.
+  scripts/simple_vlm_experiment.py: encode, fit, evaluate, each with --plan JSON --output DIR.
+  scripts/simple_handoff.py: confidence/OOD/empty-close rules, bounded teacher calls, per-step telemetry. Empty-grasp rescue stays with PEAR until a nonempty CLOSE cue, then reevaluates confidence. This cue is not proof of a grasp. It is a simple heuristic, not a calibrated safety guarantee.
+  scripts/simple_live_handoff.py: student-only controls, adaptive handoff, and label-only teacher queries while the student retains control. Keep label-only samples distinct from executed teacher actions.
 
-3. Established evidence
-Existing500M NLL student-only demos reproduce3/3 on TRAIN0/1/3, but the K1 warmstart already scored3/3. These videos establish functional student control, not a new OPD success gain. A real explicit student→PEAR→student handoff succeeds; its trigger is externally selected and is not qualified autonomous risk detection.
+Queued outputs after clean collection:
+  runs/pear-recovery-20261201-evening/encoded-clean-01/features.pt
+  runs/pear-recovery-20261201-evening/fit-clean-01/{mse,forward_kl}/{budget}/checkpoint.pt
+  runs/pear-recovery-20261201-evening/live-handoff-01/{case}/summary.json
+Portable checkpoints include model/spec, encoder_manifest, calibration, exact training rows/indices, label count, objective, and round. Use the matching encoder device/precision and history schema for comparison. Telemetry includes actor/reason, uncertainty, relative feature distance, inference latency, teacher calls, native success and native steps. Simulator/render latency is separate from inference latency.
 
-Completed Object1 TRAIN0–9 comparisons:
-  NLL: warmstart10/10; original OPD+50updates9/10; demo-only+50control9/10.
-  MSE: warmstart3/10; original corrections+50updates1/10; demo-only+50control3/10.
-All270 NLL and727 MSE recorded actions were independently reproduced from saved features/checkpoints. No teacher acts during these evaluations. There is no demonstrated full-task learning gain in these comparisons.
+Completed matched CPU controls: weak MSE TRAIN1 and TRAIN0 both fail at native280 with zero teacher calls, under runs/pear-recovery-20261201-evening/cpu-baseline-01. Adaptive outcomes and new student checkpoint success are still pending. Broad held-out sweeps belong to the eval teammate.
 
-A historical 256M distributional example learned HOLD instead of prematurely opening during transport. An exact replay now quantifies the TRAIN3 change: longest lifted bilateral grasp increased from 12 to 226 native steps; the closest held-object distance to the basket improved from 37.72 cm to 1.37 cm. Both policies still failed placement; the later policy carried past the basket without releasing. Every saved camera and measured-state boundary reproduced exactly. This is a selected partial-progress example, not a controlled full-success gain. In its filenames, OPD400→OPD500 means optimizer-update counts, not 500M model size. Keep this evidence separate from the newer 500M comparison.
+Old round01-labels are quarantined for new fitting: valid JSON and finish_reason=stop did not establish completed reasoning. Do not run more freezing/anchoring/decoder experiments on that pool. Historical500M Object1 NLL TRAIN10/10 and VAL10/10 warmstarts regressed after old OPD50 (TRAIN9/10,VAL6/10); MSE TRAIN3/10 regressed to1/10. Existing3/3 student videos also had3/3 warmstart, so they show functional control, not an OPD success gain. See docs/assets/object1-stability for preserved historical results.
 
-Expanded Object0/Object6 baselines failed0/12. K1 had not demonstrated those tasks. Short correction probes also failed; do not present this as a clean comparison of refinement on known tasks. Stop expanding these experiments for the immediate deliverable.
-
-Recent Object1 MSE probes fit their teacher labels but still failed the native task. Updating the full head changed earlier motions by1–3cm. Two-point prefix retention plus a smaller learning rate reduced measured anchor drift below1mm, but native completion still failed: final descent remained too short and the gripper closed above the object. These negative results are retained.
-
-4. Work underway and next decisions
-The frozen 500M NLL comparison on VAL10–19 is complete: warmstart 10/10, original OPD50 6/10, and matched demo_replay50 10/10. OPD failed starts 12, 14, 17 and 19. All 30 episodes completed with the original decoder and no teacher calls or updates; all 296 saved actions reproduced exactly. This is an observed regression, not evidence of OPD improvement. The sample is small; no statistically significant gain is claimed. VAL is development validation. The proposed final starts 25–49 were not evaluated by this 500M run, but Object1 starts 25–29 already appear in historical 256M validation. Audit all historical exposure and prospectively amend the deferred final-test protocol before calling any set globally unseen.
-
-The first smaller-update experiment on Object1 is complete. It freezes arm_body, grip_body and variance layers, updating only final means/mix/grip layers: exactly 2,709 trainable parameters for MSE and 11,223 for NLL. Every frozen tensor stayed byte-identical after each of 50 updates. Each objective has a correction arm (8 K1 demos + 2 exact-parent K2 states) and a demo-only control from the same 400-update K1 parent, with inherited Adam state and learning rate 0.0001. The decoder is unchanged. On TRAIN0–9, MSE corrections scored 0/10 versus 2/10 for their matched control; distributional corrections scored 9/10 versus 10/10 for their matched control. All 619 recorded actions reproduce exactly. Freezing alone did not solve it. All these bounded runs are closed; no new teacher, long training run or cloud allocation was started. The next steps below are proposed experiments, not already-running jobs.
-
-If needed, add output-distribution/parent-action and parameter anchors using a broad sample of the parent's successful TRAIN rollouts. Prefer50–100 unique observations when available; the MSE parent has only3 successful TRAIN episodes, so report the actual smaller count rather than duplicate points. Apply the same regularizer to the demo-only control. Assess a candidate rule on all TRAIN0–9, then VAL10–19 if time permits; avoid selecting solely on TRAIN1.
-
-Compare the smaller-update correction arm only against its own matched control. Differences from the original full-head experiment also include a lower learning rate and own-policy-only label selection; they cannot be attributed solely to freezing.
-
-Before collecting or fitting another round, check teacher usefulness as well as label validity: replay a failing student prefix, run an actual PEAR continuation in a separate diagnostic, and verify whether its descent/close sequence achieves a grasp. More coverage may be needed at both preDESC and preCLOSE and at the new states created by a correction. A valid PEAR command and a lower fitting loss do not by themselves establish a useful teaching target. Keep these TRAIN diagnostics separate from evaluation, retain failed teacher continuations, and disclose any change to sampling or label selection.
-
-Separately audit deterministic mixture decoding. Compare current maximum-weight component selection against density-aware selection on unchanged checkpoints and the same cases. Density weighting is an approximate MAP heuristic and can favor collapsed narrow modes. Inspect scales, selected actions and actual outcomes. Do not silently change the decoder between before/after arms or credit a decoder-only fix to training.
-
-5. Measurement and delivery
-Automatically log, for every matched arm/start: first-CLOSE tool-to-target XY and vertical gaps; bilateral grasp/contact and sustained lift; object-to-basket distance and transport while held; native full success and native steps; and action drift versus the K1 parent on identical observations. State the distance units and thresholds. Keep task success separate from approach, grasp, lift, carry and release milestones.
-
-These stage metrics are now complete for all 30 original 500M VAL episodes and the historical 256M before/after pair on TRAIN0/1/3. All archived camera and measured-state boundaries replay exactly. The four 500M OPD validation failures have improved horizontal alignment but close 1.4–3.2 cm above the object center and achieve no sustained held lift. This localizes the regression to descent/close rather than placement. An improved individual geometric metric is not automatically a partial task success.
-
-Privileged simulator object poses may be used only in a separate evaluation/metric channel. They must not enter student or PEAR inputs, training labels or action selection. For retrospective metrics, replay the exact archived commands and verify native state/camera agreement before associating measurements with the original video. No fabricated robot footage.
-
-Report paired rates, effect sizes and uncertainty. The original ten-start results are development evidence. Do not promise or manufacture statistical significance. A separate75-case protocol exists but has not run. Deliver representative student-only, handoff and partial-learning videos with the quantitative table, including negative outcomes and limitations.
-
-6. Coordination and constraints
 Repository: https://github.com/sagrawal0410/ssr-opd-control.git
-Local checkout: /Users/surajrdy/Documents/ChatGPT/5940
-Remote checkout: /home/suraj-reddy/ssr-opd-control
-Use main; the user rejects codex/ branches. Push reviewed code/evidence to this repository. Do not expose credentials.
-
-Use the existing local Ubuntu RTX4090. Modal total ceiling is$20; no new Modal allocation is being used. Coordinate with the main agent before launching GPU work: the PEAR server and student encoder require exclusive GPU ownership. Simulator rendering uses Mesa software rendering.
-
-Important artifacts: README.md; docs/assets/base-vlm-learning-gain/; docs/assets/base-vlm-mse-learning-gain/; docs/assets/base-vlm-opd500-demo/; docs/assets/pear-opd-round6-summary.json; docs/assets/pear-opd400-vs500-carry.mp4; docs/scheduler-interface.md.
-
-Latest evidence: docs/assets/object1-stability/validation.json; stage-metrics.json; stable-native-audit.json; stable-fit.json. The first two cover the original frozen 500M VAL comparison and exact simulator-stage replay. The latter two cover the new smaller-update fits and their complete TRAIN comparison. Neither new checkpoint is promoted as a better student.
-
-Remote experiment roots: runs/base-vlm-comparison-20261201; runs/base-vlm-learning-gain-20261201; runs/base-vlm-mse-gain-20261201; runs/own-policy-corrections-20261201; runs/object1-stable-opd-20261201.
-
-Remote src is stale. Existing checkpoints use pinned source snapshots under base-vlm-comparison-20261201/code-v1 and evidence-code-v2. Preserve those snapshots and their 16 core hashes. Put new wrappers/ablations in new snapshots; do not invalidate old evidence. Preserve the literal native-venv Python path: resolving its symlink bypasses the simulator environment. The native process needs the Mesa environment set before process startup. Latest hourly audit: 2,084 tests passed, 3 skipped, 5 existing deprecation warnings; lint passed. Continue bounded runs, cleanup and periodic audits.
+Local root: /Users/surajrdy/Documents/ChatGPT/5940
+Remote root: /home/suraj-reddy/ssr-opd-control
+Preserve old source snapshots. Current experiment wrappers use code-v2 for collection and code-v4 for the new learner/live checks, with base-vlm-comparison-20261201/evidence-code-v2/src on PYTHONPATH. Preserve the literal native-venv interpreter path. Do not start another GPU process alongside PEAR; current student controls/encoding run on CPU. Live updates and exact paths are in runs/parallel-analysis-20261201/CODEX_STATUS.md. Do not overwrite the parallel agent's analysis or deliverable files.
