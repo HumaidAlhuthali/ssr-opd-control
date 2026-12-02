@@ -1,0 +1,26 @@
+[
+  {
+    "arm": "all",
+    "n": 77,
+    "added_states": 59,
+    "added_first_draw_close": 0.2881355881690979,
+    "added_first_draw_open": 0.1355932205915451,
+    "added_empty_closed": 15,
+    "effective_close": 0.16729438304901123,
+    "effective_open": 0.0451977364718914,
+    "anchor_total_weight": 0.6666666269302368,
+    "new_total_weight": 0.33333325386047363
+  },
+  {
+    "arm": "filtered",
+    "n": 60,
+    "added_states": 42,
+    "added_first_draw_close": 0.380952388048172,
+    "added_first_draw_open": 0.095238097012043,
+    "added_empty_closed": 8,
+    "effective_close": 0.20105817914009094,
+    "effective_open": 0.0317460261285305,
+    "anchor_total_weight": 0.6666665077209473,
+    "new_total_weight": 0.333333283662796
+  }
+]

@@ -1,0 +1,874 @@
+{
+  "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8",
+  "summary": {
+    "case": {
+      "name": "object1-train8",
+      "task_id": 1,
+      "trial_id": 8,
+      "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-8/turn-002",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "adaptive_reason": "high_uncertainty",
+      "minimum_two_student_macros": true
+    },
+    "success": true,
+    "complete": true,
+    "stop_reason": "native_success",
+    "clean": true,
+    "native_steps": 179,
+    "student_prefix_macros": 2,
+    "accepted_states": 11,
+    "trace": [
+      {
+        "turn": 0,
+        "origin": "student_boundary",
+        "eligible": true,
+        "native_steps": 38,
+        "success": false,
+        "reasoning_tokens": [
+          313,
+          472
+        ],
+        "seconds": 28.750406503677368
+      },
+      {
+        "turn": 1,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 50,
+        "success": false,
+        "reasoning_tokens": [
+          112,
+          98
+        ],
+        "seconds": 11.625419855117798
+      },
+      {
+        "turn": 2,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 68,
+        "success": false,
+        "reasoning_tokens": [
+          363,
+          1192
+        ],
+        "seconds": 52.49503302574158
+      },
+      {
+        "turn": 3,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 86,
+        "success": false,
+        "reasoning_tokens": [
+          731,
+          543
+        ],
+        "seconds": 43.30580234527588
+      },
+      {
+        "turn": 4,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 98,
+        "success": false,
+        "reasoning_tokens": [
+          154,
+          160
+        ],
+        "seconds": 14.747429370880127
+      },
+      {
+        "turn": 5,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 110,
+        "success": false,
+        "reasoning_tokens": [
+          1537,
+          1407
+        ],
+        "seconds": 93.89707446098328
+      },
+      {
+        "turn": 6,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 115,
+        "success": false,
+        "reasoning_tokens": [
+          706,
+          558
+        ],
+        "seconds": 44.785134077072144
+      },
+      {
+        "turn": 7,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 123,
+        "success": false,
+        "reasoning_tokens": [
+          246,
+          166
+        ],
+        "seconds": 19.043233633041382
+      },
+      {
+        "turn": 8,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 141,
+        "success": false,
+        "reasoning_tokens": [
+          489,
+          693
+        ],
+        "seconds": 43.89325428009033
+      },
+      {
+        "turn": 9,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 165,
+        "success": false,
+        "reasoning_tokens": [
+          531,
+          333
+        ],
+        "seconds": 34.09699296951294
+      },
+      {
+        "turn": 10,
+        "origin": "teacher_rollout",
+        "eligible": true,
+        "native_steps": 179,
+        "success": true,
+        "reasoning_tokens": [
+          727,
+          529
+        ],
+        "seconds": 46.90692186355591
+      }
+    ]
+  },
+  "turns": [
+    {
+      "turn": "turn-000",
+      "native_step_before": 20,
+      "native_step_after": 38,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 26.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.9
+        }
+      },
+      "gripper_command_before": 1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 8.0
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -20.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": -25.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 5.0990195135927845,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": false
+    },
+    {
+      "turn": "turn-001",
+      "native_step_before": 38,
+      "native_step_after": 50,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 8.0
+        }
+      },
+      "gripper_command_before": 1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 0.4
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": -1.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": -1.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 0.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-002",
+      "native_step_before": 50,
+      "native_step_after": 68,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 0.4
+        }
+      },
+      "gripper_command_before": -1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 26.4,
+          "roll": -3.14,
+          "pitch": 0.09,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 0.1
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 20.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 1.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 23.0,
+      "gripper_disagreement": true,
+      "passes_fixed_filter": false
+    },
+    {
+      "turn": "turn-003",
+      "native_step_before": 68,
+      "native_step_after": 86,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 26.4,
+          "roll": -3.14,
+          "pitch": 0.09,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 0.1
+        }
+      },
+      "gripper_command_before": -1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.8
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -20.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 1.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 1.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 20.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": false
+    },
+    {
+      "turn": "turn-004",
+      "native_step_before": 86,
+      "native_step_after": 98,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.8
+        }
+      },
+      "gripper_command_before": 1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 0.4
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": -1.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": -1.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 0.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-005",
+      "native_step_before": 98,
+      "native_step_after": 110,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 0.4
+        }
+      },
+      "gripper_command_before": -1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.6
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 1.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 1.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 0.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-006",
+      "native_step_before": 110,
+      "native_step_after": 115,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 6.3,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.6
+        }
+      },
+      "gripper_command_before": 1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.5,
+          "y": -10.7,
+          "z": 2.1,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.8
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -4.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 1.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-007",
+      "native_step_before": 115,
+      "native_step_after": 123,
+      "state_before": {
+        "arm": {
+          "x": 60.5,
+          "y": -10.7,
+          "z": 2.1,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 7.8
+        }
+      },
+      "gripper_command_before": 1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 2.1,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 4.3
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": -1.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": -1.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 0.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-008",
+      "native_step_before": 123,
+      "native_step_after": 141,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 2.1,
+          "roll": -3.14,
+          "pitch": 0.08,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 4.3
+        }
+      },
+      "gripper_command_before": -1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 22.4,
+          "roll": -3.14,
+          "pitch": 0.09,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 4.3
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 20.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 15.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 5.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-009",
+      "native_step_before": 141,
+      "native_step_after": 165,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": -10.7,
+          "z": 22.4,
+          "roll": -3.14,
+          "pitch": 0.09,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 4.3
+        }
+      },
+      "gripper_command_before": -1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.6,
+          "y": 14.4,
+          "z": 27.4,
+          "roll": -3.14,
+          "pitch": 0.09,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 4.3
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 25.0,
+            "z": 5.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 25.0,
+            "z": 5.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 0.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": true
+    },
+    {
+      "turn": "turn-010",
+      "native_step_before": 165,
+      "native_step_after": 179,
+      "state_before": {
+        "arm": {
+          "x": 60.6,
+          "y": 14.4,
+          "z": 27.4,
+          "roll": -3.14,
+          "pitch": 0.09,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 4.3
+        }
+      },
+      "gripper_command_before": -1.0,
+      "state_after": {
+        "arm": {
+          "x": 60.7,
+          "y": 29.7,
+          "z": 11.2,
+          "roll": 3.14,
+          "pitch": 0.1,
+          "yaw": 0.0
+        },
+        "gripper": {
+          "width": 1.3
+        }
+      },
+      "actions": [
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 15.0,
+            "z": -20.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        },
+        {
+          "arm": {
+            "x": 0.0,
+            "y": 15.0,
+            "z": 5.0,
+            "roll": 0.0,
+            "pitch": 0.0,
+            "yaw": 0.0
+          },
+          "gripper": {
+            "width": 0.0
+          }
+        }
+      ],
+      "executed_draw": 0,
+      "eligible": true,
+      "xyz_disagreement_cm": 25.0,
+      "gripper_disagreement": false,
+      "passes_fixed_filter": false
+    }
+  ],
+  "retained_states": 7,
+  "retained_student_boundary_states": 0
+}

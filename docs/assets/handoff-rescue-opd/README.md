@@ -13,6 +13,8 @@ A newly fitted unfiltered 77-state control uses the identical full pool. The fil
 
 [Paired outcomes, Wilson intervals and conservative Holm adjustment](phase5a/results.json) · [Portable checkpoints/features](phase5a/manifest.json) · [Command verification](phase5a/checks.json).
 
+[TRAIN-only failure diagnostics](diagnostics/README.md) independently verify the NLL gradients, locate approach/descent drift, measure effective gripper weighting, and show an unsuccessful intermediate grasp inside the successful PEAR rescue. These analyses do not alter the fixed Phase 5 comparison.
+
 All 2,010 saved commands across 80 episodes reproduce. Evaluation is unassisted and CUDA-based. These are frozen visual-language encoders plus learned action heads; only 500M supplied the original query states. The 2.2B rows above are shared-state replay.
 
 Phase 5B uses the actual 2.2B warm parent on TRAIN2–9. The first default adaptive trigger or three-transition stall after at least two student macros determines takeover. CUDA student prefixes are exactly replayed to free the 4090 for PEAR; this is not a simultaneous-residency latency benchmark. Only the takeover boundary is student-visited; subsequent closed-loop teacher states are recovery replay. Failed/incomplete attempts will be retained.
