@@ -106,6 +106,7 @@ def reuse_pair(source, teacher, current, turn, tokenizer, base):
 
 
 def run_episode(plan, case, output, deadline, base, tokenizer, guard):
+    deadline = min(deadline, time.time() + plan.get("episode_wall_seconds", 3600))
     env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
         suite="libero_object", task_id=case["task_id"], timeout=120,
         teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output))
@@ -180,7 +181,8 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
                 reason = "native_success" if success else "native_horizon"
                 break
     except Exception as exc:
-        reason = type(exc).__name__ + ": " + str(exc)
+        reason = ("episode_time_limit" if time.time() >= deadline - 10
+                  else type(exc).__name__ + ": " + str(exc))
         base.save(output/"error.json", dict(error=reason))
     finally:
         teacher.close()
@@ -225,7 +227,8 @@ def main():
         if len(results) == 1 and plan.get("first_case_is_pilot") and not result["success"]:
             break
         if result["stop_reason"] not in (
-                "native_success", "native_horizon", "macro_limit", "rejected_teacher_pair"):
+                "native_success", "native_horizon", "macro_limit", "rejected_teacher_pair",
+                "episode_time_limit"):
             break
     base.save(output/"summary.json", dict(results=results, optimizer_updates=0,
         teacher_profile={k:plan[k] for k in ("temperature", "reasoning_effort", "ledger_turns")},

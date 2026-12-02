@@ -1,0 +1,84 @@
+{
+  "mode": "adaptive",
+  "success": false,
+  "native_steps": 67,
+  "total_macros": 5,
+  "student_macros": 4,
+  "teacher_macros": 1,
+  "teacher_fraction": 0.2,
+  "mean_latency_ms": 28561.79,
+  "max_latency_ms": 135573.19,
+  "steps": [
+    {
+      "turn": 0,
+      "native_steps_before": 0,
+      "owner": "student",
+      "reason": "student_confident",
+      "uncertainty": 0.2501,
+      "ood_ratio": 1.0638,
+      "student_latency_ms": 1068.26,
+      "teacher_latency_ms": 0.0,
+      "total_latency_ms": 1068.26,
+      "teacher_queries_so_far": 0
+    },
+    {
+      "turn": 1,
+      "native_steps_before": 14,
+      "owner": "student",
+      "reason": "student_confident",
+      "uncertainty": 0.25,
+      "ood_ratio": 0.9957,
+      "student_latency_ms": 2054.81,
+      "teacher_latency_ms": 0.0,
+      "total_latency_ms": 2054.81,
+      "teacher_queries_so_far": 0
+    },
+    {
+      "turn": 2,
+      "native_steps_before": 21,
+      "owner": "student",
+      "reason": "student_confident",
+      "uncertainty": 0.2502,
+      "ood_ratio": 0.8086,
+      "student_latency_ms": 2055.95,
+      "teacher_latency_ms": 0.0,
+      "total_latency_ms": 2055.95,
+      "teacher_queries_so_far": 0
+    },
+    {
+      "turn": 3,
+      "native_steps_before": 41,
+      "owner": "student",
+      "reason": "student_confident",
+      "uncertainty": 0.2546,
+      "ood_ratio": 0.8183,
+      "student_latency_ms": 2056.76,
+      "teacher_latency_ms": 0.0,
+      "total_latency_ms": 2056.76,
+      "teacher_queries_so_far": 0
+    },
+    {
+      "turn": 4,
+      "native_steps_before": 53,
+      "owner": "teacher",
+      "reason": "empty_grasp_detected",
+      "uncertainty": 0.2501,
+      "ood_ratio": 0.9855,
+      "student_latency_ms": 2060.64,
+      "teacher_latency_ms": 133512.55,
+      "total_latency_ms": 135573.19,
+      "teacher_queries_so_far": 1
+    }
+  ],
+  "case": {
+    "name": "adaptive-object1-train1",
+    "task_id": 1,
+    "trial_id": 1,
+    "mode": "adaptive"
+  },
+  "clean": false,
+  "complete": false,
+  "error": "rejected_teacher_pair",
+  "label_requests": 2,
+  "label_only": false
+}

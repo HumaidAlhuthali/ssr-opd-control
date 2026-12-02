@@ -1,0 +1,52 @@
+# Minimal PEAR → base-VLM training and handoff
+
+The student is the frozen **507,482,304-parameter SmolVLM2-500M-Video-Instruct** backbone with a learned conditional action head. It receives camera images, the instruction, robot proprioception, and one confirmed previous transition. It has no robotics-pretrained action decoder or privileged object poses. PEAR supplies action labels.
+
+## Training interface
+
+`scripts/simple_opd_train.py` exposes `train_head`, `save_portable_checkpoint`, and `load_portable_checkpoint`. `scripts/simple_vlm_experiment.py` provides `encode`, `fit`, and `evaluate` commands, each taking `--plan PLAN.json --output NEW_DIRECTORY`.
+
+Both losses use identical labeled states, two real PEAR samples per state, and equal state weights:
+
+- **MSE:** squared normalized arm-action error, plus categorical gripper cross-entropy.
+- **Distributional NLL:** negative log likelihood of the PEAR samples under the student's conditional Gaussian-mixture/categorical distribution. This estimates the forward-KL gradient with teacher entropy omitted. There is no policy-gradient or simulator gradient.
+
+The NLL becomes **on-policy distillation** when labels come from states visited by the checkpoint being refined. Full PEAR rollouts are demonstrations; PEAR continuations after a legacy student prefix are recovery replay. Those sources stay distinct in checkpoint metadata. Demonstration-only improvement does not establish an OPD gain.
+
+The trainer uses fresh Adam each round, full MSE head capacity, a normalized XYZ standard-deviation floor of 0.05 (1 cm), rotation standard deviation 0.1 normalized (0.314 rad), and semantic gain 0.3. The decoder chooses the highest-weight mixture component. The new encoder normalizes previous gripper commands by sign; old checkpoints require their original encoder schema.
+
+Portable checkpoints contain model weights/specification, encoder manifest, input calibration, training rows/indices, loss, label-state count, and round. Use the saved encoder device/precision and schema. Two draws per state means a budget of N states uses 2N teacher action samples.
+
+## Handoff interface for the scheduler teammate
+
+`scripts/simple_handoff.py` provides `SimpleAdaptiveHandoff`:
+
+1. Construct with the loaded head, its training feature tensor, and `SimpleHandoffConfig`.
+2. Call `choose_actor(features, observation.context)` to get actor, trigger, student proposal, uncertainty, feature-distance ratio, and head latency.
+3. If the actor is teacher, query PEAR and validate the response before execution.
+4. After executing the chosen action, call `record_step(...)`.
+5. Save `episode_summary(success, native_steps)`.
+
+`scripts/simple_live_handoff.py` implements this loop and also supports label-only teacher queries while the student retains control. This is a small threshold controller, not the compute scheduler or a calibrated risk guarantee. It uses uncertainty, unfamiliar observations, and an empty-close cue. The teacher-call budget is explicit; when exhausted, control returns to the student. A nonempty gripper gap alone does not prove a grasp.
+
+Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted label requests, completion, native success, and step count. Simulator/render time is separate. Each request here produces two action samples.
+
+## Completed live check
+
+Saved telemetry is in [assets/simple-handoff](assets/simple-handoff/manifest.json):
+
+| Start | Mode | Native steps | Student / teacher macros | Outcome |
+|---|---|---:|---:|---|
+| Object1 TRAIN1 | Adaptive | 67 | 4 / 1 | Incomplete: old punctuation-only validator rejected an uncapped response |
+| Object1 TRAIN2 | Student only | 280 | 27 / 0 | Completed failure |
+| Object1 TRAIN2 | Adaptive | 280 | 15 / 6 | Completed failure |
+
+These logs establish that two-way dispatch and the call budget work. They do **not** establish a native-success benefit. Teacher timings include contention with a concurrent diagnostic. The punctuation issue is fixed for subsequent runs.
+
+The separate manually selected PEAR continuation succeeded at native step170, but three teacher turns exhausted their reasoning budget. It is rescue evidence, not a clean training trajectory or an automatic-handoff success.
+
+## Current small collection
+
+The local PC run `runs/pear-recovery-20261201-evening/medium-01` uses T=0.3, medium reasoning, 12 measured transitions, and a 512-token excerpt from the immediately preceding executed PEAR reasoning. Each episode has a 20-minute cap. Full Object0/6 demos precede Object1 recoveries. The completion worker fits matched checkpoints as clean successful episodes arrive; paths and completed results are recorded in `runs/parallel-analysis-20261201/CODEX_STATUS.md`. A directory name alone is not evidence that a fit or evaluation finished.
+
+Large evaluations and the compute scheduler belong to the other teammates. No statistical significance is claimed from this smoke check.

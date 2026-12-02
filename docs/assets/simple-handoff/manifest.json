@@ -1,0 +1,10 @@
+{
+  "source": "runs/pear-recovery-20261201-evening/live-rescue-01/summary.json",
+  "student": "SmolVLM2-500M frozen base VLM with legacy MSE action head",
+  "checkpoint_sha256": "27401ad49c8f29743d46bacb7de47ff8a25b635b41ddead315360b94b3ff721e",
+  "teacher": "PEAR NVFP4, T=0.3, low reasoning, 12-transition ledger",
+  "uncertainty_threshold": 0.35,
+  "ood_threshold": 1.5,
+  "max_teacher_calls": 6,
+  "interpretation": "Functional two-way dispatch telemetry. No native success improvement. TRAIN1 incomplete due to an old punctuation-only guard; TRAIN2 adaptive and control both completed with failure. Teacher latencies include queueing alongside another diagnostic."
+}
