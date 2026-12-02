@@ -1,228 +1,208 @@
-"""One continual-OPD deployment run in the parametric simulator.
+"""One continual-OPD deployment run in the parametric simulator, calibrated to the team's 4090 setup.
 
-Robot time advances one waypoint decision at a time (period P). The 4090 is modelled by its slack
-window per decision: P - student inference - guard when the student acts; teacher latency + P - ...
-when the robot waits for the teacher. Every training step is atomic and must fit in the window
-(the ResourceGate rule); the decision rule decides whether to spend it.
+Per macro decision: the frozen encoder + head runs on the 4090 (2.2B: ~85 ms, 500M: ~51 ms, measured),
+physics is paused during proposals, the macro executes (~0.7 s of robot time). A PEAR round costs
+~55 s (1 draw) / ~120 s (2 draws) of wall time and, co-located on the same 4090, blocks the GPU, so
+every query costs robot time. Head updates run on CPU (~2 ms each, measured), so local compute is
+never the binding constraint; teacher time and update *safety* are.
 """
 from __future__ import annotations
 
 import math
 import time
 from collections import deque
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from edge_scheduler.budgets import HorizonBudget
 from edge_scheduler.gain_model import GainCalibrator, should_train
-from edge_scheduler.lepig import FisherPosterior, greedy_select
-from edge_scheduler.opd_cost import estimate_student_costs
+from edge_scheduler.lepig import FisherPosterior, greedy_select, lepig_scores
+from edge_scheduler.metrics import spearman
 from opd_control.handoff.controller import HandoffConfig, HandoffController, HandoffPhase
 
-from .learner import Buffer, Student, log_softmax, onehot, recipe_grads
-from .world import A, B, N_FAM, N_TASKS, World, task_name
+from .learner import NEEDS_SCORING, Buffer, Student, recipe_grads
+from .world import A, N_FAM, N_TASKS, World
 
-PREFIXES = {"dagger_mse": 1, "dagger_ce": 1, "fkl": 1, "fkl_marginal": 1, "skd": 1, "bestofk": 1,
-            "bestofk_nofallback": 1, "rkl": None, "pg": None, "ramp": "1+K", "ramp_jsd": "1+K", "rlvr": 1}
-USES_CANDIDATES = {"rkl", "pg", "ramp", "ramp_jsd", "bestofk", "bestofk_nofallback", "skd"}
+INFER_MS = {"2.2b": 85.0, "500m": 51.4}          # measured encoder+head on the RTX 4090
+TEACHER_MS = {1: 55_000.0, 2: 120_000.0}         # PEAR round, 1 or 2 draws (measured K2 p50 ~134 s)
 
 
 @dataclass
 class RunConfig:
     seed: int = 0
-    loss: str = "ramp"
-    K: int = 4
+    loss: str = "nll"                # see learner.LOSSES
+    draws: int = 2                   # PEAR draws per labeled state (team uses 2)
+    cands: int = 4                   # student candidates scored by PEAR (bestofk / rkl / ramp)
     beta_max: float = 0.7
-    selection: str = "uniform"       # uniform | recent | balanced | ce | kl | lepig | kl_lepig
-    decision: str = "always"         # always | fixed | gap | ema_probe | calibrated | oracle
-    utd_cap: float = 8.0             # max optimizer steps per received label (all rules)
-    fixed_utd: float = 2.0
+    selection: str = "uniform"       # uniform | recent | balanced | error | nll | lepig | nll_lepig
+    decision: str = "fixed"          # always | fixed | gap | ema_probe | calibrated | oracle
+    utd_cap: float = 16.0            # max head updates per received label (every rule)
+    fixed_utd: float = 4.0
     batch: int = 16
-    budget: str = "none"             # none | bucket | horizon
-    budget_frac: float = 0.25        # bucket: share of robot time; horizon: total = share x est. run time
-    handoff: str = "adaptive"        # adaptive | scheduled (proposal)
-    query: str = "hybrid"            # audit | entropy | epistemic | epistemic_async | hybrid | none
+    promotion: str = "none"          # none (train the acting head) | gated (shadow head, prequential gate)
+    handoff: str = "adaptive"        # adaptive | scheduled (the proposal's deterministic plan)
+    query: str = "hybrid"            # audit | entropy | epistemic | ensemble | epistemic_async | hybrid | none
     query_rate: float = 0.15
     buffer: str = "reservoir"        # window | fifo | reservoir | balanced | lepig | unbounded
-    capacity: int = 600
-    regime: str = "4090"             # 4090 (top-quarter adapters, cached context) | scarce (full depth, no cache)
-    student_size: str = "2b"
-    period_ms: float = 1000.0
-    guard_ms: float = 50.0
-    teacher_median_ms: float = 6000.0
-    eps_per_task: int = 9            # episodes per task in each single-scene segment
-    warm_episodes: int = 3           # offline PEAR demos per kitchen task before deployment
-    eval_every: int = 12
-    n_eval_starts: int = 16
+    capacity: int = 200
+    student_size: str = "2.2b"
+    co_located: bool = True          # PEAR on the same 4090: any query stalls the robot
+    period_ms: float = 700.0
+    eps_per_task: int = 6
+    warm_demos: int = 2
+    eval_every: int = 16
+    n_eval_starts: int = 12
     lr: float = 0.02
     track_decisions: bool = False
-    z: float = 0.5                   # calibrated rule: train iff mean - z*sd > price*cost
+    z: float = 0.5
 
 
 class Sim:
     def __init__(self, cfg: RunConfig) -> None:
-        self.cfg = cfg
-        self.rng = np.random.default_rng(cfg.seed)
-        self.world = World(cfg.seed)
+        self.cfg = c = cfg
+        self.rng = np.random.default_rng(c.seed)
+        self.world = World(c.seed)
         D = self.world.D
-        self.student = Student(D, lr=cfg.lr)
+        self.sigma_T = self.world.sigma
+        self.shadow = Student(D, lr=c.lr, seed=c.seed)
+        self.active = self.shadow if c.promotion == "none" else self.shadow.copy()
         self.post = FisherPosterior(D, prior_precision=1.0, forget=0.999)
-        self.buf = Buffer(D, max(cfg.K, 1), cfg.buffer, cfg.capacity, rng=np.random.default_rng(cfg.seed + 7))
+        self.scoring = c.loss in NEEDS_SCORING
+        self.buf = Buffer(D, c.draws, c.cands, c.buffer, c.capacity, rng=np.random.default_rng(c.seed + 7))
         self.buf.info_score = lambda slots: np.einsum("nd,dk,nk->n", self.buf.d["phi"][slots], self.post.S,
                                                       self.buf.d["phi"][slots])
-        hc = HandoffConfig(mode=cfg.handoff, query=cfg.query, query_rate=cfg.query_rate)
-        if cfg.loss == "rlvr":
-            hc.query = "none"
+        hc = HandoffConfig(mode=c.handoff, query=("none" if c.loss == "rlvr" else c.query), query_rate=c.query_rate)
+        if hc.query == "ensemble":
+            hc.query = "entropy"       # reuse the gate; the score passed in is the ensemble disagreement
+            self.ensemble = [Student(D, lr=c.lr, seed=c.seed + 100 + i) for i in range(4)]
+        else:
+            self.ensemble = None
         self.handoff = HandoffController(hc, N_TASKS)
-        adapters = "top_quarter_cached" if cfg.regime == "4090" else "full_depth_nocache"
-        self.cost = estimate_student_costs(cfg.student_size, "rtx4090", adapters)
-        npre = PREFIXES[cfg.loss]
-        self.n_prefix = cfg.K if npre is None else (1 + cfg.K if npre == "1+K" else npre)
-        self.k_inf = cfg.K if cfg.loss in USES_CANDIDATES else 0
-        self.inf_ms = self.cost["inference_ms"] * (1 + 0.08 * self.k_inf)
-        self.step_ms = (self.cost["step_fixed_ms"] + cfg.batch * (self.cost["train_sample_context_ms"]
-                        + self.n_prefix * self.cost["train_prefix_ms"]))
-        # state
+        self.step_ms = 2.1 + 0.02 * c.batch          # measured CPU Adam update on the real head
         self.t_ms = 0.0
-        self.n_labels = 0                       # labels received (incl. held-out ones)
+        self.n_labels = 0
         self.steps = 0
-        self.pending: list[tuple[float, dict]] = []
-        self.target = deque(maxlen=128)         # recent visited states (LEPIG target set)
-        self.gap = np.full(N_TASKS, np.nan)     # prequential KL gap per task (EMA)
+        self.pending: list = []
+        self.target = deque(maxlen=128)
+        self.gap = np.full(N_TASKS, np.nan)
         self.seen = np.zeros(N_TASKS, bool)
-        self.V: deque = deque(maxlen=32)        # calibrated rule: fresh held-out labels (1 in 4)
-        self.probe: dict[int, list] = {t: [] for t in range(N_TASKS)}   # ema_probe: fixed probe set
+        self.V: deque = deque(maxlen=16)
+        self.probe: dict[int, list] = {t: [] for t in range(N_TASKS)}
         self.cal = GainCalibrator(3, ridge=10.0, forget=0.995)
         self.ema_gain = None
         self.n_jobs = 0
+        self.pdiff: deque = deque(maxlen=24)
         self.rlvr_base = np.zeros(N_TASKS)
-        self.bucket = 0.0
-        self.horizon = None
-        self._elapsed_since_window = 0.0
-        self.acct = {"train_ms": 0.0, "overhead_ms": 0.0, "teacher_s": 0.0, "teacher_queries": 0,
-                     "teacher_acted_steps": 0, "student_steps": 0, "skips": 0, "lepig_cpu_ms": 0.0,
-                     "deadline_misses": 0}
-        self.track: list[tuple] = []
-        self.curve: list[dict] = []
-        self.checkpoints: dict[str, dict] = {}
-        self.seg_assist: dict[str, list] = {}
-        self.ood_takeover = [0, 0]
+        self.acct = {"cpu_train_ms": 0.0, "teacher_s": 0.0, "teacher_queries": 0, "teacher_acted": 0,
+                     "student_acted": 0, "skips": 0, "promotions": 0, "promotion_rejects": 0, "lepig_cpu_ms": 0.0}
+        self.track: list = []
+        self.curve: list = []
+        self.checkpoints: dict = {}
+        self.seg_assist: dict = {}
+        self.ood = [0, 0]
         self._build_eval()
 
     # ================================================================ evaluation (analysis only)
     def _build_eval(self) -> None:
         rng = np.random.default_rng(50_000 + self.cfg.seed)
-        n = self.cfg.n_eval_starts
-        self.eval_tasks = np.repeat(np.arange(N_TASKS), n)
-        self.eval_seed = 60_000 + self.cfg.seed
-        rows = {"phi": [], "pref": [], "qm": [], "task": []}
-        ep = self.world.episodes(np.repeat(np.arange(N_TASKS), 6), rng)
+        rows = {"phi": [], "a": [], "task": []}
+        ep = self.world.episodes(np.repeat(np.arange(N_TASKS), 5), rng)
         while not ep.done.all():
             live = ~ep.done
-            q, aT, _ = ep.teacher_query(rng)
-            if live.any():
-                rows["phi"].append(ep.features()[live])
-                rows["pref"].append(aT[live])
-                rows["qm"].append(ep.marginal_conditionals(aT)[live])
-                rows["task"].append(ep.task[live])
-            ep.step(aT, rng)
+            d, _ = ep.teacher_query(rng)
+            rows["phi"].append(ep.features()[live])
+            rows["a"].append(ep.marginal_samples(rng, 4)[live])
+            rows["task"].append(ep.task[live])
+            ep.step(d[:, 0], rng)
         self.ev = {k: np.concatenate(v) for k, v in rows.items()}
-        sub = np.random.default_rng(1).permutation(len(self.ev["task"]))[:480]
+        sub = np.random.default_rng(1).permutation(len(self.ev["task"]))[:400]
         self.ev_small = {k: v[sub] for k, v in self.ev.items()}
 
-    def eval_kl(self, st: Student, small: bool = False) -> float:
+    def eval_nll(self, st: Student, small: bool = False) -> float:
+        """Mean NLL of clean teacher-marginal draws on teacher-visited held-out states of seen tasks
+        (forward KL to the teacher's marginal, up to a constant). Analysis only, never shown to the agent."""
         ev = self.ev_small if small else self.ev
-        mask = self.seen[ev["task"]]
-        if not mask.any():
+        m = self.seen[ev["task"]]
+        if not m.any():
             return float("nan")
-        lp = st.logp_tf(ev["phi"][mask], ev["pref"][mask])
-        qm = ev["qm"][mask]
-        kl = (qm * (np.log(np.maximum(qm, 1e-12)) - lp)).sum(-1).sum(-1)
-        tasks = ev["task"][mask]
-        return float(np.mean([kl[tasks == t].mean() for t in np.unique(tasks)]))
+        phi, a, t = ev["phi"][m], ev["a"][m], ev["task"][m]
+        nll = -np.mean([st.logp(phi, a[:, k]) for k in range(a.shape[1])], axis=0)
+        return float(np.mean([nll[t == x].mean() for x in np.unique(t)]))
 
-    def eval_success(self, ood: bool = False) -> np.ndarray:
-        tasks = np.repeat(np.arange(2 * N_FAM), self.cfg.n_eval_starts) if ood else self.eval_tasks
-        rng = np.random.default_rng(self.eval_seed + (1 if ood else 0))
+    def eval_success(self, st: Student, ood: bool = False) -> np.ndarray:
+        n = self.cfg.n_eval_starts
+        tasks = np.repeat(np.arange(2 * N_FAM if ood else N_TASKS), n)
+        rng = np.random.default_rng(60_000 + self.cfg.seed + (1 if ood else 0))
         ep = self.world.episodes(tasks, rng, ood=ood)
+        act = st.act_mse if self.cfg.loss == "mse" else st.act
         while not ep.done.all():
-            phi = ep.features()
-            a = self.student.act_mse(phi) if self.cfg.loss == "dagger_mse" else self.student.decode(phi)[0]
-            ep.step(a, rng)
+            ep.step(act(ep.features()), rng)
         return np.array([ep.success[tasks == t].mean() for t in np.unique(tasks)])
 
     def record(self, ep_idx: int, tag: str | None = None) -> None:
-        succ = self.eval_success()
-        row = {"episode": ep_idx, "labels": self.n_labels, "robot_time_s": self.t_ms / 1e3,
-               "gpu_train_s": (self.acct["train_ms"] + self.acct["overhead_ms"]) / 1e3, "steps": self.steps,
-               "success_all": float(succ.mean()),
-               "success_seen": float(succ[self.seen].mean()) if self.seen.any() else float("nan"),
-               "success_kitchen": float(succ[:N_FAM].mean()),
-               "eval_kl_seen": self.eval_kl(self.student)}
+        succ = self.eval_success(self.active)
+        row = {"episode": ep_idx, "labels": self.n_labels, "teacher_s": self.acct["teacher_s"],
+               "robot_time_s": self.t_ms / 1e3, "steps": self.steps, "success_all": float(succ.mean()),
+               "success_kitchen": float(succ[:N_FAM].mean()), "eval_nll": self.eval_nll(self.active)}
         if tag:
-            row["success_ood"] = float(self.eval_success(ood=True).mean())
+            row["success_ood"] = float(self.eval_success(self.active, ood=True).mean())
             row["per_task"] = succ.round(3).tolist()
             self.checkpoints[tag] = row
         self.curve.append(row)
 
-    # ================================================================ student helpers
-    def beta(self, tasks: np.ndarray) -> np.ndarray:
-        c = self.cfg
-        if c.loss == "rkl" or c.loss == "pg":
+    # ================================================================ helpers
+    def beta(self, tasks) -> np.ndarray:
+        if self.cfg.loss == "rkl":
             return np.ones(len(tasks))
         acc = np.array([self.handoff.tasks[t].acc for t in tasks])
-        return c.beta_max * np.clip((acc - 0.3) / 0.5, 0.0, 1.0)
+        return self.cfg.beta_max * np.clip((acc - 0.3) / 0.5, 0.0, 1.0)
 
-    def kappa_at(self, phi: np.ndarray, prefix: np.ndarray | None = None) -> np.ndarray:
-        if prefix is None:
-            _, lps = self.student.decode(phi)
-        else:
-            lps = self.student.logp_tf(phi, prefix)
-        p = np.exp(lps)
-        return (1.0 - (p * p).sum(-1)).mean(-1)
+    def nll_of(self, st: Student, phi, draws, dvalid=None) -> np.ndarray:
+        ll = np.stack([st.logp(phi, draws[:, k]) for k in range(draws.shape[1])], 1)
+        if dvalid is None:
+            return -ll.mean(1)
+        return -(ll * dvalid).sum(1) / dvalid.sum(1).clip(1, None)
 
-    def batch_kl(self, idx: np.ndarray) -> np.ndarray:
-        d = self.buf.d
-        lp = self.student.logp_tf(d["phi"][idx], d["aT"][idx])
-        q = d["q"][idx]
-        return (q * (np.log(np.maximum(q, 1e-12)) - lp)).sum(-1).mean(-1)
+    def rec_loss(self, st: Student, recs: list) -> float:
+        if not recs:
+            return float("nan")
+        phi = np.stack([r["phi"] for r in recs])
+        draws = np.stack([r["draws"] for r in recs])
+        if self.cfg.loss == "mse":
+            return float(np.mean((phi @ st.U.T - draws[:, 0]) ** 2))
+        return float(self.nll_of(st, phi, draws).mean())
 
     # ================================================================ labels
     def make_label(self, ep, rng) -> dict:
-        n_cot = 4 if self.cfg.loss == "fkl_marginal" else 1
-        q, aT, mu = ep.teacher_query(rng)
+        draws, mus = ep.teacher_query(rng, self.cfg.draws)
         phi = ep.features()
-        rec = {"phi": phi[0], "aT": aT[0], "q": q[0], "task": int(ep.task[0]), "mu": mu[0], "n_cot": n_cot}
-        rec["qm"] = ep.marginal_conditionals(aT)[0] if self.cfg.loss == "fkl_marginal" else q[0]
-        K = max(self.cfg.K, 1)
-        if self.cfg.loss in USES_CANDIDATES:
-            cand, _ = self.student.decode(np.repeat(phi, K, 0), rng=self.rng, greedy=False)
+        rec = {"phi": phi[0], "draws": draws[0], "dvalid": np.ones(self.cfg.draws, bool), "mu": mus[0, 0],
+               "task": int(ep.task[0])}
+        C = self.cfg.cands
+        if self.scoring:
+            cand = self.shadow.sample(np.repeat(phi, C, 0), self.rng)
             rec["cand"] = cand
-            rec["cand_lp"] = self.student.seq_logp(np.repeat(phi, K, 0), cand)
-        else:
-            rec["cand"] = np.zeros((K, A), int)
-            rec["cand_lp"] = np.zeros(K)
+            rec["cand_lp"] = self.shadow.logp(np.repeat(phi, C, 0), cand)
         return rec
 
+    def teacher_latency(self) -> float:
+        return TEACHER_MS[self.cfg.draws] * (1.05 if self.scoring else 1.0) * math.exp(0.4 * self.rng.standard_normal())
+
     def deliver(self, rec: dict, reason: str) -> None:
-        """A teacher label arrives: score the student on it (prequential), update handoff, store it."""
-        t = rec["task"]
+        """Label arrives: test-then-train (prequential) scoring, handoff update, promotion evidence, store."""
+        c, t = self.cfg, rec["task"]
         self.n_labels += 1
         phi = rec["phi"][None]
-        if self.cfg.loss == "dagger_mse":
-            a_s = self.student.act_mse(phi)[0]
-            d_pre = float(np.mean((phi @ self.student.U.T - (rec["aT"] - 5)) ** 2))
-        else:
-            a_s = self.student.decode(phi)[0][0]
-            lp = self.student.logp_tf(phi, rec["aT"][None])[0]
-            d_pre = float((rec["q"] * (np.log(np.maximum(rec["q"], 1e-12)) - lp)).sum(-1).mean())
-        accepted = bool(np.all(np.abs((a_s - 5) - rec["mu"]) <= 1.0))
+        a_act = (self.active.act_mse if c.loss == "mse" else self.active.act)(phi)[0]
+        accepted = bool(np.abs(a_act - rec["draws"][0]).max() <= 1.5)
         self.handoff.on_label(t, accepted, reason)
+        d_pre = self.rec_loss(self.active, [rec])
         self.gap[t] = d_pre if np.isnan(self.gap[t]) else 0.9 * self.gap[t] + 0.1 * d_pre
+        if c.promotion == "gated":
+            self.pdiff.append(d_pre - self.rec_loss(self.shadow, [rec]))
+            self.maybe_promote()
         rec["t_label"] = self.t_ms
-        c = self.cfg
-        if c.decision == "ema_probe" and len(self.probe[t]) < 8:
+        if c.decision == "ema_probe" and len(self.probe[t]) < 4:
             self.probe[t].append(rec)
             return
         if c.decision == "calibrated" and self.n_labels % 4 == 0:
@@ -231,6 +211,19 @@ class Sim:
             self.V.append(rec)
             return
         self.buf.add(rec)
+
+    def maybe_promote(self) -> None:
+        """Deploy the shadow head only when fresh, never-trained-on labels say it is better."""
+        if len(self.pdiff) < 8 or self.n_labels % 4:
+            return
+        d = np.array(self.pdiff)
+        se = d.std(ddof=1) / math.sqrt(len(d)) + 1e-9
+        if d.mean() / se > 1.0:
+            self.active = self.shadow.copy()
+            self.acct["promotions"] += 1
+            self.pdiff.clear()
+        elif d.mean() / se < -1.0:
+            self.acct["promotion_rejects"] += 1
 
     def flush_pending(self) -> None:
         keep = []
@@ -241,226 +234,151 @@ class Sim:
                 keep.append((arr, rec, reason))
         self.pending = keep
 
-    def teacher_latency(self) -> float:
-        return self.cfg.teacher_median_ms * math.exp(0.35 * self.rng.standard_normal())
-
-    # ================================================================ sample selection
+    # ================================================================ selection
     def select(self, n_pick: int):
-        """-> (slot indices, GPU overhead ms, features for the gain model)."""
         c, d = self.cfg, self.buf.d
         slots = self.buf.slots()
         if len(slots) <= n_pick:
-            return slots, 0.0, None
+            return slots, None
         sel = c.selection
-        fwd = self.cost["fwd_prefix_ms"] + self.cost["train_sample_context_ms"] / 3
         if sel == "uniform":
-            return self.rng.choice(slots, n_pick, replace=False), 0.0, None
+            return self.rng.choice(slots, n_pick, replace=False), None
         if sel == "recent":
-            rec = np.array(self.buf.recent_order[-n_pick // 2:])
+            rec = np.array(self.buf.recent_order[-(n_pick // 2):])
             rest = np.setdiff1d(slots, rec)
-            k = n_pick - len(rec)
-            return np.concatenate([rec, self.rng.choice(rest, min(k, len(rest)), replace=False)]), 0.0, None
+            return np.concatenate([rec, self.rng.choice(rest, min(n_pick - len(rec), len(rest)), replace=False)]), None
         if sel == "balanced":
             tasks = d["task"][slots]
-            per = []
-            ut = np.unique(tasks)
-            for i in range(n_pick):
-                t = ut[i % len(ut)]
-                per.append(self.rng.choice(slots[tasks == t]))
-            return np.unique(np.array(per)) if len(set(per)) < n_pick else np.array(per), 0.0, None
+            ut = self.rng.permutation(np.unique(tasks))
+            out = [self.rng.choice(slots[tasks == ut[i % len(ut)]]) for i in range(n_pick)]
+            return np.array(out), None
         pool = self.rng.choice(slots, min(len(slots), 4 * n_pick), replace=False)
-        over = len(pool) * fwd
-        if sel == "ce":
-            lp = self.student.logp_tf(d["phi"][pool], d["aT"][pool])
-            sc = -np.take_along_axis(lp, d["aT"][pool][..., None], -1)[..., 0].mean(-1)
-            p = (sc + 1e-3) / (sc + 1e-3).sum()
-            return self.rng.choice(pool, n_pick, replace=False, p=p), over, None
-        kl = self.batch_kl(pool)
-        if sel == "kl":
-            p = (kl + 1e-3) / (kl + 1e-3).sum()
-            idx = self.rng.choice(pool, n_pick, replace=False, p=p)
-            return idx, over, self._feats(idx, pool, kl, None)
+        phi = d["phi"][pool]
+        if sel == "error":
+            sc = ((self.shadow.act(phi) - d["draws"][pool, 0]) ** 2).sum(-1)
+            return self.rng.choice(pool, n_pick, replace=False, p=(sc + 1e-3) / (sc + 1e-3).sum()), None
+        nll = self.nll_of(self.shadow, phi, d["draws"][pool], d["dvalid"][pool])
+        gap = np.maximum(nll - nll.min(), 0.0) + 1e-3
+        if sel == "nll":
+            idx = self.rng.choice(pool, n_pick, replace=False, p=gap / gap.sum())
+            pos = {s: i for i, s in enumerate(pool)}
+            return idx, np.array([gap[[pos[s] for s in idx]].mean(), 0.0, 1.0])
         t0 = time.perf_counter()
         phi_t = np.array(self.target)
-        k_t = self.kappa_at(phi_t)
-        phi_c = d["phi"][pool]
-        k_c = self.kappa_at(phi_c, d["aT"][pool])
-        w = None if sel == "lepig" else kl
-        pick = greedy_select(self.post.S, phi_c, k_c, phi_t, k_t, n_pick, weight=w)
+        k_t, k_c = self.shadow.kappa(phi_t), self.shadow.kappa(phi)
+        pick = greedy_select(self.post.S, phi, k_c, phi_t, k_t, n_pick, weight=None if sel == "lepig" else gap)
+        feats = None
+        if c.decision == "calibrated":
+            lep = lepig_scores(self.post.S, phi, k_c, phi_t, k_t)
+            rel = lep[pick] / (np.median(lep) + 1e-12)
+            feats = np.array([gap[pick].mean(), float((gap[pick] * rel).mean()) / 10.0, 1.0])
         self.acct["lepig_cpu_ms"] += (time.perf_counter() - t0) * 1e3
-        idx = pool[pick]
-        lep = None
-        if self.cfg.decision == "calibrated":
-            from edge_scheduler.lepig import lepig_scores
-            lep = lepig_scores(self.post.S, phi_c, k_c, phi_t, k_t)
-        return idx, over, self._feats(idx, pool, kl, (lep, pick))
-
-    def _feats(self, idx, pool, kl_pool, lep_pick):
-        """Gain-model features of a job: [mean KL of batch, KL x LEPIG mass (relative), 1]."""
-        pos = {s: i for i, s in enumerate(pool)}
-        k = np.array([kl_pool[pos[s]] for s in idx])
-        if lep_pick is None or lep_pick[0] is None:
-            return np.array([k.mean(), 0.0, 1.0])
-        lep, pick = lep_pick
-        rel = lep[pick] / (np.median(lep) + 1e-12)
-        return np.array([k.mean(), float((k * rel).mean()) / 10.0, 1.0])
+        return pool[pick], feats
 
     # ================================================================ training
     def apply_step(self, st: Student, idx: np.ndarray, absorb: bool = True) -> None:
         b = self.buf.batch(idx)
-        g = recipe_grads(self.cfg.loss, st, b, self.beta(b["task"]), self.cfg.K)
-        st.adam(g)
+        st.adam(recipe_grads(self.cfg.loss, st, b, self.beta(b["task"]), self.sigma_T))
         if absorb:
             self.buf.d["uses"][idx] += 1
             new = idx[~self.buf.d["absorbed"][idx]]
             if len(new):
                 ph = self.buf.d["phi"][new]
-                kap = self.kappa_at(ph, self.buf.d["aT"][new]) if self.cfg.loss != "dagger_mse" else np.full(len(new), 0.5)
-                self.post.absorb(ph, kap)
+                self.post.absorb(ph, self.shadow.kappa(ph))
                 self.buf.d["absorbed"][new] = True
+            if self.ensemble is not None:                         # online bootstrap (Poisson(1) weights)
+                for h in self.ensemble:
+                    w = self.rng.poisson(1.0, len(idx))
+                    if w.sum():
+                        h.adam(recipe_grads("nll", h, self.buf.batch(np.repeat(idx, w)), np.zeros(int(w.sum())),
+                                            self.sigma_T))
 
-    def probe_loss(self, st: Student, recs: list) -> float:
-        if not recs:
-            return float("nan")
-        phi = np.stack([r["phi"] for r in recs])
-        aT = np.stack([r["aT"] for r in recs])
-        q = np.stack([r["q"] for r in recs])
-        if self.cfg.loss == "dagger_mse":
-            return float(np.mean((phi @ st.U.T - (aT - 5)) ** 2))
-        lp = st.logp_tf(phi, aT)
-        return float((q * (np.log(np.maximum(q, 1e-12)) - lp)).sum(-1).mean())
-
-    def true_gain(self, idx: np.ndarray) -> float:
-        clone = self.student.copy()
-        before = self.eval_kl(clone, small=True)
+    def true_gain(self, idx) -> float:
+        clone = self.shadow.copy()
+        before = self.eval_nll(clone, small=True)
         self.apply_step(clone, idx, absorb=False)
-        return before - self.eval_kl(clone, small=True)
+        return before - self.eval_nll(clone, small=True)
 
-    def train_window(self, window_ms: float) -> None:
+    def train_round(self) -> None:
+        """Run head updates now (CPU, between macro decisions) until the decision rule says stop."""
         c = self.cfg
         if c.loss == "rlvr":
             return
-        if window_ms < 0:
-            self.acct["deadline_misses"] += 1
-            return
-        if c.budget == "bucket":
-            self.bucket = min(self.bucket + c.budget_frac * self._elapsed_since_window, 3000.0)
-        if self.horizon is not None:
-            self.horizon.update_price(self.t_ms)
-        spent = 0.0
-        fwd = self.cost["fwd_prefix_ms"] + self.cost["train_sample_context_ms"] / 3
-        while True:
-            n_tr = len(self.buf)
-            if n_tr == 0 or self.steps >= c.utd_cap * max(self.n_labels, 1):
-                break
+        while len(self.buf) and self.steps < c.utd_cap * max(self.n_labels, 1):
             if c.decision == "fixed" and self.steps >= c.fixed_utd * self.n_labels:
                 break
-            idx, over, feats = self.select(min(c.batch, n_tr))
-            measure = False
-            meas_ms = 0.0
-            if c.decision == "calibrated" and len(self.V) >= 8:
-                measure = self.n_jobs < 40 or self.n_jobs % 3 == 0
-            if c.decision == "gap":
-                over += len(idx) * fwd
-            if c.decision == "calibrated" and feats is None:
-                over += len(idx) * fwd
-                feats = np.array([self.batch_kl(idx).mean(), 0.0, 1.0])
-            if measure:
-                meas_ms = 2 * len(self.V) * fwd
-            if c.decision == "ema_probe":
-                meas_ms = 2 * sum(len(v) for v in self.probe.values()) * fwd
-            cost = self.step_ms + over + meas_ms
-            if spent + cost > window_ms:
-                break
-            if c.budget == "bucket" and self.bucket < cost:
-                break
-            if self.horizon is not None and not self.horizon.can_spend(cost, self.t_ms):
-                break
-            price = self.horizon.price if self.horizon is not None else 0.0
-            # ---------------- decide
+            idx, feats = self.select(min(c.batch, len(self.buf)))
+            measure = c.decision == "calibrated" and len(self.V) >= 8 and (self.n_jobs < 40 or self.n_jobs % 3 == 0)
             pred = float("nan")
             if c.decision in ("always", "fixed"):
                 go = True
             elif c.decision == "gap":
-                kl = self.batch_kl(idx).mean()
-                fresh = np.nanmean(self.gap[self.seen]) if self.seen.any() else kl
-                pred = kl - 0.5 * fresh
+                b = self.buf.batch(idx)
+                cur = self.rec_loss(self.shadow, [{"phi": b["phi"][i], "draws": b["draws"][i]} for i in range(len(idx))])
+                fresh = float(np.nanmean(self.gap[self.seen]))
+                pred = cur - (fresh - 1.0)            # stop once the batch is fit well below fresh-label loss
                 go = pred > 0
             elif c.decision == "ema_probe":
                 pred = self.ema_gain if self.ema_gain is not None else float("inf")
-                go = pred > price * cost or self.rng.random() < 0.1
+                go = pred > 0 or self.rng.random() < 0.1
             elif c.decision == "calibrated":
+                if feats is None:
+                    b = self.buf.batch(idx)
+                    feats = np.array([float(self.nll_of(self.shadow, b["phi"], b["draws"], b["dvalid"]).mean()), 0.0, 1.0])
                 mean, sd = self.cal.predict(feats)
                 pred = mean
-                if self.horizon is not None:
-                    self.horizon.observe_ratio(mean, cost)
-                go = self.cal.n_updates < 20 or should_train(mean, sd, cost, price, c.z)
+                go = self.cal.n_updates < 20 or should_train(mean, sd, self.step_ms, 0.0, c.z)
             elif c.decision == "oracle":
                 pred = self.true_gain(idx)
-                go = pred > price * cost
+                go = pred > 0
             else:
                 raise ValueError(c.decision)
-            if c.track_decisions and (self.n_jobs % 3 == 0):
-                tg = pred if c.decision == "oracle" else self.true_gain(idx)
-                self.track.append((pred, tg, cost, bool(go), price))
+            if c.track_decisions and self.n_jobs % 3 == 0:
+                self.track.append((pred, pred if c.decision == "oracle" else self.true_gain(idx), bool(go)))
             self.n_jobs += 1
-            self.acct["overhead_ms"] += over
-            spent += over
             if not go:
                 self.acct["skips"] += 1
                 break
-            # ---------------- run the step (+ paired measurement)
             if measure:
-                b0 = self.probe_loss(self.student, list(self.V))
+                b0 = self.rec_loss(self.shadow, list(self.V))
             if c.decision == "ema_probe":
                 pr = [r for t in range(N_TASKS) if self.seen[t] for r in self.probe[t]]
-                p0 = self.probe_loss(self.student, pr)
-            self.apply_step(self.student, idx)
+                p0 = self.rec_loss(self.shadow, pr)
+            self.apply_step(self.shadow, idx)
             self.steps += 1
+            self.acct["cpu_train_ms"] += self.step_ms
             if measure:
-                self.cal.update(feats, b0 - self.probe_loss(self.student, list(self.V)))
-            if c.decision == "ema_probe":
-                y = p0 - self.probe_loss(self.student, pr)
-                if np.isfinite(y):
-                    self.ema_gain = y if self.ema_gain is None else 0.8 * self.ema_gain + 0.2 * y
-            self.acct["train_ms"] += self.step_ms
-            self.acct["overhead_ms"] += meas_ms
-            spent += self.step_ms + meas_ms
-            if c.budget == "bucket":
-                self.bucket -= cost
-            if self.horizon is not None:
-                self.horizon.charge(cost)
+                self.cal.update(feats, b0 - self.rec_loss(self.shadow, list(self.V)))
+            if c.decision == "ema_probe" and pr:
+                y = p0 - self.rec_loss(self.shadow, pr)
+                self.ema_gain = y if self.ema_gain is None else 0.8 * self.ema_gain + 0.2 * y
 
-    def rlvr_update(self, traj: list, task: int, success: bool) -> None:
+    def rlvr_update(self, traj, task, success) -> None:
         if not traj:
             return
         phi = np.stack([x[0] for x in traj])
         a = np.stack([x[1] for x in traj])
-        R = float(success)
-        adv = R - self.rlvr_base[task]
-        self.rlvr_base[task] = 0.9 * self.rlvr_base[task] + 0.1 * R
-        p = np.exp(self.student.logp_tf(phi, a))
-        gz = -adv * (onehot(a) - p)
+        adv = float(success) - self.rlvr_base[task]
+        self.rlvr_base[task] = 0.9 * self.rlvr_base[task] + 0.1 * float(success)
         for _ in range(2):
-            self.student.adam(self.student.grad_W([(phi, a, gz, np.ones(len(phi)))], len(phi)) + [None])
+            gW, gV, gl = self.shadow.grad_logp(phi, a, np.full(len(a), adv))
+            self.shadow.adam([-gW / len(a), -gV / len(a), -gl / len(a), None])
         self.steps += 2
-        self.acct["train_ms"] += 2 * (self.cost["step_fixed_ms"] + len(phi) * self.cost["train_prefix_ms"])
 
     # ================================================================ stream
     def stream(self):
         rng = np.random.default_rng(70_000 + self.cfg.seed)
         segs = []
         for e, name in enumerate(("kitchen", "living_room", "study")):
-            tasks = np.repeat(np.arange(e * N_FAM, (e + 1) * N_FAM), self.cfg.eps_per_task)
-            segs.append((name, rng.permutation(tasks), False))
-        segs.append(("mixed", rng.permutation(np.repeat(np.arange(N_TASKS), 3)), False))
-        segs.append(("ood_style", rng.permutation(np.repeat(np.arange(2 * N_FAM), 3)), True))
+            segs.append((name, rng.permutation(np.repeat(np.arange(e * N_FAM, (e + 1) * N_FAM), self.cfg.eps_per_task)), False))
+        segs.append(("mixed", rng.permutation(np.repeat(np.arange(N_TASKS), 2)), False))
+        segs.append(("ood_style", rng.permutation(np.repeat(np.arange(2 * N_FAM), 2)), True))
         return segs
 
     def warm_start(self) -> None:
+        """Offline PEAR demonstrations on the first scene (the team's 2-demo initialization)."""
         rng = np.random.default_rng(80_000 + self.cfg.seed)
-        tasks = np.repeat(np.arange(N_FAM), self.cfg.warm_episodes)
-        for t in tasks:
+        for t in np.repeat(np.arange(N_FAM), self.cfg.warm_demos):
             self.seen[t] = True
             ep = self.world.episodes([t], rng)
             while not ep.done[0]:
@@ -468,132 +386,123 @@ class Sim:
                 self.acct["teacher_queries"] += 1
                 self.deliver(rec, "warm")
                 self.target.append(rec["phi"])
-                ep.step(rec["aT"][None], rng)
-        n_warm = 4 * self.n_labels
-        for _ in range(n_warm):
+                ep.step(rec["draws"][0][None], rng)
+        for _ in range(8 * self.n_labels):
             idx = self.rng.choice(self.buf.slots(), min(self.cfg.batch, len(self.buf)), replace=False)
-            self.apply_step(self.student, idx)
-        self.steps = 0     # offline pretraining is not charged to the edge GPU
+            self.apply_step(self.shadow, idx)
+        if self.cfg.promotion == "gated":
+            self.active = self.shadow.copy()
+        self.n_warm = self.n_labels
 
     def run(self) -> dict:
-        c = self.cfg
-        wall0 = time.perf_counter()
+        w0 = time.perf_counter()
         self.warm_start()
-        if c.loss == "rlvr":
+        if self.cfg.loss == "rlvr":
             for st in self.handoff.tasks:
                 st.phase = HandoffPhase.STUDENT_PRIMARY
-        segs = self.stream()
-        if c.budget == "horizon":
-            n_eps = sum(len(s[1]) for s in segs)
-            est = n_eps * 6.5 * (c.period_ms + 0.35 * c.teacher_median_ms)
-            self.horizon = HorizonBudget(c.budget_frac * est, est, reserve_frac=0.2)
         ep_idx = 0
         self.record(0)
-        for name, tasks, ood in segs:
+        for name, tasks, ood in self.stream():
             res = []
             for t in tasks:
                 self.seen[t] = True
-                res.append(self.episode(int(t), ood, name))
+                res.append(self.episode(int(t), ood))
                 ep_idx += 1
-                if ep_idx % c.eval_every == 0:
+                if ep_idx % self.cfg.eval_every == 0:
                     self.record(ep_idx)
             self.seg_assist[name] = res
             self.record(ep_idx, tag=name)
         s = self.summary()
-        s["wall_s"] = time.perf_counter() - wall0
+        s["wall_s"] = time.perf_counter() - w0
         return s
 
-    def episode(self, task: int, ood: bool, seg: str) -> bool:
+    def episode(self, task: int, ood: bool) -> bool:
         c = self.cfg
-        erng = np.random.default_rng((90_000 + c.seed) * 1000 + int(self.t_ms) % 997 + task)
+        erng = np.random.default_rng([90_000 + c.seed, int(self.t_ms) % 100_003, task])
         ep = self.world.episodes([task], erng, ood=ood)
-        student_acted = 0
-        recent_student = deque(maxlen=self.handoff.cfg.hindsight_steps)
-        traj = []
+        student_steps, traj = 0, []
+        hind = deque(maxlen=self.handoff.cfg.hindsight_steps)
         while not ep.done[0]:
             self.flush_pending()
             phi = ep.features()
             self.target.append(phi[0])
-            if c.loss == "dagger_mse":
-                a_s = self.student.act_mse(phi)[0]
-                ent = 0.0
-            elif c.loss == "rlvr":
-                a_s = self.student.decode(phi, rng=self.rng, greedy=False)[0][0]
-                ent = 0.0
+            if c.loss == "rlvr":
+                a_s = self.active.sample(phi, self.rng)[0]
             else:
-                a_idx, lps = self.student.decode(phi)
-                a_s = a_idx[0]
-                p = np.exp(lps[0])
-                ent = float(-(p * lps[0]).sum(-1).mean())
-            scores = {"entropy": ent}
+                a_s = (self.active.act_mse if c.loss == "mse" else self.active.act)(phi)[0]
+            scores = {}
             if self.handoff.phase(task) == HandoffPhase.STUDENT_PRIMARY:
-                kap = self.kappa_at(phi) if c.loss not in ("dagger_mse", "rlvr") else np.array([0.5])
-                scores["epistemic"] = float(self.post.variance(phi, kap)[0])
+                mu, logw, lsig = self.active.dist(phi)
+                w = np.exp(logw[0])
+                mbar = (w[:, None] * mu[0]).sum(0)
+                scores["entropy"] = float((w * (((mu[0] - mbar) ** 2).sum(-1) + A * np.exp(2 * lsig))).sum())
+                scores["epistemic"] = float(self.post.variance(phi, np.ones(1))[0])
+                if self.ensemble is not None:
+                    preds = np.stack([h.act(phi)[0] for h in self.ensemble])
+                    scores["entropy"] = float(preds.var(0).sum())
             dec = self.handoff.decide(task, scores)
             if ood and self.handoff.phase(task) == HandoffPhase.STUDENT_PRIMARY:
-                self.ood_takeover[0] += dec.actor == "teacher"
-                self.ood_takeover[1] += 1
+                self.ood[0] += dec.actor == "teacher"
+                self.ood[1] += 1
+            step_ms = c.period_ms + INFER_MS[c.student_size]
             if dec.label is not None:
                 rec = self.make_label(ep, erng)
                 L = self.teacher_latency()
                 self.acct["teacher_queries"] += 1
-                self.acct["teacher_s"] += L / 1e3 * rec["n_cot"]
+                self.acct["teacher_s"] += L / 1e3
+                if dec.actor == "teacher" or c.co_located:
+                    step_ms += L                       # robot waits: teacher acts, or GPU is busy with PEAR
             if dec.actor == "teacher":
-                a_exec = rec["aT"]
-                step_time = L + c.period_ms
-                self.acct["teacher_acted_steps"] += 1
+                a_exec = rec["draws"][0]
+                self.acct["teacher_acted"] += 1
                 self.deliver(rec, dec.reason)
             else:
                 a_exec = a_s
-                step_time = c.period_ms
-                student_acted += 1
-                self.acct["student_steps"] += 1
+                student_steps += 1
+                self.acct["student_acted"] += 1
                 if dec.label == "async":
                     self.pending.append((self.t_ms + L, rec, dec.reason))
                 elif self.handoff.cfg.query == "hybrid" and self.handoff.cfg.mode == "adaptive":
-                    recent_student.append(self.make_label(ep, erng))   # hindsight candidate (sent only on failure)
+                    hind.append(self.make_label(ep, erng))   # sent only if the episode fails
                 if c.loss == "rlvr":
                     traj.append((phi[0], a_s))
-            window = step_time - self.inf_ms - c.guard_ms
-            self._elapsed_since_window = step_time
             ep.step(np.asarray(a_exec)[None], erng)
-            self.t_ms += step_time
-            self.train_window(window)
+            self.t_ms += step_ms
+            self.train_round()
         success = bool(ep.success[0])
         if c.loss == "rlvr":
             self.rlvr_update(traj, task, success)
-        n_h = self.handoff.hindsight_budget(task, not success, student_acted)
-        for rec in list(recent_student)[-n_h:] if n_h else []:
+        n_h = self.handoff.hindsight_budget(task, not success, student_steps)
+        for rec in (list(hind)[-n_h:] if n_h else []):
             L = self.teacher_latency()
             self.acct["teacher_queries"] += 1
             self.acct["teacher_s"] += L / 1e3
-            self.pending.append((self.t_ms + L, rec, "hindsight"))
-        self.handoff.end_episode(task, success, student_acted > 0)
+            if c.co_located:
+                self.t_ms += L
+            self.pending.append((self.t_ms + (0 if c.co_located else L), rec, "hindsight"))
+        self.handoff.end_episode(task, success, student_steps > 0)
         return success
 
     # ================================================================ summary
     def summary(self) -> dict:
         cp = self.checkpoints
         mixed, ood = cp.get("mixed", {}), cp.get("ood_style", {})
-        kitchen_peak = cp.get("kitchen", {}).get("success_kitchen", float("nan"))
         out = {
             "config": asdict(self.cfg),
             "final_success": mixed.get("success_all"),
-            "final_success_after_ood": ood.get("success_all"),
-            "ood_success": ood.get("success_ood"),
-            "ood_success_before": mixed.get("success_ood"),
             "auc_success": float(np.mean([r["success_all"] for r in self.curve])),
-            "final_eval_kl": mixed.get("eval_kl_seen"),
-            "forgetting_kitchen": kitchen_peak - mixed.get("success_kitchen", float("nan")),
+            "ood_success_before": mixed.get("success_ood"),
+            "ood_success_after": ood.get("success_ood"),
+            "final_eval_nll": mixed.get("eval_nll"),
+            "forgetting_kitchen": cp.get("kitchen", {}).get("success_kitchen", np.nan) - mixed.get("success_kitchen", np.nan),
             "labels": self.n_labels,
+            "teacher_hours": self.acct["teacher_s"] / 3600,
+            "robot_hours": self.t_ms / 3.6e6,
             "assisted_success": {k: float(np.mean(v)) for k, v in self.seg_assist.items()},
-            "ood_teacher_takeover_frac": self.ood_takeover[0] / max(self.ood_takeover[1], 1),
-            "robot_time_s": self.t_ms / 1e3,
-            "gpu_s": (self.acct["train_ms"] + self.acct["overhead_ms"]) / 1e3,
+            "ood_takeover_frac": self.ood[0] / max(self.ood[1], 1),
             "steps": self.steps,
             "handoff": dict(self.handoff.counts),
             "phases_end": [self.handoff.tasks[t].phase.value for t in range(N_TASKS)],
-            "costs": {"inference_ms": self.inf_ms, "step_ms": self.step_ms},
             "acct": self.acct,
             "curve": self.curve,
             "checkpoints": cp,
@@ -606,21 +515,16 @@ class Sim:
 def decision_stats(track) -> dict:
     pred = np.array([t[0] for t in track], float)
     true = np.array([t[1] for t in track], float)
-    cost = np.array([t[2] for t in track], float)
-    go = np.array([t[3] for t in track], bool)
-    price = np.array([t[4] for t in track], float)
-    good = true > price * cost
-    out = {"n": len(track), "trained_frac": float(go.mean()),
-           "harmful_when_trained": float((true[go] <= 0).mean()) if go.any() else float("nan"),
-           "precision": float(good[go].mean()) if go.any() else float("nan"),
-           "recall": float(go[good].mean()) if good.any() else float("nan"),
-           "good_frac": float(good.mean()),
-           "mean_true_gain_trained": float(true[go].mean()) if go.any() else float("nan"),
-           "mean_true_gain_skipped": float(true[~go].mean()) if (~go).any() else float("nan")}
+    go = np.array([t[2] for t in track], bool)
+    good = true > 0
+    out = {"n": len(track), "trained_frac": float(go.mean()), "good_frac": float(good.mean()),
+           "harmful_when_trained": float((~good[go]).mean()) if go.any() else float("nan"),
+           "recall_of_good": float(go[good].mean()) if good.any() else float("nan"),
+           "mean_gain_trained": float(true[go].mean()) if go.any() else float("nan"),
+           "mean_gain_skipped": float(true[~go].mean()) if (~go).any() else float("nan")}
     ok = np.isfinite(pred) & np.isfinite(true)
     if ok.sum() > 5 and np.std(pred[ok]) > 0:
-        from edge_scheduler.metrics import spearman
-        out["spearman"] = spearman(pred[ok], true[ok])
+        out["spearman"] = spearman(list(pred[ok]), list(true[ok]))
     return out
 
 

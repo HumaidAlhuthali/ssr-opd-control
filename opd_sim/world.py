@@ -2,15 +2,16 @@
 
 This is NOT LIBERO and NOT PEAR. It keeps the properties that decide the training recipe:
 
-* Waypoint actions like PEAR's: one end-effector delta per decision, 3 dims (dx, dy, dz), each an
-  integer cm in [-5, 5] -> 11 "digit tokens" per dim, decoded autoregressively by the student.
+* Macro actions like PEAR's: one continuous end-effector delta per decision (dx, dy, dz in cm,
+  clipped to [-5, 5]); the student head is a Gaussian mixture like the real ConditionalMacroHead.
 * 3 visually different scenes x 4 related task families = 12 tasks (pick-place, pick-place over or
   around a wall, push, stack). Families share skills; scenes shift the workspace and the "visual
   style" features (domain shift); task conventions conflict (push approaches from the side, stack
   from above), so training on one task can hurt another.
 * A stochastic reasoning teacher: its reasoning r picks one valid mode (around the wall left /
   right / over the top), and its action tokens are sharp *given* r. So the teacher's marginal is
-  multimodal while every label is unimodal, exactly like scoring PEAR's action after its CoT.
+  multimodal while every label is unimodal. Scoring an action under PEAR is only possible given
+  one sampled trace (log N(a; mu_r, sigma^2)), which is not the marginal probability.
   The teacher also blunders sometimes (success ~75-90%).
 * Compounding error: the student's own mistakes move it to states the teacher never visits;
   crossing the wall where it is not cleared is a collision (failure).
@@ -115,7 +116,7 @@ class Episodes:
     def teacher_modes(self) -> tuple[np.ndarray, np.ndarray]:
         """Mode means (n, N_MODES, A) and mode weights (n, N_MODES) of the teacher's reasoning."""
         n, g, sg = len(self), self.g, self.subgoal()
-        base = np.clip(np.rint(sg - g), -5, 5)
+        base = np.clip(sg - g, -5, 5)
         near = self.grasp_phase() & (np.abs(sg - g).max(1) <= 4.0)
         base[near] = np.clip(base[near], -GRASP_SPEED, GRASP_SPEED)   # slow down before grasping
         MU = np.repeat(base[:, None, :], N_MODES, axis=1)
@@ -132,11 +133,11 @@ class Episodes:
         MU[i, 0, 2] = np.maximum(MU[i, 0, 2], 0.0)           # don't descend until past the wall
         blk = act & ~pas
         if blk.any():
-            ax = np.clip(np.rint(xw - 1.0 - g[:, 0]), -5, 5)
+            ax = np.clip(xw - 1.0 - g[:, 0], -5, 5)
             yl, yr, zo = yc - hw - 1.5, yc + hw + 1.5, h + 1.5
-            MU[blk, 1] = np.stack([ax, np.clip(np.rint(yl - g[:, 1]), -5, 5), np.zeros(n)], 1)[blk]
-            MU[blk, 2] = np.stack([ax, np.clip(np.rint(yr - g[:, 1]), -5, 5), np.zeros(n)], 1)[blk]
-            MU[blk, 3] = np.stack([ax, np.zeros(n), np.clip(np.rint(zo - g[:, 2]), -5, 5)], 1)[blk]
+            MU[blk, 1] = np.stack([ax, np.clip(yl - g[:, 1], -5, 5), np.zeros(n)], 1)[blk]
+            MU[blk, 2] = np.stack([ax, np.clip(yr - g[:, 1], -5, 5), np.zeros(n)], 1)[blk]
+            MU[blk, 3] = np.stack([ax, np.zeros(n), np.clip(zo - g[:, 2], -5, 5)], 1)[blk]
             d = np.stack([np.abs(g[:, 1] - yl), np.abs(g[:, 1] - yr), np.maximum(0.0, zo - g[:, 2])], 1)
             logit = -0.8 * d + np.log([1.0, 1.0, 0.6])
             ww = np.exp(logit - logit.max(1, keepdims=True))
@@ -145,41 +146,44 @@ class Episodes:
             W[blk, 1:] = ww[blk]
         return MU, W
 
-    def teacher_query(self, rng, n_cot: int = 1):
-        """One PEAR-like round per state: sample reasoning r (a mode, maybe a blunder), return
-        (q_r: per-dim token distributions given r (n, A, B), a_T: the teacher's sampled action (n, A))."""
+    def teacher_query(self, rng, K: int = 1):
+        """K independent PEAR-like rounds at each state (each = its own reasoning trace).
+        -> draws (n, K, A) continuous actions, mu (n, K, A) the mode each trace chose (incl. blunders)."""
         MU, W = self.teacher_modes()
         n = len(self)
-        r = np.array([rng.choice(N_MODES, p=W[i]) for i in range(n)])
-        mu = MU[np.arange(n), r].copy()
-        bl = rng.random(n) < self.w.blunder[self.fam]
-        if bl.any():
-            dim = rng.integers(0, A, n)
-            off = rng.choice([-4.0, -3.0, -2.0, 2.0, 3.0, 4.0], n)
-            mu[bl, dim[bl]] = np.clip(mu[bl, dim[bl]] + off[bl], -5, 5)
-        q = disc_gauss(mu, self.w.sigma)
-        cdf = q.cumsum(-1)
-        aT = (rng.random((n, A, 1)) > cdf).sum(-1).clip(0, B - 1)
-        return q, aT, mu
+        draws, mus = np.empty((n, K, A)), np.empty((n, K, A))
+        for k in range(K):
+            r = (rng.random((n, 1)) > W.cumsum(1)).sum(1).clip(0, N_MODES - 1)
+            mu = MU[np.arange(n), r].copy()
+            bl = rng.random(n) < self.w.blunder[self.fam]
+            if bl.any():
+                dim = rng.integers(0, A, n)
+                off = rng.choice([-4.0, -3.0, -2.0, 2.0, 3.0, 4.0], n)
+                mu[bl, dim[bl]] = np.clip(mu[bl, dim[bl]] + off[bl], -5, 5)
+            mus[:, k] = mu
+            draws[:, k] = np.clip(mu + self.w.sigma * rng.standard_normal((n, A)), -5, 5)
+        return draws, mus
 
-    def marginal_conditionals(self, prefix: np.ndarray) -> np.ndarray:
-        """Teacher's clean marginal over modes, conditioned token by token on `prefix` (n, A)
-        -> (n, A, B). What many CoTs per state would reveal; used for evaluation only."""
+    def teacher_logp(self, a: np.ndarray, mu: np.ndarray) -> np.ndarray:
+        """PEAR's score of action(s) a given ONE sampled reasoning trace (its chosen mode mu):
+        log N(a; mu, sigma^2). This is not the marginal probability over reasoning traces."""
+        s2 = self.w.sigma ** 2
+        return -0.5 * (((a - mu) ** 2).sum(-1) / s2 + A * np.log(2 * np.pi * s2))
+
+    def marginal_samples(self, rng, K: int = 4) -> np.ndarray:
+        """Clean draws from the teacher's marginal over reasoning (no blunders), for evaluation."""
         MU, W = self.teacher_modes()
-        qm = disc_gauss(MU, self.w.sigma)                    # (n, M, A, B)
         n = len(self)
-        out = np.empty((n, A, B))
-        post = W.copy()
-        for j in range(A):
-            pj = post / np.maximum(post.sum(1, keepdims=True), 1e-300)
-            out[:, j] = np.einsum("nm,nmb->nb", pj, qm[:, :, j])
-            post = post * qm[np.arange(n), :, j, prefix[:, j]]
+        out = np.empty((n, K, A))
+        for k in range(K):
+            r = (rng.random((n, 1)) > W.cumsum(1)).sum(1).clip(0, N_MODES - 1)
+            out[:, k] = np.clip(MU[np.arange(n), r] + self.w.sigma * rng.standard_normal((n, A)), -5, 5)
         return out
 
     # ------------------------------------------------------------------ dynamics
-    def step(self, a_idx: np.ndarray, rng) -> None:
+    def step(self, a: np.ndarray, rng) -> None:
         act = ~self.done
-        a = VALS[a_idx]
+        a = np.clip(a, -5, 5)
         new = self.g + a + self.w.exec_noise * rng.standard_normal(self.g.shape)
         xw, yc, hw, h = self.wall.T
         cross = self.has_wall & (self.g[:, 0] < xw) & (new[:, 0] >= xw)
