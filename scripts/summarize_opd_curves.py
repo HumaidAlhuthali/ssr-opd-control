@@ -83,7 +83,11 @@ def summarize(plan):
         promotions.append(dict(model=key[0], branch=key[1], objective=key[2], budget=key[3],
             phase=controller.phase.value, events=controller.events,
             teacher_reference="Conservative assumed 1.0; no held-out teacher evaluation performed",
-            limitation="One batch per immutable checkpoint; cannot establish Primary promotion"))
+            best_possible_wilson_lower_at_n20=wilson(20, 20)[0],
+            limitation=("One batch per immutable checkpoint cannot establish Primary. With the "
+                        "assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 "
+                        "also exceeds the best possible 20/20 Wilson lower bound (~0.839). "
+                        "Startup-to-Trial uses its separate 0.60 lower-bound threshold.")))
     comparisons = []
     for row in rows:
         if row["budget"] == "warm":

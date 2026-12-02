@@ -1,0 +1,30 @@
+[
+  {
+    "checkpoint": "warm/500m-forward_kl.pt",
+    "states": 18,
+    "real_draws": 28,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.04999999701976776
+  },
+  {
+    "checkpoint": "warm/500m-mse.pt",
+    "states": 18,
+    "real_draws": 28,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.25
+  },
+  {
+    "checkpoint": "warm/22b-forward_kl.pt",
+    "states": 18,
+    "real_draws": 28,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.04999999701976776
+  },
+  {
+    "checkpoint": "warm/22b-mse.pt",
+    "states": 18,
+    "real_draws": 28,
+    "deterministic_eval": true,
+    "min_normalized_xyz_std": 0.25
+  }
+]

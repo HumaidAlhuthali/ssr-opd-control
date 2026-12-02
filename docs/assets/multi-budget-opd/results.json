@@ -196,7 +196,8 @@
         }
       ],
       "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
-      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
     },
     {
       "model": "500m",
@@ -224,7 +225,8 @@
         }
       ],
       "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
-      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
     },
     {
       "model": "22b",
@@ -252,7 +254,8 @@
         }
       ],
       "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
-      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
     },
     {
       "model": "22b",
@@ -280,7 +283,8 @@
         }
       ],
       "teacher_reference": "Conservative assumed 1.0; no held-out teacher evaluation performed",
-      "limitation": "One batch per immutable checkpoint; cannot establish Primary promotion"
+      "best_possible_wilson_lower_at_n20": 0.8388748419471806,
+      "limitation": "One batch per immutable checkpoint cannot establish Primary. With the assumed 1.0 teacher reference, the Primary lower-bound threshold 0.85 also exceeds the best possible 20/20 Wilson lower bound (~0.839). Startup-to-Trial uses its separate 0.60 lower-bound threshold."
     }
   ],
   "task_id": 1,
