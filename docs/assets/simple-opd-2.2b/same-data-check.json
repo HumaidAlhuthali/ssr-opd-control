@@ -1,0 +1,123 @@
+{
+  "states": 18,
+  "real_teacher_samples": 28,
+  "exact_source_rows": true,
+  "exact_targets": true,
+  "exact_valid_mask": true,
+  "newly_encoded_features": true,
+  "feature_dim": 7198,
+  "teacher_queries": 0,
+  "encoder_manifest": {
+    "model_id": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466",
+    "semantic_dim": 2048,
+    "feature_dim": 7198,
+    "pooling": "last_nonpadding_token",
+    "camera_order": [
+      "agentview",
+      "wrist"
+    ],
+    "image_longest_edge": 512,
+    "image_splitting": false,
+    "image_color_mode": "RGB",
+    "feature_schema": "smolvlm-one-transition-last-token-spatial-rgb-continuous-proprio-v5",
+    "feature_order": [
+      "previous_observation",
+      "current_observation",
+      "previous_executed_action",
+      "history_valid"
+    ],
+    "state_encoding": "continuous",
+    "state_in_vlm_prompt": false,
+    "proprio_dim": 11,
+    "proprio_fields": [
+      "x/20",
+      "y/20",
+      "z/20",
+      "sin(roll)",
+      "sin(pitch)",
+      "sin(yaw)",
+      "cos(roll)",
+      "cos(pitch)",
+      "cos(yaw)",
+      "width/8",
+      "gripper_command"
+    ],
+    "spatial_side": 16,
+    "spatial_rgb": {
+      "enabled": true,
+      "flatten_order": "camera,height,width,RGB",
+      "normalization": "uint8 / 255",
+      "resize": "PIL bicubic",
+      "source": "same rotated camera images supplied to the VLM"
+    },
+    "prompt_template": {
+      "camera_text": [
+        "Robot agentview camera:",
+        "Robot wrist camera:"
+      ],
+      "content_order": [
+        "agentview_label",
+        "agentview_image",
+        "wrist_label",
+        "wrist_image",
+        "task_and_optional_state"
+      ],
+      "task_prefix": "Task: ",
+      "numeric_state_prefix": null,
+      "numeric_state_serialization": null,
+      "motion_suffix": "\nChoose the next robot motion to complete the task.",
+      "add_generation_prompt": true
+    },
+    "gripper_command": {
+      "source": "observation.context.gripper_command",
+      "required": true,
+      "range": [
+        -1,
+        1
+      ],
+      "semantics": "previous native actuator command: -1 close, +1 open; HOLD preserves it"
+    },
+    "observation_feature_dim": 3595,
+    "observation_feature_schema": "smolvlm-last-token-spatial-rgb-continuous-proprio-v4",
+    "observation_feature_order": [
+      "vlm_last_nonpadding_token",
+      "agentview_rgb",
+      "wrist_rgb",
+      "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+    ],
+    "history_mode": "one_transition",
+    "history": {
+      "schema": "pear-previous-executed-transition-v1",
+      "source": "validated observation.context.previous_transition",
+      "frame_order": [
+        "previous",
+        "current"
+      ],
+      "reset": "previous equals current; previous action is zero; history_valid is zero",
+      "confirmed": "previous raw observation and executed action; history_valid is one",
+      "action_fields": [
+        "x/20",
+        "y/20",
+        "z/20",
+        "roll/pi",
+        "pitch/pi",
+        "yaw/pi",
+        "gripper_width/8"
+      ],
+      "action_dim": 7,
+      "action_semantics": "confirmed raw upstream macro command; no future action",
+      "excluded": [
+        "actor",
+        "outcome",
+        "success",
+        "teacher_reasoning",
+        "object_state"
+      ]
+    },
+    "action_contract": "upstream",
+    "frozen": true,
+    "parameters": 2246784880,
+    "history_gripper_encoding": "sign_close_hold_open"
+  }
+}

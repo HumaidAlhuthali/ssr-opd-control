@@ -1,0 +1,55 @@
+{
+  "model": {
+    "model_id": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466",
+    "path": "HuggingFaceTB/SmolVLM2-2.2B-Instruct"
+  },
+  "device": "cuda",
+  "canonical_gripper_history": true,
+  "pear_root": "/ABSOLUTE/PATH/TO/pear",
+  "native_python": "/ABSOLUTE/PATH/TO/libero-venv/bin/python",
+  "arms": [
+    {
+      "name": "baseline8-mse",
+      "checkpoint": "docs/assets/simple-opd-2.2b/baseline8-mse.pt"
+    },
+    {
+      "name": "baseline8-nll",
+      "checkpoint": "docs/assets/simple-opd-2.2b/baseline8-nll.pt"
+    },
+    {
+      "name": "demo18-mse-executed",
+      "checkpoint": "docs/assets/simple-opd-2.2b/demo18-mse-executed.pt"
+    },
+    {
+      "name": "demo18-mse-two-draw",
+      "checkpoint": "docs/assets/simple-opd-2.2b/demo18-mse-two-draw.pt"
+    },
+    {
+      "name": "demo18-nll",
+      "checkpoint": "docs/assets/simple-opd-2.2b/demo18-nll.pt"
+    }
+  ],
+  "cases": [
+    {
+      "name": "object0-train0",
+      "task_id": 0,
+      "trial_id": 0
+    },
+    {
+      "name": "object0-train1",
+      "task_id": 0,
+      "trial_id": 1
+    },
+    {
+      "name": "object1-train0",
+      "task_id": 1,
+      "trial_id": 0
+    },
+    {
+      "name": "object1-train1",
+      "task_id": 1,
+      "trial_id": 1
+    }
+  ]
+}

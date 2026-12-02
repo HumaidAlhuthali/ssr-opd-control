@@ -1,0 +1,129 @@
+{
+  "total_student_actions": 344,
+  "reproduction_tolerance": {
+    "atol": 1e-06,
+    "rtol": 1e-05
+  },
+  "episodes": [
+    {
+      "arm": "baseline8-mse",
+      "case": "object0-train0",
+      "actions": 19,
+      "max_normalized_reproduction_error": 2.980232238769531e-07
+    },
+    {
+      "arm": "baseline8-mse",
+      "case": "object0-train1",
+      "actions": 18,
+      "max_normalized_reproduction_error": 5.960464477539062e-07
+    },
+    {
+      "arm": "baseline8-mse",
+      "case": "object1-train0",
+      "actions": 8,
+      "max_normalized_reproduction_error": 2.384185791015625e-07
+    },
+    {
+      "arm": "baseline8-mse",
+      "case": "object1-train1",
+      "actions": 18,
+      "max_normalized_reproduction_error": 2.682209014892578e-07
+    },
+    {
+      "arm": "baseline8-nll",
+      "case": "object0-train0",
+      "actions": 16,
+      "max_normalized_reproduction_error": 5.960464477539062e-07
+    },
+    {
+      "arm": "baseline8-nll",
+      "case": "object0-train1",
+      "actions": 17,
+      "max_normalized_reproduction_error": 6.556510925292969e-07
+    },
+    {
+      "arm": "baseline8-nll",
+      "case": "object1-train0",
+      "actions": 8,
+      "max_normalized_reproduction_error": 2.980232238769531e-07
+    },
+    {
+      "arm": "baseline8-nll",
+      "case": "object1-train1",
+      "actions": 21,
+      "max_normalized_reproduction_error": 3.5762786865234375e-07
+    },
+    {
+      "arm": "demo18-mse-executed",
+      "case": "object0-train0",
+      "actions": 11,
+      "max_normalized_reproduction_error": 1.7881393432617188e-07
+    },
+    {
+      "arm": "demo18-mse-executed",
+      "case": "object0-train1",
+      "actions": 31,
+      "max_normalized_reproduction_error": 2.1606683731079102e-07
+    },
+    {
+      "arm": "demo18-mse-executed",
+      "case": "object1-train0",
+      "actions": 8,
+      "max_normalized_reproduction_error": 1.7881393432617188e-07
+    },
+    {
+      "arm": "demo18-mse-executed",
+      "case": "object1-train1",
+      "actions": 23,
+      "max_normalized_reproduction_error": 3.5762786865234375e-07
+    },
+    {
+      "arm": "demo18-mse-two-draw",
+      "case": "object0-train0",
+      "actions": 25,
+      "max_normalized_reproduction_error": 2.384185791015625e-07
+    },
+    {
+      "arm": "demo18-mse-two-draw",
+      "case": "object0-train1",
+      "actions": 30,
+      "max_normalized_reproduction_error": 2.980232238769531e-07
+    },
+    {
+      "arm": "demo18-mse-two-draw",
+      "case": "object1-train0",
+      "actions": 8,
+      "max_normalized_reproduction_error": 1.1920928955078125e-07
+    },
+    {
+      "arm": "demo18-mse-two-draw",
+      "case": "object1-train1",
+      "actions": 21,
+      "max_normalized_reproduction_error": 3.5762786865234375e-07
+    },
+    {
+      "arm": "demo18-nll",
+      "case": "object0-train0",
+      "actions": 18,
+      "max_normalized_reproduction_error": 3.5762786865234375e-07
+    },
+    {
+      "arm": "demo18-nll",
+      "case": "object0-train1",
+      "actions": 19,
+      "max_normalized_reproduction_error": 4.76837158203125e-07
+    },
+    {
+      "arm": "demo18-nll",
+      "case": "object1-train0",
+      "actions": 8,
+      "max_normalized_reproduction_error": 2.384185791015625e-07
+    },
+    {
+      "arm": "demo18-nll",
+      "case": "object1-train1",
+      "actions": 17,
+      "max_normalized_reproduction_error": 7.152557373046875e-07
+    }
+  ]
+}

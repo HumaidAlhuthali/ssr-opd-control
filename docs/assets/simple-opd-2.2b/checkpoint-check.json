@@ -1,0 +1,32 @@
+[
+  {
+    "checkpoint": "runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/checkpoint.pt",
+    "states": 18,
+    "targets": 18,
+    "head_parameters": 1880225
+  },
+  {
+    "checkpoint": "runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/checkpoint.pt",
+    "states": 8,
+    "targets": 8,
+    "head_parameters": 1891835
+  },
+  {
+    "checkpoint": "runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/checkpoint.pt",
+    "states": 18,
+    "targets": 28,
+    "head_parameters": 1891835
+  },
+  {
+    "checkpoint": "runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/checkpoint.pt",
+    "states": 8,
+    "targets": 8,
+    "head_parameters": 1880225
+  },
+  {
+    "checkpoint": "runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/checkpoint.pt",
+    "states": 18,
+    "targets": 28,
+    "head_parameters": 1880225
+  }
+]

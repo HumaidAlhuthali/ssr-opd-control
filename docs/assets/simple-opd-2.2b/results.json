@@ -1,0 +1,2798 @@
+{
+  "arms": [
+    {
+      "name": "baseline8-mse",
+      "checkpoint": "baseline8-mse.pt",
+      "states": 8,
+      "targets": 8,
+      "success": 1,
+      "episodes": 4,
+      "median_inference_ms": 85.10923500580247,
+      "peak_cuda_allocated_gib": 4.251010894775391,
+      "peak_cuda_reserved_gib": 4.46484375,
+      "cases": [
+        {
+          "case": {
+            "name": "object0-train0",
+            "task_id": 0,
+            "trial_id": 0
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 86.98487900255714
+        },
+        {
+          "case": {
+            "name": "object0-train1",
+            "task_id": 0,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 86.48099199490389
+        },
+        {
+          "case": {
+            "name": "object1-train0",
+            "task_id": 1,
+            "trial_id": 0
+          },
+          "success": true,
+          "native_steps": 111,
+          "teacher_calls": 0,
+          "median_inference_ms": 85.94721850386122
+        },
+        {
+          "case": {
+            "name": "object1-train1",
+            "task_id": 1,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 83.58388049236964
+        }
+      ]
+    },
+    {
+      "name": "baseline8-nll",
+      "checkpoint": "baseline8-nll.pt",
+      "states": 8,
+      "targets": 8,
+      "success": 1,
+      "episodes": 4,
+      "median_inference_ms": 83.91629750258289,
+      "peak_cuda_allocated_gib": 4.251010894775391,
+      "peak_cuda_reserved_gib": 4.46484375,
+      "cases": [
+        {
+          "case": {
+            "name": "object0-train0",
+            "task_id": 0,
+            "trial_id": 0
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 82.99466149765067
+        },
+        {
+          "case": {
+            "name": "object0-train1",
+            "task_id": 0,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 89.09671699802857
+        },
+        {
+          "case": {
+            "name": "object1-train0",
+            "task_id": 1,
+            "trial_id": 0
+          },
+          "success": true,
+          "native_steps": 114,
+          "teacher_calls": 0,
+          "median_inference_ms": 88.26685149688274
+        },
+        {
+          "case": {
+            "name": "object1-train1",
+            "task_id": 1,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 84.17040600033943
+        }
+      ]
+    },
+    {
+      "name": "demo18-mse-executed",
+      "checkpoint": "demo18-mse-executed.pt",
+      "states": 18,
+      "targets": 18,
+      "success": 2,
+      "episodes": 4,
+      "median_inference_ms": 85.39787000336219,
+      "peak_cuda_allocated_gib": 4.251010894775391,
+      "peak_cuda_reserved_gib": 4.46484375,
+      "cases": [
+        {
+          "case": {
+            "name": "object0-train0",
+            "task_id": 0,
+            "trial_id": 0
+          },
+          "success": true,
+          "native_steps": 131,
+          "teacher_calls": 0,
+          "median_inference_ms": 94.1874620039016
+        },
+        {
+          "case": {
+            "name": "object0-train1",
+            "task_id": 0,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 86.20049599267077
+        },
+        {
+          "case": {
+            "name": "object1-train0",
+            "task_id": 1,
+            "trial_id": 0
+          },
+          "success": true,
+          "native_steps": 108,
+          "teacher_calls": 0,
+          "median_inference_ms": 82.73952350282343
+        },
+        {
+          "case": {
+            "name": "object1-train1",
+            "task_id": 1,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 82.670738993329
+        }
+      ]
+    },
+    {
+      "name": "demo18-mse-two-draw",
+      "checkpoint": "demo18-mse-two-draw.pt",
+      "states": 18,
+      "targets": 28,
+      "success": 1,
+      "episodes": 4,
+      "median_inference_ms": 86.26616499532247,
+      "peak_cuda_allocated_gib": 4.251010894775391,
+      "peak_cuda_reserved_gib": 4.46484375,
+      "cases": [
+        {
+          "case": {
+            "name": "object0-train0",
+            "task_id": 0,
+            "trial_id": 0
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 98.9036220125854
+        },
+        {
+          "case": {
+            "name": "object0-train1",
+            "task_id": 0,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 83.12565000233008
+        },
+        {
+          "case": {
+            "name": "object1-train0",
+            "task_id": 1,
+            "trial_id": 0
+          },
+          "success": true,
+          "native_steps": 110,
+          "teacher_calls": 0,
+          "median_inference_ms": 83.50998150126543
+        },
+        {
+          "case": {
+            "name": "object1-train1",
+            "task_id": 1,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 87.97283899912145
+        }
+      ]
+    },
+    {
+      "name": "demo18-nll",
+      "checkpoint": "demo18-nll.pt",
+      "states": 18,
+      "targets": 28,
+      "success": 1,
+      "episodes": 4,
+      "median_inference_ms": 82.77480299875606,
+      "peak_cuda_allocated_gib": 4.251010894775391,
+      "peak_cuda_reserved_gib": 4.46484375,
+      "cases": [
+        {
+          "case": {
+            "name": "object0-train0",
+            "task_id": 0,
+            "trial_id": 0
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 82.93981850147247
+        },
+        {
+          "case": {
+            "name": "object0-train1",
+            "task_id": 0,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 83.07017901097424
+        },
+        {
+          "case": {
+            "name": "object1-train0",
+            "task_id": 1,
+            "trial_id": 0
+          },
+          "success": true,
+          "native_steps": 114,
+          "teacher_calls": 0,
+          "median_inference_ms": 81.66220250132028
+        },
+        {
+          "case": {
+            "name": "object1-train1",
+            "task_id": 1,
+            "trial_id": 1
+          },
+          "success": false,
+          "native_steps": 280,
+          "teacher_calls": 0,
+          "median_inference_ms": 82.42822998727206
+        }
+      ]
+    }
+  ],
+  "episodes": [
+    {
+      "arm": {
+        "name": "baseline8-mse",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 86.98487900255714,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 11,
+          "success": false,
+          "inference_seconds": 0.2717535760020837
+        },
+        {
+          "step": 1,
+          "native_steps": 24,
+          "success": false,
+          "inference_seconds": 0.0830186439998215
+        },
+        {
+          "step": 2,
+          "native_steps": 30,
+          "success": false,
+          "inference_seconds": 0.08312907999788877
+        },
+        {
+          "step": 3,
+          "native_steps": 41,
+          "success": false,
+          "inference_seconds": 0.0814239649916999
+        },
+        {
+          "step": 4,
+          "native_steps": 50,
+          "success": false,
+          "inference_seconds": 0.08225151400256436
+        },
+        {
+          "step": 5,
+          "native_steps": 63,
+          "success": false,
+          "inference_seconds": 0.08223152000573464
+        },
+        {
+          "step": 6,
+          "native_steps": 71,
+          "success": false,
+          "inference_seconds": 0.11392172500200104
+        },
+        {
+          "step": 7,
+          "native_steps": 81,
+          "success": false,
+          "inference_seconds": 0.11488350600120611
+        },
+        {
+          "step": 8,
+          "native_steps": 107,
+          "success": false,
+          "inference_seconds": 0.08698487900255714
+        },
+        {
+          "step": 9,
+          "native_steps": 120,
+          "success": false,
+          "inference_seconds": 0.09080098899721634
+        },
+        {
+          "step": 10,
+          "native_steps": 133,
+          "success": false,
+          "inference_seconds": 0.11849390600400511
+        },
+        {
+          "step": 11,
+          "native_steps": 149,
+          "success": false,
+          "inference_seconds": 0.08680056700541172
+        },
+        {
+          "step": 12,
+          "native_steps": 160,
+          "success": false,
+          "inference_seconds": 0.11523029999807477
+        },
+        {
+          "step": 13,
+          "native_steps": 180,
+          "success": false,
+          "inference_seconds": 0.09636211099859793
+        },
+        {
+          "step": 14,
+          "native_steps": 199,
+          "success": false,
+          "inference_seconds": 0.08258644699526485
+        },
+        {
+          "step": 15,
+          "native_steps": 215,
+          "success": false,
+          "inference_seconds": 0.09232520998921245
+        },
+        {
+          "step": 16,
+          "native_steps": 229,
+          "success": false,
+          "inference_seconds": 0.08286539200344123
+        },
+        {
+          "step": 17,
+          "native_steps": 245,
+          "success": false,
+          "inference_seconds": 0.08229629798734095
+        },
+        {
+          "step": 18,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.1012270010105567
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-mse",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 86.48099199490389,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 12,
+          "success": false,
+          "inference_seconds": 0.047751891004736535
+        },
+        {
+          "step": 1,
+          "native_steps": 30,
+          "success": false,
+          "inference_seconds": 0.10013466500095092
+        },
+        {
+          "step": 2,
+          "native_steps": 36,
+          "success": false,
+          "inference_seconds": 0.11563010299869347
+        },
+        {
+          "step": 3,
+          "native_steps": 51,
+          "success": false,
+          "inference_seconds": 0.08225820799998473
+        },
+        {
+          "step": 4,
+          "native_steps": 62,
+          "success": false,
+          "inference_seconds": 0.08921223100333009
+        },
+        {
+          "step": 5,
+          "native_steps": 77,
+          "success": false,
+          "inference_seconds": 0.10605038799985778
+        },
+        {
+          "step": 6,
+          "native_steps": 89,
+          "success": false,
+          "inference_seconds": 0.10964068799512461
+        },
+        {
+          "step": 7,
+          "native_steps": 101,
+          "success": false,
+          "inference_seconds": 0.08220500100287609
+        },
+        {
+          "step": 8,
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.08374975298647769
+        },
+        {
+          "step": 9,
+          "native_steps": 132,
+          "success": false,
+          "inference_seconds": 0.08126558100047987
+        },
+        {
+          "step": 10,
+          "native_steps": 147,
+          "success": false,
+          "inference_seconds": 0.1154884569987189
+        },
+        {
+          "step": 11,
+          "native_steps": 156,
+          "success": false,
+          "inference_seconds": 0.11658850099775009
+        },
+        {
+          "step": 12,
+          "native_steps": 170,
+          "success": false,
+          "inference_seconds": 0.11802865800564177
+        },
+        {
+          "step": 13,
+          "native_steps": 187,
+          "success": false,
+          "inference_seconds": 0.08333463000599295
+        },
+        {
+          "step": 14,
+          "native_steps": 208,
+          "success": false,
+          "inference_seconds": 0.08277776298928075
+        },
+        {
+          "step": 15,
+          "native_steps": 230,
+          "success": false,
+          "inference_seconds": 0.08185937198868487
+        },
+        {
+          "step": 16,
+          "native_steps": 242,
+          "success": false,
+          "inference_seconds": 0.08206375599547755
+        },
+        {
+          "step": 17,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.10771236500295345
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-mse",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train0",
+        "task_id": 1,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 111,
+      "teacher_calls": 0,
+      "median_inference_ms": 85.94721850386122,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 0.04090225900290534
+        },
+        {
+          "step": 1,
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.10495277900190558
+        },
+        {
+          "step": 2,
+          "native_steps": 44,
+          "success": false,
+          "inference_seconds": 0.0822169599996414
+        },
+        {
+          "step": 3,
+          "native_steps": 52,
+          "success": false,
+          "inference_seconds": 0.08510923500580247
+        },
+        {
+          "step": 4,
+          "native_steps": 69,
+          "success": false,
+          "inference_seconds": 0.1040717220021179
+        },
+        {
+          "step": 5,
+          "native_steps": 89,
+          "success": false,
+          "inference_seconds": 0.08067878200381529
+        },
+        {
+          "step": 6,
+          "native_steps": 102,
+          "success": false,
+          "inference_seconds": 0.08678520200191997
+        },
+        {
+          "step": 7,
+          "native_steps": 111,
+          "success": true,
+          "inference_seconds": 0.11683051800355315
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-mse",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 83.58388049236964,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 14,
+          "success": false,
+          "inference_seconds": 0.04864939000981394
+        },
+        {
+          "step": 1,
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.08232024199969601
+        },
+        {
+          "step": 2,
+          "native_steps": 41,
+          "success": false,
+          "inference_seconds": 0.08243422700616065
+        },
+        {
+          "step": 3,
+          "native_steps": 53,
+          "success": false,
+          "inference_seconds": 0.11429657301050611
+        },
+        {
+          "step": 4,
+          "native_steps": 60,
+          "success": false,
+          "inference_seconds": 0.09915790300874505
+        },
+        {
+          "step": 5,
+          "native_steps": 69,
+          "success": false,
+          "inference_seconds": 0.08507736898900475
+        },
+        {
+          "step": 6,
+          "native_steps": 82,
+          "success": false,
+          "inference_seconds": 0.09909609399619512
+        },
+        {
+          "step": 7,
+          "native_steps": 95,
+          "success": false,
+          "inference_seconds": 0.11758747699786909
+        },
+        {
+          "step": 8,
+          "native_steps": 105,
+          "success": false,
+          "inference_seconds": 0.08253981798770837
+        },
+        {
+          "step": 9,
+          "native_steps": 125,
+          "success": false,
+          "inference_seconds": 0.08540608000475913
+        },
+        {
+          "step": 10,
+          "native_steps": 145,
+          "success": false,
+          "inference_seconds": 0.10550906400021631
+        },
+        {
+          "step": 11,
+          "native_steps": 156,
+          "success": false,
+          "inference_seconds": 0.11523092900461052
+        },
+        {
+          "step": 12,
+          "native_steps": 177,
+          "success": false,
+          "inference_seconds": 0.08316504499816801
+        },
+        {
+          "step": 13,
+          "native_steps": 199,
+          "success": false,
+          "inference_seconds": 0.0821686609997414
+        },
+        {
+          "step": 14,
+          "native_steps": 214,
+          "success": false,
+          "inference_seconds": 0.08212761599861551
+        },
+        {
+          "step": 15,
+          "native_steps": 234,
+          "success": false,
+          "inference_seconds": 0.08274009100568946
+        },
+        {
+          "step": 16,
+          "native_steps": 262,
+          "success": false,
+          "inference_seconds": 0.08108792899292894
+        },
+        {
+          "step": 17,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08400271598657127
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 82.99466149765067,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 12,
+          "success": false,
+          "inference_seconds": 0.04108262399677187
+        },
+        {
+          "step": 1,
+          "native_steps": 24,
+          "success": false,
+          "inference_seconds": 0.08317498699761927
+        },
+        {
+          "step": 2,
+          "native_steps": 37,
+          "success": false,
+          "inference_seconds": 0.08247922200825997
+        },
+        {
+          "step": 3,
+          "native_steps": 51,
+          "success": false,
+          "inference_seconds": 0.0814801630040165
+        },
+        {
+          "step": 4,
+          "native_steps": 64,
+          "success": false,
+          "inference_seconds": 0.08892643399303779
+        },
+        {
+          "step": 5,
+          "native_steps": 78,
+          "success": false,
+          "inference_seconds": 0.08269605699751992
+        },
+        {
+          "step": 6,
+          "native_steps": 96,
+          "success": false,
+          "inference_seconds": 0.08281433599768206
+        },
+        {
+          "step": 7,
+          "native_steps": 116,
+          "success": false,
+          "inference_seconds": 0.0826582469890127
+        },
+        {
+          "step": 8,
+          "native_steps": 129,
+          "success": false,
+          "inference_seconds": 0.08167828500154428
+        },
+        {
+          "step": 9,
+          "native_steps": 141,
+          "success": false,
+          "inference_seconds": 0.1141398229956394
+        },
+        {
+          "step": 10,
+          "native_steps": 159,
+          "success": false,
+          "inference_seconds": 0.0822756210109219
+        },
+        {
+          "step": 11,
+          "native_steps": 203,
+          "success": false,
+          "inference_seconds": 0.08364021500165109
+        },
+        {
+          "step": 12,
+          "native_steps": 219,
+          "success": false,
+          "inference_seconds": 0.10657846099638846
+        },
+        {
+          "step": 13,
+          "native_steps": 253,
+          "success": false,
+          "inference_seconds": 0.11591411699191667
+        },
+        {
+          "step": 14,
+          "native_steps": 271,
+          "success": false,
+          "inference_seconds": 0.08512663099099882
+        },
+        {
+          "step": 15,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08320634700066876
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 89.09671699802857,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 13,
+          "success": false,
+          "inference_seconds": 0.04089148099592421
+        },
+        {
+          "step": 1,
+          "native_steps": 27,
+          "success": false,
+          "inference_seconds": 0.08271618299477268
+        },
+        {
+          "step": 2,
+          "native_steps": 38,
+          "success": false,
+          "inference_seconds": 0.10962104599457234
+        },
+        {
+          "step": 3,
+          "native_steps": 58,
+          "success": false,
+          "inference_seconds": 0.09029890698730014
+        },
+        {
+          "step": 4,
+          "native_steps": 68,
+          "success": false,
+          "inference_seconds": 0.0930294360005064
+        },
+        {
+          "step": 5,
+          "native_steps": 93,
+          "success": false,
+          "inference_seconds": 0.0812905079947086
+        },
+        {
+          "step": 6,
+          "native_steps": 112,
+          "success": false,
+          "inference_seconds": 0.0830132249975577
+        },
+        {
+          "step": 7,
+          "native_steps": 135,
+          "success": false,
+          "inference_seconds": 0.1150377390003996
+        },
+        {
+          "step": 8,
+          "native_steps": 152,
+          "success": false,
+          "inference_seconds": 0.08244664600351825
+        },
+        {
+          "step": 9,
+          "native_steps": 166,
+          "success": false,
+          "inference_seconds": 0.08909671699802857
+        },
+        {
+          "step": 10,
+          "native_steps": 184,
+          "success": false,
+          "inference_seconds": 0.08049134300381411
+        },
+        {
+          "step": 11,
+          "native_steps": 199,
+          "success": false,
+          "inference_seconds": 0.1059736180031905
+        },
+        {
+          "step": 12,
+          "native_steps": 215,
+          "success": false,
+          "inference_seconds": 0.0817782459926093
+        },
+        {
+          "step": 13,
+          "native_steps": 222,
+          "success": false,
+          "inference_seconds": 0.11216313300246838
+        },
+        {
+          "step": 14,
+          "native_steps": 240,
+          "success": false,
+          "inference_seconds": 0.09375487999932375
+        },
+        {
+          "step": 15,
+          "native_steps": 265,
+          "success": false,
+          "inference_seconds": 0.08070611700532027
+        },
+        {
+          "step": 16,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.10727083000529092
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train0",
+        "task_id": 1,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 114,
+      "teacher_calls": 0,
+      "median_inference_ms": 88.26685149688274,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 0.04382527800044045
+        },
+        {
+          "step": 1,
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.08823791799659375
+        },
+        {
+          "step": 2,
+          "native_steps": 46,
+          "success": false,
+          "inference_seconds": 0.08974602300440893
+        },
+        {
+          "step": 3,
+          "native_steps": 54,
+          "success": false,
+          "inference_seconds": 0.08196534399758093
+        },
+        {
+          "step": 4,
+          "native_steps": 71,
+          "success": false,
+          "inference_seconds": 0.08829578499717172
+        },
+        {
+          "step": 5,
+          "native_steps": 91,
+          "success": false,
+          "inference_seconds": 0.10668811900541186
+        },
+        {
+          "step": 6,
+          "native_steps": 105,
+          "success": false,
+          "inference_seconds": 0.1165497750043869
+        },
+        {
+          "step": 7,
+          "native_steps": 114,
+          "success": true,
+          "inference_seconds": 0.08364052799879573
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "baseline8-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 84.17040600033943,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 0.05743520900432486
+        },
+        {
+          "step": 1,
+          "native_steps": 23,
+          "success": false,
+          "inference_seconds": 0.1074052009935258
+        },
+        {
+          "step": 2,
+          "native_steps": 45,
+          "success": false,
+          "inference_seconds": 0.08411936501215678
+        },
+        {
+          "step": 3,
+          "native_steps": 53,
+          "success": false,
+          "inference_seconds": 0.11372731599840336
+        },
+        {
+          "step": 4,
+          "native_steps": 66,
+          "success": false,
+          "inference_seconds": 0.08180152399290819
+        },
+        {
+          "step": 5,
+          "native_steps": 82,
+          "success": false,
+          "inference_seconds": 0.08417040600033943
+        },
+        {
+          "step": 6,
+          "native_steps": 97,
+          "success": false,
+          "inference_seconds": 0.0826987519976683
+        },
+        {
+          "step": 7,
+          "native_steps": 108,
+          "success": false,
+          "inference_seconds": 0.09785394099890254
+        },
+        {
+          "step": 8,
+          "native_steps": 125,
+          "success": false,
+          "inference_seconds": 0.08279189700260758
+        },
+        {
+          "step": 9,
+          "native_steps": 140,
+          "success": false,
+          "inference_seconds": 0.09581736399559304
+        },
+        {
+          "step": 10,
+          "native_steps": 144,
+          "success": false,
+          "inference_seconds": 0.0891045500029577
+        },
+        {
+          "step": 11,
+          "native_steps": 150,
+          "success": false,
+          "inference_seconds": 0.08042167899839114
+        },
+        {
+          "step": 12,
+          "native_steps": 163,
+          "success": false,
+          "inference_seconds": 0.11073981499066576
+        },
+        {
+          "step": 13,
+          "native_steps": 177,
+          "success": false,
+          "inference_seconds": 0.0821125700022094
+        },
+        {
+          "step": 14,
+          "native_steps": 183,
+          "success": false,
+          "inference_seconds": 0.09298045700415969
+        },
+        {
+          "step": 15,
+          "native_steps": 192,
+          "success": false,
+          "inference_seconds": 0.0834416840079939
+        },
+        {
+          "step": 16,
+          "native_steps": 227,
+          "success": false,
+          "inference_seconds": 0.0976106639864156
+        },
+        {
+          "step": 17,
+          "native_steps": 246,
+          "success": false,
+          "inference_seconds": 0.08371322999300901
+        },
+        {
+          "step": 18,
+          "native_steps": 269,
+          "success": false,
+          "inference_seconds": 0.11627029499504715
+        },
+        {
+          "step": 19,
+          "native_steps": 278,
+          "success": false,
+          "inference_seconds": 0.08188680598686915
+        },
+        {
+          "step": 20,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.09163506999902893
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-executed",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 131,
+      "teacher_calls": 0,
+      "median_inference_ms": 94.1874620039016,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 12,
+          "success": false,
+          "inference_seconds": 0.05775759099924471
+        },
+        {
+          "step": 1,
+          "native_steps": 21,
+          "success": false,
+          "inference_seconds": 0.10023123999417294
+        },
+        {
+          "step": 2,
+          "native_steps": 27,
+          "success": false,
+          "inference_seconds": 0.0941874620039016
+        },
+        {
+          "step": 3,
+          "native_steps": 43,
+          "success": false,
+          "inference_seconds": 0.0980929760116851
+        },
+        {
+          "step": 4,
+          "native_steps": 51,
+          "success": false,
+          "inference_seconds": 0.08141918099136092
+        },
+        {
+          "step": 5,
+          "native_steps": 66,
+          "success": false,
+          "inference_seconds": 0.11302395600068849
+        },
+        {
+          "step": 6,
+          "native_steps": 87,
+          "success": false,
+          "inference_seconds": 0.10532034801144619
+        },
+        {
+          "step": 7,
+          "native_steps": 100,
+          "success": false,
+          "inference_seconds": 0.0831191249890253
+        },
+        {
+          "step": 8,
+          "native_steps": 114,
+          "success": false,
+          "inference_seconds": 0.09531700400111731
+        },
+        {
+          "step": 9,
+          "native_steps": 126,
+          "success": false,
+          "inference_seconds": 0.08918242099753115
+        },
+        {
+          "step": 10,
+          "native_steps": 131,
+          "success": true,
+          "inference_seconds": 0.09081018299912103
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-executed",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 86.20049599267077,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 10,
+          "success": false,
+          "inference_seconds": 0.04120303600211628
+        },
+        {
+          "step": 1,
+          "native_steps": 19,
+          "success": false,
+          "inference_seconds": 0.08183554498828016
+        },
+        {
+          "step": 2,
+          "native_steps": 25,
+          "success": false,
+          "inference_seconds": 0.10118272200634237
+        },
+        {
+          "step": 3,
+          "native_steps": 34,
+          "success": false,
+          "inference_seconds": 0.08869990899984259
+        },
+        {
+          "step": 4,
+          "native_steps": 39,
+          "success": false,
+          "inference_seconds": 0.0824011209915625
+        },
+        {
+          "step": 5,
+          "native_steps": 44,
+          "success": false,
+          "inference_seconds": 0.09081324300495908
+        },
+        {
+          "step": 6,
+          "native_steps": 50,
+          "success": false,
+          "inference_seconds": 0.08253942400915548
+        },
+        {
+          "step": 7,
+          "native_steps": 56,
+          "success": false,
+          "inference_seconds": 0.08765400298580062
+        },
+        {
+          "step": 8,
+          "native_steps": 62,
+          "success": false,
+          "inference_seconds": 0.08324676001211628
+        },
+        {
+          "step": 9,
+          "native_steps": 69,
+          "success": false,
+          "inference_seconds": 0.08186877699336037
+        },
+        {
+          "step": 10,
+          "native_steps": 77,
+          "success": false,
+          "inference_seconds": 0.08481288100301754
+        },
+        {
+          "step": 11,
+          "native_steps": 86,
+          "success": false,
+          "inference_seconds": 0.11569868600054178
+        },
+        {
+          "step": 12,
+          "native_steps": 98,
+          "success": false,
+          "inference_seconds": 0.0819032680010423
+        },
+        {
+          "step": 13,
+          "native_steps": 114,
+          "success": false,
+          "inference_seconds": 0.09397360000002664
+        },
+        {
+          "step": 14,
+          "native_steps": 130,
+          "success": false,
+          "inference_seconds": 0.09568545100046322
+        },
+        {
+          "step": 15,
+          "native_steps": 139,
+          "success": false,
+          "inference_seconds": 0.10922816699894611
+        },
+        {
+          "step": 16,
+          "native_steps": 153,
+          "success": false,
+          "inference_seconds": 0.08259517399710603
+        },
+        {
+          "step": 17,
+          "native_steps": 168,
+          "success": false,
+          "inference_seconds": 0.11418770100863185
+        },
+        {
+          "step": 18,
+          "native_steps": 182,
+          "success": false,
+          "inference_seconds": 0.08277478600211907
+        },
+        {
+          "step": 19,
+          "native_steps": 195,
+          "success": false,
+          "inference_seconds": 0.08620049599267077
+        },
+        {
+          "step": 20,
+          "native_steps": 205,
+          "success": false,
+          "inference_seconds": 0.0900493630033452
+        },
+        {
+          "step": 21,
+          "native_steps": 218,
+          "success": false,
+          "inference_seconds": 0.11313218000577763
+        },
+        {
+          "step": 22,
+          "native_steps": 232,
+          "success": false,
+          "inference_seconds": 0.08170736600004602
+        },
+        {
+          "step": 23,
+          "native_steps": 238,
+          "success": false,
+          "inference_seconds": 0.10162069099897053
+        },
+        {
+          "step": 24,
+          "native_steps": 244,
+          "success": false,
+          "inference_seconds": 0.09185226200497709
+        },
+        {
+          "step": 25,
+          "native_steps": 250,
+          "success": false,
+          "inference_seconds": 0.09103788899665233
+        },
+        {
+          "step": 26,
+          "native_steps": 256,
+          "success": false,
+          "inference_seconds": 0.11413109400018584
+        },
+        {
+          "step": 27,
+          "native_steps": 264,
+          "success": false,
+          "inference_seconds": 0.08570726399193518
+        },
+        {
+          "step": 28,
+          "native_steps": 273,
+          "success": false,
+          "inference_seconds": 0.08150153499445878
+        },
+        {
+          "step": 29,
+          "native_steps": 279,
+          "success": false,
+          "inference_seconds": 0.08314051400520839
+        },
+        {
+          "step": 30,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08292177401017398
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-executed",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train0",
+        "task_id": 1,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 108,
+      "teacher_calls": 0,
+      "median_inference_ms": 82.73952350282343,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 0.05273732800560538
+        },
+        {
+          "step": 1,
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.08267345200874843
+        },
+        {
+          "step": 2,
+          "native_steps": 44,
+          "success": false,
+          "inference_seconds": 0.08539787000336219
+        },
+        {
+          "step": 3,
+          "native_steps": 52,
+          "success": false,
+          "inference_seconds": 0.08150651099276729
+        },
+        {
+          "step": 4,
+          "native_steps": 69,
+          "success": false,
+          "inference_seconds": 0.08068573600030504
+        },
+        {
+          "step": 5,
+          "native_steps": 89,
+          "success": false,
+          "inference_seconds": 0.11444391999975778
+        },
+        {
+          "step": 6,
+          "native_steps": 100,
+          "success": false,
+          "inference_seconds": 0.08280559499689844
+        },
+        {
+          "step": 7,
+          "native_steps": 108,
+          "success": true,
+          "inference_seconds": 0.08733792000566609
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-executed",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 82.670738993329,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 14,
+          "success": false,
+          "inference_seconds": 0.04807689601148013
+        },
+        {
+          "step": 1,
+          "native_steps": 23,
+          "success": false,
+          "inference_seconds": 0.08152672299183905
+        },
+        {
+          "step": 2,
+          "native_steps": 43,
+          "success": false,
+          "inference_seconds": 0.0827717899956042
+        },
+        {
+          "step": 3,
+          "native_steps": 55,
+          "success": false,
+          "inference_seconds": 0.09291501400002744
+        },
+        {
+          "step": 4,
+          "native_steps": 69,
+          "success": false,
+          "inference_seconds": 0.08182832799502648
+        },
+        {
+          "step": 5,
+          "native_steps": 84,
+          "success": false,
+          "inference_seconds": 0.11486321799748112
+        },
+        {
+          "step": 6,
+          "native_steps": 91,
+          "success": false,
+          "inference_seconds": 0.0841974419890903
+        },
+        {
+          "step": 7,
+          "native_steps": 102,
+          "success": false,
+          "inference_seconds": 0.08181570300075691
+        },
+        {
+          "step": 8,
+          "native_steps": 111,
+          "success": false,
+          "inference_seconds": 0.09663608900154941
+        },
+        {
+          "step": 9,
+          "native_steps": 117,
+          "success": false,
+          "inference_seconds": 0.0901331310014939
+        },
+        {
+          "step": 10,
+          "native_steps": 129,
+          "success": false,
+          "inference_seconds": 0.11471539700869471
+        },
+        {
+          "step": 11,
+          "native_steps": 140,
+          "success": false,
+          "inference_seconds": 0.11588295600085985
+        },
+        {
+          "step": 12,
+          "native_steps": 154,
+          "success": false,
+          "inference_seconds": 0.08060045599995647
+        },
+        {
+          "step": 13,
+          "native_steps": 162,
+          "success": false,
+          "inference_seconds": 0.082670738993329
+        },
+        {
+          "step": 14,
+          "native_steps": 173,
+          "success": false,
+          "inference_seconds": 0.08104051499685738
+        },
+        {
+          "step": 15,
+          "native_steps": 183,
+          "success": false,
+          "inference_seconds": 0.08236728400515858
+        },
+        {
+          "step": 16,
+          "native_steps": 198,
+          "success": false,
+          "inference_seconds": 0.08002240699715912
+        },
+        {
+          "step": 17,
+          "native_steps": 219,
+          "success": false,
+          "inference_seconds": 0.11680390099354554
+        },
+        {
+          "step": 18,
+          "native_steps": 237,
+          "success": false,
+          "inference_seconds": 0.08186715398915112
+        },
+        {
+          "step": 19,
+          "native_steps": 247,
+          "success": false,
+          "inference_seconds": 0.08147569600259885
+        },
+        {
+          "step": 20,
+          "native_steps": 251,
+          "success": false,
+          "inference_seconds": 0.11454631500237156
+        },
+        {
+          "step": 21,
+          "native_steps": 269,
+          "success": false,
+          "inference_seconds": 0.09880481200525537
+        },
+        {
+          "step": 22,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08195960900047794
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-two-draw",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 98.9036220125854,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 11,
+          "success": false,
+          "inference_seconds": 0.04132025901344605
+        },
+        {
+          "step": 1,
+          "native_steps": 20,
+          "success": false,
+          "inference_seconds": 0.11414457099454012
+        },
+        {
+          "step": 2,
+          "native_steps": 30,
+          "success": false,
+          "inference_seconds": 0.08229455699620303
+        },
+        {
+          "step": 3,
+          "native_steps": 35,
+          "success": false,
+          "inference_seconds": 0.11462280600972008
+        },
+        {
+          "step": 4,
+          "native_steps": 48,
+          "success": false,
+          "inference_seconds": 0.11360198899637908
+        },
+        {
+          "step": 5,
+          "native_steps": 62,
+          "success": false,
+          "inference_seconds": 0.08198238200566266
+        },
+        {
+          "step": 6,
+          "native_steps": 68,
+          "success": false,
+          "inference_seconds": 0.11293615400791168
+        },
+        {
+          "step": 7,
+          "native_steps": 74,
+          "success": false,
+          "inference_seconds": 0.0989036220125854
+        },
+        {
+          "step": 8,
+          "native_steps": 79,
+          "success": false,
+          "inference_seconds": 0.0842853599897353
+        },
+        {
+          "step": 9,
+          "native_steps": 87,
+          "success": false,
+          "inference_seconds": 0.1161075029958738
+        },
+        {
+          "step": 10,
+          "native_steps": 94,
+          "success": false,
+          "inference_seconds": 0.08320967700274196
+        },
+        {
+          "step": 11,
+          "native_steps": 109,
+          "success": false,
+          "inference_seconds": 0.09019227599492297
+        },
+        {
+          "step": 12,
+          "native_steps": 124,
+          "success": false,
+          "inference_seconds": 0.08265650201065
+        },
+        {
+          "step": 13,
+          "native_steps": 135,
+          "success": false,
+          "inference_seconds": 0.11727127300400753
+        },
+        {
+          "step": 14,
+          "native_steps": 147,
+          "success": false,
+          "inference_seconds": 0.08262604600167833
+        },
+        {
+          "step": 15,
+          "native_steps": 158,
+          "success": false,
+          "inference_seconds": 0.11075561599864159
+        },
+        {
+          "step": 16,
+          "native_steps": 168,
+          "success": false,
+          "inference_seconds": 0.081660836993251
+        },
+        {
+          "step": 17,
+          "native_steps": 179,
+          "success": false,
+          "inference_seconds": 0.08135464201041032
+        },
+        {
+          "step": 18,
+          "native_steps": 189,
+          "success": false,
+          "inference_seconds": 0.11670577099721413
+        },
+        {
+          "step": 19,
+          "native_steps": 204,
+          "success": false,
+          "inference_seconds": 0.09993442799896002
+        },
+        {
+          "step": 20,
+          "native_steps": 227,
+          "success": false,
+          "inference_seconds": 0.11399413099570666
+        },
+        {
+          "step": 21,
+          "native_steps": 246,
+          "success": false,
+          "inference_seconds": 0.09909992800385226
+        },
+        {
+          "step": 22,
+          "native_steps": 262,
+          "success": false,
+          "inference_seconds": 0.09764863000600599
+        },
+        {
+          "step": 23,
+          "native_steps": 267,
+          "success": false,
+          "inference_seconds": 0.08171984199725557
+        },
+        {
+          "step": 24,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.11347336800827179
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-two-draw",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 83.12565000233008,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 11,
+          "success": false,
+          "inference_seconds": 0.04214369400870055
+        },
+        {
+          "step": 1,
+          "native_steps": 20,
+          "success": false,
+          "inference_seconds": 0.08834793500136584
+        },
+        {
+          "step": 2,
+          "native_steps": 28,
+          "success": false,
+          "inference_seconds": 0.08356667301268317
+        },
+        {
+          "step": 3,
+          "native_steps": 33,
+          "success": false,
+          "inference_seconds": 0.08206353099376429
+        },
+        {
+          "step": 4,
+          "native_steps": 41,
+          "success": false,
+          "inference_seconds": 0.08190334700339008
+        },
+        {
+          "step": 5,
+          "native_steps": 47,
+          "success": false,
+          "inference_seconds": 0.10519000700151082
+        },
+        {
+          "step": 6,
+          "native_steps": 53,
+          "success": false,
+          "inference_seconds": 0.11513718101195991
+        },
+        {
+          "step": 7,
+          "native_steps": 60,
+          "success": false,
+          "inference_seconds": 0.08318648299609777
+        },
+        {
+          "step": 8,
+          "native_steps": 72,
+          "success": false,
+          "inference_seconds": 0.09205949900206178
+        },
+        {
+          "step": 9,
+          "native_steps": 83,
+          "success": false,
+          "inference_seconds": 0.08176706101221498
+        },
+        {
+          "step": 10,
+          "native_steps": 93,
+          "success": false,
+          "inference_seconds": 0.11546426299901213
+        },
+        {
+          "step": 11,
+          "native_steps": 102,
+          "success": false,
+          "inference_seconds": 0.08225915099319536
+        },
+        {
+          "step": 12,
+          "native_steps": 113,
+          "success": false,
+          "inference_seconds": 0.08306481700856239
+        },
+        {
+          "step": 13,
+          "native_steps": 126,
+          "success": false,
+          "inference_seconds": 0.08100597599695902
+        },
+        {
+          "step": 14,
+          "native_steps": 135,
+          "success": false,
+          "inference_seconds": 0.08277716700104065
+        },
+        {
+          "step": 15,
+          "native_steps": 145,
+          "success": false,
+          "inference_seconds": 0.08285155899648089
+        },
+        {
+          "step": 16,
+          "native_steps": 148,
+          "success": false,
+          "inference_seconds": 0.08058932299900334
+        },
+        {
+          "step": 17,
+          "native_steps": 156,
+          "success": false,
+          "inference_seconds": 0.08986483600165229
+        },
+        {
+          "step": 18,
+          "native_steps": 166,
+          "success": false,
+          "inference_seconds": 0.11262487499334384
+        },
+        {
+          "step": 19,
+          "native_steps": 176,
+          "success": false,
+          "inference_seconds": 0.11563046800438315
+        },
+        {
+          "step": 20,
+          "native_steps": 187,
+          "success": false,
+          "inference_seconds": 0.11306634999345988
+        },
+        {
+          "step": 21,
+          "native_steps": 199,
+          "success": false,
+          "inference_seconds": 0.08173100699787028
+        },
+        {
+          "step": 22,
+          "native_steps": 211,
+          "success": false,
+          "inference_seconds": 0.10773367699584924
+        },
+        {
+          "step": 23,
+          "native_steps": 224,
+          "success": false,
+          "inference_seconds": 0.11221315200964455
+        },
+        {
+          "step": 24,
+          "native_steps": 244,
+          "success": false,
+          "inference_seconds": 0.08281889698992018
+        },
+        {
+          "step": 25,
+          "native_steps": 249,
+          "success": false,
+          "inference_seconds": 0.08302199699392077
+        },
+        {
+          "step": 26,
+          "native_steps": 258,
+          "success": false,
+          "inference_seconds": 0.09710457900655456
+        },
+        {
+          "step": 27,
+          "native_steps": 265,
+          "success": false,
+          "inference_seconds": 0.08237207699858118
+        },
+        {
+          "step": 28,
+          "native_steps": 275,
+          "success": false,
+          "inference_seconds": 0.08226352999918163
+        },
+        {
+          "step": 29,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08370113700220827
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-two-draw",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train0",
+        "task_id": 1,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 110,
+      "teacher_calls": 0,
+      "median_inference_ms": 83.50998150126543,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 0.04117492199293338
+        },
+        {
+          "step": 1,
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.09079424099763855
+        },
+        {
+          "step": 2,
+          "native_steps": 44,
+          "success": false,
+          "inference_seconds": 0.08250851200136822
+        },
+        {
+          "step": 3,
+          "native_steps": 52,
+          "success": false,
+          "inference_seconds": 0.08236191900505219
+        },
+        {
+          "step": 4,
+          "native_steps": 68,
+          "success": false,
+          "inference_seconds": 0.0870191210124176
+        },
+        {
+          "step": 5,
+          "native_steps": 87,
+          "success": false,
+          "inference_seconds": 0.08572513300168794
+        },
+        {
+          "step": 6,
+          "native_steps": 101,
+          "success": false,
+          "inference_seconds": 0.08409706500242464
+        },
+        {
+          "step": 7,
+          "native_steps": 110,
+          "success": true,
+          "inference_seconds": 0.08292289800010622
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-mse-two-draw",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 87.97283899912145,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 14,
+          "success": false,
+          "inference_seconds": 0.04894499300280586
+        },
+        {
+          "step": 1,
+          "native_steps": 28,
+          "success": false,
+          "inference_seconds": 0.08335953600180801
+        },
+        {
+          "step": 2,
+          "native_steps": 48,
+          "success": false,
+          "inference_seconds": 0.11328959700767882
+        },
+        {
+          "step": 3,
+          "native_steps": 56,
+          "success": false,
+          "inference_seconds": 0.09776611800771207
+        },
+        {
+          "step": 4,
+          "native_steps": 68,
+          "success": false,
+          "inference_seconds": 0.08434210800623987
+        },
+        {
+          "step": 5,
+          "native_steps": 84,
+          "success": false,
+          "inference_seconds": 0.11060867999913171
+        },
+        {
+          "step": 6,
+          "native_steps": 101,
+          "success": false,
+          "inference_seconds": 0.08164775399200153
+        },
+        {
+          "step": 7,
+          "native_steps": 110,
+          "success": false,
+          "inference_seconds": 0.08112549400539137
+        },
+        {
+          "step": 8,
+          "native_steps": 125,
+          "success": false,
+          "inference_seconds": 0.10015547800867353
+        },
+        {
+          "step": 9,
+          "native_steps": 137,
+          "success": false,
+          "inference_seconds": 0.08967018099792767
+        },
+        {
+          "step": 10,
+          "native_steps": 149,
+          "success": false,
+          "inference_seconds": 0.11586960600106977
+        },
+        {
+          "step": 11,
+          "native_steps": 170,
+          "success": false,
+          "inference_seconds": 0.10276452799735125
+        },
+        {
+          "step": 12,
+          "native_steps": 184,
+          "success": false,
+          "inference_seconds": 0.08275704100378789
+        },
+        {
+          "step": 13,
+          "native_steps": 201,
+          "success": false,
+          "inference_seconds": 0.08797283899912145
+        },
+        {
+          "step": 14,
+          "native_steps": 214,
+          "success": false,
+          "inference_seconds": 0.0821966650109971
+        },
+        {
+          "step": 15,
+          "native_steps": 224,
+          "success": false,
+          "inference_seconds": 0.09297083099954762
+        },
+        {
+          "step": 16,
+          "native_steps": 234,
+          "success": false,
+          "inference_seconds": 0.1147580640099477
+        },
+        {
+          "step": 17,
+          "native_steps": 247,
+          "success": false,
+          "inference_seconds": 0.09031076000246685
+        },
+        {
+          "step": 18,
+          "native_steps": 261,
+          "success": false,
+          "inference_seconds": 0.08784723900316749
+        },
+        {
+          "step": 19,
+          "native_steps": 275,
+          "success": false,
+          "inference_seconds": 0.086807196988957
+        },
+        {
+          "step": 20,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08449708399712108
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 82.93981850147247,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 11,
+          "success": false,
+          "inference_seconds": 0.055193644991959445
+        },
+        {
+          "step": 1,
+          "native_steps": 20,
+          "success": false,
+          "inference_seconds": 0.0830652650038246
+        },
+        {
+          "step": 2,
+          "native_steps": 38,
+          "success": false,
+          "inference_seconds": 0.08361664599215146
+        },
+        {
+          "step": 3,
+          "native_steps": 46,
+          "success": false,
+          "inference_seconds": 0.08183027600171044
+        },
+        {
+          "step": 4,
+          "native_steps": 62,
+          "success": false,
+          "inference_seconds": 0.08199863899790216
+        },
+        {
+          "step": 5,
+          "native_steps": 80,
+          "success": false,
+          "inference_seconds": 0.08347944900742732
+        },
+        {
+          "step": 6,
+          "native_steps": 87,
+          "success": false,
+          "inference_seconds": 0.08383316299295984
+        },
+        {
+          "step": 7,
+          "native_steps": 94,
+          "success": false,
+          "inference_seconds": 0.08279025999945588
+        },
+        {
+          "step": 8,
+          "native_steps": 109,
+          "success": false,
+          "inference_seconds": 0.08424035499047022
+        },
+        {
+          "step": 9,
+          "native_steps": 125,
+          "success": false,
+          "inference_seconds": 0.08181595799396746
+        },
+        {
+          "step": 10,
+          "native_steps": 136,
+          "success": false,
+          "inference_seconds": 0.08275934599805623
+        },
+        {
+          "step": 11,
+          "native_steps": 154,
+          "success": false,
+          "inference_seconds": 0.09182425300241448
+        },
+        {
+          "step": 12,
+          "native_steps": 174,
+          "success": false,
+          "inference_seconds": 0.08281437199912034
+        },
+        {
+          "step": 13,
+          "native_steps": 193,
+          "success": false,
+          "inference_seconds": 0.083387735998258
+        },
+        {
+          "step": 14,
+          "native_steps": 214,
+          "success": false,
+          "inference_seconds": 0.09878354100510478
+        },
+        {
+          "step": 15,
+          "native_steps": 237,
+          "success": false,
+          "inference_seconds": 0.08235046899062581
+        },
+        {
+          "step": 16,
+          "native_steps": 264,
+          "success": false,
+          "inference_seconds": 0.09885077799845021
+        },
+        {
+          "step": 17,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08058810199145228
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 83.07017901097424,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 11,
+          "success": false,
+          "inference_seconds": 0.041702736998558976
+        },
+        {
+          "step": 1,
+          "native_steps": 21,
+          "success": false,
+          "inference_seconds": 0.08233201899565756
+        },
+        {
+          "step": 2,
+          "native_steps": 35,
+          "success": false,
+          "inference_seconds": 0.1088643429975491
+        },
+        {
+          "step": 3,
+          "native_steps": 43,
+          "success": false,
+          "inference_seconds": 0.0826136199902976
+        },
+        {
+          "step": 4,
+          "native_steps": 55,
+          "success": false,
+          "inference_seconds": 0.08197362499777228
+        },
+        {
+          "step": 5,
+          "native_steps": 63,
+          "success": false,
+          "inference_seconds": 0.08227264099696185
+        },
+        {
+          "step": 6,
+          "native_steps": 67,
+          "success": false,
+          "inference_seconds": 0.08240579800622072
+        },
+        {
+          "step": 7,
+          "native_steps": 81,
+          "success": false,
+          "inference_seconds": 0.08189001701248344
+        },
+        {
+          "step": 8,
+          "native_steps": 96,
+          "success": false,
+          "inference_seconds": 0.09397176100173965
+        },
+        {
+          "step": 9,
+          "native_steps": 116,
+          "success": false,
+          "inference_seconds": 0.10713589600345585
+        },
+        {
+          "step": 10,
+          "native_steps": 134,
+          "success": false,
+          "inference_seconds": 0.08064777999243233
+        },
+        {
+          "step": 11,
+          "native_steps": 154,
+          "success": false,
+          "inference_seconds": 0.11645578300522175
+        },
+        {
+          "step": 12,
+          "native_steps": 169,
+          "success": false,
+          "inference_seconds": 0.0947817970009055
+        },
+        {
+          "step": 13,
+          "native_steps": 185,
+          "success": false,
+          "inference_seconds": 0.10036306999973021
+        },
+        {
+          "step": 14,
+          "native_steps": 206,
+          "success": false,
+          "inference_seconds": 0.08307617099490017
+        },
+        {
+          "step": 15,
+          "native_steps": 231,
+          "success": false,
+          "inference_seconds": 0.08378796000033617
+        },
+        {
+          "step": 16,
+          "native_steps": 250,
+          "success": false,
+          "inference_seconds": 0.08307017901097424
+        },
+        {
+          "step": 17,
+          "native_steps": 265,
+          "success": false,
+          "inference_seconds": 0.08295821199135389
+        },
+        {
+          "step": 18,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.08871946000726894
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train0",
+        "task_id": 1,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 114,
+      "teacher_calls": 0,
+      "median_inference_ms": 81.66220250132028,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 15,
+          "success": false,
+          "inference_seconds": 0.045735973995761015
+        },
+        {
+          "step": 1,
+          "native_steps": 22,
+          "success": false,
+          "inference_seconds": 0.08254679200763348
+        },
+        {
+          "step": 2,
+          "native_steps": 46,
+          "success": false,
+          "inference_seconds": 0.10842340398812667
+        },
+        {
+          "step": 3,
+          "native_steps": 54,
+          "success": false,
+          "inference_seconds": 0.08070537699677516
+        },
+        {
+          "step": 4,
+          "native_steps": 71,
+          "success": false,
+          "inference_seconds": 0.08085417900292668
+        },
+        {
+          "step": 5,
+          "native_steps": 91,
+          "success": false,
+          "inference_seconds": 0.08260162299848162
+        },
+        {
+          "step": 6,
+          "native_steps": 104,
+          "success": false,
+          "inference_seconds": 0.08156676100043114
+        },
+        {
+          "step": 7,
+          "native_steps": 114,
+          "success": true,
+          "inference_seconds": 0.08175764400220942
+        }
+      ]
+    },
+    {
+      "arm": {
+        "name": "demo18-nll",
+        "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/checkpoint.pt"
+      },
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0,
+      "median_inference_ms": 82.42822998727206,
+      "encoder_device": "cuda",
+      "head_device": "cpu",
+      "peak_cuda_allocated_bytes": 4564488192,
+      "peak_cuda_reserved_bytes": 4794089472,
+      "trace": [
+        {
+          "step": 0,
+          "native_steps": 13,
+          "success": false,
+          "inference_seconds": 0.04446718000690453
+        },
+        {
+          "step": 1,
+          "native_steps": 23,
+          "success": false,
+          "inference_seconds": 0.08242822998727206
+        },
+        {
+          "step": 2,
+          "native_steps": 38,
+          "success": false,
+          "inference_seconds": 0.08354841099935584
+        },
+        {
+          "step": 3,
+          "native_steps": 45,
+          "success": false,
+          "inference_seconds": 0.08125721898977645
+        },
+        {
+          "step": 4,
+          "native_steps": 64,
+          "success": false,
+          "inference_seconds": 0.09151642599317711
+        },
+        {
+          "step": 5,
+          "native_steps": 83,
+          "success": false,
+          "inference_seconds": 0.08456150800338946
+        },
+        {
+          "step": 6,
+          "native_steps": 98,
+          "success": false,
+          "inference_seconds": 0.09392694299458526
+        },
+        {
+          "step": 7,
+          "native_steps": 105,
+          "success": false,
+          "inference_seconds": 0.08515822800109163
+        },
+        {
+          "step": 8,
+          "native_steps": 120,
+          "success": false,
+          "inference_seconds": 0.08119876300042961
+        },
+        {
+          "step": 9,
+          "native_steps": 148,
+          "success": false,
+          "inference_seconds": 0.08120657899416983
+        },
+        {
+          "step": 10,
+          "native_steps": 169,
+          "success": false,
+          "inference_seconds": 0.08041699300520122
+        },
+        {
+          "step": 11,
+          "native_steps": 186,
+          "success": false,
+          "inference_seconds": 0.08223446199554019
+        },
+        {
+          "step": 12,
+          "native_steps": 198,
+          "success": false,
+          "inference_seconds": 0.08279645300353877
+        },
+        {
+          "step": 13,
+          "native_steps": 224,
+          "success": false,
+          "inference_seconds": 0.08194656700652558
+        },
+        {
+          "step": 14,
+          "native_steps": 243,
+          "success": false,
+          "inference_seconds": 0.08220528998936061
+        },
+        {
+          "step": 15,
+          "native_steps": 270,
+          "success": false,
+          "inference_seconds": 0.11823400300636422
+        },
+        {
+          "step": 16,
+          "native_steps": 280,
+          "success": false,
+          "inference_seconds": 0.10189873300259933
+        }
+      ]
+    }
+  ],
+  "new_teacher_queries": 0,
+  "training": "Five independent heads, fresh seed 7 and Adam, 400 updates each; frozen VLM, newly encoded CUDA features, normalization fitted separately on each training subset.",
+  "interpretation": "Demonstration distillation, not a new student-on-policy round. Four development starts per head; no significance claim. Older 500M runs used CPU and a different training schedule, so comparisons do not isolate model size."
+}

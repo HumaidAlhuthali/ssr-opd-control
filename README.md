@@ -1,8 +1,19 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-[Student demos, checkpoints, and measured results](docs/assets/simple-opd/README.md)  
-[Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)  
+[500M student results](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
+[Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
+
+The completed **2.2B** addition uses the same eighteen clean demonstration states,
+new CUDA features and five independent 400-update heads. Executed-action MSE
+scores **2/4** across Object0/1 TRAIN0/1; both baselines, two-draw MSE and NLL
+score **1/4**. Adding the PEAR demonstration teaches Object0 TRAIN0 (failure →
+success at 131 steps) and retains Object1 TRAIN0 success (108). All twenty checks
+disable the teacher. Median prediction latency is 83–86 ms on the RTX 4090,
+with 4.251 GiB peak PyTorch CUDA allocation. This is demonstration learning on
+demonstrated starts, not an OPD gain or a controlled scaling comparison.
+[Before/after video](docs/assets/simple-opd-2.2b/object0-before-after.mp4) ·
+[Full results](docs/assets/simple-opd-2.2b/results.json).
 
 The 500M MSE student succeeds on Object0 TRAIN0 (129 native steps) and Object1 TRAIN0
 (100), with zero teacher calls. Both starts were demonstrated. The package includes

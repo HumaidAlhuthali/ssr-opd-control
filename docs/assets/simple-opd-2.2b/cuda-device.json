@@ -1,0 +1,7 @@
+{
+  "name": "NVIDIA GeForce RTX 4090",
+  "torch_version": "2.13.0+cu130",
+  "encoder_parameters": 2246784880,
+  "encoder_dtype": "torch.float16",
+  "head_device": "cpu"
+}

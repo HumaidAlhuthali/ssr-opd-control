@@ -1,0 +1,9 @@
+{
+  "started_epoch": 1796188750.8136916,
+  "closed_epoch": 1796189617.9571838,
+  "elapsed_seconds": 867.1434924602509,
+  "error": null,
+  "teacher_queries": 0,
+  "gpu_compute_processes": "",
+  "evaluation_complete": true
+}

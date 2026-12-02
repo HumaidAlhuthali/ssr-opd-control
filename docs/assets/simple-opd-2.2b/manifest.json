@@ -1,0 +1,155 @@
+{
+  "files": [
+    {
+      "file": "baseline8-mse.pt",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/checkpoint.pt",
+      "sha256": "686c5d844154fd04e67a7d6aeb2e2dd88f84469cdbf68d5507d6624a8329ae8c"
+    },
+    {
+      "file": "baseline8-mse-training.json",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/mse/baseline8/training.json",
+      "sha256": "aeec85fadf4dee5d1413e918e9ed24ef4c3d4fabbbc8a684b42d3f1a515f9c13"
+    },
+    {
+      "file": "baseline8-nll.pt",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/checkpoint.pt",
+      "sha256": "abcdda2bc3ac32981ca5147ef1717dcb089cf1997a3e3b69a1bd9f83bfbc3057"
+    },
+    {
+      "file": "baseline8-nll-training.json",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/baseline8/training.json",
+      "sha256": "e4ed66509c2b51460c6246268452e37fd999b19a9b492f9488d1edba1670b40f"
+    },
+    {
+      "file": "demo18-mse-executed.pt",
+      "source": "runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/checkpoint.pt",
+      "sha256": "fed89998db85f896d2f45a010e334b5db6c5235a363c114cc8ce786f6063da83"
+    },
+    {
+      "file": "demo18-mse-executed-training.json",
+      "source": "runs/simple-opd-2.2b-20261202/fit-executed/mse/demo18-executed/training.json",
+      "sha256": "01b9bcf7c34ac082253ea3b1678db8d0dcf40b0cb6e3983ee1883a1bb17320e7"
+    },
+    {
+      "file": "demo18-mse-two-draw.pt",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/checkpoint.pt",
+      "sha256": "9836a55a8e2407ad44e31b5e9358306b88679cae8aa36118367fb824a1410116"
+    },
+    {
+      "file": "demo18-mse-two-draw-training.json",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/mse/demo18/training.json",
+      "sha256": "ac4e014270ecac5f797143d72b7b84975348e3b28e8b00276a619b77ce37e569"
+    },
+    {
+      "file": "demo18-nll.pt",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/checkpoint.pt",
+      "sha256": "32671ea4448905ebc889957ce6a2c0d6099820bae3641069183e8bfc4522cf28"
+    },
+    {
+      "file": "demo18-nll-training.json",
+      "source": "runs/simple-opd-2.2b-20261202/fit-matched/forward_kl/demo18/training.json",
+      "sha256": "947c583a985765cfe2758a648b25cd8be34b4e939d184f616f0f42f01d453382"
+    },
+    {
+      "file": "features-two-draw.pt",
+      "source": "runs/simple-opd-2.2b-20261202/encoded/features.pt",
+      "sha256": "51f9b2e6898966fbbebc9769c53ca3b938205b0aa70cd19279b462a5555e66ad"
+    },
+    {
+      "file": "features-executed.pt",
+      "source": "runs/simple-opd-2.2b-20261202/encoded/executed-features.pt",
+      "sha256": "30cc207c8eeb288e8b155afa1bd433f990c23d4a8c1b04f716f752693799cb36"
+    },
+    {
+      "file": "same-data-check.json",
+      "source": "runs/simple-opd-2.2b-20261202/same-data-check.json",
+      "sha256": "ca0f9245c4bf5ce66069f46b74b89e09d62d1617958a76b203c572a0b1c2676c"
+    },
+    {
+      "file": "checkpoint-check.json",
+      "source": "runs/simple-opd-2.2b-20261202/checkpoint-check.json",
+      "sha256": "64ad498d6987bc4d605411ab0fbb99e80e8986e8314b677348f9845347a609fe"
+    },
+    {
+      "file": "closeout.json",
+      "source": "runs/simple-opd-2.2b-20261202/closeout.json",
+      "sha256": "1a61f7491dc1919797feac74418b58ce285ca3bd5aae5bae801b82b14851f83b"
+    },
+    {
+      "file": "cuda-device.json",
+      "source": "runs/simple-opd-2.2b-20261202/evaluation/cuda-device.json",
+      "sha256": "f8bc405643560d23fb683fd007e397e2aa5878ac1a6db8daa314cc3763e3d553"
+    },
+    {
+      "file": "README.md",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "b9825a3729533681b7e8fabb27e2a03164d298140798465bf47bd072b57e98e3"
+    },
+    {
+      "file": "artifact-audit.json",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "3289067fe7ebc8055484c422e87545a1d8fcdc34a7d33c4d7b489230c0999079"
+    },
+    {
+      "file": "baseline-object0-train0.mp4",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "748e908b5b692938f62f007d824807f8f43573ab2089a3445d8b4785515bdef4"
+    },
+    {
+      "file": "eval-plan.example.json",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "3e9d6ac25edb70922ab6e4e3617d7108e57b56009521142001f53bcc417a809c"
+    },
+    {
+      "file": "nll-object1-train0.mp4",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "a75a4116a567002caaef5ec2a31511c0797ff8d924f1184da0f7fb66f5aa3e35"
+    },
+    {
+      "file": "object0-before-after.mp4",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "b985bfa47e2ac64bb4157f510f5a578dd2bf89ce33c973be532f42ce107999d1"
+    },
+    {
+      "file": "object0-before-after.png",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "5a2b82797bcbf537439bdd480027ca0c57f7224da9578f755478889c93a41824"
+    },
+    {
+      "file": "results.json",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "f7ddecb5e045463dc96e9dcc5c3e918365d174e1e36eea6093debe703b812f02"
+    },
+    {
+      "file": "results.pdf",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "0a7b059511235e19ff7f10947e016938349a469e8604226c6abbbf1f472536d0"
+    },
+    {
+      "file": "results.png",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "f9cad8afbc264398de5b969bc343743c821317260f2da35671aa2f10e73b9721"
+    },
+    {
+      "file": "student-object0-train0.mp4",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "d2f6b818b8dee2de510c56b1742b98e57bc2c9cd88e55afd7e7dcfa145b6b061"
+    },
+    {
+      "file": "student-object1-train0.mp4",
+      "source": "Packaged evaluation artifact from runs/simple-opd-2.2b-20261202",
+      "sha256": "03df8d0fe6a0dacb7f92c1e0d8ea4458e7902a50f8dfd57e1e0d3b9da847805b"
+    }
+  ],
+  "backbone_parameters": 2246784880,
+  "mse_head_parameters": 1880225,
+  "nll_head_parameters": 1891835,
+  "backbone": {
+    "model_id": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466",
+    "dtype": "float16",
+    "device": "cuda"
+  },
+  "head_device": "cpu",
+  "new_teacher_queries": 0
+}
