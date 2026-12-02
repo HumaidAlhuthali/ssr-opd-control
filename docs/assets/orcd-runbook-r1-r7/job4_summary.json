@@ -1,0 +1,26 @@
+{
+  "clean_rescues": [
+    "rescue-train3"
+  ],
+  "total_states_all": 31,
+  "total_states_filtered": 26,
+  "dropped_high_disagreement": 5,
+  "object1_n40_10_49": {
+    "22b-handoff-opd-all": "5/40",
+    "22b-handoff-opd-filtered": "13/40",
+    "22b-demo32-plus-handoff-opd": "2/40",
+    "22b-handoff-opd-nll_lepig": "1/40"
+  },
+  "object1_val10_29": {
+    "22b-handoff-opd-all": "3/20",
+    "22b-handoff-opd-filtered": "8/20",
+    "22b-demo32-plus-handoff-opd": "0/20",
+    "22b-handoff-opd-nll_lepig": "0/20"
+  },
+  "object1_30_49": {
+    "22b-handoff-opd-all": "2/20",
+    "22b-handoff-opd-filtered": "5/20",
+    "22b-demo32-plus-handoff-opd": "2/20",
+    "22b-handoff-opd-nll_lepig": "1/20"
+  }
+}

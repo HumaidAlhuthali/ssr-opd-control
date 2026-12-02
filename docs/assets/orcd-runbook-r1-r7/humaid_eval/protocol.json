@@ -1,0 +1,59 @@
+{
+  "name": "orcd-object1-real-22b",
+  "provenance": "model",
+  "backend": "pear_waypoint",
+  "suite": "libero_object",
+  "task": 1,
+  "seed": 7,
+  "hardware": "MIT ORCD NVIDIA L40S 48GB (SmolVLM2-2.2B .venv-cu130 + LIBERO native pear_waypoint)",
+  "max_commands": 280,
+  "native_horizon": 280,
+  "train_starts": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "validation_starts": [10, 11, 12, 13, 14],
+  "test_starts": [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
+  "calibration_condition": "demos32-nll",
+  "target_success": 0.8,
+  "conditions": [
+    {
+      "id": "warm18-nll",
+      "role": "student",
+      "policy": "team_policy_adapter:make",
+      "checkpoint": "docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+      "method": "warmstart",
+      "labels": 18,
+      "args": {"head": "warm18", "endpoint": "http://127.0.0.1:8765"}
+    },
+    {
+      "id": "demos32-nll",
+      "role": "student",
+      "policy": "team_policy_adapter:make",
+      "checkpoint": "docs/assets/multi-budget-opd/budget50/22b-off-policy-forward_kl.pt",
+      "method": "offline",
+      "labels": 32,
+      "args": {"head": "demos32", "endpoint": "http://127.0.0.1:8765", "train_mode": "gpu_paced"}
+    },
+    {
+      "id": "demos32-nll-cpu-unsched",
+      "role": "student",
+      "policy": "team_policy_adapter:make",
+      "checkpoint": "docs/assets/multi-budget-opd/budget50/22b-off-policy-forward_kl.pt",
+      "method": "offline_cpu_replay",
+      "labels": 32,
+      "args": {"head": "demos32", "endpoint": "http://127.0.0.1:8765", "train_mode": "cpu_unscheduled"}
+    },
+    {
+      "id": "j4-handoff-filtered",
+      "role": "student",
+      "policy": "team_policy_adapter:make",
+      "checkpoint": "orcd_results/job4_h200_handoff_opd/heads/22b-handoff-opd-filtered.pt",
+      "method": "handoff_opd",
+      "labels": 26,
+      "args": {"head": "j4_filtered", "endpoint": "http://127.0.0.1:8765"}
+    }
+  ],
+  "comparisons": [
+    ["warm18-nll", "demos32-nll"],
+    ["warm18-nll", "j4-handoff-filtered"],
+    ["demos32-nll", "j4-handoff-filtered"]
+  ]
+}

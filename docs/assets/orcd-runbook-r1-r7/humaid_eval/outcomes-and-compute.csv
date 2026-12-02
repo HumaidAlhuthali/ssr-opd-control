@@ -1,0 +1,4 @@
+provenance,condition,successes,attempts,median_episode_ms,p95_episode_ms,teacher_actions,teacher_labels_requested,unknown_label_events,teacher_queries,training_gpu_seconds,query_budget_status,gpu_budget_status
+model,warm18-nll,8,20,9116.3052445,10049.874852550001,0,0,0,0,0.0,,
+model,demos32-nll,14,20,4387.715984,12546.9377337,0,0,0,0,0.0,,
+model,j4-handoff-filtered,4,20,8885.873704500002,9683.48185515,0,0,0,0,0.0,,
