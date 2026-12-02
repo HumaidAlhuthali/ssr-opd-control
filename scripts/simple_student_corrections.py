@@ -28,16 +28,37 @@ from tokenizers import Tokenizer
 from ssr_opd.types import Observation
 
 
+def interleave_episode_arms(arms):
+    """Give each loss a turn before a slow query can exhaust the shared lease."""
+    queues = []
+    for arm in arms:
+        selection = json.loads(Path(arm["selection"]).read_text())
+        remaining, queue = arm["max_new_states"], []
+        for index, episode in enumerate(selection["episodes"]):
+            count = len(episode["selected"])
+            if count < 3 or count > remaining:
+                continue
+            queue.append(dict(arm, episode_indices=[index], max_new_states=count))
+            remaining -= count
+        queues.append(queue)
+    return [queue[i] for i in range(max(map(len, queues), default=0))
+            for queue in queues if i < len(queue)]
+
+
 def collect_selected(plan, output, base, tokenizer, ready):
     """Label ensemble-selected multi-episode states; leave cumulative fitting separate."""
     deadline = min(time.time()+plan["wall_seconds"], ready["dispatch_deadline"]-15)
     results = []
-    for arm in plan["arms"]:
+    scheduled = interleave_episode_arms(plan["arms"])
+    save(output/"query-order.json", scheduled)
+    for arm in scheduled:
         parent, checkpoint = load_portable_checkpoint(Path(arm["checkpoint"]))
         policy_sha = hashlib.sha256(Path(arm["checkpoint"]).read_bytes()).hexdigest()
         selection = json.loads(Path(arm["selection"]).read_text())
         accepted_total = 0
-        for episode_selection in selection["episodes"]:
+        for episode_index, episode_selection in enumerate(selection["episodes"]):
+            if episode_index not in arm["episode_indices"]:
+                continue
             if not episode_selection["selected"] or accepted_total >= arm["max_new_states"]:
                 continue
             if arm["max_new_states"]-accepted_total < 3:
