@@ -1,0 +1,252 @@
+{
+  "name": "team measurements \u2013 fill before use",
+  "provenance": "model",
+  "backend": "pear_waypoint",
+  "suite": "libero_object",
+  "task": 1,
+  "seed": 7,
+  "hardware": "REPLACE with measured device and serving configuration",
+  "max_commands": 30,
+  "native_horizon": 280,
+  "train_starts": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "validation_starts": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "test_starts": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "calibration_condition": "offline-4",
+  "target_success": 0.8,
+  "conditions": [
+    {
+      "id": "base-student",
+      "role": "student",
+      "policy": "served_policy:make",
+      "checkpoint": "REPLACE with frozen base student",
+      "method": "untrained",
+      "labels": 0,
+      "args": {
+        "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+        "model": "REPLACE with served checkpoint identifier",
+        "actor": "student",
+        "pear_source": "external/pear",
+        "decoding": {
+          "temperature": 1.0,
+          "top_p": 0.95
+        }
+      }
+    },
+    {
+      "id": "offline-4",
+      "role": "student",
+      "policy": "served_policy:make",
+      "checkpoint": "offline-4",
+      "method": "offline",
+      "labels": 4,
+      "args": {
+        "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+        "model": "REPLACE with served checkpoint identifier",
+        "actor": "student",
+        "pear_source": "external/pear",
+        "decoding": {
+          "temperature": 1.0,
+          "top_p": 0.95
+        }
+      }
+    },
+    {
+      "id": "offline-8",
+      "role": "student",
+      "policy": "served_policy:make",
+      "checkpoint": "offline-8",
+      "method": "offline",
+      "labels": 8,
+      "args": {
+        "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+        "model": "REPLACE with served checkpoint identifier",
+        "actor": "student",
+        "pear_source": "external/pear",
+        "decoding": {
+          "temperature": 1.0,
+          "top_p": 0.95
+        }
+      }
+    },
+    {
+      "id": "opd-4",
+      "role": "student",
+      "policy": "served_policy:make",
+      "checkpoint": "opd-4",
+      "method": "opd",
+      "labels": 4,
+      "args": {
+        "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+        "model": "REPLACE with served checkpoint identifier",
+        "actor": "student",
+        "pear_source": "external/pear",
+        "decoding": {
+          "temperature": 1.0,
+          "top_p": 0.95
+        }
+      }
+    },
+    {
+      "id": "opd-8",
+      "role": "student",
+      "policy": "served_policy:make",
+      "checkpoint": "opd-8",
+      "method": "opd",
+      "labels": 8,
+      "args": {
+        "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+        "model": "REPLACE with served checkpoint identifier",
+        "actor": "student",
+        "pear_source": "external/pear",
+        "decoding": {
+          "temperature": 1.0,
+          "top_p": 0.95
+        }
+      }
+    },
+    {
+      "id": "teacher",
+      "role": "teacher",
+      "policy": "served_policy:make",
+      "checkpoint": "teacher",
+      "args": {
+        "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+        "model": "REPLACE with served checkpoint identifier",
+        "actor": "teacher",
+        "pear_source": "external/pear",
+        "decoding": {
+          "temperature": 1.0,
+          "top_p": 0.95
+        }
+      }
+    },
+    {
+      "id": "handoff",
+      "role": "handoff",
+      "policy": "team_adapter:make",
+      "checkpoint": "handoff",
+      "args": {
+        "variant": "handoff",
+        "weights": "REPLACE with actual checkpoint path"
+      }
+    },
+    {
+      "id": "fixed",
+      "role": "scheduler",
+      "policy": "team_adapter:make",
+      "checkpoint": "opd-8",
+      "lifecycle": "continual",
+      "limits": {
+        "teacher_queries": 20,
+        "training_gpu_seconds": 3
+      },
+      "handoff_threshold": 0.65,
+      "args": {
+        "variant": "fixed",
+        "weights": "REPLACE with shared initial checkpoint"
+      },
+      "frozen_policy": "team_adapter:load_frozen_student"
+    },
+    {
+      "id": "adaptive",
+      "role": "scheduler",
+      "policy": "team_adapter:make",
+      "checkpoint": "opd-8",
+      "lifecycle": "continual",
+      "limits": {
+        "teacher_queries": 20,
+        "training_gpu_seconds": 3
+      },
+      "handoff_threshold": 0.65,
+      "args": {
+        "variant": "adaptive",
+        "weights": "REPLACE with shared initial checkpoint"
+      },
+      "frozen_policy": "team_adapter:load_frozen_student"
+    },
+    {
+      "id": "timing-uniform",
+      "role": "scheduler",
+      "policy": "team_adapter:make",
+      "checkpoint": "opd-8",
+      "lifecycle": "continual",
+      "limits": {
+        "teacher_queries": 20,
+        "training_gpu_seconds": 3
+      },
+      "handoff_threshold": 0.65,
+      "args": {
+        "variant": "timing-uniform",
+        "weights": "REPLACE with shared initial checkpoint"
+      },
+      "frozen_policy": "team_adapter:load_frozen_student"
+    }
+  ],
+  "comparisons": [
+    [
+      "fixed",
+      "adaptive"
+    ],
+    [
+      "timing-uniform",
+      "adaptive"
+    ]
+  ],
+  "stream_starts": [
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "pace_native": true,
+  "split_note": "Illustrative split for a fresh run. Verify checkpoint training ancestry, prior exposure, and S4 eligibility against docs/agent-runbook.md before using any starts."
+}

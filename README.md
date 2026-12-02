@@ -3,6 +3,7 @@
 [Phase 5 filtering and rescue experiments](docs/assets/handoff-rescue-opd/README.md) · [Object1 learning curves](docs/assets/multi-budget-opd/README.md) · [Earlier 500M demos](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
+[Simulation evaluation runner](evaluation/README.md) · [Team integration instructions](AGENTS.md)
 
 **What is trained:** the 500M and 2.2B VLM backbones are frozen. Learning updates
 their 1.33M and 1.89M parameter NLL action heads, respectively; it does not
