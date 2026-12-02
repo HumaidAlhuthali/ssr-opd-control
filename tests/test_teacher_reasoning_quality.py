@@ -39,13 +39,13 @@ def test_missing_telemetry_fails_closed_for_training():
                                          lambda text: int(text.rstrip('.')))["eligible"]
 
 
-def test_mid_sentence_cutoff_is_quarantined_even_below_cap():
+def test_unpunctuated_prose_is_a_review_warning_without_exhaustion_evidence():
     result = response([1000])
     result['choices'][0]['message']['reasoning'] = 'The object appears to be behind the'
     verdict = quality.reasoning_quality(result, dict(n=1, thinking_token_budget=6000),
                                         lambda _: 1000)
-    assert not verdict['eligible']
-    assert 'possible_mid_sentence_cutoff' in verdict['choices'][0]['flags']
+    assert verdict['eligible']
+    assert 'possible_mid_sentence_cutoff_review' in verdict['choices'][0]['warnings']
 
 
 @pytest.mark.parametrize("tail", [
@@ -60,3 +60,10 @@ def test_complete_numeric_action_list_is_not_mid_sentence_prose(tail):
     verdict = quality.reasoning_quality(result, dict(n=1, thinking_token_budget=6000),
                                         lambda _: 1899)
     assert verdict['eligible']
+
+
+def test_larger_budget_still_rejects_forced_thinking_stop():
+    verdict = quality.reasoning_quality(response([7999, 7000]),
+        dict(n=2, thinking_token_budget=8000), lambda text: int(text.rstrip('.')))
+    assert not verdict['eligible']
+    assert verdict['choices'][1]['eligible']

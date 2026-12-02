@@ -1,6 +1,7 @@
 import importlib.util
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -101,3 +102,29 @@ def test_teacher_and_student_gripper_history_share_physical_semantics(monkeypatc
         assert actual[-2] == expected
         np.testing.assert_array_equal(actual[:-2], raw[:-2])
         assert actual[-1] == 1
+
+
+@pytest.mark.parametrize("actor,same_action,expected", [
+    ("teacher", True, True), ("student", True, False), ("teacher", False, False),
+])
+def test_teacher_reasoning_is_bound_to_its_own_executed_action(
+        monkeypatch, actor, same_action, expected):
+    load("teacher_reasoning_quality")
+    load("pear_recovery_probe")
+    collector = load("collect_pear_trajectories")
+    teacher = object.__new__(collector.HistoryTeacher)
+    teacher.orientation_reference, teacher.ledger, teacher.ledger_turns = False, [], 12
+    teacher.prior_reasoning_tokens, teacher.prior_reasoning = 2, "Observed, then decided."
+    teacher.prior_reasoning_action = {"command": 1}
+    teacher.reasoning_tokenizer = SimpleNamespace(
+        encode=lambda *_, **__: SimpleNamespace(ids=[1, 2, 3]),
+        decode=lambda ids: str(ids))
+    teacher.prompt_budget = SimpleNamespace(validate=lambda _: None)
+    monkeypatch.setattr(collector.PearTeacher, "build_payload", lambda *_: dict(messages=[
+        dict(role="system", content="Robot"), dict(role="assistant", content="Action"),
+        dict(role="user", content=[])]))
+    observation = SimpleNamespace(context={collector.PRIOR_KEY: dict(
+        actor=actor, executed_action={"command": 1 if same_action else 2})})
+    payload = teacher.build_payload(observation, 2)
+    assert ("reasoning_content" in payload["messages"][1]) is expected
+    assert "reasoning_content" not in observation.context

@@ -33,6 +33,8 @@ def main():
     parser.add_argument("--repository", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--wall-seconds", type=int, required=True)
+    parser.add_argument("--context-limit", type=int, choices=(10240, 12288), default=10240)
+    parser.add_argument("--gpu-utilization", type=float, choices=(.93, .94), default=.93)
     args = parser.parse_args()
     if not 900 <= args.wall_seconds <= 14400:
         raise ValueError("Local lease must be 900–14400 seconds including startup and shutdown")
@@ -61,8 +63,8 @@ def main():
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, requested_stop)
     process, error, ready = None, None, False
-    env = dict(os.environ, OPD_IMAGE_LIMIT="4", OPD_MAX_MODEL_LEN="10240",
-               OPD_CPU_OFFLOAD_GB="0", OPD_GPU_MEMORY_UTILIZATION="0.93",
+    env = dict(os.environ, OPD_IMAGE_LIMIT="4", OPD_MAX_MODEL_LEN=str(args.context_limit),
+               OPD_CPU_OFFLOAD_GB="0", OPD_GPU_MEMORY_UTILIZATION=str(args.gpu_utilization),
                PYTHONUNBUFFERED="1")
     try:
         with (out / "server.log").open("xb") as log:
@@ -82,11 +84,13 @@ def main():
                     models = json.load(r)
                 items = models.get("data", [])
                 if (len(items) != 1 or items[0]["id"] != ALIAS
-                        or items[0]["root"] != MODEL or items[0]["max_model_len"] != 10240):
+                        or items[0]["root"] != MODEL
+                        or items[0]["max_model_len"] != args.context_limit):
                     raise ValueError("Unexpected live teacher identity/context")
                 manifest = json.loads((root / "runs/teacher-vllm-manifest.json").read_text())
                 for key, expected in dict(revision=REVISION, cpu_offload_gb=0.,
-                        gpu_memory_utilization=.93, max_num_seqs=1, max_num_batched_tokens=1024,
+                        gpu_memory_utilization=args.gpu_utilization,
+                        max_num_seqs=1, max_num_batched_tokens=1024,
                         enforce_eager=True, limit_mm_per_prompt={"image": 4, "video": 0}).items():
                     if manifest["settings"][key] != expected:
                         raise ValueError("Teacher serving contract mismatch: " + key)

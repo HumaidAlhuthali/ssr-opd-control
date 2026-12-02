@@ -20,11 +20,10 @@ def reasoning_quality(response, request, count_tokens, margin=50):
         message = choice.get("message", {})
         aliases = [message[k] for k in ("reasoning", "reasoning_content")
                    if isinstance(message.get(k), str) and message[k].strip()]
-        flags = []
+        flags, warnings = [], []
         if len(set(aliases)) != 1:
             flags.append("missing_or_conflicting_reasoning")
-        # Conservative screen from the parallel audit; punctuation alone is not
-        # a proof of completion, and this flag is not a proof of hallucination.
+        # Prose punctuation is a review cue, not evidence of token exhaustion.
         # A complete numeric action list can legitimately end in a digit.
         # Do not misclassify "Action: x:0, ... yaw:0, gripper:0" as cut prose.
         tail = aliases[0].rstrip().splitlines()[-1] if aliases else ""
@@ -32,14 +31,14 @@ def reasoning_quality(response, request, count_tokens, margin=50):
             re.search(r"\b"+name+r"\s*:\s*[+-]?\d", tail)
             for name in ("x", "y", "z", "gripper"))
         if aliases and aliases[0].rstrip()[-1] not in ".!?)`}\"']" and not action_list:
-            flags.append("possible_mid_sentence_cutoff")
+            warnings.append("possible_mid_sentence_cutoff_review")
         tokens = count_tokens(aliases[0]) if aliases else None
         if (tokens is not None and type(budget) is int and tokens >= budget-margin):
             flags.append("reasoning_near_budget")
         if choice.get("finish_reason") != "stop":
             flags.append("incomplete_completion")
         rows.append(dict(index=choice.get("index"), retokenized_reasoning_tokens=tokens,
-                         flags=flags, eligible=not flags))
+                         flags=flags, warnings=warnings, eligible=not flags))
     usage = response.get("usage", {})
     reported = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
     if type(reported) is not int or reported < 0:

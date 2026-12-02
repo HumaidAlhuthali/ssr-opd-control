@@ -25,6 +25,7 @@ from ssr_opd.pear import (
     decode_macro_action,
     extract_choice_action_text,
 )
+from ssr_opd.transition_history import PRIOR_KEY
 
 
 def history_entry(before, action, after):
@@ -39,12 +40,26 @@ def history_entry(before, action, after):
 
 
 class HistoryTeacher(PearTeacher):
-    def __init__(self, *args, ledger_turns=12, **kwargs):
+    def __init__(self, *args, ledger_turns=12, prior_reasoning_tokens=0,
+                 orientation_reference=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.ledger_turns, self.ledger = ledger_turns, []
+        self.prior_reasoning_tokens = prior_reasoning_tokens
+        self.prior_reasoning = ""
+        self.prior_reasoning_action = None
+        self.orientation_reference = orientation_reference
+        self.reasoning_tokenizer = (Tokenizer.from_file(
+            str(Path(kwargs["tokenizer_snapshot"])/"tokenizer.json"))
+            if prior_reasoning_tokens else None)
 
     def build_payload(self, observation, samples):
         payload = super().build_payload(observation, samples)
+        if self.orientation_reference:
+            payload["messages"][0]["content"] += (
+                "\nRobot kinematic reference: the normal downward gripper pose has roll "
+                "approximately +pi or -pi and pitch near zero. These two roll signs at pi "
+                "represent the same orientation. Gripper gaps are measured in centimeters; "
+                "the empty, fully closed limit is near zero centimeters.")
         if self.ledger and self.ledger_turns:
             text = ("\nConfirmed transitions, oldest first, rounded to 3 decimals. Each row: "
                     "[native_step_before, executed_action, measured_state_after, "
@@ -54,7 +69,18 @@ class HistoryTeacher(PearTeacher):
                     "These measurements do not assert grasp or task success:\n"
                     + json.dumps(self.ledger[-self.ledger_turns:], separators=(",", ":")))
             payload["messages"][-1]["content"].append(dict(type="text", text=text))
-            self.prompt_budget.validate(payload)
+        prior = observation.context.get(PRIOR_KEY) or {}
+        if (self.prior_reasoning and self.prior_reasoning_tokens
+                and prior.get("actor") == "teacher"
+                and prior.get("executed_action") == self.prior_reasoning_action):
+            tokens = self.reasoning_tokenizer.encode(
+                self.prior_reasoning, add_special_tokens=False).ids
+            excerpt = self.reasoning_tokenizer.decode(tokens[-self.prior_reasoning_tokens:])
+            for message in payload["messages"]:
+                if message["role"] == "assistant":
+                    message["reasoning_content"] = (
+                        "[Tail of prior PEAR reasoning; earlier text omitted.]\n" + excerpt)
+        self.prompt_budget.validate(payload)
         return payload
 
 
@@ -86,12 +112,16 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
     teacher = HistoryTeacher(base_url="http://127.0.0.1:8000/v1",
         model="pear-27b-nvfp4-550e58fc-low", pear_root=plan["pear_root"], samples=2,
         temperature=plan["temperature"], top_p=.95, top_k=-1, repetition_penalty=1.,
-        timeout=600, max_tokens=7000, reasoning_effort=plan["reasoning_effort"],
+        timeout=600, max_tokens=plan.get("max_tokens", 7000),
+        reasoning_effort=plan["reasoning_effort"],
         control_contract=True, enable_thinking=True, preserve_thinking=True,
-        thinking_token_budget=6000, context_mode="one_transition",
+        thinking_token_budget=plan.get("thinking_token_budget", 6000),
+        context_mode="one_transition",
         student_history_mode="one_transition", action_contract="upstream",
         tokenizer_snapshot=plan["tokenizer_snapshot"], tokenizer_python=plan["tokenizer_python"],
-        context_limit=10240, ledger_turns=plan["ledger_turns"])
+        context_limit=plan.get("context_limit", 10240), ledger_turns=plan["ledger_turns"],
+        prior_reasoning_tokens=plan.get("prior_reasoning_tokens", 0),
+        orientation_reference=plan.get("orientation_reference", False))
     trace, prefix, success, done, reason = [], 0, False, False, "macro_limit"
     current = None
     try:
@@ -135,6 +165,10 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
                                   native_steps=before["native_steps"]))
                 break
             current, done, success = env.step_macro_with_actor(command, actor="teacher")
+            message = body["choices"][0]["message"]
+            teacher.prior_reasoning = (message.get("reasoning")
+                                       or message.get("reasoning_content", ""))
+            teacher.prior_reasoning_action = command
             teacher.ledger.append(history_entry(before, command, current.context))
             base.save(turn/"after.json", current.context)
             trace.append(dict(turn=i, origin=origin, eligible=True,
@@ -188,6 +222,8 @@ def main():
         directory.mkdir()
         result = run_episode(plan, case, directory, deadline, base, tokenizer, guard)
         results.append(result)
+        if len(results) == 1 and plan.get("first_case_is_pilot") and not result["success"]:
+            break
         if result["stop_reason"] not in (
                 "native_success", "native_horizon", "macro_limit", "rejected_teacher_pair"):
             break
