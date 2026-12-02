@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -15,6 +16,7 @@ from simple_opd_train import load_portable_checkpoint, save_portable_checkpoint,
 
 from ssr_opd.pear import PearLibero, decode_action, encode_action
 from ssr_opd.pear_demonstrations import load_pear_demonstrations
+from ssr_opd.transition_history import validate_transition_context
 from ssr_opd.types import Observation
 from ssr_opd.vlm import FrozenVLMEncoder
 
@@ -59,18 +61,39 @@ def teacher_sample_tensor(commands):
     ]))
 
 
+def causal_input_digest(observation, canonical_gripper_history=False):
+    """Fingerprint encoder-visible inputs, excluding episode IDs and outcome metadata."""
+    context = observation.context
+    keys = ("images", "state", "instruction", "gripper_command")
+    payload = dict(current={k:context[k] for k in keys})
+    prior = validate_transition_context(context, allow_unbounded_actions=True)
+    if prior is not None:
+        command = prior["executed_action"]
+        payload["previous"] = {k:prior["before"][k] for k in keys}
+        width = command["gripper"]["width"]
+        payload["action"] = dict(arm=command["arm"],
+            gripper=int(np.sign(width)) if canonical_gripper_history else width)
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
 def encode(plan, output):
     encoder = encoder_for(plan)
     features, targets, rows, valid = [], [], [], []
+    seen, duplicates = set(), []
     for group in plan.get("reference_demonstrations", []):
         root = Path(group["path"])
         for record in load_pear_demonstrations(root).records:
+            digest = causal_input_digest(record.observation, plan.get("canonical_gripper_history"))
+            if digest in seen:
+                duplicates.append(str(root/record.provenance["source_turn"]))
+                continue
+            seen.add(digest)
             features.append(torch.from_numpy(encoder.encode(record.observation)))
             targets.append(torch.stack([torch.from_numpy(record.action), torch.zeros(7)]))
             valid.append([True, False])  # One real draw; padding never enters the loss.
             rows.append(dict(directory=str(root/record.provenance["source_turn"]),
                 origin="demonstration", group=group["name"], teacher_samples=1,
-                task_id=group["task_id"], trial_id=group["trial_id"]))
+                task_id=group["task_id"], trial_id=group["trial_id"], input_sha256=digest))
     for group in plan.get("episodes", []):
         root = Path(group["path"])
         summary = json.loads((root/"summary.json").read_text())
@@ -88,6 +111,11 @@ def encode(plan, output):
                 raise ValueError("Two actual PEAR draws per state required")
             observation = Observation(np.empty(0, dtype=np.float32),
                                       json.loads((turn/"before.json").read_text()))
+            digest = causal_input_digest(observation, plan.get("canonical_gripper_history"))
+            if digest in seen:
+                duplicates.append(str(turn))
+                continue
+            seen.add(digest)
             x = torch.from_numpy(encoder.encode(observation))
             y = teacher_sample_tensor(commands)
             features.append(x)
@@ -97,6 +125,7 @@ def encode(plan, output):
             if origin == "recovery":
                 origin = "student_boundary" if turn.name == "turn-000" else "teacher_rollout"
             rows.append(dict(directory=str(turn), origin=origin, group=group["name"],
+                             input_sha256=digest,
                              task_id=summary["case"]["task_id"],
                              trial_id=summary["case"]["trial_id"]))
             print(json.dumps(dict(encoded=len(rows), source=str(turn))), flush=True)
@@ -107,7 +136,7 @@ def encode(plan, output):
                     encoder_manifest=encoder.manifest, encoder_device=plan.get("device", "cpu")),
                output/"features.pt")
     save(output/"summary.json", dict(states=len(rows), teacher_samples=sum(map(sum, valid)),
-                                    encoder_manifest=encoder.manifest, rows=rows))
+        encoder_manifest=encoder.manifest, rows=rows, duplicate_inputs_skipped=duplicates))
 
 
 def fit(plan, output):

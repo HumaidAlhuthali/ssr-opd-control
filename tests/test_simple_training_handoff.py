@@ -170,8 +170,9 @@ def test_reference_encoding_keeps_single_draw_masked(monkeypatch, tmp_path):
     encoder = SimpleNamespace(manifest={"feature_dim": 5},
                               encode=lambda obs: np.arange(5, dtype=np.float32))
     monkeypatch.setattr(experiment, "encoder_for", lambda _: encoder)
+    monkeypatch.setattr(experiment, "causal_input_digest", lambda *_: "identical-causal-input")
     monkeypatch.setattr(experiment, "load_pear_demonstrations",
-                        lambda _: SimpleNamespace(records=[record]))
+                        lambda _: SimpleNamespace(records=[record, record]))
     experiment.encode(dict(device="cuda", reference_demonstrations=[dict(
         path="archive", name="reference", task_id=1, trial_id=0)]), tmp_path)
     data = torch.load(tmp_path/"features.pt", weights_only=True)
@@ -179,6 +180,7 @@ def test_reference_encoding_keeps_single_draw_masked(monkeypatch, tmp_path):
     torch.testing.assert_close(data["targets"][0, 0], torch.from_numpy(record.action))
     assert data["rows"][0]["teacher_samples"] == 1
     assert data["encoder_device"] == "cuda"
+    assert len(data["rows"]) == 1  # Repeated visits do not inflate unique-state budgets.
 
 
 @pytest.mark.parametrize("actor,same_action,expected", [

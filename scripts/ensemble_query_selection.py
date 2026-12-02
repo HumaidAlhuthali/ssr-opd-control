@@ -142,6 +142,9 @@ def run(plan, output):
                 **{k:v[i] for k, v in scores.items()}))
         selected = select_diverse([r for r in rows if not r["already_labeled"]],
                                   plan.get("states_per_episode", 4))
+        selected_turns = {r["turn"] for r in selected}
+        known.update(hashlib.sha256(features[i].numpy().tobytes()).hexdigest()
+                     for i, turn in enumerate(turns) if turn.name in selected_turns)
         episodes.append(dict(trajectory=source, case=episode["case"],
             checkpoint=episode["arm"]["checkpoint"], telemetry=rows, selected=selected))
     result = dict(episodes=episodes, members=members, fit_seconds=fit_seconds,
