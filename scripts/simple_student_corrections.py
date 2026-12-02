@@ -121,9 +121,14 @@ def main():
         if not new_x:
             results.append(dict(objective=arm["objective"], status="no eligible corrections"))
             continue
+        new_valid = torch.ones(len(new_x), 2, dtype=torch.bool)
+        if arm.get("target_samples", 2) == 1:
+            new_valid[:, 1] = False
+        elif arm.get("target_samples", 2) != 2:
+            raise ValueError("Use one first-draw point target or both distribution samples")
         combined = dict(features=torch.cat([x, torch.stack(new_x)]),
                         targets=torch.cat([y, torch.stack(new_y)]),
-                        valid=torch.cat([valid, torch.ones(len(new_x), 2, dtype=torch.bool)]),
+                        valid=torch.cat([valid, new_valid]),
                         rows=rows+new_rows, encoder_manifest=checkpoint["encoder_manifest"],
                         encoder_device=checkpoint["encoder_device"])
         torch.save(combined, directory/"features.pt")
@@ -141,9 +146,12 @@ def main():
                     encoder_device=checkpoint["encoder_device"],
                     parent_checkpoint=arm["checkpoint"],
                     parent_sha256=policy_sha, updates=plan["updates"], fresh_adam=True,
+                    target_samples=arm.get("target_samples", 2),
                     new_own_policy_states=len(new_x) if name=="own-policy" else 0))
             result = dict(objective=arm["objective"], arm=name, checkpoint=str(path),
-                states=len(data["rows"]), teacher_samples=int(data["valid"].sum()),
+                states=len(data["rows"]), teacher_samples_used=int(data["valid"].sum()),
+                new_teacher_samples_requested=2*len(attempts),
+                new_teacher_samples_accepted=2*len(new_x),
                 initial_loss=losses[0], final_loss=losses[-1])
             save(path.parent/"training.json", dict(**result, losses=losses))
             results.append(result)

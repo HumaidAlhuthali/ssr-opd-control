@@ -1,0 +1,155 @@
+{
+  "files": [
+    {
+      "file": "baseline8-mse.pt",
+      "source": "runs/pear-recovery-20261201-evening/fit-clean-baseline/mse/baseline-8states/checkpoint.pt",
+      "sha256": "17dbd7128d6ee6bbc48e91b0f55a22ce062639a48d9474ca46d8fbabf7ae731c"
+    },
+    {
+      "file": "baseline8-nll.pt",
+      "source": "runs/pear-recovery-20261201-evening/fit-clean-baseline/forward_kl/baseline-8states/checkpoint.pt",
+      "sha256": "96dae45226e752d7bfd85e80b64093c0b33c46cd9107f46953e70d0008e1f5f2"
+    },
+    {
+      "file": "demo18-mse-two-draw.pt",
+      "source": "runs/pear-recovery-20261201-evening/fit-medium-03-stage1/mse/budget2-18states/checkpoint.pt",
+      "sha256": "ba31e2241b56f0886fa2472074dc4530e4aadf271a8f8c5c2aade7f776dc73c4"
+    },
+    {
+      "file": "demo18-nll.pt",
+      "source": "runs/pear-recovery-20261201-evening/fit-medium-03-stage1/forward_kl/budget2-18states/checkpoint.pt",
+      "sha256": "bdf57df55cb0f1d394fa04e131ccdefae0919bdee18e0db79460e761f4b4ee7b"
+    },
+    {
+      "file": "demo18-mse-executed.pt",
+      "source": "runs/pear-recovery-20261201-evening/mse-executed-demo-01/checkpoint.pt",
+      "sha256": "ec360892aa9555f09814d9de9a31a80164de5a0559701c058f434975d3770c2f"
+    },
+    {
+      "file": "baseline8-features.pt",
+      "source": "runs/pear-recovery-20261201-evening/encoded-clean-baseline/features.pt",
+      "sha256": "199a7b49f20fa67adf7dfe085bb81dcef0f37322d91dc3de2dd5d8ca71e9b019"
+    },
+    {
+      "file": "demo18-two-draw-features.pt",
+      "source": "runs/pear-recovery-20261201-evening/encoded-medium-03-stage1/combined-features.pt",
+      "sha256": "c618e757ee327a96e180139bc9574360fa6407bffb5419dabfdc0531a87d27e6"
+    },
+    {
+      "file": "demo18-executed-features.pt",
+      "source": "runs/pear-recovery-20261201-evening/mse-executed-demo-01/features.pt",
+      "sha256": "d7eb22dcf816b773061cc81a75e0f94aacf391aeeae7bac33c4c5514f533b1d2"
+    }
+  ],
+  "results": [
+    {
+      "run": "eval-clean-baseline",
+      "arm": "forward_kl",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-clean-baseline",
+      "arm": "forward_kl",
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-clean-baseline",
+      "arm": "forward_kl",
+      "case": {
+        "name": "object6-train0",
+        "task_id": 6,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-clean-baseline",
+      "arm": "mse",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-clean-baseline",
+      "arm": "mse",
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-clean-baseline",
+      "arm": "mse",
+      "case": {
+        "name": "object6-train0",
+        "task_id": 6,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-executed-demo-01",
+      "arm": "mse-executed-demo",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 129,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-executed-demo-01",
+      "arm": "mse-executed-demo",
+      "case": {
+        "name": "object0-train1",
+        "task_id": 0,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    }
+  ],
+  "interpretation": "Demonstration learning shown on Object0 TRAIN0. No OPD gain or statistical significance claimed. The executed-demo MSE uses one first-draw target per state; two-draw MSE and NLL are separately preserved.",
+  "backbone_parameters": 507482304,
+  "point_mse_head_parameters": 1323169,
+  "nll_head_parameters": 1334779,
+  "video": "Before/after uses original agent-view crops at native20fps. Successful panel freezes at episode termination while initial panel continues to its horizon."
+}
