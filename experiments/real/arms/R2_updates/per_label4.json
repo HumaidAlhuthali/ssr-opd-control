@@ -1,0 +1,11 @@
+{
+ "name": "per_label4",
+ "objective": "forward_kl",
+ "selection": "uniform",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "none",
+ "max_updates": 400,
+ "fresh_frac": 0.25,
+ "updates_per_new_label": 4
+}

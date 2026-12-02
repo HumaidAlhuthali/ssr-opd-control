@@ -1,0 +1,10 @@
+{
+ "name": "proposal",
+ "objective": "mse",
+ "selection": "uniform",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "none",
+ "max_updates": 400,
+ "fresh_frac": 0.25
+}

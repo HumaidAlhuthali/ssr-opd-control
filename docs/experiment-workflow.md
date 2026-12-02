@@ -72,104 +72,62 @@ Each experiment changes one decision against a fixed reference, over 8 paired se
 how to read them are in [`docs/opd-sim-results.md`](opd-sim-results.md). Use them only to choose which
 arms are worth spending PEAR time on. They are not evidence about LIBERO.
 
-## Stage 2: fitting decisions on existing labels (4090 for evaluation only, no PEAR)
+## Stages 2–4 on the real system
 
-Every fitting-side decision can be compared on the same labels. Only the held-out evaluation needs
-the GPU, at about 15 minutes per arm for 20 starts.
+The exact commands are in [`docs/agent-runbook.md`](agent-runbook.md). Below is the plan and the reasoning behind it.
 
-1. Pick a labeled feature file and its parent.
-   - **Example:** the most recent Object1 correction round's `<arm>/features.pt` from `simple_student_corrections.py`, with the parent checkpoint that collected it.
-   - **Smoke test:** `docs/assets/simple-opd/demo18-two-draw-features.pt` with `demo18-nll.pt`.
-2. Fit each arm on CPU, which takes seconds per arm:
+**Start split.** LIBERO has 50 initial states per task. Fix this split before anything runs:
 
-```bash
-F=runs/<round>/forward_kl/features.pt; P=<parent>.pt
-for ARM in experiments/real/arms/*.json; do
-  python experiments/real/fit_arm.py --features $F --parent $P --arm $ARM \
-         --output runs/arms/$(basename $ARM .json) --refit-all
-done
-```
+| Set | Starts | Use |
+|---|---|---|
+| Data | Object1 TRAIN0–9 | rollouts, labels, query selection |
+| Selection | Object1 VAL10–29 | every comparison that chooses a setting |
+| Confirmation | Object1 30–49 plus 1–2 related LIBERO-Object tasks nobody has used | the final result only, run once |
+| Old task | Object0 VAL10–29 plus held-out Object0 labeled states | forgetting checks |
 
-The arms in `experiments/real/arms/` are:
-- **`baseline`:** the team's current fit, MSE or NLL with 400 fixed updates, uniform weights, all replay, no gate.
-- **`nll_lepig_weights`:** the same with NLL×LEPIG state weights.
-- **`calibrated_gated`:**
-  - stops fitting when the loss on held-out fresh labels stops improving;
-  - deploys only if a paired test on those fresh labels shows t > 1.
-- **`balanced_replay`** and **`lepig_replay`:** the replay-buffer variants.
-- **`accept_self`:** speculative self-distillation.
+Selecting and reporting on the same starts would inflate the winner's score, so the final result never comes from a set used for selection.
 
-`fit.json` in each arm directory records:
-- the updates used;
-- the weights;
-- the gate verdict (`deploy`).
+**Stage 2: real checks R1–R5.** These need no new PEAR labels. Each check changes one fitting setting against an identical baseline (`experiments/real/arms/R*/`). They target the simulator claims most likely to differ on the real system.
 
-**Never deploy an arm whose gate said `deploy: false`.** Report it as "rejected" and keep the parent.
+| Check | Question | Why it may differ from the simulator |
+|---|---|---|
+| R1 | Is the deploy gate valid, and does it stop forgetting? | The simulator never regressed; the real system did (10/10 → 6/10) |
+| R2 | Update budget and overfitting | Real fits are full-batch on tens of states |
+| R3 | MSE vs NLL; one vs two PEAR draws at equal cost | Real 6-D arm + gripper head; the team's small results were mixed |
+| R4 | Sample weights (NLL gap, LEPIG, error) | Real hidden layer and tiny datasets |
+| R5 | Replay and forgetting | Real cross-task interference |
 
-3. Evaluate every deployed head on the frozen held-out starts. For Object1 these are starts 30–49; keep them frozen. Use the same evaluation the team used for Phase 3. Write each arm's outputs under `runs/eval/<arm>/`.
-4. Select:
+**The gate check (R1)** compares two things for every fitted head:
+- **the gate's verdict.** The gate tests non-inferiority on fresh new-task labels *and* on held-out old-task labels; the old-task part is the retention / forgetting guard.
+- **what actually happened** in native episodes, on the new task and on the old task.
 
-```bash
-python experiments/real/select_best.py --evals runs/eval --baseline baseline --meta runs/meta.json --out runs/selection
-```
+It counts **missed regressions** (the gate deployed a head that got worse) and **false alarms** (it rejected a head that got better). If the gate misses regressions, the threshold is tightened from stored losses with no refitting. If no threshold works, the gate is replaced by a short native check before each deploy.
 
-`meta.json` maps each arm to `{teacher_hours, updates, rejected_deploys}`. The selection rule was fixed before any held-out evaluation:
-1. Eligible arms have equal PEAR budgets and no rejected deploys.
-2. Each arm is compared with the baseline using an exact one-sided McNemar test on paired starts, Holm-adjusted across arms.
-3. The winner must have p < 0.10, otherwise **keep the baseline**.
+**Stage 3: closed-loop checks.**
+- **R6, OOD signal (no PEAR).** Does the ensemble or Laplace signal actually separate real OOD states (AUROC ≥ 0.70)? If not, the handoff uses audits plus regression instead of takeovers.
+- **R7, latency.** Is inference latency unchanged while fitting runs concurrently?
+- **S3a, query policy.** Ensemble vs LEPIG vs random.
+- **S3b, live handoff.** The proposal schedule vs the adaptive controller.
 
-## Stage 3: query and handoff decisions (needs PEAR)
+**Stage 4: the confirmation that counts.**
+1. Freeze both the recommended system and the proposal baseline.
+2. Run each end to end for 3 rounds of rollouts → PEAR labels → fit → gate, with an equal PEAR budget.
+3. Fit 3 seeds in the final round.
+4. Evaluate once on the confirmation set, in-distribution and under one OOD condition fixed in advance.
 
-**Which states to label.** These arms differ in which states get labeled, so each one needs its own PEAR round.
+**Only Stage 4's numbers are the system's result.** Stages 2–3 are ablations that explain the choices.
 
-```bash
-# 1. student-only rollouts of the Stage-2 winner on TRAIN2-9 (team's collection/eval scripts)
-# 2. rank candidate states per policy (same plan JSON as ensemble_query_selection.py, plus "parent")
-for POL in ensemble lepig random; do
-  python experiments/real/rank_queries.py --plan runs/q/plan.json --policy $POL --output runs/q/$POL
-done
-# 3. label each policy's selection with PEAR (unchanged team script; arms[].selection -> runs/q/$POL/selection.json)
-#    remote_live: run it on the edge box against the tunneled PEAR URL
-#    offline_batch: rsync runs/q and the trajectories to the PEAR machine, run it there, rsync runs/q/labels back
-python scripts/simple_student_corrections.py --plan runs/q/corrections-plan.json --output runs/q/labels
-# 4. fit each with the Stage-2 winning recipe (fit_arm.py), 5. evaluate held-out, 6. select_best.py
-```
+## What to report
 
-- **Budget:** about 3 policies × 32 states × 2 draws ≈ 96 PEAR calls per round. Multiply by the PEAR machine's measured seconds per label.
-- **Matched budgets:** keep `states_per_episode` and `max_new_states` identical across policies.
+`experiments/real/make_report.py` writes `docs/final-eval.md` with these sections:
+1. Setup and timing.
+2. The R1–R5 ablations, the gate-validity table and R7 latency.
+3. The query policy and the R6 signal check.
+4. The handoff.
+5. **The final result** (Stage 4 only).
+6. The chosen settings.
 
-**Who acts (handoff).** A live takeover needs `remote_live`. Under `offline_batch` the same controller
-turns takeovers into safe halts plus queued labels, so compare the two link modes too (simulator E7).
-Use `AdaptiveOwnerPolicy` in the live loop (`scripts/simple_live_handoff.py`). The integration is about five lines; see the docstring in `experiments/real/handoff_adapter.py`. The live loop must use the team's own calls: `select_owner`, `issue_ticket` and `dispatch`.
-
-**Configurations to compare on the same held-out starts:**
-1. **`scheduled`:** the proposal plan. Teacher-dominated, then 1-in-10 student steps rising each episode, then student-primary with fixed 1-in-7 audits and no way back.
-2. **`adaptive` + `hybrid`:**
-   - competence-driven phases;
-   - random audits for an unbiased competence estimate;
-   - a Laplace-epistemic takeover gate, so the teacher acts on OOD states;
-   - hindsight labels of the last 4 student states of failed episodes;
-   - a regression to the trial phase when audited acceptance or success drops.
-3. Optional **`adaptive` + `ensemble` gate:** the team's EnsembleDAgger score as the takeover signal.
-
-**Also run an OOD condition,** such as a camera, lighting or object-position perturbation, or an unseen Object task.
-
-**Report:**
-- deployed success;
-- PEAR calls and teacher-executed macros;
-- the share of takeovers on OOD versus in-distribution states;
-- observation-to-command latency, split by student-executed, teacher-takeover and all macros.
-
-## What to report (the poster and paper tables)
-
-1. **Learning per teacher label.** Unassisted held-out success against cumulative PEAR labels and PEAR-hours, one line per arm (`select_best.py` tables plus each arm's `fit.json`).
-2. **Safety of updates.** For each arm:
-   - how many fits the gate rejected;
-   - held-out success of rejected heads, if you evaluate them anyway as a check.
-
-   This is the evidence that the gate prevents the 10/10 → 6/10 regression the team observed.
-3. **Handoff:** deployed success, teacher fraction, OOD takeover share and latency percentiles.
-4. **Compute:** CPU fit seconds per arm, edge-box GPU memory, the PEAR machine's seconds per label, and the link mode.
+The runbook says how to write the plain-language decision summary at the top.
 
 ## Where each design choice came from
 

@@ -31,19 +31,30 @@ from simple_opd_train import load_portable_checkpoint, save_portable_checkpoint,
 
 DEFAULT_ARM = dict(name="arm", objective="forward_kl", selection="uniform", replay="all",
                    decision="fixed", promotion="gated", max_updates=400, chunk=50, fresh_frac=0.25,
-                   accept_tol_cm=1.5, weight_floor=0.25, seed=7, training={})
+                   accept_tol_cm=1.5, weight_floor=0.25, seed=7, training={},
+                   updates_per_new_label=None,   # if set: updates = round(k * new fitted states) (overrides max_updates)
+                   draws=2,                      # 1: supervise on the first PEAR draw only (one-draw labels)
+                   state_subsample=1.0,          # <1: keep this fraction of new states (matched-PEAR-cost arms)
+                   gate_mode="noninferior")
 
 
 def replay_keep(rows, policy: str, head, feats) -> np.ndarray:
     n = len(rows)
     if policy == "all":
         return np.arange(n)
-    kind, cap = policy.split(":")
-    cap = int(cap)
-    if n <= cap:
-        return np.arange(n)
+    kind, cap_s = (policy.split(":") + [""])[:2]
     demo = np.array([r.get("origin") == "demonstration" or r.get("group") == "demonstration" for r in rows])
     order = np.arange(n)                       # file order = collection order
+    if kind not in ("new_only", "recent_frac"):
+        cap = int(cap_s)
+        if n <= cap:
+            return np.arange(n)
+    if kind == "new_only":                     # no replay: corrections only, demonstrations dropped
+        return order[~demo] if (~demo).any() else order
+    if kind == "recent_frac":                  # demonstrations + only the newest fraction of corrections
+        new = order[~demo]
+        k = max(1, int(round(float(cap_s) * len(new))))
+        return np.sort(np.concatenate([order[demo], new[-k:]]))
     if kind == "fifo":
         return np.sort(np.concatenate([order[demo], order[~demo][-max(cap - demo.sum(), 0):]]))
     if kind == "balanced":
@@ -107,6 +118,8 @@ def main() -> None:
     ap.add_argument("--parent", help="parent checkpoint (omit to fit from scratch)")
     ap.add_argument("--arm", required=True, help="JSON object or path to a JSON file")
     ap.add_argument("--target-features", help="unlabeled recent student-visited states (LEPIG target set)")
+    ap.add_argument("--retention-features", help="labeled OLD-task states never trained on: the gate also "
+                    "requires non-inferiority here (forgetting guard)")
     ap.add_argument("--output", required=True)
     ap.add_argument("--refit-all", action="store_true", help="after gating, refit on all states for the final head")
     a = ap.parse_args()
@@ -125,7 +138,18 @@ def main() -> None:
     n_fresh = int(round(arm["fresh_frac"] * len(new))) if ref is not None else 0
     fresh = new[-n_fresh:] if n_fresh else np.array([], int)
     fit_idx = np.setdiff1d(keep, fresh)
-    x, y, v = X[fit_idx], Y[fit_idx], V[fit_idx]
+    if arm["state_subsample"] < 1.0:
+        is_new = np.array([rows[i].get("origin") != "demonstration" for i in fit_idx])
+        new_fit = fit_idx[is_new]
+        k = max(1, int(round(arm["state_subsample"] * len(new_fit))))
+        rng = np.random.default_rng(arm["seed"])
+        fit_idx = np.sort(np.concatenate([fit_idx[~is_new], rng.choice(new_fit, k, replace=False)]))
+    x, y, v = X[fit_idx], Y[fit_idx], V[fit_idx].clone()
+    if arm["draws"] == 1:
+        v[:, 1:] = False                       # one-draw labels: only the first PEAR draw supervises
+    n_new_fit = int(sum(rows[i].get("origin") != "demonstration" for i in fit_idx))
+    if arm["updates_per_new_label"]:
+        arm["max_updates"] = max(1, int(round(arm["updates_per_new_label"] * max(n_new_fit, 1))))
     if arm["objective"].startswith("accept_self") and ref is not None:
         y, v, n_acc = accept_self(ref, x, y, v, arm["accept_tol_cm"])
     else:
@@ -159,8 +183,18 @@ def main() -> None:
     else:
         used = done
     gate = dict(promote=True, reason="promotion gate disabled")
+    fresh_child = state_losses(head, X[fresh], Y[fresh], V[fresh]) if len(fresh) else None
+    retention = None
+    if a.retention_features and ref is not None:
+        r = load_features(a.retention_features)
+        rx, ry, rv = r["features"].float(), r["targets"].float(), r["valid"].bool()
+        rp, rc = state_losses(ref, rx, ry, rv), state_losses(head, rx, ry, rv)
+        retention = dict(gate=paired_gate(rp, rc, mode=arm["gate_mode"]), parent_mean=float(rp.mean()),
+                         child_mean=float(rc.mean()), n=len(rp))
     if arm["promotion"] == "gated" and fresh_parent is not None:
-        gate = paired_gate(fresh_parent, state_losses(head, X[fresh], Y[fresh], V[fresh]))
+        gate = paired_gate(fresh_parent, fresh_child, mode=arm["gate_mode"])
+        if retention is not None and not retention["gate"]["promote"]:
+            gate = dict(retention["gate"], promote=False, reason="old-task retention: child reliably worse (forgetting)")
     if a.refit_all and len(fresh):
         x2, y2, v2 = X[keep], Y[keep], V[keep]
         head, _ = train_head(features=x2, targets=y2, valid=v2, encoder_manifest=d["encoder_manifest"],
@@ -172,6 +206,10 @@ def main() -> None:
     write_json(out / "fit.json", dict(arm=arm, kept=len(keep), fresh_held_out=len(fresh), accepted_self=n_acc,
                                       updates_used=used, history=history, gate=gate,
                                       weights=dict(min=float(w.min()), max=float(w.max())),
+                                      fitted_states=int(len(fit_idx)), new_fitted_states=n_new_fit,
+                                      fresh_losses=dict(parent=None if fresh_parent is None else fresh_parent.tolist(),
+                                                        child=None if fresh_child is None else fresh_child.tolist()),
+                                      retention=retention,
                                       seconds=time.time() - t0, deploy=bool(gate["promote"])))
     print(json.dumps(dict(arm=arm["name"], deploy=gate["promote"], updates=used, gate=gate)))
 

@@ -58,23 +58,32 @@ def main() -> None:
     else:
         L += ["Not run. Expected `runs/profile/profile.json` (see docs/agent-runbook.md, Stage 0).", ""]
 
-    L += ["## 2. Fitting decisions on the same labels (Stage 2)", ""]
-    fits = sorted((R / "arms").glob("*/fit.json"))
-    if fits:
-        L += ["| arm | objective | selection | replay | decision | updates used | gate verdict | deployed |",
-              "|---|---|---|---|---|---|---|---|"]
-        for f in fits:
-            d = load(f)
-            arm = d["arm"]
-            L.append(f"| {arm['name']} | {arm['objective']} | {arm['selection']} | {arm['replay']} | {arm['decision']} | "
-                     f"{d['updates_used']} | {d['gate'].get('reason', '')} | {'yes' if d['deploy'] else '**no (kept parent)**'} |")
-        L.append("")
-    sel2 = load(R / "selection" / "stage2" / "selection.json")
-    if sel2:
-        L += sel_table(sel2) + ["", f"**Decision:** fit recipe = `{sel2['winner']}`.", ""]
-        decisions.append(("Fitting recipe (objective, sample weights, replay, stopping, gate)", sel2["winner"]))
-    elif not fits:
+    L += ["## 2. Real-system checks on the same labels (Stage 2, selection starts VAL10-29)", "",
+          "Each check changes one setting against the same baseline. These are ablations: they choose "
+          "settings, and their numbers are NOT the final result (that is section 5).", ""]
+    titles = {"R1_gate": "R1 deploy gate", "R2_updates": "R2 update budget / overfitting",
+              "R3_objective": "R3 objective and PEAR draws", "R4_weights": "R4 sample weights",
+              "R5_replay": "R5 replay and forgetting"}
+    any_check = False
+    for chk, title in titles.items():
+        sel = load(R / "selection" / chk / "selection.json")
+        if not sel:
+            continue
+        any_check = True
+        L += [f"### {title}", ""] + sel_table(sel) + ["", f"Choice: `{sel['winner']}`.", ""]
+        decisions.append((title, sel["winner"]))
+    if not any_check:
         L += ["Not run.", ""]
+    gc = load(R / "checks" / "gate" / "gate_check.json")
+    L += ["### R1 gate validity: does the gate's verdict match native outcomes (new task and old task)?", ""]
+    if gc:
+        L += [(R / "checks" / "gate" / "gate_check.md").read_text(), ""]
+        decisions.append(("Deploy gate validity", gc["verdict"]))
+    else:
+        L += ["Not run.", ""]
+    tm = load(R / "checks" / "timing" / "timing.json")
+    L += ["### R7 inference latency with training running concurrently", ""]
+    L += (["| item | value |", "|---|---|"] + [f"| {k} | {v} |" for k, v in tm.items()] + [""]) if tm else ["Not run.", ""]
 
     L += ["## 3. Which states to send to PEAR (Stage 3)", ""]
     sel3 = load(R / "selection" / "stage3_query" / "selection.json")
@@ -84,6 +93,13 @@ def main() -> None:
     else:
         L += ["Not run.", ""]
 
+    sc = load(R / "checks" / "signal" / "signal_check.json")
+    L += ["### R6 takeover signal: does it detect real OOD states?", ""]
+    if sc:
+        L += [(R / "checks" / "signal" / "signal_check.md").read_text(), ""]
+        decisions.append(("Takeover signal", sc.get("chosen") or "none qualifies (audits + regression only)"))
+    else:
+        L += ["Not run.", ""]
     L += ["## 4. Handoff: who acts, takeovers, OOD (Stage 3)", ""]
     hs = sorted((R / "handoff").glob("*/summary.json"))
     if hs:
@@ -106,7 +122,24 @@ def main() -> None:
     else:
         L += ["Not run.", ""]
 
-    L += ["## 5. Final system", ""]
+    L += ["## 5. FINAL RESULT: confirmation of the frozen system (Stage 4, untouched starts)", "",
+          "Only this section may be quoted as the system's result. The system was frozen before these "
+          "runs; the starts and tasks below were never used for tuning or selection.", ""]
+    fin = load(R / "selection" / "final" / "selection.json")
+    if fin:
+        L += sel_table(fin) + [""]
+        fh = sorted((R / "final" / "handoff").glob("*/summary.json"))
+        if fh:
+            L += ["| system | deployed success | PEAR calls | teacher macros | halts | OOD success |", "|---|---|---|---|---|---|"]
+            for h in fh:
+                d = load(h)
+                L.append(f"| {h.parent.name} | {d['successes']}/{d['episodes']} | {d.get('teacher_calls', '?')} | "
+                         f"{d.get('teacher_macros', '?')} | {d.get('halts', 0)} | "
+                         f"{d.get('ood', {}).get('successes', '?')}/{d.get('ood', {}).get('episodes', '?')} |")
+            L.append("")
+    else:
+        L += ["Not run yet. Until it is, no number in this document is a final result.", ""]
+    L += ["## 6. Chosen settings (from sections 2-4)", ""]
     if decisions:
         L += ["| decision | choice |", "|---|---|"] + [f"| {k} | `{v}` |" for k, v in decisions] + [""]
     else:

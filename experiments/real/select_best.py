@@ -66,10 +66,11 @@ def main() -> None:
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--meta", help="JSON {arm: {teacher_hours, updates, rejected_deploys}} from fit/collect logs")
     ap.add_argument("--alpha", type=float, default=0.10)
+    ap.add_argument("--exclude", nargs="*", default=["parent"], help="evaluation dirs that are not arms")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     meta = json.loads(Path(a.meta).read_text()) if a.meta else {}
-    arms = {p.name: episodes(p) for p in sorted(Path(a.evals).iterdir()) if p.is_dir()}
+    arms = {p.name: episodes(p) for p in sorted(Path(a.evals).iterdir()) if p.is_dir() and p.name not in a.exclude}
     base = arms[a.baseline]
     rows = []
     for name, ep in arms.items():

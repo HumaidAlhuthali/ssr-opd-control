@@ -1,0 +1,12 @@
+{
+ "name": "recommended",
+ "objective": "forward_kl",
+ "selection": "nll",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "gated",
+ "max_updates": 400,
+ "fresh_frac": 0.25,
+ "updates_per_new_label": 4,
+ "gate_mode": "noninferior"
+}

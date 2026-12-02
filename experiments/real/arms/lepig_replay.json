@@ -1,1 +1,0 @@
-{"name": "lepig_replay", "objective": "forward_kl", "selection": "uniform", "replay": "lepig:120", "decision": "fixed", "promotion": "none", "max_updates": 400}

@@ -1,0 +1,10 @@
+{
+ "name": "upd1600",
+ "objective": "forward_kl",
+ "selection": "uniform",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "none",
+ "max_updates": 1600,
+ "fresh_frac": 0.25
+}
