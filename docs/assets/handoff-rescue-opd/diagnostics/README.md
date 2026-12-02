@@ -34,3 +34,9 @@ The filtered pool has eight observations meeting the heuristic `width < 1.5 cm a
 At the post-close state, the two real samples request a 20 cm lift with HOLD versus a 3 cm descent with OPEN. The fixed screen drops this pair. Across the eleven rescue states it retains seven, but also drops the student takeover boundary (5.10 cm disagreement) and the eventual successful transport/descent action (25 cm disagreement). This illustrates that screening can remove useful transition coverage as well as conflicts. It does not prove that removing these particular states causes a training regression. The scheduled filter threshold is unchanged.
 
 ![Native camera frames, preserved aspect ratio](train8-recovery-frames.png)
+
+## Distribution fit versus the deployed action
+
+[Mixture parameters on the exact same TRAIN8 reset observation](decoder-train8-reset.json). The warm NLL head chooses an approach near `(13.05, -8.36, 0.02)` cm with mixture weight 0.964. The corrected head still has a nearby component `(13.09, -7.42, 0.10)` cm, but assigns it only 0.332 weight; a shorter approach `(7.36, -3.30, -0.02)` cm receives 0.647 and is selected. Both heads choose HOLD with probability above 0.997. The drift is therefore not a gripper-class change or an inability to represent the older approach. It is a change in the conditional arm mixture and its greedy selection. No alternative decoder is substituted in any reported evaluation.
+
+The correction pool also contains new reset observations (three at the 32-state budget), so a blanket claim that resets were never labeled would be false. The issue is not established as a single missing phase or a single head-capacity limit.

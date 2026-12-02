@@ -1,0 +1,17 @@
+{
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.13.0+cu130",
+    "transformers": "5.22.2",
+    "tokenizers": "0.23.3",
+    "torchvision": "0.28.0+cu130",
+    "numpy": "2.2.6",
+    "pillow": "13.0.0",
+    "safetensors": "0.8.0",
+    "huggingface-hub": "2.5.0"
+  },
+  "torch_compiled_cuda": "13.0",
+  "scope": "Local RTX4090 learner environment used for CUDA frozen-feature encoding and native evaluations; metadata probe allocated no GPU context",
+  "cloud_spend_usd": 0
+}

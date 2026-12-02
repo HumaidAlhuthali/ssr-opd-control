@@ -35,6 +35,8 @@ The trainer uses fresh Adam each round, full MSE head capacity, a normalized XYZ
 
 Portable checkpoints contain model weights/specification, encoder manifest, input calibration, training rows/indices, loss, label-state count, and round. Use the saved encoder device/precision and schema. Report unique labeled states, collected draws, and training targets separately when one-sample and two-sample data are mixed.
 
+The tested CUDA learner uses **PyTorch 2.13.0+cu130 and Transformers 5.22.2**; [the full recorded environment](assets/handoff-rescue-opd/runtime-environment.json) includes tokenizer and image-library versions. A matching model ID, revision and feature dimension do not establish numerical encoder compatibility across library versions. Before evaluating these heads in another environment, compare frozen features for the same saved observations and reproduce known native outcomes. The published 2.2B demos32 NLL checkpoint succeeds on starts 30/31/32 at 114/113/110 native steps in the recorded 4090 environment. Reproduction checks are not additional statistical samples. An external runtime failure must not be reported as a model failure.
+
 ## Handoff interface for the scheduler teammate
 
 `scripts/simple_handoff.py` provides `SimpleAdaptiveHandoff`:
