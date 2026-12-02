@@ -1,0 +1,113 @@
+{
+  "threshold_cm": 5.0,
+  "rows": [
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-000",
+      "origin": "student_boundary",
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.099019516515143,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-001",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-002",
+      "origin": "teacher_rollout",
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 23.00000011920929,
+      "gripper_mismatch": true,
+      "reasons": [
+        "gripper_sign_disagreement",
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-003",
+      "origin": "teacher_rollout",
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 20.0,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-004",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-005",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-006",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.9999999403953552,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-007",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-008",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 5.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-009",
+      "origin": "teacher_rollout",
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8/turn-010",
+      "origin": "teacher_rollout",
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 25.0,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "checkpoints": {
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5a-fit-500m-all/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 77,
+      "saved_actions": 842,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5a-fit-500m-filtered/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 60,
+      "saved_actions": 1179,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5a-fit-22b-all/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 77,
+      "saved_actions": 812,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5a-fit-22b-filtered/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 60,
+      "saved_actions": 1170,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-all/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 29,
+      "saved_actions": 869,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-filtered/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 25,
+      "saved_actions": 720,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-demos32-plus-handoff-opd/forward_kl/phase5/checkpoint.pt": {
+      "unique_inputs": 39,
+      "saved_actions": 716,
+      "episodes": 40,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt": {
+      "unique_inputs": 18,
+      "saved_actions": 346,
+      "episodes": 20,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-forward_kl/forward_kl/budget50/checkpoint.pt": {
+      "unique_inputs": 32,
+      "saved_actions": 281,
+      "episodes": 20,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    },
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt": {
+      "unique_inputs": 18,
+      "saved_actions": 617,
+      "episodes": 20,
+      "max_error": 5.960464477539063e-08,
+      "min_xyz_std": 0.04999999701976776
+    }
+  },
+  "episodes": 340,
+  "saved_actions": 7552,
+  "teacher_queries": 0
+}

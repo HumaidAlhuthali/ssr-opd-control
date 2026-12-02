@@ -1,30 +1,79 @@
-# Phase 5: fixed-filter ablation and adaptive rescue learning
+# Phase 5: on-policy sample filtering and adaptive PEAR rescue learning
 
-**Phase 5A is complete on starts 30–49. Phase 5B collection is running; the additional 10–29 checks follow collection.** Local RTX4090 only; $0 Modal. **The filter did not improve this split:** 500M remains 0/20; 2.2B changes from 1/20 unfiltered to 0/20 filtered. The initialized students scored 4/20 and 5/20 respectively.
+**This correction round did not produce a reliable aggregate OPD gain.** The best demonstration-only reference remains 27/40. Rescue training newly solves individual starts but loses earlier successes. Every comparison below uses sample NLL; data origin determines whether the supervision is on-policy, demonstration data or recovery replay.
 
-The fixed filter rejects two-draw correction pairs with different gripper signs or XYZ separation above 5 cm. It retains 42 of 59 unique pairs, drops 17, and preserves all 18 initial demonstration states. Both models receive the same selected inputs and the same frozen TRAIN-chosen recipe: fresh 400-update AdamW,seed 7,hidden dropout 0.1,jitter 0.02,batch 16,weight decay 0.01,semantic gain 0.3,XYZ floor 0.05,rotation std 0.1. Initial 18 states retain total weight 2 versus 1 for added states.
+[All paired outcomes, Wilson intervals and McNemar comparisons](results.json) · [Portable checkpoints and features](manifest.json) · [Saved-command verification](checks.json) · [Every rescue attempt](collection.json) · [Recorded CUDA runtime](runtime-environment.json)
 
-A newly fitted unfiltered 77-state control uses the identical full pool. The filtered fit uses 60 states. This avoids mistaking a different collection budget for a filtering effect. The original 53-state checkpoint remains an additional, unequal-budget reference. The screen changes the sample-conditioned training distribution; it does not certify teacher correctness or estimate unbiased forward KL to the unscreened teacher.
+All evaluations use CUDA with teacher assistance disabled. Both 20-start sets are reported, followed by their 40-start union. No training hyperparameters or 5 cm filter threshold were chosen from these outcomes. One training seed is used. Starts 30–49 are reused development data; 10–29 is an additional frozen set, but 10–19 has historical project use. Neither is described as globally virgin.
 
-| Model | Warm18 | Unfiltered77 | Filtered60 | Filtered gained/lost vs unfiltered | One-sided paired p |
-|---|---:|---:|---:|---|---:|
-| 500m | 4/20 | 0/20 | 0/20 | 0 / 0 | 1 |
-| 22b | 5/20 | 1/20 | 0/20 | 0 / 1 | 1 |
+| Model | Arm | States | 30–49 success | 10–29 success | Combined success |
+|---|---|---:|---:|---:|---:|
+| 500M | Warmstart | 18 | 4/20 | 4/20 | 8/40 |
+| 500M | Single-step pool, unfiltered | 77 | 0/20 | 0/20 | 0/40 |
+| 500M | Single-step pool, filtered | 60 | 0/20 | 0/20 | 0/40 |
+| 2.2B | Warmstart | 18 | 5/20 | 5/20 | 10/40 |
+| 2.2B | Teacher demos32 | 32 | 16/20 | 11/20 | 27/40 |
+| 2.2B | Single-step pool, unfiltered | 77 | 1/20 | 1/20 | 2/40 |
+| 2.2B | Single-step pool, filtered | 60 | 0/20 | 0/20 | 0/40 |
+| 2.2B | Warm + all clean rescues | 29 | 1/20 | 1/20 | 2/40 |
+| 2.2B | Warm + filtered rescues | 25 | 4/20 | 6/20 | 10/40 |
+| 2.2B | Demos32 + filtered rescues | 39 | 10/20 | 5/20 | 15/40 |
 
-[Paired outcomes, Wilson intervals and conservative Holm adjustment](phase5a/results.json) · [Portable checkpoints/features](phase5a/manifest.json) · [Command verification](phase5a/checks.json).
+The per-start changes matter as well as the totals:
 
-[TRAIN-only failure diagnostics](diagnostics/README.md) independently verify the NLL gradients, locate approach/descent drift, measure effective gripper weighting, and show an unsuccessful intermediate grasp inside the successful PEAR rescue. These analyses do not alter the fixed Phase 5 comparison.
+- Warm + all clean rescues versus Warmstart: 2 newly solved starts and 10 previously solved starts lost; one-sided paired p=0.996826, Holm-adjusted p=1.
+- Warm + filtered rescues versus Warmstart: 8 newly solved starts and 8 previously solved starts lost; one-sided paired p=0.59819, Holm-adjusted p=1.
+- Demos32 + filtered rescues versus Teacher demos32: 5 newly solved starts and 17 previously solved starts lost; one-sided paired p=0.997828, Holm-adjusted p=1.
 
-All 2,010 saved commands across 80 episodes reproduce. Evaluation is unassisted and CUDA-based. These are frozen visual-language encoders plus learned action heads; only 500M supplied the original query states. The 2.2B rows above are shared-state replay.
+## Partial progress across the same forty starts
 
-Phase 5B uses the actual 2.2B warm parent on TRAIN2–9. The first default adaptive trigger or three-transition stall after at least two student macros determines takeover. CUDA student prefixes are exactly replayed to free the 4090 for PEAR; this is not a simultaneous-residency latency benchmark. Only the takeover boundary is student-visited; subsequent closed-loop teacher states are recovery replay. Failed/incomplete attempts will be retained.
+| 2.2B arm | Sustained lift | First-CLOSE mean XY gap | First-CLOSE mean absolute Z gap |
+|---|---:|---:|---:|
+| Warmstart | 14/40 | 3.82 cm | 1.21 cm |
+| Teacher demos32 | 29/40 | 2.63 cm | 0.81 cm |
+| Warm + all clean rescues | 2/40 | 4.01 cm | 2.42 cm |
+| Warm + filtered rescues | 14/40 | 2.91 cm | 2.13 cm |
+| Demos32 + filtered rescues | 24/40 | 2.74 cm | 1.01 cm |
 
-Both 30–49 and 10–29 are frozen for these fits. Starts 10–19 have prior project evaluations, so 10–29 is an additional evaluation split, not globally virgin. Reused 30–49 results are development evidence. One seed and paired initial states do not establish broad generalization. The fixed 5 cm threshold was specified before this run; the conservative 48-comparison statistical plan was recorded before inspecting Phase 5 outcome results.
+The backbones are frozen; learning updates the 1.33M (500M backbone) or 1.89M (2.2B backbone) action head. Both have 128-wide hidden layers. These results do not establish VLM fine-tuning.
 
-## First verified 2.2B rescue — training evaluation pending
+## Rescue-state composition
 
-On Object1 TRAIN8, the CUDA 2.2B warm student fails at the 280-step native horizon with no teacher assistance. Its adaptive uncertainty trigger fires after two student actions, at native step 20. Exact replay of that prefix and both camera images is verified before PEAR takes control. PEAR then executes 11 uncapped actions and achieves native task success at step 179. Maximum reasoning length is 1,537 tokens per choice, below the 6,000-token cap.
+| Arm | Total states | New student boundary states | New teacher recovery states |
+|---|---:|---:|---:|
+| Warm + all clean rescues | 29 | 1 | 10 |
+| Warm + filtered rescues | 25 | 0 | 7 |
+| Demos32 + filtered rescues | 39 | 0 | 7 |
 
-[Native rescue video](demos/adaptive-train8-pear-rescue.mp4) · [Teacher-assisted outcome](demos/adaptive-train8-summary.json) · [Exact takeover proof](demos/adaptive-train8-prefix-proof.json) · [Student-only TRAIN2–9 outcomes](demos/2.2b-student-only-train2-9.json). The video plays simulator frames at 20 fps and omits teacher service waits. It demonstrates a PEAR-assisted rescue, **not an improvement in the trained student's unassisted success**.
+The state screen can remove the takeover boundary itself. A row with zero retained student boundaries uses only teacher-controlled recovery additions; its artifact name is not evidence of pure own-policy sampling.
 
-The bounded collection is still in progress. At this snapshot, TRAIN5 and TRAIN6 ended cleanly but incompletely at their per-attempt wall limits; TRAIN7 failed at the full native horizon. Those attempts remain archived. An explicit continuation sidecar may replay a clean, time-limited episode's identical cached requests and actions before querying new states. Every reused pair must match the full teacher request and observed state/images; completed or unclean episodes cannot use this continuation path. Cached replays incur no new teacher queries. The original two-hour lease and hard deadline remain unchanged.
+## Native demonstrations
+
+[One newly solved student-only case, with the aggregate regression displayed](demos/22b-start37-rescue-learning.mp4): warm18 and demos32 fail start 37 at step 280; rescue29 succeeds at step 117. This post-hoc illustrative gain does not change the original sample counts. [Exact reproduction check](demos/22b-start37-reproduction.json).
+
+[Adaptive PEAR rescue of TRAIN8](demos/adaptive-train8-pear-rescue.mp4): two student actions followed by eleven PEAR actions achieve official success at step 179; the student-only parent fails at 280. This is assisted success.
+
+![Fixed disagreement filter](filter-ablation.png)
+
+![Rescue-data learning](rescue-learning.png)
+
+## Collection cost and shortfall
+
+The bounded lease produced 1 clean successful rescue across 5 failing TRAIN starts and 9 attempts: 4 full native failures and 4 incomplete attempts. The requested three to four clean rescues were not reached. There were 104 attempted K=2 requests, 100 completed clean pairs, and 26 exact cached replays with no new query. Median completed request latency was 50.81s; the lease lasted 6755.21s. Only the successful trajectory contributes eleven new states and twenty-two draws to the all-rescue fit. [Cost details](collection-metrics.json) · [Per-step telemetry](telemetry.json).
+
+
+## What was tested
+
+**Phase 5A:** retain 42 of 59 unique NLL correction pairs from the prior 500M runs, dropping 17 for gripper-sign disagreement or XYZ separation above 5 cm. Keep 18 initialization states unchanged. Fit a fresh same-pool unfiltered 77-state control and a filtered 60-state head for each backbone. This remains 500M own-policy data and 2.2B shared-state replay. Screening conditions the training distribution; agreeing samples can still be wrong.
+
+**Phase 5B:** the actual 2.2B NLL warm parent scored 3/8 on TRAIN2–9. Five failing starts triggered uncertainty after two student actions. The bounded local PEAR collection obtained **1 clean successful rescue trajectory**, with all unsuccessful/incomplete attempts retained. At most one success per start enters training. Exact physical-state and camera replay frees the same 4090 for PEAR; simultaneous local model residency and wall-clock robot handoff are not claimed.
+
+[TRAIN-only failure diagnostics](diagnostics/README.md) separately check approach drift, effective gripper weighting, and the NLL implementation. They do not change the fixed fits or select hyperparameters from these evaluation results.
+
+At each takeover PEAR executes choice zero of two real action draws and continues closed loop with T=0.3, medium reasoning, 12 executed transitions, and 512 prior-reasoning tokens only after its own executed actions. Capped or invalid responses are excluded. Only the first takeover state is student-visited; the rest are teacher-controlled recovery replay. Selecting successful rescues further conditions the dataset. The result is interactive imitation with sample NLL, not pure unassisted-student-occupancy forward KL and not a policy-gradient method.
+
+Each requested rescue arm uses fresh 400-update regularized NLL fitting with the unchanged TRAIN-chosen recipe, seed 7 and frozen VLM. The original 18 initialization states have total weight 2; all other states together have weight 1, including the added 14 demonstration states in the demos32 branch. The filter applies only to new rescue states. Both draws are retained for admitted pairs. Missing second draws in the original eight demonstrations remain masked.
+
+The rescue fits have different data budgets from their warm/demos32 references. Improvement would establish benefit from the complete interactive-data recipe, not isolate on-policy sampling from added teacher data. Paired one-sided tests report gains and losses; conservative Holm adjustment uses a 48-comparison family across both splits and their overlapping combined report. These tests describe this task and training seed.
+
+The PEAR lease allowed at most four clean rescues within two hours and the 20:15 UTC hard cutoff; it stopped when the allowed attempts were exhausted. Actual attempts, incomplete episodes and lease timing are retained in the collection receipts. Final CUDA work runs with PEAR stopped. Cloud spend is zero. Reverse KL remains excluded because a sampled reasoning-trace conditional probability is not the marginal action probability.

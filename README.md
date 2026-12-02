@@ -18,11 +18,14 @@ regressions and the final-budget outcomes are preserved in the
 Phase4 device profiling is complete: both models ran concurrent GPU shadow-head
 updates and ten atomic checkpoint swaps with PEAR stopped.
 [Measured latency and memory](docs/simple-opd-handoff.md#concurrent-on-device-profile--december-2).
-Phase 5A filtering is complete on starts 30–49 and shows no gain. The genuine
-2.2B adaptive-rescue collection is running: the first clean rescue succeeds on
-TRAIN8 at native step 179 after two student actions and eleven PEAR actions,
-where the student alone fails at 280. This is assisted success; post-training
-student evaluation and the additional frozen 10–29 checks remain pending.
+Phase 5 is complete on both twenty-start sets. For 2.2B, warmstart scores
+**10/40**, demonstration-only training **27/40**, and the three rescue-trained
+variants **2/40, 10/40 and 15/40**. These correction rounds do not establish an
+aggregate OPD gain. A [selected before/after demonstration](docs/assets/handoff-rescue-opd/demos/22b-start37-rescue-learning.mp4)
+shows real student-only improvement on start 37, alongside the aggregate regression.
+The adaptive teacher also rescues TRAIN8 at step 179 after two student actions
+and eleven PEAR actions; the matching student-only parent fails at 280.
+[All paired outcomes, checkpoints, plots and collection costs](docs/assets/handoff-rescue-opd/README.md).
 Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
 are used.
 

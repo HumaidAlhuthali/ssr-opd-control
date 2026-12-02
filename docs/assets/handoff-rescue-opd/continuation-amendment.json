@@ -1,0 +1,18 @@
+{
+  "recorded_epoch": 1796234320.0487065,
+  "reason": "15-minute attempt limits left clean uncapped trajectories incomplete; resume those exactly on the one allowed retry",
+  "prior_collector_sha256": "eb7fd10f429ad503654d76ed551a29f19e13e58f5659f6c7e6fa08f1fcbb474a",
+  "unchanged": [
+    "7200-second existing lease",
+    "four clean rescues stop",
+    "20:15UTC absolute cutoff",
+    "teacher settings",
+    "training recipes",
+    "first-draw execution"
+  ],
+  "safeguards": "Only clean episode_time_limit sources; same task/start/student checkpoint/prefix; every reused pair verifies exact observed state/cameras and full teacher payload",
+  "initial_sidecars": [
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train5-retry1.continuation.json",
+    "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train6-retry1.continuation.json"
+  ]
+}

@@ -1,4 +1,4 @@
-# Local four-phase OPD experiment
+# Local OPD experiments — phases 1–5
 
 User-authorized December 2, 2026. Use only the existing local RTX 4090; no Modal or other cloud allocation. Preserve failed attempts. Commit and push each phase before starting the next. Larger evaluation and the compute scheduler remain separate responsibilities.
 
@@ -8,6 +8,7 @@ User-authorized December 2, 2026. Use only the existing local RTX 4090; no Modal
 | 2: Three paired adaptive rescue checks | Complete: student-only 0/3, adaptive 0/3 | [All six episodes and telemetry](assets/simple-handoff/object1-paired-20261202/results.json); no rejected teacher responses |
 | 3: Teacher-state versus student-state label curves | Complete: 18 → 32 → 53 states | [Curves, all paired outcomes, twenty checkpoints and videos](assets/multi-budget-opd/README.md); all 400 native held-out episodes complete |
 | 4: Concurrent shadow-student profile | Complete: ten swaps and 500 head updates per model | [Timing distributions, VRAM and telemetry](assets/simple-handoff/concurrent-scheduler-profile.json); PEAR off, zero new teacher queries |
+| 5: Disagreement filtering and actual 2.2B rescue learning | Complete: both twenty-start sets; one clean rescue obtained | [Seven new heads, paired results, native videos and telemetry](assets/handoff-rescue-opd/README.md); no aggregate OPD gain |
 
 Phase 1 used the same eighteen clean states, newly encoded with the pinned 2.2B model. All five heads received independent 400-update fresh-Adam fits with the requested calibration and variance settings. The executed-action MSE model scored 2/4, the other four models 1/4, with zero teacher queries. Package checks and GPU shutdown are already recorded; duplicating the experiment would add no requested evidence.
 
@@ -74,27 +75,28 @@ Final verification: eight checkpoints reload with 53 unique causal inputs each; 
 
 ![Sustained lift versus actual unique labels](assets/multi-budget-opd/sustained_lift-curve.png)
 
-Phase4 is complete. The subsequently authorized Phase5 starts only after the Phase4 publication. Phase5B stops teacher collection at four clean rescues or 20:15UTC; full publication/shutdown deadline 22:00UTC.
+## Completed Phase 5
 
-## Phase 5A — fixed disagreement filter
+Phase 5 began after Phase 4 was verified and pushed. The fixed 5 cm / gripper-sign screen kept 42 of 59 correction pairs. On the combined forty starts, fresh unfiltered77 versus filtered60 scores 0/40 versus 0/40 for 500M and 2/40 versus 0/40 for 2.2B. Filtering did not repair the regression.
 
-[Four portable checkpoints, paired results and verification](assets/handoff-rescue-opd/README.md).
-The fixed 5 cm / gripper-sign screen retains 42 of 59 unique NLL correction pairs
-from the two prior rounds. With 18 initialization states, the filtered fit uses
-60 states; its fresh same-pool unfiltered control uses 77. On starts 30–49,
-500M scores 0/20 for both; 2.2B scores 1/20 unfiltered and 0/20 filtered.
-The filter does not resolve the regression. All 2,010 saved commands reproduce.
-The hourly audit passed 2,210 tests, with four skips and five existing warnings.
+The actual 2.2B warm parent scored 3/8 on TRAIN2–9. Its five failures triggered uncertainty after two student macros. Exact physical-state and camera replay then let PEAR continue in closed loop. Nine attempts produced one clean successful rescue, four full native failures and four incomplete attempts. TRAIN8 succeeded at native step 179 after two student actions and eleven PEAR actions; the matching student-only parent fails at 280. The target of three to four clean rescues was not reached.
 
-The designated 2.2B NLL parent completed new CUDA TRAIN2–9 rollouts: 3/8 successes.
-The five failures (TRAIN5–9) each trigger the existing uncertainty rule after two
-student macros. Phase 5B will exactly replay these prefixes, let PEAR continue
-in closed loop, and retain clean successful rescues for the requested fixed fits.
-At most one clean rescue per start is admitted; a failed start can receive one
-fresh retry within the same bounded lease. The initial boundary is student-visited;
-later teacher-controlled states are recovery replay. The teacher stops after four
-clean rescues or 7,200 seconds, with an absolute cutoff of 20:15 UTC.
+The teacher lease closed at 19:16:51 UTC after 6,755.21 seconds, before both the two-hour cap and the 20:15 UTC cutoff. There were 104 attempted K=2 requests, 100 completed clean pairs and 26 exact cached replays. Only the successful trajectory enters training. All seven fixed Phase 5 heads and both evaluation sets are complete.
 
-Starts 10–19 have historical project evaluations. Thus 10–29 is an additional
-frozen split for Phase 5, not globally virgin. No training choices use either
-Phase 5 evaluation set. All work remains local, with zero Modal spend.
+| 2.2B NLL arm | Unique states | Starts 30–49 | Starts 10–29 | Combined |
+|---|---:|---:|---:|---:|
+| Warmstart | 18 | 5/20 | 5/20 | 10/40 |
+| Teacher demonstrations | 32 | 16/20 | 11/20 | 27/40 |
+| Warm + all rescue states | 29 | 1/20 | 1/20 | 2/40 |
+| Warm + filtered rescue states | 25 | 4/20 | 6/20 | 10/40 |
+| Demonstrations + filtered rescue states | 39 | 10/20 | 5/20 | 15/40 |
+
+All-rescue training gains two starts but loses ten relative to warmstart. Filtering gains eight and loses eight. Adding filtered rescue data to demos32 gains five and loses seventeen. No positive aggregate rescue gain is established. Partial progress, Wilson intervals and all paired tests are in the [complete package](assets/handoff-rescue-opd/README.md).
+
+[Selected student-only learning video](assets/handoff-rescue-opd/demos/22b-start37-rescue-learning.mp4): on start 37, warm18 and demos32 fail at 280 while rescue29 succeeds at 117. Frozen recordings reproduce the original outcomes and add no statistical samples. The video displays the aggregate regression. [Assisted TRAIN8 rescue](assets/handoff-rescue-opd/demos/adaptive-train8-pear-rescue.mp4) is a distinct handoff result.
+
+Only one new rescue state is an actual student takeover boundary; ten are teacher-controlled continuation states. The fixed filter drops the boundary, leaving seven teacher-recovery states. The filtered arms therefore cannot be called pure own-policy distillation. Starts 30–49 are reused development data; starts 10–19 also have historical project use. Neither twenty-start set is described as globally virgin. One training seed is used.
+
+Verification reproduces all 7,552 saved commands across the 340 new Phase 5 episodes; the combined tables also reuse sixty unchanged baseline episodes from Phase 3. Audit 12 passes 2,192 tracked tests with four skips and five existing warnings. The 23 untracked Goal-diagnostic tests and their source remain outside the published changes. [Runtime and numerical compatibility notes](simple-opd-handoff.md) accompany the portable heads.
+
+A separate, bounded parent-preservation test follows core publication in response to the user's request to keep diagnosing OPD. It uses zero teacher queries and a TRAIN-only gate before any further evaluation. Its results will be reported separately from the fixed Phase 5 comparisons. All work remains local; Modal spend is zero.

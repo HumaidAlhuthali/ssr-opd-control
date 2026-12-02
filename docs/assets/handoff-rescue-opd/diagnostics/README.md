@@ -40,3 +40,9 @@ At the post-close state, the two real samples request a 20 cm lift with HOLD ver
 [Mixture parameters on the exact same TRAIN8 reset observation](decoder-train8-reset.json). The warm NLL head chooses an approach near `(13.05, -8.36, 0.02)` cm with mixture weight 0.964. The corrected head still has a nearby component `(13.09, -7.42, 0.10)` cm, but assigns it only 0.332 weight; a shorter approach `(7.36, -3.30, -0.02)` cm receives 0.647 and is selected. Both heads choose HOLD with probability above 0.997. The drift is therefore not a gripper-class change or an inability to represent the older approach. It is a change in the conditional arm mixture and its greedy selection. No alternative decoder is substituted in any reported evaluation.
 
 The correction pool also contains new reset observations (three at the 32-state budget), so a blanket claim that resets were never labeled would be false. The issue is not established as a single missing phase or a single head-capacity limit.
+
+## New rescue-trained heads on successful parent observations
+
+[Counterfactual action check](rescue-parent-behavior-drift.json) uses the 28 saved observations from the three successful 2.2B warm-parent TRAIN rollouts. The parent commands reproduce from those features. The all-rescue29, filtered25 and demos32-plus-filtered39 heads change the arm command by a mean 2.56, 2.06 and 3.22 cm respectively, with maximum changes of 15.91, 10.50 and 19.15 cm. None changes the gripper class on these observations. All three comparisons here are against warm18, including the demos32-plus-rescue arm.
+
+Thus gripper-class imbalance alone cannot explain these particular command changes. The observation-level check motivates a bounded parent-preservation test, but does not establish the resulting trajectories or prove that each changed action is harmful. It uses no extra VLM forwards, teacher calls or evaluation-set tuning.

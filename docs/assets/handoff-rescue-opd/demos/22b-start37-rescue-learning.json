@@ -1,0 +1,24 @@
+{
+  "source_sha256": {
+    "22b-warm18-start37.mp4": "023956ad664b478feb8f07ad1c21d1aaf1b7159667016a1d781a96a9edb472eb",
+    "22b-demos32-start37.mp4": "bf07653c9f76e0fd1f991d126e58429e2bf32feaae3ff8ffea8c5785b9166ba3",
+    "22b-rescue29-start37.mp4": "2310c2cde0718436bf2520c9f43800dbe888a08e651f1ca709d7d8c2f8418054"
+  },
+  "output": "22b-start37-rescue-learning.mp4",
+  "native_steps": [
+    280,
+    280,
+    117
+  ],
+  "task_id": 1,
+  "start_id": 37,
+  "edits": "Agent-camera crops; native20fps; successful terminal frame held; text annotations",
+  "selection": "Post-hoc illustrative gain; aggregate regression explicitly displayed",
+  "reproduction": "22b-start37-reproduction.json",
+  "teacher_assistance": false,
+  "training_state_composition": {
+    "warm": 18,
+    "student_takeover": 1,
+    "teacher_continuation": 10
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "selected": [
+    {
+      "case": {
+        "name": "object1-5",
+        "task_id": 1,
+        "trial_id": 5
+      },
+      "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-5/turn-002",
+      "student_macros": 2,
+      "reason": "high_uncertainty",
+      "uncertainty": 0.30652156472206116,
+      "ood_ratio": 0.9025271278073863,
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "source_summary": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-5/summary.json",
+      "telemetry": [
+        {
+          "turn": 0,
+          "native_steps": 0,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.08003419637680054,
+          "ood_ratio": 0.7165972986284163,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 39.27866098820232,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 1,
+          "native_steps": 12,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.0755363330245018,
+          "ood_ratio": 0.904238689310262,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 78.08755000587553,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 2,
+          "native_steps": 20,
+          "proposed_owner": "teacher",
+          "reason": "high_uncertainty",
+          "uncertainty": 0.30652156472206116,
+          "ood_ratio": 0.9025271278073863,
+          "minimum_two_student_macros_met": true,
+          "stalled": false,
+          "student_latency_ms": 77.6809680100996,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "name": "object1-6",
+        "task_id": 1,
+        "trial_id": 6
+      },
+      "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-6/turn-002",
+      "student_macros": 2,
+      "reason": "high_uncertainty",
+      "uncertainty": 0.29503872990608215,
+      "ood_ratio": 0.8839302994771369,
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "source_summary": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-6/summary.json",
+      "telemetry": [
+        {
+          "turn": 0,
+          "native_steps": 0,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.078767329454422,
+          "ood_ratio": 0.8174378012788797,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 39.13446099613793,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 1,
+          "native_steps": 12,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.07495933026075363,
+          "ood_ratio": 0.8942955919995843,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 78.72058000066318,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 2,
+          "native_steps": 22,
+          "proposed_owner": "teacher",
+          "reason": "high_uncertainty",
+          "uncertainty": 0.29503872990608215,
+          "ood_ratio": 0.8839302994771369,
+          "minimum_two_student_macros_met": true,
+          "stalled": false,
+          "student_latency_ms": 77.75418797973543,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "name": "object1-7",
+        "task_id": 1,
+        "trial_id": 7
+      },
+      "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-7/turn-002",
+      "student_macros": 2,
+      "reason": "high_uncertainty",
+      "uncertainty": 0.30223309993743896,
+      "ood_ratio": 0.9043364955142817,
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "source_summary": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-7/summary.json",
+      "telemetry": [
+        {
+          "turn": 0,
+          "native_steps": 0,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.0788508728146553,
+          "ood_ratio": 0.9382217796624848,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 38.926173001527786,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 1,
+          "native_steps": 12,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.07563126087188721,
+          "ood_ratio": 0.95708802219476,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 78.09574701241218,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 2,
+          "native_steps": 22,
+          "proposed_owner": "teacher",
+          "reason": "high_uncertainty",
+          "uncertainty": 0.30223309993743896,
+          "ood_ratio": 0.9043364955142817,
+          "minimum_two_student_macros_met": true,
+          "stalled": false,
+          "student_latency_ms": 77.97500101150945,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "name": "object1-8",
+        "task_id": 1,
+        "trial_id": 8
+      },
+      "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-8/turn-002",
+      "student_macros": 2,
+      "reason": "high_uncertainty",
+      "uncertainty": 0.309956431388855,
+      "ood_ratio": 1.0489385908827673,
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "source_summary": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-8/summary.json",
+      "telemetry": [
+        {
+          "turn": 0,
+          "native_steps": 0,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.08123240619897842,
+          "ood_ratio": 0.8124362235772633,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 39.76388898445293,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 1,
+          "native_steps": 12,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.07694188505411148,
+          "ood_ratio": 1.0504344892351047,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 79.6266540128272,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 2,
+          "native_steps": 20,
+          "proposed_owner": "teacher",
+          "reason": "high_uncertainty",
+          "uncertainty": 0.309956431388855,
+          "ood_ratio": 1.0489385908827673,
+          "minimum_two_student_macros_met": true,
+          "stalled": false,
+          "student_latency_ms": 78.18918500561267,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "name": "object1-9",
+        "task_id": 1,
+        "trial_id": 9
+      },
+      "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-9/turn-002",
+      "student_macros": 2,
+      "reason": "high_uncertainty",
+      "uncertainty": 0.30122247338294983,
+      "ood_ratio": 0.9295893231396488,
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "source_summary": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-9/summary.json",
+      "telemetry": [
+        {
+          "turn": 0,
+          "native_steps": 0,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.07909080386161804,
+          "ood_ratio": 0.7513337979834036,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 39.569855987792835,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 1,
+          "native_steps": 12,
+          "proposed_owner": "student",
+          "reason": "student_confident",
+          "uncertainty": 0.07667455077171326,
+          "ood_ratio": 0.9295431028834662,
+          "minimum_two_student_macros_met": false,
+          "stalled": false,
+          "student_latency_ms": 77.88534901919775,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": false
+        },
+        {
+          "turn": 2,
+          "native_steps": 22,
+          "proposed_owner": "teacher",
+          "reason": "high_uncertainty",
+          "uncertainty": 0.30122247338294983,
+          "ood_ratio": 0.9295893231396488,
+          "minimum_two_student_macros_met": true,
+          "stalled": false,
+          "student_latency_ms": 77.82584702363238,
+          "teacher_queries_so_far": 0,
+          "selected_boundary": true
+        }
+      ]
+    }
+  ],
+  "selection_order": "Ascending TRAIN start",
+  "max_clean_rescues": 4,
+  "max_lease_seconds": 7200,
+  "hard_teacher_stop_epoch": 1796242500.0,
+  "retry_rule": "One fresh retry per unsuccessful TRAIN start, within the same lease; at most one clean rescue per start",
+  "teacher_ownership": "Teacher retains control after the first adaptive trigger until native completion"
+}

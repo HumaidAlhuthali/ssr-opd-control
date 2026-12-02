@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "arm": "warm18",
+      "expected": [
+        false,
+        280
+      ],
+      "reproduced": true,
+      "commands": 21,
+      "maximum_command_error": 1.4901161193847656e-08
+    },
+    {
+      "arm": "demos32",
+      "expected": [
+        false,
+        280
+      ],
+      "reproduced": true,
+      "commands": 19,
+      "maximum_command_error": 5.960464477539063e-08
+    },
+    {
+      "arm": "rescue29",
+      "expected": [
+        true,
+        117
+      ],
+      "reproduced": true,
+      "commands": 9,
+      "maximum_command_error": 1.4901161193847656e-08
+    }
+  ],
+  "teacher_calls": 0,
+  "selection": "Post-hoc illustration of a newly solved start, not additional statistical evidence",
+  "aggregate30_49": {
+    "warm18": 5,
+    "demos32": 16,
+    "rescue29": 1
+  },
+  "interpretation": "An individual gain coexists with a severe aggregate regression; one student takeover state and ten teacher-continuation states were added"
+}

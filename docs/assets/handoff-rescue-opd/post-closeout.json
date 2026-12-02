@@ -1,0 +1,53 @@
+{
+  "started_epoch": 1796239026.4553611,
+  "completed_epoch": 1796242140.8567705,
+  "error": null,
+  "gpu_compute_processes": "",
+  "cloud_spend_usd": 0,
+  "partial_registry": {
+    "checkpoints": {
+      "22b-nll-handoff-opd-all": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-all/forward_kl/phase5/checkpoint.pt",
+      "22b-nll-handoff-opd-filtered": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-filtered/forward_kl/phase5/checkpoint.pt",
+      "22b-nll-demos32-plus-handoff-opd": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-demos32-plus-handoff-opd/forward_kl/phase5/checkpoint.pt"
+    },
+    "datasets": {
+      "22b-nll-handoff-opd-all": {
+        "features": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-all-features.pt",
+        "base_states": 18,
+        "new_rescue_states": 11,
+        "total_states": 29,
+        "duplicates_skipped": [],
+        "student_boundary_states": 1,
+        "teacher_recovery_states": 10,
+        "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3"
+      },
+      "22b-nll-handoff-opd-filtered": {
+        "features": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-filtered-features.pt",
+        "base_states": 18,
+        "new_rescue_states": 7,
+        "total_states": 25,
+        "duplicates_skipped": [],
+        "student_boundary_states": 0,
+        "teacher_recovery_states": 7,
+        "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3"
+      },
+      "22b-nll-demos32-plus-handoff-opd": {
+        "features": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-demos32-plus-handoff-opd-features.pt",
+        "base_states": 32,
+        "new_rescue_states": 7,
+        "total_states": 39,
+        "duplicates_skipped": [],
+        "student_boundary_states": 0,
+        "teacher_recovery_states": 7,
+        "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3"
+      }
+    },
+    "evaluations": [
+      "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-validation-22b/summary.json",
+      "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5-extra-validation-22b/summary.json",
+      "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5-extra-validation-500m/summary.json"
+    ],
+    "collection": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-collection.json",
+    "clean_rescues": 1
+  }
+}

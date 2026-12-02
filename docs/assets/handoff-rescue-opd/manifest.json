@@ -1,0 +1,69 @@
+[
+  {
+    "model": "500m",
+    "arm": "all",
+    "checkpoint": "phase5a/500m-all.pt",
+    "features": "phase5a/500m-pool-features.pt",
+    "unique_states": 77
+  },
+  {
+    "model": "500m",
+    "arm": "filtered",
+    "checkpoint": "phase5a/500m-filtered.pt",
+    "features": "phase5a/500m-pool-features.pt",
+    "unique_states": 60
+  },
+  {
+    "model": "22b",
+    "arm": "all",
+    "checkpoint": "phase5a/22b-all.pt",
+    "features": "phase5a/22b-pool-features.pt",
+    "unique_states": 77
+  },
+  {
+    "model": "22b",
+    "arm": "filtered",
+    "checkpoint": "phase5a/22b-filtered.pt",
+    "features": "phase5a/22b-pool-features.pt",
+    "unique_states": 60
+  },
+  {
+    "features": "phase5b/22b-nll-handoff-opd-all-features.pt",
+    "base_states": 18,
+    "new_rescue_states": 11,
+    "total_states": 29,
+    "duplicates_skipped": [],
+    "student_boundary_states": 1,
+    "teacher_recovery_states": 10,
+    "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3",
+    "model": "22b",
+    "arm": "22b-nll-handoff-opd-all",
+    "checkpoint": "phase5b/22b-nll-handoff-opd-all.pt"
+  },
+  {
+    "features": "phase5b/22b-nll-handoff-opd-filtered-features.pt",
+    "base_states": 18,
+    "new_rescue_states": 7,
+    "total_states": 25,
+    "duplicates_skipped": [],
+    "student_boundary_states": 0,
+    "teacher_recovery_states": 7,
+    "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3",
+    "model": "22b",
+    "arm": "22b-nll-handoff-opd-filtered",
+    "checkpoint": "phase5b/22b-nll-handoff-opd-filtered.pt"
+  },
+  {
+    "features": "phase5b/22b-nll-demos32-plus-handoff-opd-features.pt",
+    "base_states": 32,
+    "new_rescue_states": 7,
+    "total_states": 39,
+    "duplicates_skipped": [],
+    "student_boundary_states": 0,
+    "teacher_recovery_states": 7,
+    "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3",
+    "model": "22b",
+    "arm": "22b-nll-demos32-plus-handoff-opd",
+    "checkpoint": "phase5b/22b-nll-demos32-plus-handoff-opd.pt"
+  }
+]

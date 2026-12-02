@@ -1,0 +1,32 @@
+{
+  "22b-nll-handoff-opd-all": {
+    "features": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-all-features.pt",
+    "base_states": 18,
+    "new_rescue_states": 11,
+    "total_states": 29,
+    "duplicates_skipped": [],
+    "student_boundary_states": 1,
+    "teacher_recovery_states": 10,
+    "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3"
+  },
+  "22b-nll-handoff-opd-filtered": {
+    "features": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-handoff-opd-filtered-features.pt",
+    "base_states": 18,
+    "new_rescue_states": 7,
+    "total_states": 25,
+    "duplicates_skipped": [],
+    "student_boundary_states": 0,
+    "teacher_recovery_states": 7,
+    "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3"
+  },
+  "22b-nll-demos32-plus-handoff-opd": {
+    "features": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/22b-nll-demos32-plus-handoff-opd-features.pt",
+    "base_states": 32,
+    "new_rescue_states": 7,
+    "total_states": 39,
+    "duplicates_skipped": [],
+    "student_boundary_states": 0,
+    "teacher_recovery_states": 7,
+    "anchor_weighting": "Original warm18 totalweight2; all other states totalweight1, same as Phase3"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "started_epoch": 1796232255.9113774,
+  "completed_epoch": 1796239011.1202025,
+  "error": null,
+  "gpu_compute_processes": "",
+  "cloud_spend_usd": 0,
+  "successful_rescues": [
+    {
+      "name": "rescue-train8",
+      "origin": "recovery",
+      "path": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-rescue-train8/object1-train8"
+    }
+  ],
+  "hard_teacher_stop_epoch": 1796242500.0,
+  "within_absolute_bound": true
+}

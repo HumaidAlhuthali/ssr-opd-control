@@ -1,0 +1,17 @@
+{
+  "distinct_failing_train_starts": 5,
+  "attempts": 9,
+  "clean_successful_rescues": 1,
+  "full_native_failures": 4,
+  "incomplete_attempts": 4,
+  "attempted_teacher_requests": 104,
+  "completed_requests": 100,
+  "admitted_clean_pairs": 100,
+  "executed_teacher_actions": 126,
+  "cached_pair_replays": 26,
+  "median_completed_request_ms": 50808.897852897644,
+  "lease_seconds": 6755.208825111389,
+  "used_rescue_states": 11,
+  "used_rescue_teacher_draws": 22,
+  "cloud_spend_usd": 0
+}

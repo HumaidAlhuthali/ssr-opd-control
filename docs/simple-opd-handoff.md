@@ -53,6 +53,16 @@ Use `features["features"][checkpoint["training_indices"]]` as the handoff refere
 
 Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted requests, completion, native success, and step count. Simulator/render time is separate. Operational takeover now defaults to one action sample per request; label-only collection still requests two. The older live check below used two samples per request.
 
+## Actual 2.2B student takeover and rescue learning — Phase 5
+
+The actual CUDA 2.2B warm parent scored 3/8 on TRAIN2–9. Its five failing starts triggered the uncertainty rule after two student actions. Exact simulator-state and camera replay freed the local GPU for PEAR to continue from each takeover. This is staged, physically matched handoff; it does not measure simultaneous model residency or end-to-end wall-clock robot takeover.
+
+The bounded lease obtained one clean successful rescue, on TRAIN8 at native step 179, versus a student-only failure at 280. It used two student actions and eleven PEAR actions. Nine attempts across five distinct starts yielded one success, four full native failures and four incomplete attempts. All 100 completed K=2 requests passed the cap/response screen; four additional attempted requests did not complete. There were 26 exact cached-pair replays with no new teacher query. [Native rescue video](assets/handoff-rescue-opd/demos/adaptive-train8-pear-rescue.mp4) · [Per-step telemetry](assets/handoff-rescue-opd/telemetry.json) · [Collection cost](assets/handoff-rescue-opd/collection-metrics.json).
+
+Only the first rescue state is on the unassisted student's trajectory. The remaining ten states are teacher-controlled recovery replay. The fixed disagreement filter keeps seven states and removes the takeover boundary. Consequently, the filtered additions contain zero own-policy boundaries. An uncapped, ultimately successful teacher trajectory still contains a failed grasp and empty lift; it is not a sequence of uniformly correct actions.
+
+On the same forty teacher-disabled starts, warm18 scores 10/40 and demos32 scores 27/40. Warm plus all rescue states scores 2/40; warm plus filtered rescue states 10/40; demos32 plus filtered rescue states 15/40. The package preserves individual gains as well as regressions. [Full paired results and portable heads](assets/handoff-rescue-opd/README.md). These results do not qualify an autonomous Primary handoff. The separate scheduler remains responsible for scheduling decisions; these artifacts provide policy versions, telemetry, measured costs and observed outcomes.
+
 ## Three paired Object1 checks — December 2
 
 The new [paired handoff package](assets/simple-handoff/object1-paired-20261202/README.md) uses the original 3/10 500M MSE warmstart on TRAIN1/2/3. Student-only and adaptive handoff both scored **0/3**, all at the complete 280-step horizon. Adaptive episodes executed twelve, twelve and seven PEAR actions; all 31 responses passed the reasoning-quality check. The controller triggered automatically, but produced no rescue gain. Per-step telemetry and all six native videos are included. No training occurred.
