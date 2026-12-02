@@ -37,7 +37,20 @@ Use `features["features"][checkpoint["training_indices"]]` as the handoff refere
 
 Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted requests, completion, native success, and step count. Simulator/render time is separate. Operational takeover now defaults to one action sample per request; label-only collection still requests two. The older live check below used two samples per request.
 
-## Completed live check
+## Final bounded live check
+
+`live-rescue-02` completed Object0 TRAIN1 with the preserved `demo18-mse-executed.pt` parent. The [per-step telemetry](assets/simple-handoff/adaptive-object0-train1.json) and [recorded video](assets/simple-handoff/adaptive-object0-train1.mp4) show:
+
+- Five student actions, then automatic empty-grasp detection at native step 52.
+- Ten PEAR actions, all passing response validation without thinking-cap hits.
+- Control returned to the student at step 179 when the teacher-call budget was exhausted.
+- Thirteen student actions and ten teacher actions in total; completed native failure at step 280. The same parent's student-only TRAIN1 run also failed at 280.
+
+This establishes working automatic dispatch, bounded recovery attempts, and budget return. **It does not establish a rescue success gain.** PEAR used T=0.3, medium reasoning, twelve measured transitions, a 512-token prior-reasoning excerpt, and one sample per operational request. The punctuation fix was active.
+
+The entire run, including server startup and cleanup, took **624.67 seconds (10 min 25 s)**, inside the 900-second cap. [Closeout receipt](assets/simple-handoff/run-closeout.json). The teacher server stopped, the GPU had no remaining compute processes, and all owned experiment jobs exited. The 14.05-second video contains all 281 native frames at 20 fps and omits wall-clock inference waits.
+
+## Earlier live check
 
 Saved telemetry is in [assets/simple-handoff](assets/simple-handoff/manifest.json):
 
@@ -51,8 +64,8 @@ These logs establish that two-way dispatch and the call budget work. They do **n
 
 The separate manually selected PEAR continuation succeeded at native step170, but three teacher turns exhausted their reasoning budget. It is rescue evidence, not a clean training trajectory or an automatic-handoff success.
 
-## Current small collection
+## Completed collection and correction package
 
-The local PC run `runs/pear-recovery-20261201-evening/medium-01` uses T=0.3, medium reasoning, 12 measured transitions, and a 512-token excerpt from the immediately preceding executed PEAR reasoning. Each episode has a 20-minute cap. Full Object0/6 demos precede Object1 recoveries. The completion worker fits matched checkpoints as clean successful episodes arrive; paths and completed results are recorded in `runs/parallel-analysis-20261201/CODEX_STATUS.md`. A directory name alone is not evidence that a fit or evaluation finished.
+The local `medium-01` run produced one clean full Object0 demonstration, succeeding at native step 125. Object6 and the legacy Object1 recovery timed out and were excluded from full-success fitting. The [student package](assets/simple-opd/README.md) contains the two working demonstration-trained student videos, matched label budgets, and completed own-policy correction/replay-control results. Neither correction arm improved success in the final two-start check.
 
 Large evaluations and the compute scheduler belong to the other teammates. No statistical significance is claimed from this smoke check.

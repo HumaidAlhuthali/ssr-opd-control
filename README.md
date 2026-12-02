@@ -1,7 +1,10 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-The current small demo package is in [docs/assets/simple-opd](docs/assets/simple-opd/README.md):
-the 500M MSE student succeeds on Object0 TRAIN0 (129 native steps) and Object1 TRAIN0
+[Student demos, checkpoints, and measured results](docs/assets/simple-opd/README.md)  
+[Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)  
+These pages contain the current package for the evaluation and scheduler teammates.
+
+The 500M MSE student succeeds on Object0 TRAIN0 (129 native steps) and Object1 TRAIN0
 (100), with zero teacher calls. Both starts were demonstrated. The package includes
 the before/after teaching video, portable heads, features, and measured CPU latency.
 The completed six-state-per-arm correction round scored **0/2 for DAgger-MSE versus
@@ -261,8 +264,7 @@ the basket, but never issue OPEN. There is no held-out or handoff qualification.
 
 CPU/GPU numerical parity does not ensure identical closed-loop trajectories.
 Later experiments have not changed this published checkpoint.
-[Artifact and measured-result pins](
-docs/assets/pear-opd600-delivery/delivery.json) ·
+[Artifact and measured-result pins](docs/assets/pear-opd600-delivery/delivery.json) ·
 [Loading and scheduler handoff contract](docs/scheduler-interface.md#portable-opd600-integration-reference).
 
 The warmstart uses eight verified observations and eight actual actions from a

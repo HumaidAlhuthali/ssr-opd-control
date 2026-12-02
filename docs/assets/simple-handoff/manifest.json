@@ -1,10 +1,56 @@
 {
-  "source": "runs/pear-recovery-20261201-evening/live-rescue-01/summary.json",
-  "student": "SmolVLM2-500M frozen base VLM with legacy MSE action head",
-  "checkpoint_sha256": "27401ad49c8f29743d46bacb7de47ff8a25b635b41ddead315360b94b3ff721e",
-  "teacher": "PEAR NVFP4, T=0.3, low reasoning, 12-transition ledger",
-  "uncertainty_threshold": 0.35,
-  "ood_threshold": 1.5,
-  "max_teacher_calls": 6,
-  "interpretation": "Functional two-way dispatch telemetry. No native success improvement. TRAIN1 incomplete due to an old punctuation-only guard; TRAIN2 adaptive and control both completed with failure. Teacher latencies include queueing alongside another diagnostic."
+  "latest": "live-rescue-02",
+  "runs": [
+    {
+      "name": "live-rescue-01",
+      "source": "runs/pear-recovery-20261201-evening/live-rescue-01/summary.json",
+      "student": "SmolVLM2-500M frozen base VLM with legacy MSE action head",
+      "checkpoint_sha256": "27401ad49c8f29743d46bacb7de47ff8a25b635b41ddead315360b94b3ff721e",
+      "teacher": "PEAR NVFP4, T=0.3, low reasoning, 12-transition ledger",
+      "uncertainty_threshold": 0.35,
+      "ood_threshold": 1.5,
+      "max_teacher_calls": 6,
+      "interpretation": "Functional two-way dispatch telemetry. No native success improvement. TRAIN1 incomplete due to an old punctuation-only guard; TRAIN2 adaptive and control both completed with failure. Teacher latencies include queueing alongside another diagnostic."
+    },
+    {
+      "name": "live-rescue-02",
+      "source": "runs/pear-recovery-20261201-evening/live-rescue-02/adaptive-object0-train1/summary.json",
+      "telemetry": "adaptive-object0-train1.json",
+      "video": "adaptive-object0-train1.mp4",
+      "checkpoint": "docs/assets/simple-opd/demo18-mse-executed.pt",
+      "checkpoint_sha256": "ec360892aa9555f09814d9de9a31a80164de5a0559701c058f434975d3770c2f",
+      "teacher": "PEAR NVFP4; T=0.3; medium reasoning; 12 measured transitions; 512 prior-reasoning tokens",
+      "teacher_samples_per_request": 1,
+      "max_teacher_calls": 10,
+      "uncertainty_threshold": 0.35,
+      "ood_threshold": 1.5,
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "student_macros": 13,
+      "teacher_macros": 10,
+      "teacher_quality": {
+        "requests": 10,
+        "eligible": 10,
+        "reasoning_tokens": [
+          311,
+          548,
+          2184,
+          2804,
+          1355,
+          1108,
+          1635,
+          802,
+          1120,
+          2132
+        ]
+      },
+      "elapsed_seconds_including_startup_cleanup": 624.6708972454071,
+      "within_900_second_cap": true,
+      "interpretation": "Automatic empty-grasp detection after 5 student actions, 10 bounded teacher actions, then return to the student. Native failure at 280; no rescue success gain. Video omits inference waits.",
+      "run_closeout": "run-closeout.json",
+      "video_sha256": "f7a8bf26c824418670f6d8f90f651dfe27b5416234268cf14d0118ff7b0550d7",
+      "telemetry_sha256": "0c405a4fe6338a64788a28130c21d28db8d20b246b4433090317c148d72bb0f4"
+    }
+  ]
 }
