@@ -9,8 +9,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import signal
+import sys
 import time
 from pathlib import Path
 
@@ -159,4 +161,10 @@ def main():
 
 
 if __name__ == "__main__":
+    # This command trains CPU heads. Recent PyTorch Adam also checks accelerator
+    # streams for CPU parameters; isolate the process from PEAR's full GPU.
+    # Re-exec before main so no observations or teacher requests are duplicated.
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
+        os.execve(sys.executable, [sys.executable, *sys.argv],
+                  dict(os.environ, CUDA_VISIBLE_DEVICES=""))
     main()

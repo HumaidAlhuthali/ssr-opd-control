@@ -1,40 +1,30 @@
-PEAR-to-base-VLM sprint: context for the evaluation and scheduler teammates
-Updated 2026-12-02 01:48 UTC. Running work is distinguished from completed evidence.
+PEAR-to-base-VLM closeout for evaluation and scheduler teammates
 
-Goal: a few actual LIBERO demonstrations, matched MSE/NLL student checkpoints, and a simple adaptive student/PEAR handoff. Teammates own broad evaluation and the compute scheduler. Work is local on the RTX4090; no new Modal spending. Use main, not a codex/ branch.
+Current deliverables: docs/assets/simple-opd/README.md and docs/simple-opd-handoff.md.
+Live status: runs/parallel-analysis-20261201/CODEX_STATUS.md (local, not committed).
 
-Current collection: runs/pear-recovery-20261201-evening/clean-01 on the Ubuntu PC. Teacher is actual mit-han-lab/Qwen3.8-27B-PEAR-NVFP4, revision550e58fc944fce57739253a9a880b7615177acc5. Temperature0.3, low reasoning, two samples/state, last transition's four original images plus12 compact measured-state/executed-action records. No object poses, scripted teacher, inferred task phase, or privileged success cue enters either policy. Every prompt is token-checked; quality screening rejects near-cap reasoning per choice. A rejected pair ends only its episode. Only clean, successful full episodes enter the queued demonstration fit.
+Scope: genuine PEAR labels, frozen base VLM plus learned action head, DAgger-MSE and distributional sample-NLL, and a simple student/PEAR handoff. Broad evaluation and the compute scheduler belong to teammates. Main branch only. No new Modal spending in this sprint.
 
-Completed teacher-usefulness comparison, same failing500M MSE Object1 TRAIN1 prefix:
-  T0.3: native success at170,3 student prefix macros +10 PEAR macros;3 teacher turns capped.
-  T1.0: failure at280,3 student prefix macros +18 PEAR macros;7 teacher turns capped.
-This establishes real rescue ability for one teacher rollout, not a clean training trajectory, a statistical temperature effect, or student learning. Current low-reasoning/12-history recovery has passed its first12 pairs without cap hits; native completion is still pending. History causality has not been isolated.
+Working student: demo18-mse-executed.pt succeeds Object0 TRAIN0 at129 and Object1 TRAIN0 at100 with zero teacher calls. Both starts were demonstrated. Object0 TRAIN1/2 fail280. The original8-state MSE parent failed Object0 TRAIN0; adding10 executed PEAR demonstration actions taught that start. This is demonstration learning, not yet an OPD gain. Videos omit inference pauses; measured CPU inference is about2seconds/macro.
 
-Student: frozen HuggingFaceTB/SmolVLM2-500M-Video-Instruct, revision4cde9d208e19519c36917aa170fffc7e381aa0ad,507,482,304 backbone parameters plus a learned action head. Base VLM, not a VLA. The new pipeline uses semantic gain0.3, fresh Adam each round, full trainable MSE trunks, XYZ std floor0.05 normalized (1cm), rotation std0.1 normalized (0.314rad). Decoder remains maximum mixture weight. New history features canonicalize previous gripper commands by sign: +/-1 and +/-8 have identical actuator semantics. This schema is recorded in encoder_manifest and is not silently applied to old checkpoints.
+Matched demonstration budgets:8states/8targets and18states/28targets,400+200updates. The two-draw MSE and NLL18-state models fail the checked Object0 TRAIN0 and Object1 TRAIN1 episodes. The successful point-MSE variant uses only the actual first-draw executed demonstration actions,18targets; both collected draws remain archived.
 
-Algorithms:
-  MSE: fixed-scale arm regression plus CLOSE/HOLD/OPEN categorical cross entropy.
-  NLL: equal states, then equal genuine PEAR draws, under a conditional Gaussian-mixture action density; sampled forward-KL supervision up to teacher entropy. No policy-gradient estimator, PPO, teacher backpropagation, or simulator gradients.
-  Teacher rollouts are demonstrations. Multi-step PEAR continuations are recovery replay. Only their first boundary is visited by the archived weak student, which is not automatically the same policy as a newly trained checkpoint. Fresh student-controlled labels must identify their source checkpoint to qualify as that policy's OPD data. Do not label all successful teacher trajectories as on-policy student training or claim algorithmic gain from a demo-only fit.
+Final correction run: own-policy-02 queries the first6 nonreset states of each exact frozen parent. MSE uses failing Object0 TRAIN1 from the executed-demo parent; NLL uses failing Object0 TRAIN0 from the two-draw parent. Recorded parent actions are reproduced before requesting labels. Both teacher samples are retained, MSE uses the first point target, NLL uses both. Equal-state loss,200fresh-Adam updates with demonstration replay, plus an equal-update replay-only control per parent. Native Object0 TRAIN0/1 evaluation disables PEAR. Parents and source starts differ, so compare against each arm's control, not as a controlled algorithm ranking.
 
-Ready code:
-  scripts/collect_pear_trajectories.py: native teacher demonstrations/recoveries, quality-gated pairs.
-  scripts/simple_opd_train.py: StableMacroHead, train_head, save_portable_checkpoint, load_portable_checkpoint.
-  scripts/simple_vlm_experiment.py: encode, fit, evaluate, each with --plan JSON --output DIR.
-  scripts/simple_handoff.py: confidence/OOD/empty-close rules, bounded teacher calls, per-step telemetry. Empty-grasp rescue stays with PEAR until a nonempty CLOSE cue, then reevaluates confidence. This cue is not proof of a grasp. It is a simple heuristic, not a calibrated safety guarantee.
-  scripts/simple_live_handoff.py: student-only controls, adaptive handoff, and label-only teacher queries while the student retains control. Keep label-only samples distinct from executed teacher actions.
+Teacher: mit-han-lab/Qwen3.8-27B-PEAR-NVFP4 revision550e58fc944fce57739253a9a880b7615177acc5, local RTX4090. New collection uses T=.3, medium reasoning,12 measured transitions,512 prior PEAR reasoning tokens only following its own executed action,6000thinking budget,6400output,12288context. Per-choice retokenization rejects cap hits; punctuation alone is a warning. Old round01-labels are excluded. No privileged object poses, task phase, or success cue enters policies.
 
-Queued outputs after clean collection:
-  runs/pear-recovery-20261201-evening/encoded-clean-01/features.pt
-  runs/pear-recovery-20261201-evening/fit-clean-01/{mse,forward_kl}/{budget}/checkpoint.pt
-  runs/pear-recovery-20261201-evening/live-handoff-01/{case}/summary.json
-Portable checkpoints include model/spec, encoder_manifest, calibration, exact training rows/indices, label count, objective, and round. Use the matching encoder device/precision and history schema for comparison. Telemetry includes actor/reason, uncertainty, relative feature distance, inference latency, teacher calls, native success and native steps. Simulator/render latency is separate from inference latency.
+medium-01 collection completed: clean Object0 success125 with10states/20draws; Object6 incomplete at170 after20minutes; legacy Object1 TRAIN1 recovery incomplete274 after20minutes; optional second recovery stopped before accepted labels. Only the successful Object0 episode entered demonstration fitting. Earlier selected Object1 rescue succeeded170 but3turns capped: rescue evidence, not clean full-trajectory training or automatic-handoff success.
 
-Completed matched CPU controls: weak MSE TRAIN1 and TRAIN0 both fail at native280 with zero teacher calls, under runs/pear-recovery-20261201-evening/cpu-baseline-01. Adaptive outcomes and new student checkpoint success are still pending. Broad held-out sweeps belong to the eval teammate.
+Student: HuggingFaceTB/SmolVLM2-500M-Video-Instruct revision4cde9d208e19519c36917aa170fffc7e381aa0ad,507482304backbone parameters; MSE head1323169, NLL head1334779. This is a base VLM, not a robotics-pretrained VLA. New encoder normalizes previous gripper commands by sign. Semantic gain.3, full trainable MSE trunk, fresh Adam each round, XYZ std floor.05normalized=1cm, rotation std.1normalized=.314rad. Highest-weight component decoder; no density-MAP substitution.
 
-Old round01-labels are quarantined for new fitting: valid JSON and finish_reason=stop did not establish completed reasoning. Do not run more freezing/anchoring/decoder experiments on that pool. Historical500M Object1 NLL TRAIN10/10 and VAL10/10 warmstarts regressed after old OPD50 (TRAIN9/10,VAL6/10); MSE TRAIN3/10 regressed to1/10. Existing3/3 student videos also had3/3 warmstart, so they show functional control, not an OPD success gain. See docs/assets/object1-stability for preserved historical results.
+NLL minimizes teacher-sample cross entropy, estimating the forward-KL gradient with teacher entropy omitted. States are detached; no policy-gradient, simulator gradient, or backpropagation through PEAR. Student-state labels are own-policy data; teacher-controlled continuation states are recovery replay. The frozen VLM itself is not fine-tuned.
 
-Repository: https://github.com/sagrawal0410/ssr-opd-control.git
-Local root: /Users/surajrdy/Documents/ChatGPT/5940
-Remote root: /home/suraj-reddy/ssr-opd-control
-Preserve old source snapshots. Current experiment wrappers use code-v2 for collection and code-v4 for the new learner/live checks, with base-vlm-comparison-20261201/evidence-code-v2/src on PYTHONPATH. Preserve the literal native-venv interpreter path. Do not start another GPU process alongside PEAR; current student controls/encoding run on CPU. Live updates and exact paths are in runs/parallel-analysis-20261201/CODEX_STATUS.md. Do not overwrite the parallel agent's analysis or deliverable files.
+Handoff: SimpleAdaptiveHandoff in scripts/simple_handoff.py chooses from uncertainty, relative feature distance, and empty-close cues. A bounded teacher-call budget returns control to the student. These are heuristics, not calibrated risk guarantees. simple_live_handoff.py records actor/reason, uncertainty, OOD ratio, inference latency, attempted requests, executed teacher requests, completion and native success. Operational takeover uses1sample/request; label-only sampling uses2.
+
+Earlier live-rescue-01: Object1 TRAIN1 incomplete67 due to now-fixed punctuation rejection; Object1 TRAIN2 adaptive and student-only both fail280. No automatic-handoff success gain yet. One final Object0 TRAIN1 adaptive trace is queued after own-policy evaluation, using the known-failing point-MSE parent; its GPU lease is limited to15minutes including startup/cleanup. Then stop all owned jobs. Do not launch further fits or benchmarks in this sprint.
+
+Code: scripts/simple_opd_train.py, simple_vlm_experiment.py, simple_student_corrections.py, collect_pear_trajectories.py, teacher_reasoning_quality.py, simple_handoff.py, simple_live_handoff.py. Checkpoints include encoder manifest, calibration, training rows/indices, objective, and source parent. Packaged feature files replace the original absolute paths when transferring. Keep CPU encoder precision/backend and pinned schema for comparable checks.
+
+Remote root /home/suraj-reddy/ssr-opd-control. Current run runs/pear-recovery-20261201-evening. Remote wrappers: own-policy code-v10; final handoff code-v11; core PYTHONPATH runs/base-vlm-comparison-20261201/evidence-code-v2/src. Preserve historical snapshots and literal simulator interpreter external/pear-work/envs/libero/bin/python. Students/encoding use CPU while PEAR occupies the4090.
+
+Repository https://github.com/sagrawal0410/ssr-opd-control.git. Final results/checkpoints will be linked in docs/assets/simple-opd/README.md. No held-out generalization or statistical significance is established by this small demonstration package.

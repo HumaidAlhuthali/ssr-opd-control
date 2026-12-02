@@ -1,5 +1,15 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
+The current small demo package is in [docs/assets/simple-opd](docs/assets/simple-opd/README.md):
+the 500M MSE student succeeds on Object0 TRAIN0 (129 native steps) and Object1 TRAIN0
+(100), with zero teacher calls. Both starts were demonstrated. The package includes
+the before/after teaching video, portable heads, features, and measured CPU latency.
+Fresh student-state corrections and matched replay controls are being checked separately;
+these two demonstration successes do not establish an OPD gain.
+[Simple handoff interface and observed outcomes](docs/simple-opd-handoff.md).
+
+The larger historical comparisons below remain available, including their failures.
+
 **The 500M base-VLM student has working native LIBERO demos, but the tested OPD
 round has not improved success.** A completed ten-start comparison scored
 **10/10 before OPD, 9/10 after OPD, and 9/10 after demonstration-only extra

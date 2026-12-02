@@ -1,0 +1,29 @@
+{
+  "model": {
+    "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "path": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
+  },
+  "device": "cpu",
+  "canonical_gripper_history": true,
+  "pear_root": "/ABSOLUTE/PATH/TO/pear",
+  "native_python": "/ABSOLUTE/PATH/TO/libero-venv/bin/python",
+  "arms": [
+    {
+      "name": "mse-executed-demo",
+      "checkpoint": "docs/assets/simple-opd/demo18-mse-executed.pt"
+    }
+  ],
+  "cases": [
+    {
+      "name": "object0-train0",
+      "task_id": 0,
+      "trial_id": 0
+    },
+    {
+      "name": "object1-train0",
+      "task_id": 1,
+      "trial_id": 0
+    }
+  ]
+}

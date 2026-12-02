@@ -30,6 +30,15 @@ head, checkpoint = load_portable_checkpoint(
 
 Put `scripts` and `src` on `PYTHONPATH` when using that import. `scripts/simple_vlm_experiment.py evaluate` loads the matching frozen encoder and runs native LIBERO from a JSON plan. Keep `device="cpu"`, `canonical_gripper_history=true`, the pinned model revision, and the upstream macro-action contract for comparable checks. The head checkpoint does not contain the VLM backbone.
 
+To reproduce the two working demonstrations, copy [eval-plan.example.json](eval-plan.example.json), fill in the PEAR checkout and LIBERO interpreter paths, and run from the repository root:
+
+```sh
+PYTHONPATH=src .venv/bin/python scripts/simple_vlm_experiment.py evaluate \
+  --plan /absolute/path/to/filled-eval-plan.json --output runs/my-student-check
+```
+
+Use a new output directory. `model.path` can point to an existing pinned local snapshot; the example otherwise loads the specified Hugging Face revision. This evaluation needs the simulator and student dependencies, but no PEAR server.
+
 Feature files are included for replay and the handoff's distance reference. Match the executed-action checkpoint to `demo18-executed-features.pt`, both two-draw checkpoints to `demo18-two-draw-features.pt`, and baseline checkpoints to `baseline8-features.pt`. The original absolute training paths remain in checkpoint metadata; the [manifest](manifest.json) maps the packaged copies to their sources and hashes.
 
 The comparison video uses original camera frames at 20 fps. It omits wall-clock inference pauses; these CPU student runs averaged about 2 seconds per macro prediction, as recorded in [latency measurements](student-latency.json). The successful panel freezes after its episode ends while the initial panel continues to its horizon. No teacher actions are hidden in either student recording.
