@@ -6,7 +6,7 @@ User-authorized December 2, 2026. Use only the existing local RTX 4090; no Modal
 |---|---|---|
 | 1: 2.2B demonstration comparison | Complete; reuse the exact requested run | [Five checkpoints, twenty native checks, timing and memory](assets/simple-opd-2.2b/README.md), originally pushed as `a4ef155` |
 | 2: Three paired adaptive rescue checks | Complete: student-only 0/3, adaptive 0/3 | [All six episodes and telemetry](assets/simple-handoff/object1-paired-20261202/results.json); no rejected teacher responses |
-| 3: Teacher-state versus student-state label curves | First matched budget complete: 18 → 32 states | [Curves, all paired outcomes, twelve checkpoints and videos](assets/multi-budget-opd/README.md); second round pending publication |
+| 3: Teacher-state versus student-state label curves | Complete: 18 → 32 → 53 states | [Curves, all paired outcomes, twenty checkpoints and videos](assets/multi-budget-opd/README.md); all 400 native held-out episodes complete |
 | 4: Concurrent shadow-student profile | Pending | Teacher server stopped; measured local compute with replayed teacher delays |
 
 Phase 1 used the same eighteen clean states, newly encoded with the pinned 2.2B model. All five heads received independent 400-update fresh-Adam fits with the requested calibration and variance settings. The executed-action MSE model scored 2/4, the other four models 1/4, with zero teacher queries. Package checks and GPU shutdown are already recorded; duplicating the experiment would add no requested evidence.
@@ -47,3 +47,31 @@ First expanded budget: three successful clean demonstrations yield 32 states. Bo
 The 2.2B demonstration-NLL gain has 11 gained starts and zero lost starts: exact one-sided paired p=0.000488, Holm-adjusted p=0.015625. It is off-policy demonstration distillation. No on-policy branch improves aggregate success. The 500M own-policy NLL checkpoint does newly solve start33 at103, while its warmstart and matched demonstration control fail at280; the package preserves both that illustrative gain and the aggregate regression.
 
 The second round retains the frozen recipe and actual matched label counts. It first queries new failing TRAIN states, then seeks additional clean full teacher trajectories within a bounded local lease. Exact cached prefixes can be continued; a failed cached completion may receive one fresh reset attempt if time remains. All attempts stay archived, and only clean native successes enter the demonstration pool. No positive gain or nominal 80–100-state completion is assumed. Hourly audit4:2,114 passed,4 skipped, five existing warnings.
+
+## Completed second correction round
+
+The actual cumulative budgets are **18 → 32 → 53 unique states**. Four clean successful teacher trajectories supplied the final demonstration pool; unsuccessful and wall-limited attempts were retained but excluded from that pool. The planned 80–100-state budget was not reached. Each correction arm collected forty new eligible K=2 pairs across eight failed TRAIN episodes; only the matched cumulative subset enters each checkpoint.
+
+| Model / loss | Warm18 | Teacher demos32 | Corrections32 | Teacher demos53 | Corrections53 |
+|---|---:|---:|---:|---:|---:|
+| 500M MSE | 7/20 | 1/20 | 0/20 | 1/20 | 0/20 |
+| 500M NLL | 4/20 | 5/20 | 3/20 | 2/20 | 0/20 |
+| 2.2B MSE | 3/20 | 4/20 | 0/20 | 2/20 | 1/20 |
+| 2.2B NLL | 5/20 | 16/20 | 2/20 | 3/20 | 2/20 |
+
+The earlier 2.2B **demonstration-NLL** improvement from 5/20 to 16/20 remains a positive off-policy result: 11 gained starts, 0 lost, exact one-sided paired p=0.000488281, Holm-adjusted p=0.015625. It is not evidence of an own-policy correction gain. All final outcomes, including regressions, appear above and in the paired results.
+
+Final verification: eight checkpoints reload with 53 unique causal inputs each; deterministic decoding and the variance floor pass. All 4,664 saved student commands reproduce (maximum normalized error 5.96e-08). [Final checks](assets/multi-budget-opd/budget90-checks.json).
+
+## Native paired demonstrations
+
+- [2.2B demonstration learning: held-out start 30, failure → success](assets/multi-budget-opd/demos/22b-nll-val30-before-after.mp4). Same warm 18 and off-policy 32 checkpoints; success at 114 versus failure at 280.
+- [One 500M own-policy gain with matched control, held-out start 33](assets/multi-budget-opd/demos/500m-nll-val33-opd-comparison.mp4). Corrected student succeeds at 103 while warmstart and demonstration control fail at 280. This selected case coexists with the aggregate 4/20→3/20 regression.
+- [Original episode clips and reproduction record](assets/multi-budget-opd/demos/500m-val33-reproduction.json). Re-recorded episodes do not add statistical samples.
+- [An uncapped teacher disagreement in a real failed-grasp state](assets/multi-budget-opd/teacher-disagreement.md). This illustrates label ambiguity; it does not by itself establish the cause of every regression.
+
+![Native success versus actual unique labels](assets/multi-budget-opd/success-curve.png)
+
+![Sustained lift versus actual unique labels](assets/multi-budget-opd/sustained_lift-curve.png)
+
+Phase4 is next. The subsequently authorized Phase5 starts only after Phase4 is verified and pushed. Phase5B stops teacher collection at four clean rescues or 20:15UTC; full publication/shutdown deadline 22:00UTC.

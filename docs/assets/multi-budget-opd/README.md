@@ -1,19 +1,34 @@
 # Object1 matched-budget learning curves
 
+## Completed second correction round
+
+The actual cumulative budgets are **18 → 32 → 53 unique states**. Four clean successful teacher trajectories supplied the final demonstration pool; unsuccessful and wall-limited attempts were retained but excluded from that pool. The planned 80–100-state budget was not reached. Each correction arm collected forty new eligible K=2 pairs across eight failed TRAIN episodes; only the matched cumulative subset enters each checkpoint.
+
+| Model / loss | Warm18 | Teacher demos32 | Corrections32 | Teacher demos53 | Corrections53 |
+|---|---:|---:|---:|---:|---:|
+| 500M MSE | 7/20 | 1/20 | 0/20 | 1/20 | 0/20 |
+| 500M NLL | 4/20 | 5/20 | 3/20 | 2/20 | 0/20 |
+| 2.2B MSE | 3/20 | 4/20 | 0/20 | 2/20 | 1/20 |
+| 2.2B NLL | 5/20 | 16/20 | 2/20 | 3/20 | 2/20 |
+
+The earlier 2.2B **demonstration-NLL** improvement from 5/20 to 16/20 remains a positive off-policy result: 11 gained starts, 0 lost, exact one-sided paired p=0.000488281, Holm-adjusted p=0.015625. It is not evidence of an own-policy correction gain. All final outcomes, including regressions, appear above and in the paired results.
+
+Final verification: eight checkpoints reload with 53 unique causal inputs each; deterministic decoding and the variance floor pass. All 4,664 saved student commands reproduce (maximum normalized error 5.96e-08). [Final checks](budget90-checks.json).
+
+## Native paired demonstrations
+
+- [2.2B demonstration learning: held-out start 30, failure → success](demos/22b-nll-val30-before-after.mp4). Same warm 18 and off-policy 32 checkpoints; success at 114 versus failure at 280.
+- [One 500M own-policy gain with matched control, held-out start 33](demos/500m-nll-val33-opd-comparison.mp4). Corrected student succeeds at 103 while warmstart and demonstration control fail at 280. This selected case coexists with the aggregate 4/20→3/20 regression.
+- [Original episode clips and reproduction record](demos/500m-val33-reproduction.json). Re-recorded episodes do not add statistical samples.
+- [An uncapped teacher disagreement in a real failed-grasp state](teacher-disagreement.md). This illustrates label ambiguity; it does not by itself establish the cause of every regression.
+
+![Native success versus actual unique labels](success-curve.png)
+
+![Sustained lift versus actual unique labels](sustained_lift-curve.png)
+
 Frozen base-VLM features, PEAR action supervision, and an independently fitted action head. All results below use the same twenty Object1 starts30–49, with **zero teacher assistance**. Training and recipe selection use TRAIN0–9 only. These are real native LIBERO outcomes; incomplete teacher attempts never count as successful demonstrations.
 
-At the first expanded budget (**18 → 32 unique states**), the **2.2B teacher-demonstration NLL** model improves **5/20 → 16/20**, with 11 gained starts and no lost starts. The paired exact one-sided McNemar p-value is **0.000488**; the conservative Holm-adjusted value is **0.015625**. This is a positive **off-policy demonstration-distillation** result, not an on-policy improvement. Neither student-state correction branch improves aggregate success at this budget.
-
-![Native success learning curves](success-curve.png)
-
-The first expansion collected 20 clean K=2 correction states per loss, but the successful-demo pool supplied only 14 additional states. Every compared head therefore uses 32 states; unused corrections remain available for the next round. See [teacher attempts, query scores and label spread](teacher-collection.json), [exact teacher replay and partial progress](teacher-progress.json), and [checkpoint/command verification](budget50-checks.json). All 5,335 recorded candidate commands reproduce within 5.96e-8 normalized error. All candidates remain in Startup under the unchanged qualification gate.
-
-Two illustrative held-out cases, selected after evaluation and not added to the statistical tally:
-
-- **2.2B demonstration NLL, start 30:** [warmstart failure at 280](demos/22b-nll-warm-val30.mp4) → [student-only success at 114](demos/22b-nll-demos32-val30.mp4). This illustrates the aggregate demonstration-learning gain.
-- **500M own-policy NLL, start 33:** [warmstart failure](demos/500m-nll-warm-val33.mp4) and [matched teacher-demo control failure](demos/500m-nll-demos32-val33.mp4), both at 280 → [student-only correction success at 103](demos/500m-nll-opd32-val33.mp4). This is a real newly solved case, alongside an aggregate regression from 4/20 to 3/20. All three frozen outcomes and step counts reproduced; [reproduction record](demos/500m-val33-reproduction.json).
-
-[Full paired results](results.json) · [Promotion log](promotion-log.json) · [Checkpoints and feature mapping](manifest.json) · [Protocol](protocol.json)
+[Full paired results](results.json) · [Promotion log](promotion-log.json) · [Checkpoints and feature mapping](manifest.json) · [Protocol](protocol.json) · [Exact losses and state weighting](training-objectives.md)
 
 | Model | Branch / loss | Actual states | Native success | Wilson 95% CI | Sustained lift |
 |---|---|---:|---:|---|---:|
@@ -29,16 +44,24 @@ Two illustrative held-out cases, selected after evaluation and not added to the 
 | 22b | teacher demos / MSE | 32 | 4/20 | 8.1–41.6% | 12/20 |
 | 22b | student-state correction / NLL | 32 | 2/20 | 2.8–30.1% | 5/20 |
 | 22b | teacher demos / NLL | 32 | 16/20 | 58.4–91.9% | 17/20 |
+| 500m | student-state correction / MSE | 53 | 0/20 | 0.0–16.1% | 0/20 |
+| 500m | teacher demos / MSE | 53 | 1/20 | 0.9–23.6% | 1/20 |
+| 500m | student-state correction / NLL | 53 | 0/20 | 0.0–16.1% | 0/20 |
+| 500m | teacher demos / NLL | 53 | 2/20 | 2.8–30.1% | 5/20 |
+| 22b | student-state correction / MSE | 53 | 1/20 | 0.9–23.6% | 2/20 |
+| 22b | teacher demos / MSE | 53 | 2/20 | 2.8–30.1% | 5/20 |
+| 22b | student-state correction / NLL | 53 | 2/20 | 2.8–30.1% | 2/20 |
+| 22b | teacher demos / NLL | 53 | 3/20 | 5.2–36.0% | 3/20 |
 
 The warmstart already learned from two PEAR demonstrations: 18 unique states, 28 genuine action draws. It is not an untrained VLM. A five-head bootstrap ensemble ranks between-head action variance on failing TRAIN episodes; phase coverage and stuck-state filtering restrict each query episode to 3–5 distinct states. This is an epistemic proxy, not exact information gain.
 
-MSE uses the first teacher draw for arm regression plus gripper cross-entropy. Distributional NLL uses both available draws, with equal state weighting, to estimate the forward-KL teacher cross-entropy. Only the **500M student-state branch** is its own-policy distillation. Teacher-demonstration NLL is off-policy imitation. The 2.2B correction branch re-encodes the exact same 500M-visited states, so it is shared-state replay rather than 2.2B own-policy.
+MSE uses the first teacher draw for arm regression plus gripper cross-entropy. Distributional NLL averages the available teacher draws within each state to estimate teacher-to-student cross-entropy. The replay weighting below determines the relative weight of states. Rollout states and teacher labels are held fixed during each fit; this is the usual distillation semi-gradient, not a policy-gradient estimator through the state distribution. Only the **500M student-state branch** is its own-policy distillation. Teacher-demonstration NLL is off-policy imitation. The 2.2B correction branch re-encodes the exact same 500M-visited states, so it is shared-state replay rather than 2.2B own-policy.
 
-Every cumulative fit starts afresh, seed7, 400 AdamW updates, hidden dropout0.1, continuous-input jitter0.02, batch16, cosine3e-4→1e-5, weight decay0.01. Gripper commands and history-valid masks are excluded from jitter. The frozen VLM is not finetuned. Initial demonstration states receive total weight2 versus1 for added states. This same weighting applies to the matched teacher-state controls.
+Every cumulative fit starts afresh, seed7, 400 AdamW updates, hidden dropout0.1, continuous-input jitter0.02, batch16, cosine3e-4→1e-5, weight decay0.01. Gripper commands and history-valid masks are excluded from jitter. The frozen VLM is not finetuned; the head also receives RGB thumbnails and proprioceptive/history features. Initial demonstration states receive total weight2 versus1 for added states. This same weighting applies to the matched teacher-state controls.
 
 The recipe was chosen on TRAIN2–9 (6/16 successes regularized versus1/16 unregularized) before inspecting this frozen evaluation. Paired exact one-sided McNemar results include gained/lost starts, with conservative Holm adjustment over the predeclared family of32 comparisons. One training seed and twenty start states do not establish broad task or model generalization. Nominal budget names are directory labels; use the actual unique-state counts above.
 
-The static robot-reference clarification is applied identically to all new teacher queries. The original warmstart demonstrations predate it. Uncapped response quality does not guarantee a correct action. All attempted collection outcomes remain archived; only successful clean complete demonstrations enter the off-policy pool.
+The static robot-reference clarification is applied identically to all new teacher queries. The original warmstart demonstrations predate it. Prior teacher reasoning is carried only after an actually executed teacher action; student-state queries never receive invented prior teacher reasoning. Uncapped response quality does not guarantee a correct action. All attempted collection outcomes remain archived; only successful clean complete demonstrations enter the off-policy pool.
 
 Reverse KL is excluded: log-probabilities conditional on a sampled reasoning trace are not exact marginal probabilities of an action. Disabling reasoning does not solve that equivalence for the reasoning-enabled teacher.
 

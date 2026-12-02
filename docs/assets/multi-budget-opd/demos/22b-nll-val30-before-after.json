@@ -1,0 +1,22 @@
+{
+  "before": "22b-nll-warm-val30.mp4",
+  "after": "22b-nll-demos32-val30.mp4",
+  "output": "22b-nll-val30-before-after.mp4",
+  "source_sha256": {
+    "22b-nll-warm-val30.mp4": "672ef9653e4f74a93a52ea93266b7902febc6dba5c8f3d3609b3f354ed6c9b90",
+    "22b-nll-demos32-val30.mp4": "a21a3144e041053fee8e10e9bfe0deb930031cf7aaa7791f7e8196e399e98e34"
+  },
+  "edits": "Agent-camera crop; side-by-side at original20fps; right terminal frame held through left completion; text labels",
+  "native_steps": {
+    "before": 280,
+    "after": 114
+  },
+  "success": {
+    "before": false,
+    "after": true
+  },
+  "teacher_assistance": false,
+  "task_id": 1,
+  "start_id": 30,
+  "interpretation": "Selected paired off-policy demonstration-distillation example; no claim of on-policy gain"
+}

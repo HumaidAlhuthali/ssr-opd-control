@@ -53,7 +53,7 @@
     48,
     49
   ],
-  "source_registry": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-registry.json",
+  "source_registry": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-registry.json",
   "model": {
     "500m": {
       "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",

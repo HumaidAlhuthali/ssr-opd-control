@@ -4,14 +4,15 @@
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
 
-The [local four-phase extension](docs/phased-opd-status.md) has completed its first
-matched Object1 budget. **2.2B demonstration-NLL improves 5/20 → 16/20** on the
-same held-out starts (11 gains, no losses; Holm-adjusted paired p=0.015625).
-This is **off-policy PEAR distillation**. The on-policy correction arms regress;
-all counts, failures, checkpoints and paired videos are in the
-[learning-curve package](docs/assets/multi-budget-opd/README.md).
-The next collection round and device profile remain in progress. Phase 2 scored
-**0/3 student-only and 0/3 adaptive**. No Modal resources are used.
+The [local four-phase extension](docs/phased-opd-status.md) has completed its
+Object1 learning curves at **18 → 32 → 53 unique states**. **2.2B demonstration-NLL
+improves 5/20 → 16/20 at 32 states** (11 gains, no losses; Holm-adjusted paired
+p=0.015625). This is off-policy PEAR distillation. Correction
+regressions and the final-budget outcomes are preserved in the
+[full curves and paired native videos](docs/assets/multi-budget-opd/README.md).
+Phase4 device profiling is next, followed by the authorized Phase5 correction and
+rescue experiments. Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
+are used.
 
 The following paragraphs describe the earlier, smaller experiments.
 
