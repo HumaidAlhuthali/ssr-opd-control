@@ -54,6 +54,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     results = []
     for case in plan["cases"]:
+        episode_deadline = min(deadline, time.time()+plan.get("episode_wall_seconds", 1200))
         directory = output/case["name"]
         directory.mkdir()
         config = SimpleHandoffConfig(**{**plan["handoff"], "mode":case["mode"]})
@@ -80,7 +81,7 @@ def main():
         try:
             current = env.reset(case["trial_id"])
             for index in range(280):
-                base.remaining(deadline)
+                base.remaining(episode_deadline)
                 turn = directory/f"turn-{index:03d}"
                 turn.mkdir()
                 before = current.context
@@ -95,11 +96,12 @@ def main():
                 command = encode_action(proposal.numpy(), clip=False)
                 if owner == "teacher" or label:
                     teacher_start = time.perf_counter()
+                    samples = 2 if label else plan.get("handoff_samples", 1)
+                    labels += 1
                     actual, _, _, _, http, quality = request(
-                        teacher, current, 2, turn, deadline, tokenizer, base, None,
+                        teacher, current, samples, turn, episode_deadline, tokenizer, base, None,
                         execute_first=owner == "teacher")
                     teacher_ms = (time.perf_counter()-teacher_start)*1000
-                    labels += 1
                     if not quality["eligible"]:
                         clean = False
                         if owner == "teacher":
@@ -135,7 +137,8 @@ def main():
             teacher.close()
         result = gate.episode_summary(success, current.context["native_steps"] if current else 0)
         result.update(case=case, clean=clean, complete=done, error=failure,
-                      label_requests=labels, label_only=case.get("label_student", False))
+                      label_requests=labels, label_only=case.get("label_student", False),
+                      handoff_samples_per_request=plan.get("handoff_samples", 1))
         save(directory/"summary.json", result)
         results.append(result)
         print(json.dumps({k:v for k,v in result.items() if k != "steps"}), flush=True)

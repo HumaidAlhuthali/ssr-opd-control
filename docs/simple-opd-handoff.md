@@ -6,7 +6,7 @@ The student is the frozen **507,482,304-parameter SmolVLM2-500M-Video-Instruct**
 
 `scripts/simple_opd_train.py` exposes `train_head`, `save_portable_checkpoint`, and `load_portable_checkpoint`. `scripts/simple_vlm_experiment.py` provides `encode`, `fit`, and `evaluate` commands, each taking `--plan PLAN.json --output NEW_DIRECTORY`.
 
-Both losses use identical labeled states, two real PEAR samples per state, and equal state weights:
+The matched demonstration comparison uses identical labeled states, two real PEAR samples per new state, and equal state weights. Original one-sample demonstrations have masked padding:
 
 - **MSE:** squared normalized arm-action error, plus categorical gripper cross-entropy.
 - **Distributional NLL:** negative log likelihood of the PEAR samples under the student's conditional Gaussian-mixture/categorical distribution. This estimates the forward-KL gradient with teacher entropy omitted. There is no policy-gradient or simulator gradient.
@@ -15,9 +15,11 @@ The NLL becomes **on-policy distillation** when labels come from states visited 
 
 `scripts/simple_student_corrections.py` queries PEAR on archived, teacher-disabled parent rollouts. It verifies the recorded actions against that exact parent, retains both teacher draws, refines with replay, and saves a replay-only control with the same extra updates. Each objective uses its own parent states. Teacher labels are never substituted for executed student actions in the archived trajectory.
 
+An additional MSE variant uses the first action actually executed in each successful demonstration, rather than both sampled targets. It succeeded on two demonstrated starts; see the [working student package](assets/simple-opd/README.md). Its own-policy correction arm likewise uses the first sampled point target. The NLL correction arm uses both samples. Their parents and selected failure starts differ, so the within-arm replay controls are the relevant comparison; this is not a controlled ranking of the two algorithms.
+
 The trainer uses fresh Adam each round, full MSE head capacity, a normalized XYZ standard-deviation floor of 0.05 (1 cm), rotation standard deviation 0.1 normalized (0.314 rad), and semantic gain 0.3. The decoder chooses the highest-weight mixture component. The new encoder normalizes previous gripper commands by sign; old checkpoints require their original encoder schema.
 
-Portable checkpoints contain model weights/specification, encoder manifest, input calibration, training rows/indices, loss, label-state count, and round. Use the saved encoder device/precision and schema. Two draws per state means a budget of N states uses 2N teacher action samples.
+Portable checkpoints contain model weights/specification, encoder manifest, input calibration, training rows/indices, loss, label-state count, and round. Use the saved encoder device/precision and schema. Report unique labeled states, collected draws, and training targets separately when one-sample and two-sample data are mixed.
 
 ## Handoff interface for the scheduler teammate
 
@@ -31,7 +33,7 @@ Portable checkpoints contain model weights/specification, encoder manifest, inpu
 
 `scripts/simple_live_handoff.py` implements this loop and also supports label-only teacher queries while the student retains control. This is a small threshold controller, not the compute scheduler or a calibrated risk guarantee. It uses uncertainty, unfamiliar observations, and an empty-close cue. The teacher-call budget is explicit; when exhausted, control returns to the student. A nonempty gripper gap alone does not prove a grasp.
 
-Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted label requests, completion, native success, and step count. Simulator/render time is separate. Each request here produces two action samples.
+Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted requests, completion, native success, and step count. Simulator/render time is separate. Operational takeover now defaults to one action sample per request; label-only collection still requests two. The older live check below used two samples per request.
 
 ## Completed live check
 

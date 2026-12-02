@@ -145,6 +145,84 @@
       "complete": true,
       "native_steps": 280,
       "teacher_calls": 0
+    },
+    {
+      "run": "eval-medium-stage1",
+      "arm": "forward_kl",
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-medium-stage1",
+      "arm": "forward_kl",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-medium-stage1",
+      "arm": "mse",
+      "case": {
+        "name": "object1-train1",
+        "task_id": 1,
+        "trial_id": 1
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-medium-stage1",
+      "arm": "mse",
+      "case": {
+        "name": "object0-train0",
+        "task_id": 0,
+        "trial_id": 0
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-executed-demo-02",
+      "arm": "mse-executed-demo",
+      "case": {
+        "name": "object1-train0",
+        "task_id": 1,
+        "trial_id": 0
+      },
+      "success": true,
+      "complete": true,
+      "native_steps": 100,
+      "teacher_calls": 0
+    },
+    {
+      "run": "eval-executed-demo-02",
+      "arm": "mse-executed-demo",
+      "case": {
+        "name": "object0-train2",
+        "task_id": 0,
+        "trial_id": 2
+      },
+      "success": false,
+      "complete": true,
+      "native_steps": 280,
+      "teacher_calls": 0
     }
   ],
   "interpretation": "Demonstration learning shown on Object0 TRAIN0. No OPD gain or statistical significance claimed. The executed-demo MSE uses one first-draw target per state; two-draw MSE and NLL are separately preserved.",

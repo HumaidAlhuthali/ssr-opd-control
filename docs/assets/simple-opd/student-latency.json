@@ -1,0 +1,38 @@
+[
+  {
+    "case": "object0-train0",
+    "success": true,
+    "native_steps": 129,
+    "macros": 10,
+    "teacher_calls": 0,
+    "mean_inference_ms": 1983.8057081971783,
+    "p95_inference_ms": 2093.499390746001
+  },
+  {
+    "case": "object0-train1",
+    "success": false,
+    "native_steps": 280,
+    "macros": 20,
+    "teacher_calls": 0,
+    "mean_inference_ms": 2037.775984601467,
+    "p95_inference_ms": 2099.8282869571995
+  },
+  {
+    "case": "object0-train2",
+    "success": false,
+    "native_steps": 280,
+    "macros": 25,
+    "teacher_calls": 0,
+    "mean_inference_ms": 2033.9621068397537,
+    "p95_inference_ms": 2090.2466780069517
+  },
+  {
+    "case": "object1-train0",
+    "success": true,
+    "native_steps": 100,
+    "macros": 8,
+    "teacher_calls": 0,
+    "mean_inference_ms": 1949.739313999089,
+    "p95_inference_ms": 2084.1862582987233
+  }
+]
