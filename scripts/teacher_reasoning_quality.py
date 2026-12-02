@@ -29,8 +29,8 @@ def reasoning_quality(response, request, count_tokens, margin=50):
         # Do not misclassify "Action: x:0, ... yaw:0, gripper:0" as cut prose.
         tail = aliases[0].rstrip().splitlines()[-1] if aliases else ""
         action_list = bool(tail and tail[-1].isdigit()) and all(
-            re.search(r"\b"+name+r"\s*:\s*-?\d", tail)
-            for name in ("x", "y", "z", "roll", "pitch", "yaw", "gripper"))
+            re.search(r"\b"+name+r"\s*:\s*[+-]?\d", tail)
+            for name in ("x", "y", "z", "gripper"))
         if aliases and aliases[0].rstrip()[-1] not in ".!?)`}\"']" and not action_list:
             flags.append("possible_mid_sentence_cutoff")
         tokens = count_tokens(aliases[0]) if aliases else None

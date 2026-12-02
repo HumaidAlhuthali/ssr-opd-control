@@ -67,9 +67,14 @@ def request(teacher, observation, n, directory, deadline, tokenizer, base, peer_
     if (body.get("model") != teacher.model or len(choices) != n
             or [c.get("index") for c in choices] != list(range(n))):
         raise ValueError("Teacher identity or sample count differs")
-    actions = [decode_macro_action(extract_choice_action_text(c)[0]) for c in choices]
     quality = reasoning_quality(body, payload,
         lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids))
+    try:
+        actions = [decode_macro_action(extract_choice_action_text(c)[0]) for c in choices]
+    except ValueError as exc:
+        actions = []
+        quality["eligible"] = False
+        quality["flags"].append("invalid_or_incomplete_action: " + str(exc))
     if peer_guard is not None:
         quality["parallel_screen"] = peer_guard.check_teacher_response(
             body, thinking_token_budget=payload["thinking_token_budget"],
@@ -80,7 +85,7 @@ def request(teacher, observation, n, directory, deadline, tokenizer, base, peer_
         executed_index=0 if execute_first else None,
         choice_rule=("Choice zero proposed for execution, subject to quality gate"
                      if execute_first else "Labels only; student retains control")))
-    return actions[0], payload, body, response.content, http, quality
+    return actions[0] if actions else None, payload, body, response.content, http, quality
 
 
 def run_case(plan, directory, deadline, temperature, base, rounds, tokenizer, peer_guard):

@@ -9,14 +9,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import signal
 import time
 from pathlib import Path
 
 from pear_recovery_probe import module, physical, request
+from teacher_reasoning_quality import reasoning_quality
 from tokenizers import Tokenizer
 
-from ssr_opd.pear import ARM, PearLibero, PearTeacher
+from ssr_opd.pear import (
+    ARM,
+    PearLibero,
+    PearTeacher,
+    decode_macro_action,
+    extract_choice_action_text,
+)
 
 
 def history_entry(before, action, after):
@@ -48,6 +56,27 @@ class HistoryTeacher(PearTeacher):
             payload["messages"][-1]["content"].append(dict(type="text", text=text))
             self.prompt_budget.validate(payload)
         return payload
+
+
+def reuse_pair(source, teacher, current, turn, tokenizer, base):
+    """Reuse both original draws after a false-positive screen; never resample."""
+    source = Path(source)
+    saved = json.loads((source/"before.json").read_text())
+    payload = json.loads((source/"request.json").read_text())
+    if (physical(current.context) != physical(saved)
+            or teacher.build_payload(current, 2) != payload):
+        raise ValueError("Saved pair does not match this exact teacher input/settings")
+    body = json.loads((source/"response.bin").read_bytes())
+    quality = reasoning_quality(body, payload,
+        lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids))
+    actions = [decode_macro_action(extract_choice_action_text(c)[0]) for c in body["choices"]]
+    for name in ("request.json", "response.bin", "http.json", "actions.json"):
+        shutil.copyfile(source/name, turn/name)
+    base.save(turn/"quality.json", quality)
+    base.save(turn/"reused-pair.json", dict(source=str(source), fresh_teacher_queries=0,
+        reason="Complete numeric action lists falsely flagged by prior punctuation screen"))
+    return (actions[0], payload, body, (source/"response.bin").read_bytes(),
+            dict(elapsed_seconds=0), quality)
 
 
 def run_episode(plan, case, output, deadline, base, tokenizer, guard):
@@ -92,8 +121,13 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
             turn.mkdir()
             before = current.context
             base.save(turn/"before.json", before)
-            command, payload, body, raw, http, quality = request(
-                teacher, current, 2, turn, deadline, tokenizer, base, guard)
+            cached = Path(case["reuse_episode"])/turn.name if case.get("reuse_episode") else None
+            if cached and (cached/"response.bin").exists():
+                command, payload, body, raw, http, quality = reuse_pair(
+                    cached, teacher, current, turn, tokenizer, base)
+            else:
+                command, payload, body, raw, http, quality = request(
+                    teacher, current, 2, turn, deadline, tokenizer, base, guard)
             origin = "student_boundary" if prefix and i == 0 else "teacher_rollout"
             if not quality["eligible"]:
                 reason = "rejected_teacher_pair"

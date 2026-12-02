@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 spec = importlib.util.spec_from_file_location(
     "quality", Path(__file__).parents[1]/"scripts/teacher_reasoning_quality.py")
 quality = importlib.util.module_from_spec(spec)
@@ -46,10 +48,15 @@ def test_mid_sentence_cutoff_is_quarantined_even_below_cap():
     assert 'possible_mid_sentence_cutoff' in verdict['choices'][0]['flags']
 
 
-def test_complete_numeric_action_list_is_not_mid_sentence_prose():
+@pytest.mark.parametrize("tail", [
+    'Action: x: -1, y: 0, z: -14, roll: 0, pitch: 0, yaw: 0, gripper: 0',
+    'Let me do: x: +10, y: -8, z: 0, roll: 0, pitch: 0, yaw: 0, gripper: 0',
+    'Action: x: +3, y: -10, z: 0, roll: 0, pitch: 0, yaw: 0, gripper: 0',
+    'Move: x: -2, y: -12, z: 0, gripper: 0',
+])
+def test_complete_numeric_action_list_is_not_mid_sentence_prose(tail):
     result = response([1899])
-    result['choices'][0]['message']['reasoning'] = (
-        'Let me descend.\nAction: x: -1, y: 0, z: -14, roll: 0, pitch: 0, yaw: 0, gripper: 0\n')
+    result['choices'][0]['message']['reasoning'] = 'Let me descend.\n' + tail + '\n'
     verdict = quality.reasoning_quality(result, dict(n=1, thinking_token_budget=6000),
                                         lambda _: 1899)
     assert verdict['eligible']
