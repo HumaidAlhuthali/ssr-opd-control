@@ -16,6 +16,21 @@ from ssr_opd.types import Observation
 from ssr_opd.vlm import FrozenVLMEncoder
 
 
+class CanonicalHistoryEncoder(FrozenVLMEncoder):
+    """Encode signed gripper semantics consistently across teacher and student."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.manifest["history_gripper_encoding"] = "sign_close_hold_open"
+
+    def encode(self, observation):
+        features = super().encode(observation)
+        # The last eight values are previous XYZ/RPY/grip plus the history mask.
+        # PEAR often emits +/-1 and the student +/-8: both actuate identically.
+        features[-2] = np.sign(features[-2])
+        return features
+
+
 def save(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -25,7 +40,8 @@ def save(path, value):
 
 def encoder_for(plan):
     model = plan["model"]
-    encoder = FrozenVLMEncoder(model_id=model["path"], revision=model["revision"],
+    cls = CanonicalHistoryEncoder if plan.get("canonical_gripper_history") else FrozenVLMEncoder
+    encoder = cls(model_id=model["path"], revision=model["revision"],
         device=plan.get("device", "cpu"), spatial_side=16, state_encoding="continuous",
         history_mode="one_transition", action_contract="upstream")
     encoder.manifest["model_id"] = model["model_id"]

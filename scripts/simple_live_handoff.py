@@ -89,10 +89,11 @@ def main():
                 label = case.get("label_student", False) and labels < case.get("label_budget", 20)
                 command = encode_action(proposal.numpy(), clip=False)
                 if owner == "teacher" or label:
+                    teacher_start = time.perf_counter()
                     actual, _, _, _, http, quality = request(
                         teacher, current, 2, turn, deadline, tokenizer, base, None,
                         execute_first=owner == "teacher")
-                    teacher_ms = http["elapsed_seconds"]*1000
+                    teacher_ms = (time.perf_counter()-teacher_start)*1000
                     labels += 1
                     if not quality["eligible"]:
                         clean = False
