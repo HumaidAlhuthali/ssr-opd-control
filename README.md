@@ -1,6 +1,6 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-[Latest Object1 learning curves](docs/assets/multi-budget-opd/README.md) · [Earlier 500M demos](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
+[Phase 5 filtering and rescue experiments](docs/assets/handoff-rescue-opd/README.md) · [Object1 learning curves](docs/assets/multi-budget-opd/README.md) · [Earlier 500M demos](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
 
@@ -13,7 +13,8 @@ regressions and the final-budget outcomes are preserved in the
 Phase4 device profiling is complete: both models ran concurrent GPU shadow-head
 updates and ten atomic checkpoint swaps with PEAR stopped.
 [Measured latency and memory](docs/simple-opd-handoff.md#concurrent-on-device-profile--december-2).
-The authorized Phase5 correction and rescue experiments are next. Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
+Phase 5A filtering is complete on starts 30–49 and shows no gain. The genuine
+2.2B adaptive-rescue experiment and additional frozen 10–29 evaluation are next. Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
 are used.
 
 The following paragraphs describe the earlier, smaller experiments.

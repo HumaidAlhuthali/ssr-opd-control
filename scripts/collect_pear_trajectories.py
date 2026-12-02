@@ -146,6 +146,10 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
             target = json.loads((source/"before.json").read_text())
             if physical(current.context) != physical(target):
                 raise ValueError("Wrong student boundary")
+            base.save(output/"prefix-proof.json", dict(
+                exact_physical_state_and_cameras=True, source=str(source),
+                source_checkpoint=case.get("source_checkpoint"), student_macros=prefix,
+                teacher_actions_during_prefix=0))
         for i in range(plan["max_macros"]):
             base.remaining(deadline)
             turn = output/f"turn-{i:03d}"

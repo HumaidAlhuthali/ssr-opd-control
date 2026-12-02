@@ -1,0 +1,220 @@
+{
+  "rows": [
+    {
+      "model": "500m",
+      "arm": "all",
+      "split": "30-49",
+      "count": 20,
+      "successes": 0,
+      "states": 77,
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "wilson95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "sustained_lift": 0,
+      "comparisons": {
+        "warm18": {
+          "gained": 0,
+          "lost": 4,
+          "discordant": 4,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        }
+      }
+    },
+    {
+      "model": "500m",
+      "arm": "filtered",
+      "split": "30-49",
+      "count": 20,
+      "successes": 0,
+      "states": 60,
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "wilson95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "sustained_lift": 0,
+      "comparisons": {
+        "warm18": {
+          "gained": 0,
+          "lost": 4,
+          "discordant": 4,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        },
+        "same_pool_unfiltered": {
+          "gained": 0,
+          "lost": 0,
+          "discordant": 0,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        },
+        "original_unfiltered53": {
+          "gained": 0,
+          "lost": 0,
+          "discordant": 0,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        }
+      }
+    },
+    {
+      "model": "22b",
+      "arm": "all",
+      "split": "30-49",
+      "count": 20,
+      "successes": 1,
+      "states": 77,
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": true,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "wilson95": [
+        0.008881448800795402,
+        0.23613119344674205
+      ],
+      "sustained_lift": 1,
+      "comparisons": {
+        "warm18": {
+          "gained": 1,
+          "lost": 5,
+          "discordant": 6,
+          "exact_one_sided_p": 0.984375,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        }
+      }
+    },
+    {
+      "model": "22b",
+      "arm": "filtered",
+      "split": "30-49",
+      "count": 20,
+      "successes": 0,
+      "states": 60,
+      "outcomes": {
+        "30": false,
+        "31": false,
+        "32": false,
+        "33": false,
+        "34": false,
+        "35": false,
+        "36": false,
+        "37": false,
+        "38": false,
+        "39": false,
+        "40": false,
+        "41": false,
+        "42": false,
+        "43": false,
+        "44": false,
+        "45": false,
+        "46": false,
+        "47": false,
+        "48": false,
+        "49": false
+      },
+      "wilson95": [
+        0.0,
+        0.16112515805281938
+      ],
+      "sustained_lift": 0,
+      "comparisons": {
+        "warm18": {
+          "gained": 0,
+          "lost": 5,
+          "discordant": 5,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        },
+        "same_pool_unfiltered": {
+          "gained": 0,
+          "lost": 1,
+          "discordant": 1,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        },
+        "original_unfiltered53": {
+          "gained": 0,
+          "lost": 2,
+          "discordant": 2,
+          "exact_one_sided_p": 1.0,
+          "alternative": "candidate success > reference success",
+          "holm_planned48": 1.0
+        }
+      }
+    }
+  ],
+  "planned_holm_family": 48,
+  "new_teacher_queries": 0,
+  "interpretation": "500M own-policy sample filtering;2.2B shares500M-collected states, not its own policy",
+  "comparison": "Unfiltered and filtered use the same full59-pair unique NLL pool; original53-state point remains a separate reference"
+}

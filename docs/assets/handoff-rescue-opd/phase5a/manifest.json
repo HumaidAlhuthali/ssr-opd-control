@@ -1,0 +1,30 @@
+[
+  {
+    "model": "500m",
+    "arm": "all",
+    "checkpoint": "phase5a/500m-all.pt",
+    "features": "phase5a/500m-pool-features.pt",
+    "unique_states": 77
+  },
+  {
+    "model": "500m",
+    "arm": "filtered",
+    "checkpoint": "phase5a/500m-filtered.pt",
+    "features": "phase5a/500m-pool-features.pt",
+    "unique_states": 60
+  },
+  {
+    "model": "22b",
+    "arm": "all",
+    "checkpoint": "phase5a/22b-all.pt",
+    "features": "phase5a/22b-pool-features.pt",
+    "unique_states": 77
+  },
+  {
+    "model": "22b",
+    "arm": "filtered",
+    "checkpoint": "phase5a/22b-filtered.pt",
+    "features": "phase5a/22b-pool-features.pt",
+    "unique_states": 60
+  }
+]

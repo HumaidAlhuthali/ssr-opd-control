@@ -1,0 +1,100 @@
+{
+  "created_epoch": 1796231041.4056745,
+  "teacher_disagreement_xyz_cm": 5.0,
+  "reject_gripper_sign_mismatch": true,
+  "hyperparameters": {
+    "weight_decay": 0.01,
+    "dropout": 0.1,
+    "input_jitter_std": 0.02,
+    "batch_size": 16,
+    "optimizer_kind": "adamw",
+    "min_lr": 1e-05
+  },
+  "updates": 400,
+  "seed": 7,
+  "warm_anchor_weight": 2,
+  "added_weight": 1,
+  "new_teacher_queries_phase5a": 0,
+  "pool": "All unique eligible forward-KL branch K2 pairs from Phase3 Round1 and Round2",
+  "controls": "Same full pool refit without filtering, plus original warm and final Phase3 checkpoint",
+  "splits": {
+    "train": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "evaluation": [
+      [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    ]
+  },
+  "second_split_scope": "Additional frozen evaluation; starts10\u201319 were used historically, not globally virgin",
+  "phase5b": {
+    "parent": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+    "minimum_student_macros": 2,
+    "max_boundary_native_steps": 140,
+    "max_clean_rescues": 4,
+    "max_lease_seconds": 7200,
+    "absolute_teacher_stop_utc": "2026-12-02T20:15:00Z",
+    "absolute_finish_utc": "2026-12-02T22:00:00Z",
+    "teacher_settings": {
+      "orientation_reference": true,
+      "temperature": 0.3,
+      "reasoning_effort": "medium",
+      "ledger_turns": 12,
+      "prior_reasoning_tokens": 512,
+      "thinking_token_budget": 6000,
+      "max_tokens": 6400,
+      "context_limit": 12288
+    },
+    "residency": "CUDA student first; exact archived prefix replay after releasing GPU for PEAR",
+    "data_ownership": "Only initial takeover state is student-visited; remaining states are teacher recovery replay"
+  }
+}

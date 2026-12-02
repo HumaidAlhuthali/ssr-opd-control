@@ -1,0 +1,15 @@
+{
+  "recorded_utc": "2026-12-02T17:11:21.955094+00:00",
+  "planned_holm_family": 48,
+  "alternative": "Candidate unassisted native success > paired reference",
+  "phase5a_primary": "Filtered vs same-pool unfiltered; each vs warm; both models",
+  "phase5b_primary": "Each of3 rescue arms vs warm and demos32;2.2B",
+  "reporting_sets": [
+    "Object1 30\u201349",
+    "Object1 10\u201329",
+    "combined40 distinct starts"
+  ],
+  "additional": "Phase5A vs original53-state unfiltered on30\u201349, explicitly different budgets",
+  "scope": "Fixed before inspecting Phase5 validation outcomes; reused30\u201349 is development evidence;10\u201319 used historically",
+  "tuning": "None; fixed5cm/gripper mismatch and original TRAIN-chosen recipe"
+}

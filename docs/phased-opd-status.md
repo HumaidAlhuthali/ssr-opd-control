@@ -75,3 +75,26 @@ Final verification: eight checkpoints reload with 53 unique causal inputs each; 
 ![Sustained lift versus actual unique labels](assets/multi-budget-opd/sustained_lift-curve.png)
 
 Phase4 is complete. The subsequently authorized Phase5 starts only after the Phase4 publication. Phase5B stops teacher collection at four clean rescues or 20:15UTC; full publication/shutdown deadline 22:00UTC.
+
+## Phase 5A — fixed disagreement filter
+
+[Four portable checkpoints, paired results and verification](assets/handoff-rescue-opd/README.md).
+The fixed 5 cm / gripper-sign screen retains 42 of 59 unique NLL correction pairs
+from the two prior rounds. With 18 initialization states, the filtered fit uses
+60 states; its fresh same-pool unfiltered control uses 77. On starts 30–49,
+500M scores 0/20 for both; 2.2B scores 1/20 unfiltered and 0/20 filtered.
+The filter does not resolve the regression. All 2,010 saved commands reproduce.
+The hourly audit passed 2,210 tests, with four skips and five existing warnings.
+
+The designated 2.2B NLL parent completed new CUDA TRAIN2–9 rollouts: 3/8 successes.
+The five failures (TRAIN5–9) each trigger the existing uncertainty rule after two
+student macros. Phase 5B will exactly replay these prefixes, let PEAR continue
+in closed loop, and retain clean successful rescues for the requested fixed fits.
+At most one clean rescue per start is admitted; a failed start can receive one
+fresh retry within the same bounded lease. The initial boundary is student-visited;
+later teacher-controlled states are recovery replay. The teacher stops after four
+clean rescues or 7,200 seconds, with an absolute cutoff of 20:15 UTC.
+
+Starts 10–19 have historical project evaluations. Thus 10–29 is an additional
+frozen split for Phase 5, not globally virgin. No training choices use either
+Phase 5 evaluation set. All work remains local, with zero Modal spend.

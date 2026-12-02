@@ -1,0 +1,742 @@
+{
+  "threshold_cm": 5.0,
+  "initial_demonstrations": 18,
+  "eligible_correction_pairs": 59,
+  "kept_corrections": 42,
+  "dropped_corrections": 17,
+  "rows": [
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-000",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-001",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-002",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-003",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-004",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-005",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-006",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/pear-vision-repair-20261130/reference-first/full_history/trial-0/turn-007",
+      "initial_demo": true,
+      "keep": true,
+      "paired": false,
+      "xyz_gap_cm": null,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-000",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 1.9999998807907104,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-001",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-002",
+      "initial_demo": true,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 26.832816596317723,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-003",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-004",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-005",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 5.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-006",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.0000001192092896,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-007",
+      "initial_demo": true,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 18.275666877604934,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-008",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.9999999701976776,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/object1-gate-completion/object1-gate-completion/turn-009",
+      "initial_demo": true,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.4641016237409477,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train2/turn-002",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.464101924852593,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train2/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train2/turn-019",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.7071067917232596,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train2/turn-031",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 6.708204265699465,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train2/turn-043",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 7.0710678118654755,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train3/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.0000001192092896,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train3/turn-004",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.316624907169998,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train3/turn-007",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 18.89444411034687,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train3/turn-064",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.162277801533207,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train3/turn-066",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.385164984227397,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train4/turn-005",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train4/turn-008",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train4/turn-023",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.8284270615259195,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train4/turn-032",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.315073010099291,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train4/turn-033",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 1.4142135307629597,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train5/turn-002",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.5000000074505806,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train5/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train5/turn-011",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 5.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train5/turn-013",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.099019531126935,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train5/turn-045",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 3.041381236977148,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train6/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 1.9999998807907104,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train6/turn-002",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.0615523737004176,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train6/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train6/turn-004",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train6/turn-048",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.47722554784599,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train7/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 1.9999998807907104,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train7/turn-002",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 4.031129821383333,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train7/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train7/turn-004",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 5.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train7/turn-017",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.8284270615259195,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train8/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train8/turn-002",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.024937811301806,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train8/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train8/turn-004",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train8/turn-005",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 10.198039120701042,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train9/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.8284271142094823,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train9/turn-002",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 5.196152428442091,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train9/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train9/turn-030",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round2-labels/forward_kl/object1-train9/turn-031",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 3.0000001192092896,
+      "gripper_mismatch": true,
+      "reasons": [
+        "gripper_sign_disagreement"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train2/turn-000",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 6.708204132419427,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train2/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train2/turn-004",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train2/turn-029",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.0000000298023224,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train2/turn-030",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train4/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 1.000000238418579,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train4/turn-001",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 1.224744707140585,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train4/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train4/turn-006",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 18.220866693773957,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train4/turn-029",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 11.575836933684569,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train5/turn-000",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.236067844219752,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train5/turn-002",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.0615532772158573,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train5/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train5/turn-006",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 7.549835011593206,
+      "gripper_mismatch": false,
+      "reasons": [
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train5/turn-022",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 17.291616417532225,
+      "gripper_mismatch": true,
+      "reasons": [
+        "gripper_sign_disagreement",
+        "xyz_disagreement_over_5cm"
+      ]
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train6/turn-001",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 2.000000476837158,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train6/turn-003",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 0.0,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train6/turn-009",
+      "initial_demo": false,
+      "keep": true,
+      "paired": true,
+      "xyz_gap_cm": 4.123105307580181,
+      "gripper_mismatch": false,
+      "reasons": []
+    },
+    {
+      "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/round1-labels/forward_kl/object1-train6/turn-011",
+      "initial_demo": false,
+      "keep": false,
+      "paired": true,
+      "xyz_gap_cm": 13.490737709032318,
+      "gripper_mismatch": true,
+      "reasons": [
+        "gripper_sign_disagreement",
+        "xyz_disagreement_over_5cm"
+      ]
+    }
+  ]
+}
