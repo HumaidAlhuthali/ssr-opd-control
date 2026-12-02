@@ -1,0 +1,77 @@
+{
+  "base_code_root": "/home/suraj-reddy/ssr-opd-control/runs/base-vlm-comparison-20261201/code-v1",
+  "pear_root": "/home/suraj-reddy/ssr-opd-control/external/pear",
+  "native_python": "/home/suraj-reddy/ssr-opd-control/external/pear-work/envs/libero/bin/python",
+  "tokenizer_snapshot": "/home/suraj-reddy/ssr-opd-control/external/huggingface/hub/models--mit-han-lab--Qwen3.8-27B-PEAR-NVFP4/snapshots/550e58fc944fce57739253a9a880b7615177acc5",
+  "tokenizer_python": "/home/suraj-reddy/ssr-opd-control/.venv-vllm/bin/python",
+  "server_ready": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase2-lease/ready.json",
+  "model": {
+    "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "path": "/home/suraj-reddy/ssr-opd-control/external/smolvlm2-500m-video-4cde9d2"
+  },
+  "device": "cpu",
+  "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/base-vlm-comparison-20261201/fit-demo-01/500m-mse/checkpoint.pt",
+  "training_features": "/home/suraj-reddy/ssr-opd-control/runs/base-vlm-comparison-20261201/features-01/500m-features.pt",
+  "training_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "wall_seconds": 3477,
+  "handoff": {
+    "uncertainty_threshold": 0.35,
+    "ood_distance_threshold": 1.5,
+    "max_teacher_calls_per_episode": 12
+  },
+  "cases": [
+    {
+      "name": "student_only-object1-train1",
+      "task_id": 1,
+      "trial_id": 1,
+      "mode": "student_only"
+    },
+    {
+      "name": "student_only-object1-train2",
+      "task_id": 1,
+      "trial_id": 2,
+      "mode": "student_only"
+    },
+    {
+      "name": "student_only-object1-train3",
+      "task_id": 1,
+      "trial_id": 3,
+      "mode": "student_only"
+    },
+    {
+      "name": "adaptive-object1-train1",
+      "task_id": 1,
+      "trial_id": 1,
+      "mode": "adaptive"
+    },
+    {
+      "name": "adaptive-object1-train2",
+      "task_id": 1,
+      "trial_id": 2,
+      "mode": "adaptive"
+    },
+    {
+      "name": "adaptive-object1-train3",
+      "task_id": 1,
+      "trial_id": 3,
+      "mode": "adaptive"
+    }
+  ],
+  "episode_wall_seconds": 1050,
+  "handoff_samples": 1,
+  "reasoning_effort": "medium",
+  "prior_reasoning_tokens": 512,
+  "thinking_token_budget": 6000,
+  "max_tokens": 6400,
+  "context_limit": 12288
+}

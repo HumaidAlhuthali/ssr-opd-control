@@ -4,6 +4,11 @@
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
 
+The [local four-phase extension](docs/phased-opd-status.md) is in progress. Phase 1
+reuses the completed 2.2B comparison. Phase 2's new paired Object1 handoff check
+scored **0/3 student-only and 0/3 adaptive**, with all six complete rollouts and
+telemetry preserved. No Modal resources are used.
+
 The completed **2.2B** addition uses the same eighteen clean demonstration states,
 new CUDA features and five independent 400-update heads. Executed-action MSE
 scores **2/4** across Object0/1 TRAIN0/1; both baselines, two-draw MSE and NLL

@@ -39,7 +39,13 @@ Use `features["features"][checkpoint["training_indices"]]` as the handoff refere
 
 Per-step JSON reports actor/reason, uncertainty, relative feature distance, student/teacher/total inference latency, and cumulative executed teacher requests. Episode summaries also record attempted requests, completion, native success, and step count. Simulator/render time is separate. Operational takeover now defaults to one action sample per request; label-only collection still requests two. The older live check below used two samples per request.
 
-## Final bounded live check
+## Three paired Object1 checks — December 2
+
+The new [paired handoff package](assets/simple-handoff/object1-paired-20261202/README.md) uses the original 3/10 500M MSE warmstart on TRAIN1/2/3. Student-only and adaptive handoff both scored **0/3**, all at the complete 280-step horizon. Adaptive episodes executed twelve, twelve and seven PEAR actions; all 31 responses passed the reasoning-quality check. The controller triggered automatically, but produced no rescue gain. Per-step telemetry and all six native videos are included. No training occurred.
+
+The added [no-thinking Object0 diagnostic](assets/simple-opd/no-think-ablation.json) produced seventeen completed zero-reasoning requests at 3.15 seconds median, reaching step 208 before its three-minute limit. It is a censored attempt, not a completed task failure. Existing low/xhigh runs differ in task/context or validator; they do not form a controlled four-way competence comparison.
+
+## Earlier bounded Object0 live check
 
 `live-rescue-02` completed Object0 TRAIN1 with the preserved `demo18-mse-executed.pt` parent. The [per-step telemetry](assets/simple-handoff/adaptive-object0-train1.json) and [recorded video](assets/simple-handoff/adaptive-object0-train1.mp4) show:
 

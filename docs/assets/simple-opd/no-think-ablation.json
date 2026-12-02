@@ -1,0 +1,316 @@
+{
+  "task": "Object0",
+  "trial_id": 0,
+  "enable_thinking": false,
+  "temperature": 0.3,
+  "ledger_turns": 12,
+  "samples_per_request": 1,
+  "native_horizon": 280,
+  "success": false,
+  "complete": false,
+  "native_steps": 208,
+  "error": "ReadTimeout: timed out",
+  "optimizer_updates": 0,
+  "training_labels_generated": 0,
+  "trace": [
+    {
+      "turn": 0,
+      "native_steps": 18,
+      "success": false,
+      "request_seconds": 2.692842282995116,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 71
+    },
+    {
+      "turn": 1,
+      "native_steps": 30,
+      "success": false,
+      "request_seconds": 2.6845256999949925,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 69
+    },
+    {
+      "turn": 2,
+      "native_steps": 44,
+      "success": false,
+      "request_seconds": 3.0671145180094754,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 3,
+      "native_steps": 45,
+      "success": false,
+      "request_seconds": 3.012779190990841,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 69
+    },
+    {
+      "turn": 4,
+      "native_steps": 57,
+      "success": false,
+      "request_seconds": 3.918471483004396,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 98
+    },
+    {
+      "turn": 5,
+      "native_steps": 71,
+      "success": false,
+      "request_seconds": 3.0452428059943486,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 6,
+      "native_steps": 72,
+      "success": false,
+      "request_seconds": 3.005676172004314,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 69
+    },
+    {
+      "turn": 7,
+      "native_steps": 86,
+      "success": false,
+      "request_seconds": 4.078291788988281,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 103
+    },
+    {
+      "turn": 8,
+      "native_steps": 105,
+      "success": false,
+      "request_seconds": 3.1129161569988355,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 9,
+      "native_steps": 121,
+      "success": false,
+      "request_seconds": 4.0242414550011745,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 100
+    },
+    {
+      "turn": 10,
+      "native_steps": 133,
+      "success": false,
+      "request_seconds": 3.11844895700051,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 69
+    },
+    {
+      "turn": 11,
+      "native_steps": 147,
+      "success": false,
+      "request_seconds": 3.1678360410005553,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 12,
+      "native_steps": 180,
+      "success": false,
+      "request_seconds": 3.246271306008566,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 13,
+      "native_steps": 184,
+      "success": false,
+      "request_seconds": 3.2789305500045884,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 14,
+      "native_steps": 187,
+      "success": false,
+      "request_seconds": 3.2273095690034097,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    },
+    {
+      "turn": 15,
+      "native_steps": 190,
+      "success": false,
+      "request_seconds": 3.1499123700050404,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 69
+    },
+    {
+      "turn": 16,
+      "native_steps": 208,
+      "success": false,
+      "request_seconds": 3.2174210910015972,
+      "reasoning_tokens": 0,
+      "reasoning_text_present": false,
+      "completion_tokens": 70
+    }
+  ],
+  "completed_requests": [
+    {
+      "turn": 0,
+      "seconds": 2.692842282995116,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 1,
+      "seconds": 2.6845256999949925,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 2,
+      "seconds": 3.0671145180094754,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 3,
+      "seconds": 3.012779190990841,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 4,
+      "seconds": 3.918471483004396,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 5,
+      "seconds": 3.0452428059943486,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 6,
+      "seconds": 3.005676172004314,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 7,
+      "seconds": 4.078291788988281,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 8,
+      "seconds": 3.1129161569988355,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 9,
+      "seconds": 4.0242414550011745,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 10,
+      "seconds": 3.11844895700051,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 11,
+      "seconds": 3.1678360410005553,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 12,
+      "seconds": 3.246271306008566,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 13,
+      "seconds": 3.2789305500045884,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 14,
+      "seconds": 3.2273095690034097,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 15,
+      "seconds": 3.1499123700050404,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    },
+    {
+      "turn": 16,
+      "seconds": 3.2174210910015972,
+      "status_code": 200,
+      "reasoning_tokens": 0
+    }
+  ],
+  "all_reported_zero_reasoning": true,
+  "elapsed_seconds": 178.40339350700378,
+  "median_request_seconds": 3.1499123700050404,
+  "total_request_seconds": 55.04823143800604,
+  "interpretation": "One diagnostic episode; a timeout is not a completed native failure. Existing reasoning runs differ in sample count and other settings, so this is not a controlled four-way benchmark.",
+  "historical_comparisons": [
+    {
+      "mode": "low",
+      "task": "Object0",
+      "trial": 0,
+      "success": false,
+      "complete": false,
+      "native_steps": 0,
+      "samples_per_request": 2,
+      "median_request_seconds": 72.87423181533813,
+      "note": "Old punctuation validator stopped the episode; no completed competence test."
+    },
+    {
+      "mode": "medium",
+      "task": "Object0",
+      "trial": 0,
+      "success": true,
+      "complete": true,
+      "native_steps": 125,
+      "samples_per_request": 2,
+      "median_request_seconds": 44.244877219200134,
+      "note": "Clean full demonstration, same initial native state and camera images."
+    },
+    {
+      "mode": "xhigh",
+      "task": "Object1 recovery",
+      "trial": 1,
+      "success": false,
+      "complete": false,
+      "native_steps": 53,
+      "samples_per_request": 2,
+      "median_request_seconds": 178.31423366069794,
+      "note": "Different task and student-prefix context; no Object0 TRAIN0 comparison."
+    }
+  ],
+  "conclusion": "No-thinking produced fast, zero-reasoning actions but did not finish within 180 seconds. This censored single episode cannot establish a loss of competence; the historical rows are not a controlled four-way ablation.",
+  "failed_request_not_in_latency_median": "The final request timed out near the overall deadline; latency median includes only the 17 completed requests."
+}

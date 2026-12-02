@@ -61,3 +61,5 @@ Feature files are included for replay and the handoff's distance reference. Matc
 The comparison video uses original camera frames at 20 fps. It omits wall-clock inference pauses; these CPU student runs averaged about 2 seconds per macro prediction, as recorded in [latency measurements](student-latency.json). The successful panel freezes after its episode ends while the initial panel continues to its horizon. No teacher actions are hidden in either student recording.
 
 See [the simple handoff interface](../../simple-opd-handoff.md) and its actual telemetry. The scheduler remains the other teammate's responsibility.
+
+The separate [no-thinking PEAR diagnostic](no-think-ablation.json) used Object0 TRAIN0, one sample per request and a three-minute wall limit. Seventeen completed requests reported zero reasoning tokens (median 3.15 seconds); the attempt stopped at step 208 without success. It is incomplete, not a completed 280-step failure. [Native diagnostic video](no-think-object0-train0.mp4). Historical reasoning-mode rows retain their different sample counts, contexts and old-validator limitations; no four-way competence ranking is claimed.
