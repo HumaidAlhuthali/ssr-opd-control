@@ -1,0 +1,25 @@
+{
+  "r1_rescues": [
+    "online_r1-rescue-train3"
+  ],
+  "r1_states": 33,
+  "r2_rescues": [
+    "online_r2-rescue-train6"
+  ],
+  "r2_states": 48,
+  "n40_10_49": {
+    "0_warm18": "9/40",
+    "1_online_r1_33st": "13/40",
+    "2_online_r2_48st": "1/40"
+  },
+  "val10_29": {
+    "0_warm18": "5/20",
+    "1_online_r1_33st": "5/20",
+    "2_online_r2_48st": "1/20"
+  },
+  "heldout_30_49": {
+    "0_warm18": "4/20",
+    "1_online_r1_33st": "8/20",
+    "2_online_r2_48st": "0/20"
+  }
+}

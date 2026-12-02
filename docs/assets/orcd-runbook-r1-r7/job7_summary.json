@@ -1,0 +1,27 @@
+{
+  "heldout_30_49": {
+    "1_fresh_pb_warm_opd": "0/20",
+    "2_fresh_motion_warm_opd": "0/20",
+    "3_tr_warm_opd_b05": "0/20",
+    "4_tr_warm_motion_opd_b05": "0/20",
+    "5_tr_demo32_opd_b15": "10/20",
+    "6_tr_demo32_opd_b30": "16/20",
+    "7_fresh_pb_clean_demos53": "6/20",
+    "8_tr_demo32_clean_train2": "4/20"
+  },
+  "val10_29": {
+    "1_fresh_pb_warm_opd": "1/20",
+    "2_fresh_motion_warm_opd": "0/20",
+    "3_tr_warm_opd_b05": "0/20",
+    "4_tr_warm_motion_opd_b05": "0/20",
+    "5_tr_demo32_opd_b15": "1/20",
+    "6_tr_demo32_opd_b30": "6/20",
+    "7_fresh_pb_clean_demos53": "3/20",
+    "8_tr_demo32_clean_train2": "3/20"
+  },
+  "counts": {
+    "clean_corr": 34,
+    "motion_corr": 18,
+    "clean_d53": 48
+  }
+}

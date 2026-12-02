@@ -1,0 +1,221 @@
+[
+  {
+    "arm": {
+      "name": "demo32_nll",
+      "checkpoint": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/docs/assets/multi-budget-opd/budget50/22b-off-policy-forward_kl.pt"
+    },
+    "case": {
+      "name": "start30",
+      "task_id": 1,
+      "trial_id": 30
+    },
+    "success": true,
+    "complete": true,
+    "native_steps": 114,
+    "teacher_calls": 0,
+    "median_inference_ms": 85.84437594981864,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": null,
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 11,
+        "success": false,
+        "inference_seconds": 0.38052204507403076
+      },
+      {
+        "step": 1,
+        "native_steps": 21,
+        "success": false,
+        "inference_seconds": 0.09251860505901277
+      },
+      {
+        "step": 2,
+        "native_steps": 44,
+        "success": false,
+        "inference_seconds": 0.08451476693153381
+      },
+      {
+        "step": 3,
+        "native_steps": 52,
+        "success": false,
+        "inference_seconds": 0.0844213409582153
+      },
+      {
+        "step": 4,
+        "native_steps": 68,
+        "success": false,
+        "inference_seconds": 0.08253452996723354
+      },
+      {
+        "step": 5,
+        "native_steps": 87,
+        "success": false,
+        "inference_seconds": 0.08862572093494236
+      },
+      {
+        "step": 6,
+        "native_steps": 102,
+        "success": false,
+        "inference_seconds": 0.0861474109115079
+      },
+      {
+        "step": 7,
+        "native_steps": 114,
+        "success": true,
+        "inference_seconds": 0.08554134098812938
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "demo32_nll",
+      "checkpoint": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/docs/assets/multi-budget-opd/budget50/22b-off-policy-forward_kl.pt"
+    },
+    "case": {
+      "name": "start31",
+      "task_id": 1,
+      "trial_id": 31
+    },
+    "success": true,
+    "complete": true,
+    "native_steps": 112,
+    "teacher_calls": 0,
+    "median_inference_ms": 84.37809249153361,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": null,
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 11,
+        "success": false,
+        "inference_seconds": 0.0450013029621914
+      },
+      {
+        "step": 1,
+        "native_steps": 21,
+        "success": false,
+        "inference_seconds": 0.08723302802536637
+      },
+      {
+        "step": 2,
+        "native_steps": 44,
+        "success": false,
+        "inference_seconds": 0.08441499492619187
+      },
+      {
+        "step": 3,
+        "native_steps": 52,
+        "success": false,
+        "inference_seconds": 0.0828784080222249
+      },
+      {
+        "step": 4,
+        "native_steps": 69,
+        "success": false,
+        "inference_seconds": 0.08312851202208549
+      },
+      {
+        "step": 5,
+        "native_steps": 88,
+        "success": false,
+        "inference_seconds": 0.08434119005687535
+      },
+      {
+        "step": 6,
+        "native_steps": 101,
+        "success": false,
+        "inference_seconds": 0.08640771708451211
+      },
+      {
+        "step": 7,
+        "native_steps": 112,
+        "success": true,
+        "inference_seconds": 0.08511481096502393
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "demo32_nll",
+      "checkpoint": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/docs/assets/multi-budget-opd/budget50/22b-off-policy-forward_kl.pt"
+    },
+    "case": {
+      "name": "start32",
+      "task_id": 1,
+      "trial_id": 32
+    },
+    "success": true,
+    "complete": true,
+    "native_steps": 115,
+    "teacher_calls": 0,
+    "median_inference_ms": 84.84980196226388,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": null,
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 10,
+        "success": false,
+        "inference_seconds": 0.04265414096880704
+      },
+      {
+        "step": 1,
+        "native_steps": 19,
+        "success": false,
+        "inference_seconds": 0.08484980196226388
+      },
+      {
+        "step": 2,
+        "native_steps": 42,
+        "success": false,
+        "inference_seconds": 0.08903562906198204
+      },
+      {
+        "step": 3,
+        "native_steps": 50,
+        "success": false,
+        "inference_seconds": 0.08473485009744763
+      },
+      {
+        "step": 4,
+        "native_steps": 66,
+        "success": false,
+        "inference_seconds": 0.08466690499335527
+      },
+      {
+        "step": 5,
+        "native_steps": 84,
+        "success": false,
+        "inference_seconds": 0.08406667690724134
+      },
+      {
+        "step": 6,
+        "native_steps": 100,
+        "success": false,
+        "inference_seconds": 0.08555470604915172
+      },
+      {
+        "step": 7,
+        "native_steps": 113,
+        "success": false,
+        "inference_seconds": 0.08514362201094627
+      },
+      {
+        "step": 8,
+        "native_steps": 115,
+        "success": true,
+        "inference_seconds": 0.08594698098022491
+      }
+    ]
+  }
+]

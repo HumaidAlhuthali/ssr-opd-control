@@ -1,0 +1,32 @@
+{
+  "signals": {
+    "laplace": {
+      "auroc": 0.7442284977987759,
+      "fire_in": 0.1223021582733813,
+      "fire_ood": 0.22388059701492538,
+      "n_in": 278,
+      "n_ood": 201,
+      "rho_error": 0.6224340175953078,
+      "qualifies": false
+    },
+    "spread": {
+      "auroc": 0.6826300153906726,
+      "fire_in": 0.1223021582733813,
+      "fire_ood": 0.3482587064676617,
+      "n_in": 278,
+      "n_ood": 201,
+      "rho_error": 0.2595307917888563,
+      "qualifies": false
+    },
+    "ensemble": {
+      "auroc": 0.6834174451483589,
+      "fire_in": 0.1223021582733813,
+      "fire_ood": 0.24378109452736318,
+      "n_in": 278,
+      "n_ood": 201,
+      "rho_error": 0.3782991202346041,
+      "qualifies": false
+    }
+  },
+  "chosen": null
+}

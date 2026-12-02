@@ -1,0 +1,42 @@
+{
+  "extra_30_49": {
+    "22b-demo32-nll-seed11": "13/20",
+    "22b-demo32-nll-seed23": "13/20",
+    "22b-opd32-nll-filtered": "2/20"
+  },
+  "extra_10_29": {
+    "22b-demo32-nll-seed11": "15/20",
+    "22b-demo32-nll-seed23": "9/20",
+    "22b-opd32-nll-filtered": "0/20"
+  },
+  "disagreement_filter": {
+    "kept": 28,
+    "total": 32,
+    "dropped": [
+      {
+        "idx": 18,
+        "trial_id": 2,
+        "xyz_cm": 6.71,
+        "grip_same": true
+      },
+      {
+        "idx": 26,
+        "trial_id": 4,
+        "xyz_cm": 18.22,
+        "grip_same": true
+      },
+      {
+        "idx": 27,
+        "trial_id": 4,
+        "xyz_cm": 11.58,
+        "grip_same": true
+      },
+      {
+        "idx": 31,
+        "trial_id": 5,
+        "xyz_cm": 7.55,
+        "grip_same": true
+      }
+    ]
+  }
+}
