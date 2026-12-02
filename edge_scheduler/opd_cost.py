@@ -176,3 +176,55 @@ def build_cost_model(cfg: CostModelConfig, profile_path: str | None) -> OPDCostM
             raise ValueError("cost_model.source=profile requires profile_path")
         return EmpiricalCostModel(cfg, profile_path)
     return OPDCostModel(cfg)
+
+
+# ---------------------------------------------------------------------------------------------
+# Arithmetic latency ESTIMATES for a Qwen-VL-class student that emits PEAR-style JSON action
+# tokens autoregressively. Not measurements: FLOPs / achieved-throughput and bytes / bandwidth.
+# Replace with `cli profile` numbers on the real GPU.
+DEVICE_SPECS = {   # achieved bf16 TFLOPS at small batch (well under peak), memory bandwidth (B/s)
+    "rtx4090": {"tflops": 35.0, "bw": 1.008e12, "mem_mb": 24_576},
+    "rtx5090": {"tflops": 45.0, "bw": 1.79e12, "mem_mb": 32_768},
+    "jetson_agx_thor": {"tflops": 8.0, "bw": 2.73e11, "mem_mb": 128_000},
+}
+STUDENT_SIZES = {  # (LLM params, vision-encoder params): Qwen-VL-class students
+    "0.9b": (0.5e9, 0.4e9),
+    "2b": (1.7e9, 0.4e9),
+    "4b": (3.6e9, 0.4e9),
+}
+
+
+def estimate_student_costs(size: str = "2b", device: str = "rtx4090", adapters: str = "top_quarter_cached",
+                           vision_patches: int = 648, context_tokens: int = 250, action_tokens: int = 30,
+                           launch_ms_per_token: float = 0.3) -> dict:
+    """Per-op latency estimates (ms).
+
+    inference: 2 camera images (256x256 -> 648 ViT patches), ~250 context tokens prefilled, ~30
+      JSON number tokens decoded one by one (memory-bound: all LLM weights read per token).
+    training, adapters="top_quarter_cached": adapters only in the top quarter of LLM layers, applied
+      at action-token positions; the context's KV for those layers is cached from inference, so a
+      training "prefix" (one action sequence) costs a fwd+bwd over ~30 tokens through 1/4 of the LLM.
+    training, adapters="full_depth_nocache": adapters in every layer and no cache, so every sample
+      re-runs the vision encoder and the context prefill, and backprops through all layers.
+    """
+    llm, vit = STUDENT_SIZES[size]
+    d = DEVICE_SPECS[device]
+    fl = d["tflops"] * 1e12
+    vit_ms = 2 * vit * vision_patches / fl * 1e3
+    prefill_ms = 2 * llm * context_tokens / fl * 1e3
+    decode_ms = action_tokens * (2 * llm / d["bw"] * 1e3 + launch_ms_per_token)
+    out = {"size": size, "device": device, "adapters": adapters,
+           "inference_ms": vit_ms + prefill_ms + decode_ms + 3.0,
+           "step_fixed_ms": 6.0}
+    if adapters == "top_quarter_cached":
+        out["train_prefix_ms"] = 6 * (llm / 4) * action_tokens / fl * 1e3
+        out["fwd_prefix_ms"] = 2 * (llm / 4) * action_tokens / fl * 1e3
+        out["train_sample_context_ms"] = 0.0
+    elif adapters == "full_depth_nocache":
+        out["train_prefix_ms"] = 6 * llm * action_tokens / fl * 1e3
+        out["fwd_prefix_ms"] = 2 * llm * action_tokens / fl * 1e3
+        out["train_sample_context_ms"] = vit_ms + 3 * prefill_ms   # re-encode + backprop through context
+    else:
+        raise ValueError(adapters)
+    out["weights_mb"] = 2 * (llm + vit) / 2**20
+    return out

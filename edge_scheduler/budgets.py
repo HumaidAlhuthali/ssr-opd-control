@@ -117,3 +117,61 @@ class TeacherLedger:
         return {"queries": self.queries, "labels_arrived": self.labels_arrived,
                 "labels_invalid": self.labels_invalid, "rate_limited": self.rate_limited,
                 "mean_latency_ms": self.total_latency_ms / self.labels_arrived if self.labels_arrived else None}
+
+
+class HorizonBudget:
+    """Front-loadable training budget: a total GPU budget over a horizon plus a dual price.
+
+    A per-minute token bucket caps spending at a constant rate, so it can never spend more while the
+    student is far from the teacher. Here the run owns `total_ms` of training GPU time for the whole
+    `horizon_ms` and a price `lambda` (predicted gain per GPU-ms) that every job must beat:
+
+        train a job  iff  predicted_gain > price * cost_ms     (and the hard cap allows it)
+
+    The price moves multiplicatively with the gap between actual spend and a linear target curve,
+    so the run spends about its budget overall, but spends it where predicted gains are high: early,
+    and again after a new task or a shift raises them. That is the optimal allocation for
+    diminishing returns (equalize marginal gain per ms over time). `reserve_frac` of the budget is
+    released only linearly with time, so a burst early can never starve a shift late in the run.
+    """
+
+    def __init__(self, total_ms: float, horizon_ms: float, reserve_frac: float = 0.2,
+                 eta: float = 3.0, warmup_decisions: int = 30) -> None:
+        self.total = float(total_ms)
+        self.horizon = float(horizon_ms)
+        self.reserve = reserve_frac
+        self.eta = eta
+        self.spent = 0.0
+        self.log_price = 0.0
+        self.scale: float | None = None   # set from the first gain/cost ratios seen
+        self._warm: list[float] = []
+        self.warmup = warmup_decisions
+
+    def cap(self, t_ms: float) -> float:
+        frac = min(max(t_ms / self.horizon, 0.0), 1.0)
+        return self.total * ((1.0 - self.reserve) + self.reserve * frac)
+
+    def target(self, t_ms: float) -> float:
+        return self.total * min(max(t_ms / self.horizon, 0.0), 1.0)
+
+    @property
+    def price(self) -> float:
+        return 0.0 if self.scale is None else self.scale * math.exp(self.log_price)
+
+    def can_spend(self, cost_ms: float, t_ms: float) -> bool:
+        return self.spent + cost_ms <= self.cap(t_ms)
+
+    def observe_ratio(self, gain: float, cost_ms: float) -> None:
+        """Calibrate the price's scale from the first predicted gain/cost ratios (unit-free start)."""
+        if self.scale is None and cost_ms > 0 and math.isfinite(gain):
+            self._warm.append(max(gain, 0.0) / cost_ms)
+            if len(self._warm) >= self.warmup:
+                pos = sorted(x for x in self._warm if x > 0)
+                self.scale = pos[len(pos) // 2] if pos else 1e-12
+
+    def charge(self, cost_ms: float) -> None:
+        self.spent += cost_ms
+
+    def update_price(self, t_ms: float) -> None:
+        err = (self.spent - self.target(t_ms)) / max(self.total, 1e-9)
+        self.log_price = float(min(max(self.log_price + self.eta * err * 0.05, -12.0), 12.0))
