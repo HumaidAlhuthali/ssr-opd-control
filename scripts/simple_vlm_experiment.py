@@ -14,6 +14,7 @@ import torch
 from simple_opd_train import load_portable_checkpoint, save_portable_checkpoint, train_head
 
 from ssr_opd.pear import PearLibero, decode_action, encode_action
+from ssr_opd.pear_demonstrations import load_pear_demonstrations
 from ssr_opd.types import Observation
 from ssr_opd.vlm import FrozenVLMEncoder
 
@@ -60,8 +61,17 @@ def teacher_sample_tensor(commands):
 
 def encode(plan, output):
     encoder = encoder_for(plan)
-    features, targets, rows = [], [], []
-    for group in plan["episodes"]:
+    features, targets, rows, valid = [], [], [], []
+    for group in plan.get("reference_demonstrations", []):
+        root = Path(group["path"])
+        for record in load_pear_demonstrations(root).records:
+            features.append(torch.from_numpy(encoder.encode(record.observation)))
+            targets.append(torch.stack([torch.from_numpy(record.action), torch.zeros(7)]))
+            valid.append([True, False])  # One real draw; padding never enters the loss.
+            rows.append(dict(directory=str(root/record.provenance["source_turn"]),
+                origin="demonstration", group=group["name"], teacher_samples=1,
+                task_id=group["task_id"], trial_id=group["trial_id"]))
+    for group in plan.get("episodes", []):
         root = Path(group["path"])
         summary = json.loads((root/"summary.json").read_text())
         if group.get("require_clean_success", True) and not (
@@ -82,6 +92,7 @@ def encode(plan, output):
             y = teacher_sample_tensor(commands)
             features.append(x)
             targets.append(y)
+            valid.append([True, True])
             origin = group["origin"]
             if origin == "recovery":
                 origin = "student_boundary" if turn.name == "turn-000" else "teacher_rollout"
@@ -92,18 +103,21 @@ def encode(plan, output):
     if not features:
         raise ValueError("No eligible states")
     torch.save(dict(features=torch.stack(features), targets=torch.stack(targets),
-                    valid=torch.ones(len(rows), 2, dtype=torch.bool), rows=rows,
+                    valid=torch.tensor(valid, dtype=torch.bool), rows=rows,
                     encoder_manifest=encoder.manifest, encoder_device=plan.get("device", "cpu")),
                output/"features.pt")
-    save(output/"summary.json", dict(states=len(rows), rows=rows))
+    save(output/"summary.json", dict(states=len(rows), teacher_samples=sum(map(sum, valid)),
+                                    encoder_manifest=encoder.manifest, rows=rows))
 
 
 def fit(plan, output):
     data = torch.load(plan["features"], map_location="cpu", weights_only=True)
     summary = []
-    for objective in ("mse", "forward_kl"):
+    for objective in plan.get("objectives", ("mse", "forward_kl")):
         parent = None
         for budget in plan["budgets"]:
+            if plan.get("independent_budgets", False):
+                parent = None
             indices = budget["indices"]
             if len(indices) != len(set(indices)):
                 raise ValueError("Duplicate indices change state weighting")
@@ -119,10 +133,12 @@ def fit(plan, output):
                 round_name=budget["name"], objective=objective,
                 extra=dict(training_rows=sources, training_features=str(plan["features"]),
                            training_indices=indices, updates=budget["updates"], seed=7,
-                           encoder_device=data["encoder_device"], fresh_adam=True))
+                           encoder_device=data["encoder_device"], fresh_adam=True,
+                           initialization="fresh" if parent is None else "previous_budget"))
             result = dict(objective=objective, budget=budget["name"], states=len(indices),
                 initial_loss=losses[0], final_loss=losses[-1],
                 seconds=time.perf_counter()-start, checkpoint=str(path),
+                teacher_samples_used=int(v.sum()),
                 origin_counts={k:sum(r["origin"] == k for r in sources)
                                for k in sorted({r["origin"] for r in sources})})
             save(path.parent/"training.json", dict(**result, losses=losses))
@@ -133,6 +149,11 @@ def fit(plan, output):
 
 def evaluate(plan, output):
     encoder = encoder_for(plan)
+    cuda = encoder.device.type == "cuda"
+    if cuda:
+        save(output/"cuda-device.json", dict(name=torch.cuda.get_device_name(encoder.device),
+            torch_version=torch.__version__, encoder_parameters=encoder.manifest["parameters"],
+            encoder_dtype=str(next(encoder.model.parameters()).dtype), head_device="cpu"))
     results = []
     for arm in plan["arms"]:
         head, checkpoint = load_portable_checkpoint(Path(arm["checkpoint"]))
@@ -150,15 +171,21 @@ def evaluate(plan, output):
             success, done, trace = False, False, []
             try:
                 current = env.reset(case["trial_id"])
+                if cuda:
+                    torch.cuda.reset_peak_memory_stats(encoder.device)
                 for step in range(280):
                     turn = directory/f"turn-{step:03d}"
                     turn.mkdir()
                     save(turn/"before.json", current.context)
+                    if cuda:
+                        torch.cuda.synchronize(encoder.device)
                     start = time.perf_counter()
                     features = torch.from_numpy(encoder.encode(current))
                     with torch.no_grad():
                         action = head.deterministic_action_tensor(features[None])[0]
                     command = encode_action(action.numpy(), clip=False)
+                    if cuda:
+                        torch.cuda.synchronize(encoder.device)
                     elapsed = time.perf_counter()-start
                     torch.save(features, turn/"features.pt")
                     save(turn/"action.json", dict(owner="student", raw_macro=command,
@@ -171,6 +198,15 @@ def evaluate(plan, output):
                         break
                 result = dict(arm=arm, case=case, success=success, complete=done,
                               native_steps=current.context["native_steps"], teacher_calls=0,
+                              median_inference_ms=float(np.median([
+                                  t["inference_seconds"]*1000 for t in trace])),
+                              encoder_device=str(encoder.device), head_device="cpu",
+                              peak_cuda_allocated_bytes=(
+                                  torch.cuda.max_memory_allocated(encoder.device)
+                                  if cuda else None),
+                              peak_cuda_reserved_bytes=(
+                                  torch.cuda.max_memory_reserved(encoder.device)
+                                  if cuda else None),
                               trace=trace)
                 save(directory/"summary.json", result)
                 results.append(result)

@@ -115,6 +115,24 @@ def test_archived_teacher_pair_preserves_units_without_clipping_or_averaging():
     torch.testing.assert_close(values[:, 6], torch.tensor([-.125, .125]))
 
 
+def test_reference_encoding_keeps_single_draw_masked(monkeypatch, tmp_path):
+    experiment = load("simple_vlm_experiment")
+    record = SimpleNamespace(observation=object(), action=np.arange(7, dtype=np.float32),
+                             provenance={"source_turn": "trial-0/turn-000"})
+    encoder = SimpleNamespace(manifest={"feature_dim": 5},
+                              encode=lambda obs: np.arange(5, dtype=np.float32))
+    monkeypatch.setattr(experiment, "encoder_for", lambda _: encoder)
+    monkeypatch.setattr(experiment, "load_pear_demonstrations",
+                        lambda _: SimpleNamespace(records=[record]))
+    experiment.encode(dict(device="cuda", reference_demonstrations=[dict(
+        path="archive", name="reference", task_id=1, trial_id=0)]), tmp_path)
+    data = torch.load(tmp_path/"features.pt", weights_only=True)
+    assert data["valid"].tolist() == [[True, False]]
+    torch.testing.assert_close(data["targets"][0, 0], torch.from_numpy(record.action))
+    assert data["rows"][0]["teacher_samples"] == 1
+    assert data["encoder_device"] == "cuda"
+
+
 @pytest.mark.parametrize("actor,same_action,expected", [
     ("teacher", True, True), ("student", True, False), ("teacher", False, False),
 ])
