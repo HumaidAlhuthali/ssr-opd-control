@@ -1,0 +1,7 @@
+{
+  "exact_physical_state_and_cameras": true,
+  "source": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-8/turn-002",
+  "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+  "student_macros": 2,
+  "teacher_actions_during_prefix": 0
+}

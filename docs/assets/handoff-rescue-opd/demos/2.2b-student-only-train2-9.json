@@ -1,0 +1,1084 @@
+[
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-2",
+      "task_id": 1,
+      "trial_id": 2
+    },
+    "success": true,
+    "complete": true,
+    "native_steps": 119,
+    "teacher_calls": 0,
+    "median_inference_ms": 78.5470054979669,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 120,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 67,
+      "first_close": {
+        "before_native_step": 42,
+        "after_native_step": 50,
+        "before_xy_gap_cm": 2.9836561245309383,
+        "before_abs_z_gap_cm": 0.8083004979701124,
+        "min_xy_gap_during_close_cm": 2.5823913715804974,
+        "min_abs_z_gap_during_close_cm": 0.7400931119779762
+      },
+      "min_object_basket_xy_cm": 3.605108981434682,
+      "max_lift_cm": 19.600661108676565,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 11,
+        "success": false,
+        "inference_seconds": 0.2553190679755062
+      },
+      {
+        "step": 1,
+        "native_steps": 21,
+        "success": false,
+        "inference_seconds": 0.08051849898765795
+      },
+      {
+        "step": 2,
+        "native_steps": 42,
+        "success": false,
+        "inference_seconds": 0.07932450002408586
+      },
+      {
+        "step": 3,
+        "native_steps": 50,
+        "success": false,
+        "inference_seconds": 0.07717122900066897
+      },
+      {
+        "step": 4,
+        "native_steps": 65,
+        "success": false,
+        "inference_seconds": 0.0772870120126754
+      },
+      {
+        "step": 5,
+        "native_steps": 84,
+        "success": false,
+        "inference_seconds": 0.07763653801521286
+      },
+      {
+        "step": 6,
+        "native_steps": 99,
+        "success": false,
+        "inference_seconds": 0.07872022499213926
+      },
+      {
+        "step": 7,
+        "native_steps": 119,
+        "success": true,
+        "inference_seconds": 0.07837378600379452
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-3",
+      "task_id": 1,
+      "trial_id": 3
+    },
+    "success": true,
+    "complete": true,
+    "native_steps": 129,
+    "teacher_calls": 0,
+    "median_inference_ms": 78.21592199616134,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 130,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 43,
+      "first_close": {
+        "before_native_step": 40,
+        "after_native_step": 48,
+        "before_xy_gap_cm": 4.775736083529872,
+        "before_abs_z_gap_cm": 0.017417809573318926,
+        "min_xy_gap_during_close_cm": 4.7245110847483,
+        "min_abs_z_gap_during_close_cm": 0.017417809573318926
+      },
+      "min_object_basket_xy_cm": 4.5551464272510955,
+      "max_lift_cm": 23.262342650215516,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 13,
+        "success": false,
+        "inference_seconds": 0.039213067007949576
+      },
+      {
+        "step": 1,
+        "native_steps": 18,
+        "success": false,
+        "inference_seconds": 0.0782034570001997
+      },
+      {
+        "step": 2,
+        "native_steps": 40,
+        "success": false,
+        "inference_seconds": 0.07914558800985105
+      },
+      {
+        "step": 3,
+        "native_steps": 48,
+        "success": false,
+        "inference_seconds": 0.07738612600951456
+      },
+      {
+        "step": 4,
+        "native_steps": 63,
+        "success": false,
+        "inference_seconds": 0.07694014799199067
+      },
+      {
+        "step": 5,
+        "native_steps": 82,
+        "success": false,
+        "inference_seconds": 0.07795561201055534
+      },
+      {
+        "step": 6,
+        "native_steps": 97,
+        "success": false,
+        "inference_seconds": 0.07887486901017837
+      },
+      {
+        "step": 7,
+        "native_steps": 111,
+        "success": false,
+        "inference_seconds": 0.07861890501226299
+      },
+      {
+        "step": 8,
+        "native_steps": 120,
+        "success": false,
+        "inference_seconds": 0.0780502880224958
+      },
+      {
+        "step": 9,
+        "native_steps": 125,
+        "success": false,
+        "inference_seconds": 0.07828577302279882
+      },
+      {
+        "step": 10,
+        "native_steps": 127,
+        "success": false,
+        "inference_seconds": 0.07954369700746611
+      },
+      {
+        "step": 11,
+        "native_steps": 129,
+        "success": true,
+        "inference_seconds": 0.07822838699212298
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-4",
+      "task_id": 1,
+      "trial_id": 4
+    },
+    "success": true,
+    "complete": true,
+    "native_steps": 105,
+    "teacher_calls": 0,
+    "median_inference_ms": 77.53426900308114,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 106,
+      "sustained_lift_achieved": true,
+      "longest_lifted_grasp_steps": 51,
+      "first_close": {
+        "before_native_step": 44,
+        "after_native_step": 52,
+        "before_xy_gap_cm": 1.9072877125083427,
+        "before_abs_z_gap_cm": 0.5686288876080948,
+        "min_xy_gap_during_close_cm": 0.9672767323197285,
+        "min_abs_z_gap_during_close_cm": 0.5606288658792556
+      },
+      "min_object_basket_xy_cm": 1.7481725109284183,
+      "max_lift_cm": 19.244174576948293,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 11,
+        "success": false,
+        "inference_seconds": 0.03907089799758978
+      },
+      {
+        "step": 1,
+        "native_steps": 22,
+        "success": false,
+        "inference_seconds": 0.07839744098600931
+      },
+      {
+        "step": 2,
+        "native_steps": 44,
+        "success": false,
+        "inference_seconds": 0.07781809900188819
+      },
+      {
+        "step": 3,
+        "native_steps": 52,
+        "success": false,
+        "inference_seconds": 0.07688913299352862
+      },
+      {
+        "step": 4,
+        "native_steps": 66,
+        "success": false,
+        "inference_seconds": 0.07639346999349073
+      },
+      {
+        "step": 5,
+        "native_steps": 85,
+        "success": false,
+        "inference_seconds": 0.07725043900427409
+      },
+      {
+        "step": 6,
+        "native_steps": 100,
+        "success": false,
+        "inference_seconds": 0.07816136800101958
+      },
+      {
+        "step": 7,
+        "native_steps": 105,
+        "success": true,
+        "inference_seconds": 0.07804757001576945
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-5",
+      "task_id": 1,
+      "trial_id": 5
+    },
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "median_inference_ms": 77.12558898492716,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 40,
+        "after_native_step": 52,
+        "before_xy_gap_cm": 3.0425884469889533,
+        "before_abs_z_gap_cm": 4.243187988873629,
+        "min_xy_gap_during_close_cm": 3.0394957445179496,
+        "min_abs_z_gap_during_close_cm": 4.209020436731835
+      },
+      "min_object_basket_xy_cm": 34.24160960690873,
+      "max_lift_cm": 2.3245294578089215e-14,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 12,
+        "success": false,
+        "inference_seconds": 0.03927866098820232
+      },
+      {
+        "step": 1,
+        "native_steps": 20,
+        "success": false,
+        "inference_seconds": 0.07808755000587553
+      },
+      {
+        "step": 2,
+        "native_steps": 40,
+        "success": false,
+        "inference_seconds": 0.0776809680100996
+      },
+      {
+        "step": 3,
+        "native_steps": 52,
+        "success": false,
+        "inference_seconds": 0.07745149597758427
+      },
+      {
+        "step": 4,
+        "native_steps": 63,
+        "success": false,
+        "inference_seconds": 0.0784380359982606
+      },
+      {
+        "step": 5,
+        "native_steps": 73,
+        "success": false,
+        "inference_seconds": 0.0767263260204345
+      },
+      {
+        "step": 6,
+        "native_steps": 85,
+        "success": false,
+        "inference_seconds": 0.07750865598791279
+      },
+      {
+        "step": 7,
+        "native_steps": 100,
+        "success": false,
+        "inference_seconds": 0.07754423801088706
+      },
+      {
+        "step": 8,
+        "native_steps": 118,
+        "success": false,
+        "inference_seconds": 0.07767833498655818
+      },
+      {
+        "step": 9,
+        "native_steps": 127,
+        "success": false,
+        "inference_seconds": 0.07865651999600232
+      },
+      {
+        "step": 10,
+        "native_steps": 141,
+        "success": false,
+        "inference_seconds": 0.07712558898492716
+      },
+      {
+        "step": 11,
+        "native_steps": 150,
+        "success": false,
+        "inference_seconds": 0.07700708499760367
+      },
+      {
+        "step": 12,
+        "native_steps": 158,
+        "success": false,
+        "inference_seconds": 0.07681508001405746
+      },
+      {
+        "step": 13,
+        "native_steps": 167,
+        "success": false,
+        "inference_seconds": 0.07681150900316425
+      },
+      {
+        "step": 14,
+        "native_steps": 175,
+        "success": false,
+        "inference_seconds": 0.07671751698944718
+      },
+      {
+        "step": 15,
+        "native_steps": 185,
+        "success": false,
+        "inference_seconds": 0.07682176199159585
+      },
+      {
+        "step": 16,
+        "native_steps": 198,
+        "success": false,
+        "inference_seconds": 0.07715043498319574
+      },
+      {
+        "step": 17,
+        "native_steps": 215,
+        "success": false,
+        "inference_seconds": 0.0774872170004528
+      },
+      {
+        "step": 18,
+        "native_steps": 226,
+        "success": false,
+        "inference_seconds": 0.07705297900247388
+      },
+      {
+        "step": 19,
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.07672783097950742
+      },
+      {
+        "step": 20,
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.0765563870081678
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-6",
+      "task_id": 1,
+      "trial_id": 6
+    },
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "median_inference_ms": 77.80413249565754,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 46,
+        "after_native_step": 58,
+        "before_xy_gap_cm": 2.9805913752984363,
+        "before_abs_z_gap_cm": 1.0581246842672931,
+        "min_xy_gap_during_close_cm": 1.9720016031725809,
+        "min_abs_z_gap_during_close_cm": 1.0581246842672931
+      },
+      "min_object_basket_xy_cm": 35.769899543859026,
+      "max_lift_cm": 0.5392161953309665,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 12,
+        "success": false,
+        "inference_seconds": 0.03913446099613793
+      },
+      {
+        "step": 1,
+        "native_steps": 22,
+        "success": false,
+        "inference_seconds": 0.07872058000066318
+      },
+      {
+        "step": 2,
+        "native_steps": 46,
+        "success": false,
+        "inference_seconds": 0.07775418797973543
+      },
+      {
+        "step": 3,
+        "native_steps": 58,
+        "success": false,
+        "inference_seconds": 0.07805201600422151
+      },
+      {
+        "step": 4,
+        "native_steps": 74,
+        "success": false,
+        "inference_seconds": 0.07674270001007244
+      },
+      {
+        "step": 5,
+        "native_steps": 94,
+        "success": false,
+        "inference_seconds": 0.07686112899682485
+      },
+      {
+        "step": 6,
+        "native_steps": 107,
+        "success": false,
+        "inference_seconds": 0.07767134200548753
+      },
+      {
+        "step": 7,
+        "native_steps": 116,
+        "success": false,
+        "inference_seconds": 0.0779955789912492
+      },
+      {
+        "step": 8,
+        "native_steps": 131,
+        "success": false,
+        "inference_seconds": 0.07834183200611733
+      },
+      {
+        "step": 9,
+        "native_steps": 146,
+        "success": false,
+        "inference_seconds": 0.07802860697847791
+      },
+      {
+        "step": 10,
+        "native_steps": 157,
+        "success": false,
+        "inference_seconds": 0.07760076399426907
+      },
+      {
+        "step": 11,
+        "native_steps": 168,
+        "success": false,
+        "inference_seconds": 0.07674723101081327
+      },
+      {
+        "step": 12,
+        "native_steps": 187,
+        "success": false,
+        "inference_seconds": 0.07782421799493022
+      },
+      {
+        "step": 13,
+        "native_steps": 221,
+        "success": false,
+        "inference_seconds": 0.07802403598907404
+      },
+      {
+        "step": 14,
+        "native_steps": 246,
+        "success": false,
+        "inference_seconds": 0.07778798800427467
+      },
+      {
+        "step": 15,
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.07782027698704042
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-7",
+      "task_id": 1,
+      "trial_id": 7
+    },
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "median_inference_ms": 77.57796501391567,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 45,
+        "after_native_step": 58,
+        "before_xy_gap_cm": 3.438236568156574,
+        "before_abs_z_gap_cm": 1.113375383747086,
+        "min_xy_gap_during_close_cm": 2.1003258527352906,
+        "min_abs_z_gap_during_close_cm": 1.113375383747086
+      },
+      "min_object_basket_xy_cm": 34.65917016622604,
+      "max_lift_cm": 0.6629336093255866,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 12,
+        "success": false,
+        "inference_seconds": 0.038926173001527786
+      },
+      {
+        "step": 1,
+        "native_steps": 22,
+        "success": false,
+        "inference_seconds": 0.07809574701241218
+      },
+      {
+        "step": 2,
+        "native_steps": 45,
+        "success": false,
+        "inference_seconds": 0.07797500101150945
+      },
+      {
+        "step": 3,
+        "native_steps": 58,
+        "success": false,
+        "inference_seconds": 0.07780115402420051
+      },
+      {
+        "step": 4,
+        "native_steps": 74,
+        "success": false,
+        "inference_seconds": 0.07757796501391567
+      },
+      {
+        "step": 5,
+        "native_steps": 94,
+        "success": false,
+        "inference_seconds": 0.07784940997953527
+      },
+      {
+        "step": 6,
+        "native_steps": 108,
+        "success": false,
+        "inference_seconds": 0.07849390400224365
+      },
+      {
+        "step": 7,
+        "native_steps": 117,
+        "success": false,
+        "inference_seconds": 0.07859654998173937
+      },
+      {
+        "step": 8,
+        "native_steps": 133,
+        "success": false,
+        "inference_seconds": 0.07756150301429443
+      },
+      {
+        "step": 9,
+        "native_steps": 149,
+        "success": false,
+        "inference_seconds": 0.07788657801575027
+      },
+      {
+        "step": 10,
+        "native_steps": 158,
+        "success": false,
+        "inference_seconds": 0.07763446899480186
+      },
+      {
+        "step": 11,
+        "native_steps": 171,
+        "success": false,
+        "inference_seconds": 0.07742792600765824
+      },
+      {
+        "step": 12,
+        "native_steps": 183,
+        "success": false,
+        "inference_seconds": 0.07832916802726686
+      },
+      {
+        "step": 13,
+        "native_steps": 190,
+        "success": false,
+        "inference_seconds": 0.07794514199486002
+      },
+      {
+        "step": 14,
+        "native_steps": 206,
+        "success": false,
+        "inference_seconds": 0.07734923402313143
+      },
+      {
+        "step": 15,
+        "native_steps": 220,
+        "success": false,
+        "inference_seconds": 0.07643586900667287
+      },
+      {
+        "step": 16,
+        "native_steps": 228,
+        "success": false,
+        "inference_seconds": 0.0775248659774661
+      },
+      {
+        "step": 17,
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.07645288898493163
+      },
+      {
+        "step": 18,
+        "native_steps": 241,
+        "success": false,
+        "inference_seconds": 0.07724494198919274
+      },
+      {
+        "step": 19,
+        "native_steps": 265,
+        "success": false,
+        "inference_seconds": 0.07731450599385425
+      },
+      {
+        "step": 20,
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.07754793000640348
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-8",
+      "task_id": 1,
+      "trial_id": 8
+    },
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "median_inference_ms": 78.19510650006123,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 41,
+        "after_native_step": 53,
+        "before_xy_gap_cm": 3.8392667905036886,
+        "before_abs_z_gap_cm": 1.1329777086951973,
+        "min_xy_gap_during_close_cm": 2.956191073494107,
+        "min_abs_z_gap_during_close_cm": 1.1019765597537219
+      },
+      "min_object_basket_xy_cm": 35.57878744247028,
+      "max_lift_cm": 0.6230714823314056,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 12,
+        "success": false,
+        "inference_seconds": 0.03976388898445293
+      },
+      {
+        "step": 1,
+        "native_steps": 20,
+        "success": false,
+        "inference_seconds": 0.0796266540128272
+      },
+      {
+        "step": 2,
+        "native_steps": 41,
+        "success": false,
+        "inference_seconds": 0.07818918500561267
+      },
+      {
+        "step": 3,
+        "native_steps": 53,
+        "success": false,
+        "inference_seconds": 0.07723699099733494
+      },
+      {
+        "step": 4,
+        "native_steps": 67,
+        "success": false,
+        "inference_seconds": 0.07669796000118367
+      },
+      {
+        "step": 5,
+        "native_steps": 86,
+        "success": false,
+        "inference_seconds": 0.07738544800668024
+      },
+      {
+        "step": 6,
+        "native_steps": 99,
+        "success": false,
+        "inference_seconds": 0.07909520200337283
+      },
+      {
+        "step": 7,
+        "native_steps": 102,
+        "success": false,
+        "inference_seconds": 0.07872414099983871
+      },
+      {
+        "step": 8,
+        "native_steps": 118,
+        "success": false,
+        "inference_seconds": 0.0767859170155134
+      },
+      {
+        "step": 9,
+        "native_steps": 130,
+        "success": false,
+        "inference_seconds": 0.07820102799450979
+      },
+      {
+        "step": 10,
+        "native_steps": 151,
+        "success": false,
+        "inference_seconds": 0.07860162801807746
+      },
+      {
+        "step": 11,
+        "native_steps": 152,
+        "success": false,
+        "inference_seconds": 0.07787760900100693
+      },
+      {
+        "step": 12,
+        "native_steps": 171,
+        "success": false,
+        "inference_seconds": 0.0793589359964244
+      },
+      {
+        "step": 13,
+        "native_steps": 193,
+        "success": false,
+        "inference_seconds": 0.07883881201269105
+      },
+      {
+        "step": 14,
+        "native_steps": 210,
+        "success": false,
+        "inference_seconds": 0.07781979200080968
+      },
+      {
+        "step": 15,
+        "native_steps": 222,
+        "success": false,
+        "inference_seconds": 0.07881808400270529
+      },
+      {
+        "step": 16,
+        "native_steps": 243,
+        "success": false,
+        "inference_seconds": 0.07673253701068461
+      },
+      {
+        "step": 17,
+        "native_steps": 259,
+        "success": false,
+        "inference_seconds": 0.07860998300020583
+      },
+      {
+        "step": 18,
+        "native_steps": 272,
+        "success": false,
+        "inference_seconds": 0.07865433799452148
+      },
+      {
+        "step": 19,
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.07744940801057965
+      }
+    ]
+  },
+  {
+    "arm": {
+      "name": "warm",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt"
+    },
+    "case": {
+      "name": "object1-9",
+      "task_id": 1,
+      "trial_id": 9
+    },
+    "success": false,
+    "complete": true,
+    "native_steps": 280,
+    "teacher_calls": 0,
+    "median_inference_ms": 77.88534901919775,
+    "encoder_device": "cuda",
+    "head_device": "cpu",
+    "peak_cuda_allocated_bytes": 4564488192,
+    "peak_cuda_reserved_bytes": 4794089472,
+    "stage_metrics": {
+      "target_object": "cream_cheese_1",
+      "native_frames": 281,
+      "sustained_lift_achieved": false,
+      "longest_lifted_grasp_steps": 0,
+      "first_close": {
+        "before_native_step": 43,
+        "after_native_step": 62,
+        "before_xy_gap_cm": 3.0010099795139205,
+        "before_abs_z_gap_cm": 1.4833307818039623,
+        "min_xy_gap_during_close_cm": 1.552900940276727,
+        "min_abs_z_gap_during_close_cm": 1.4389987253374013
+      },
+      "min_object_basket_xy_cm": 35.09248355385193,
+      "max_lift_cm": 2.3939183968479938e-14,
+      "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+      "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+    },
+    "trace": [
+      {
+        "step": 0,
+        "native_steps": 12,
+        "success": false,
+        "inference_seconds": 0.039569855987792835
+      },
+      {
+        "step": 1,
+        "native_steps": 22,
+        "success": false,
+        "inference_seconds": 0.07788534901919775
+      },
+      {
+        "step": 2,
+        "native_steps": 43,
+        "success": false,
+        "inference_seconds": 0.07782584702363238
+      },
+      {
+        "step": 3,
+        "native_steps": 62,
+        "success": false,
+        "inference_seconds": 0.07706150799640454
+      },
+      {
+        "step": 4,
+        "native_steps": 77,
+        "success": false,
+        "inference_seconds": 0.0774115459935274
+      },
+      {
+        "step": 5,
+        "native_steps": 97,
+        "success": false,
+        "inference_seconds": 0.07846717198844999
+      },
+      {
+        "step": 6,
+        "native_steps": 120,
+        "success": false,
+        "inference_seconds": 0.07807334198150784
+      },
+      {
+        "step": 7,
+        "native_steps": 126,
+        "success": false,
+        "inference_seconds": 0.07847856800071895
+      },
+      {
+        "step": 8,
+        "native_steps": 138,
+        "success": false,
+        "inference_seconds": 0.07801970999571495
+      },
+      {
+        "step": 9,
+        "native_steps": 151,
+        "success": false,
+        "inference_seconds": 0.0784314339980483
+      },
+      {
+        "step": 10,
+        "native_steps": 163,
+        "success": false,
+        "inference_seconds": 0.07860112702473998
+      },
+      {
+        "step": 11,
+        "native_steps": 179,
+        "success": false,
+        "inference_seconds": 0.07734335999703035
+      },
+      {
+        "step": 12,
+        "native_steps": 187,
+        "success": false,
+        "inference_seconds": 0.07713039798545651
+      },
+      {
+        "step": 13,
+        "native_steps": 198,
+        "success": false,
+        "inference_seconds": 0.07670162699650973
+      },
+      {
+        "step": 14,
+        "native_steps": 207,
+        "success": false,
+        "inference_seconds": 0.07771827699616551
+      },
+      {
+        "step": 15,
+        "native_steps": 225,
+        "success": false,
+        "inference_seconds": 0.07874104398069903
+      },
+      {
+        "step": 16,
+        "native_steps": 234,
+        "success": false,
+        "inference_seconds": 0.07753856299677864
+      },
+      {
+        "step": 17,
+        "native_steps": 247,
+        "success": false,
+        "inference_seconds": 0.0778076830029022
+      },
+      {
+        "step": 18,
+        "native_steps": 263,
+        "success": false,
+        "inference_seconds": 0.0779875099833589
+      },
+      {
+        "step": 19,
+        "native_steps": 275,
+        "success": false,
+        "inference_seconds": 0.07789797001169063
+      },
+      {
+        "step": 20,
+        "native_steps": 280,
+        "success": false,
+        "inference_seconds": 0.07935836300021037
+      }
+    ]
+  }
+]

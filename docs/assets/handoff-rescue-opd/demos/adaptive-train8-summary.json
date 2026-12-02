@@ -1,0 +1,152 @@
+{
+  "case": {
+    "name": "object1-train8",
+    "task_id": 1,
+    "trial_id": 8,
+    "student_prefix": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase5/phase5b-source-22b-train2-9/warm/object1-8/turn-002",
+    "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+    "adaptive_reason": "high_uncertainty",
+    "minimum_two_student_macros": true
+  },
+  "success": true,
+  "complete": true,
+  "stop_reason": "native_success",
+  "clean": true,
+  "native_steps": 179,
+  "student_prefix_macros": 2,
+  "accepted_states": 11,
+  "trace": [
+    {
+      "turn": 0,
+      "origin": "student_boundary",
+      "eligible": true,
+      "native_steps": 38,
+      "success": false,
+      "reasoning_tokens": [
+        313,
+        472
+      ],
+      "seconds": 28.750406503677368
+    },
+    {
+      "turn": 1,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 50,
+      "success": false,
+      "reasoning_tokens": [
+        112,
+        98
+      ],
+      "seconds": 11.625419855117798
+    },
+    {
+      "turn": 2,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 68,
+      "success": false,
+      "reasoning_tokens": [
+        363,
+        1192
+      ],
+      "seconds": 52.49503302574158
+    },
+    {
+      "turn": 3,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 86,
+      "success": false,
+      "reasoning_tokens": [
+        731,
+        543
+      ],
+      "seconds": 43.30580234527588
+    },
+    {
+      "turn": 4,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 98,
+      "success": false,
+      "reasoning_tokens": [
+        154,
+        160
+      ],
+      "seconds": 14.747429370880127
+    },
+    {
+      "turn": 5,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 110,
+      "success": false,
+      "reasoning_tokens": [
+        1537,
+        1407
+      ],
+      "seconds": 93.89707446098328
+    },
+    {
+      "turn": 6,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 115,
+      "success": false,
+      "reasoning_tokens": [
+        706,
+        558
+      ],
+      "seconds": 44.785134077072144
+    },
+    {
+      "turn": 7,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 123,
+      "success": false,
+      "reasoning_tokens": [
+        246,
+        166
+      ],
+      "seconds": 19.043233633041382
+    },
+    {
+      "turn": 8,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 141,
+      "success": false,
+      "reasoning_tokens": [
+        489,
+        693
+      ],
+      "seconds": 43.89325428009033
+    },
+    {
+      "turn": 9,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 165,
+      "success": false,
+      "reasoning_tokens": [
+        531,
+        333
+      ],
+      "seconds": 34.09699296951294
+    },
+    {
+      "turn": 10,
+      "origin": "teacher_rollout",
+      "eligible": true,
+      "native_steps": 179,
+      "success": true,
+      "reasoning_tokens": [
+        727,
+        529
+      ],
+      "seconds": 46.90692186355591
+    }
+  ]
+}

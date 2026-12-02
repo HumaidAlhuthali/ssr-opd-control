@@ -200,12 +200,45 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
     return result
 
 
+def apply_continuation_request(plan, output):
+    """Explicit optional sidecar resumes only the same clean, timed-out episode.
+
+    Every cached action pair still passes reuse_pair's exact observation and
+    full teacher-payload check. Successful or native-horizon episodes are never
+    rewritten as continuations.
+    """
+    sidecar = Path(output).with_suffix(".continuation.json")
+    if not sidecar.exists():
+        return
+    requested = json.loads(sidecar.read_text())
+    known = {case["name"] for case in plan["cases"]}
+    if set(requested) - known:
+        raise ValueError("Continuation names do not match requested cases")
+    for case in plan["cases"]:
+        if case["name"] not in requested:
+            continue
+        source = Path(requested[case["name"]])
+        saved = json.loads((source/"summary.json").read_text())
+        if (not saved["clean"] or saved["complete"] or saved["success"]
+                or saved["stop_reason"] != "episode_time_limit"):
+            raise ValueError("Only clean time-limited episodes may resume")
+        for key in ("task_id", "trial_id", "student_prefix", "source_checkpoint"):
+            if not case.get(key) == saved["case"].get(key):
+                raise ValueError("Continuation changed source: " + key)
+        if not case.get("source_checkpoint") or saved["student_prefix_macros"] < 2:
+            raise ValueError("Continuation requires a verified student prefix")
+        case["reuse_episode"] = str(source)
+        case["continued_after_wall_limit"] = True
+    plan["continuation_request"] = str(sidecar)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     plan = json.loads(Path(args.plan).read_text())
+    apply_continuation_request(plan, args.output)
     base = module(Path(plan["base_code_root"])/"scripts/vlm_distillation_experiment.py", "_base")
     ready = json.loads(Path(plan["server_ready"]).read_text())
     deadline = min(time.time()+plan["wall_seconds"], ready["dispatch_deadline"]-15)
