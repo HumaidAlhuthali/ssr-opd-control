@@ -104,6 +104,17 @@ def test_teacher_and_student_gripper_history_share_physical_semantics(monkeypatc
         assert actual[-1] == 1
 
 
+def test_archived_teacher_pair_preserves_units_without_clipping_or_averaging():
+    experiment = load("simple_vlm_experiment")
+    commands = [dict(arm=dict(x=25, y=0, z=-15, roll=0, pitch=0, yaw=0),
+                     gripper=dict(width=g)) for g in (-1, 1)]
+    values = experiment.teacher_sample_tensor(commands)
+    assert values.shape == (2, 7)
+    torch.testing.assert_close(values[:, 0], torch.tensor([1.25, 1.25]))
+    torch.testing.assert_close(values[:, 2], torch.tensor([-.75, -.75]))
+    torch.testing.assert_close(values[:, 6], torch.tensor([-.125, .125]))
+
+
 @pytest.mark.parametrize("actor,same_action,expected", [
     ("teacher", True, True), ("student", True, False), ("teacher", False, False),
 ])

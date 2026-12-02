@@ -48,6 +48,14 @@ def encoder_for(plan):
     return encoder
 
 
+def teacher_sample_tensor(commands):
+    """Normalize validated archived macros through the same live action codec."""
+    return torch.from_numpy(np.stack([
+        decode_action("```json\n" + json.dumps(action) + "\n```")
+        for action in commands
+    ]))
+
+
 def encode(plan, output):
     encoder = encoder_for(plan)
     features, targets, rows = [], [], []
@@ -69,7 +77,7 @@ def encode(plan, output):
             observation = Observation(np.empty(0, dtype=np.float32),
                                       json.loads((turn/"before.json").read_text()))
             x = torch.from_numpy(encoder.encode(observation))
-            y = torch.from_numpy(np.stack([decode_action(json.dumps(a)) for a in commands]))
+            y = teacher_sample_tensor(commands)
             features.append(x)
             targets.append(y)
             origin = group["origin"]
