@@ -1,0 +1,37 @@
+# Jetson AGX Thor (true on-robot edge target). PROXY numbers: under the placeholder 4x device scale a
+# 10 Hz loop leaves no training window (inference alone ~88 ms), so this config runs the student at
+# 2.5 Hz with action chunking (one inference per 400 ms chunk). Validate with tegrastats + `cli profile`.
+runtime:
+  clock: virtual
+  action_period_ms: 400.0
+  action_deadline_ms: 300.0
+  inference_release_guard_ms: 20.0
+  release_jitter_ms: 5.0
+
+student_training:
+  objective: reverse_kl        # cheapest local step + fastest teacher labels in the proxy model
+  candidate_batch_sizes: [8, 16]
+  candidate_requested_steps: [1, 4]
+
+resource_gate:
+  train_gpu_ms_per_minute: 9000.0
+  train_burst_ms: 600.0
+  thermal_cutoff_c: null       # fill in only with a validated device limit
+
+value_planner:
+  time_cost_coefficient: 1.0e-6
+  shrinkage_kappa: 4.0
+  planning_interval_ms: 2000.0
+
+cost_model:
+  source: proxy
+  device: jetson_agx_thor
+
+mock:
+  duration_s: 900
+  release_jitter_ms: 5.0
+  load_phases:
+    - {start_s: 0.0, period_ms: 400.0, deadline_ms: 300.0}
+
+logging:
+  jsonl_path: runs/jetson/events.jsonl

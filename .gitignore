@@ -21,3 +21,6 @@ dist/
 # Preserve the audited original bundles without publishing their binaries.
 artifacts/butter-v4/
 artifacts/cream-cheese-v4/
+*.pyc
+results/
+*.jsonl
