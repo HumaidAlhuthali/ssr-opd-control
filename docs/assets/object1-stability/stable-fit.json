@@ -1,0 +1,173 @@
+{
+  "results": [
+    {
+      "objective": "mse",
+      "arm": "demo_control",
+      "before": {
+        "objective": 0.0003343643038533628,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 1.0739313438534737e-05
+      },
+      "after": {
+        "objective": 0.00032094589550979435,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 2.5071981326618697e-06
+      },
+      "correction_state_fit": {
+        "objective": 10.829967498779297,
+        "gripper_sample_accuracy": 0.5,
+        "xyz_sample_mae_cm": 7.955265998840332
+      },
+      "parent_train_action_drift": {
+        "observations": 205,
+        "normalized_l2_mean": 1.9857172901538434e-06,
+        "xyz_l2_mean_cm": 3.971435216953978e-05,
+        "xyz_l2_max_cm": 4.813813211512752e-05,
+        "rotation_l2_mean_rad": 0.0,
+        "gripper_flips": 0,
+        "evaluation_only": true,
+        "same_observations_for_parent_and_candidate": true
+      },
+      "checkpoint_sha256": "b7c97ba48195ff88195f03bdb5e0e98a52f87c8f99726669d740bc9a316ea2a9",
+      "trainable_parameters": 2709,
+      "trainable_parameter_names": [
+        "grip.weight",
+        "grip.bias",
+        "means.weight",
+        "means.bias"
+      ],
+      "frozen_tensors_bitwise_unchanged": true,
+      "new_updates": 50,
+      "own_on_policy_states": 0
+    },
+    {
+      "objective": "mse",
+      "arm": "pear_corrections",
+      "before": {
+        "objective": 2.1616759300231934,
+        "gripper_sample_accuracy": 0.8333333134651184,
+        "xyz_sample_mae_cm": 2.6517584323883057
+      },
+      "after": {
+        "objective": 1.227067232131958,
+        "gripper_sample_accuracy": 0.8333333134651184,
+        "xyz_sample_mae_cm": 2.6315581798553467
+      },
+      "correction_state_fit": {
+        "objective": 5.23534631729126,
+        "gripper_sample_accuracy": 0.5,
+        "xyz_sample_mae_cm": 6.23797082901001
+      },
+      "parent_train_action_drift": {
+        "observations": 205,
+        "normalized_l2_mean": 0.10236795246601105,
+        "xyz_l2_mean_cm": 2.0473592281341553,
+        "xyz_l2_max_cm": 7.043496608734131,
+        "rotation_l2_mean_rad": 0.0,
+        "gripper_flips": 0,
+        "evaluation_only": true,
+        "same_observations_for_parent_and_candidate": true
+      },
+      "checkpoint_sha256": "7460ffa52ac61ff2c889ebeaa667dfe3dbf6baa731d786dd52a6aeb20df95b16",
+      "trainable_parameters": 2709,
+      "trainable_parameter_names": [
+        "grip.weight",
+        "grip.bias",
+        "means.weight",
+        "means.bias"
+      ],
+      "frozen_tensors_bitwise_unchanged": true,
+      "new_updates": 50,
+      "own_on_policy_states": 2
+    },
+    {
+      "objective": "forward_kl",
+      "arm": "demo_control",
+      "before": {
+        "objective": -27.735700607299805,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 0.05880153551697731
+      },
+      "after": {
+        "objective": -27.8349609375,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 0.010179508477449417
+      },
+      "correction_state_fit": {
+        "objective": -4.927197456359863,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 9.708827018737793
+      },
+      "parent_train_action_drift": {
+        "observations": 87,
+        "normalized_l2_mean": 0.006675367243587971,
+        "xyz_l2_mean_cm": 0.13350734114646912,
+        "xyz_l2_max_cm": 0.29285091161727905,
+        "rotation_l2_mean_rad": 0.0,
+        "gripper_flips": 0,
+        "evaluation_only": true,
+        "same_observations_for_parent_and_candidate": true
+      },
+      "checkpoint_sha256": "b184c906f86de789584ea99cc9cc2ea65e8b1d71d8333cd23e0102e8f2925e4f",
+      "trainable_parameters": 11223,
+      "trainable_parameter_names": [
+        "grip.weight",
+        "grip.bias",
+        "means.weight",
+        "means.bias",
+        "mix.weight",
+        "mix.bias"
+      ],
+      "frozen_tensors_bitwise_unchanged": true,
+      "new_updates": 50,
+      "own_on_policy_states": 0
+    },
+    {
+      "objective": "forward_kl",
+      "arm": "pear_corrections",
+      "before": {
+        "objective": -23.18067169189453,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 3.288853645324707
+      },
+      "after": {
+        "objective": -25.276348114013672,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 3.242039680480957
+      },
+      "correction_state_fit": {
+        "objective": -15.139073371887207,
+        "gripper_sample_accuracy": 1.0,
+        "xyz_sample_mae_cm": 9.714688301086426
+      },
+      "parent_train_action_drift": {
+        "observations": 87,
+        "normalized_l2_mean": 0.008394505828619003,
+        "xyz_l2_mean_cm": 0.16789013147354126,
+        "xyz_l2_max_cm": 0.9342131018638611,
+        "rotation_l2_mean_rad": 0.0,
+        "gripper_flips": 0,
+        "evaluation_only": true,
+        "same_observations_for_parent_and_candidate": true
+      },
+      "checkpoint_sha256": "2ced0d435bdda0fc8ce31900fbceab0d6d49982e5e803ef6602034b545f3d63d",
+      "trainable_parameters": 11223,
+      "trainable_parameter_names": [
+        "grip.weight",
+        "grip.bias",
+        "means.weight",
+        "means.bias",
+        "mix.weight",
+        "mix.bias"
+      ],
+      "frozen_tensors_bitwise_unchanged": true,
+      "new_updates": 50,
+      "own_on_policy_states": 2
+    }
+  ],
+  "completed_epoch": 1796167027.8441806,
+  "teacher_queries": 0,
+  "native_actions": 0,
+  "gpu_allocations": 0,
+  "no_cloud": true
+}

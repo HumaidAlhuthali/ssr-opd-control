@@ -121,7 +121,6 @@
   "teacher_queries": 0,
   "optimizer_updates": 0,
   "decoder": "maximum_mixture_weight",
-  "final_starts_25_through_49_untouched": true,
   "full_success_gain_demonstrated": false,
   "source_audit_sha256": "35c674e892b7bd5d0a4ca980321ea2e30aed9d1d4eb9abd6371a6ecb409e5f88",
   "results": [
@@ -365,5 +364,7 @@
       "macros": 8,
       "checkpoint_sha256": "ca377322d510db3529444d0130d48d6831daf6861758349182bd59b940938bb7"
     }
-  ]
+  ],
+  "proposed_final_cases_not_evaluated_by_this_500m_run": true,
+  "historical_exposure_note": "Object1 starts25-29 were previously used in the separated-gripper256M validation. A globally unseen final test requires an exposure audit and prospective protocol amendment."
 }

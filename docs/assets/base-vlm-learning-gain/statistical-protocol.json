@@ -62,5 +62,21 @@
     "development_gate": "First establish genuine learning in short TRAIN/development probes. Do not spend final cases on visibly failing candidates.",
     "cloud_total_cap_usd": 20,
     "compute_scheduler": "Owned by another teammate; not implemented here."
+  },
+  "historical_exposure_audit_20261201": {
+    "status": "Deferred protocol requires prospective amendment before an unseen-final-test claim",
+    "known_overlap": {
+      "suite": "libero_object",
+      "task_id": 1,
+      "trial_ids": [
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "evidence": "docs/assets/pear-opd-separated-gripper-delivery/delivery.json:heldout_validation",
+    "note": "The proposed final cases have not been run in the current500M comparison; this does not erase earlier256M validation exposure. Preserve the original specification and audit all historical runs before selecting a new final set."
   }
 }

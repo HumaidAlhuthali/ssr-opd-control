@@ -8,9 +8,14 @@ with teacher assistance disabled.
 The corresponding MSE comparison is also complete: **3/10 before corrections,
 1/10 after corrections, and 3/10 after demonstration-only extra training**.
 Neither method has demonstrated a reliable learning gain in these probes.
+The frozen 500M distributional comparison on **VAL10–19** is now complete:
+**10/10 warmstart, 6/10 OPD, 10/10 demo-only replay**. All 296 recorded commands
+reproduce exactly from the saved features and checkpoints. This is an observed
+regression on those starts, with zero teacher assistance or evaluation updates.
+[Validation results and uncertainty](docs/assets/object1-stability/validation.json).
 The task is LIBERO Object1, putting the cream cheese in the basket. These are
-TRAIN0/1/3 demonstration runs, not held-out generalization or autonomous handoff
-qualification. This is a frozen vision-language backbone with a learned action
+development comparisons; the videos use TRAIN0/1/3. They do not qualify autonomous
+handoff. This is a frozen vision-language backbone with a learned action
 head, not a robotics-pretrained VLA.
 
 [Student TRAIN0 video](docs/assets/base-vlm-opd500-demo/student-train0.mp4) ·
@@ -69,12 +74,24 @@ control also succeeds on start0.
 [MSE comparison audit](docs/assets/base-vlm-mse-learning-gain/comparison-audit.json)
 · [MSE protocol](docs/assets/base-vlm-mse-learning-gain/protocol.json).
 
-The next pilot uses each parent's own failed TRAIN decisions, retaining the
-original PEAR demonstrations and equal-update controls. A separate
+The completed short pilot uses each parent's own TRAIN decisions, retaining the
+original PEAR demonstrations and equal-update controls. It freezes the head's
+feature trunks and variances and fits only its final predictions. On TRAIN0–9,
+MSE corrections score **0/10 versus 2/10** for their matched control;
+distributional corrections score **9/10 versus 10/10** for their matched control.
+All 619 commands reproduce exactly, and all frozen tensors remain unchanged.
+This ablation did not solve the learning problem.
+[Frozen-trunk audit](docs/assets/object1-stability/stable-native-audit.json) ·
+[All original VAL stage measurements](docs/assets/object1-stability/stage-metrics.json).
+See the
+[agent context and next experiments](docs/agent-context-20261201.txt). A separate
 [statistical protocol](docs/assets/base-vlm-learning-gain/statistical-protocol.json)
 reserves 75 task/start pairs for the final frozen comparison, with exact paired
 tests and correction for two primary hypotheses. Those final tests have not
 run; positive significance is not an achieved result or a guarantee.
+That deferred protocol needs an exposure audit before use: Object1 starts25–29
+were already evaluated in the historical 256M study, so its proposed final set
+must not be described as globally unseen.
 
 The 256M failed rollout closes above the object and then carries an empty
 gripper. Its saved demonstration fit remains good, but commands between those
@@ -149,6 +166,16 @@ training. Point the flags at the corresponding installs on another computer.
 
 The following checkpoints predate the matched base-VLM comparison above. Their
 results remain unchanged and must not be mixed with the new checkpoint.
+
+Exact command replay quantifies a partial improvement in the historical
+**256M update400→update500 TRAIN3** example: consecutive held-lift steps increase
+from **12 to 226**, and the closest held-object distance to the basket changes
+from **37.72 cm to 1.37 cm**. Both still fail placement; the later policy carries
+past the basket without releasing. Every archived macro-boundary camera and
+measured state reproduces exactly. This selected example demonstrates partial
+transport progress, not a controlled success-rate gain.
+[Before/after video](docs/assets/pear-opd400-vs500-carry.mp4) ·
+[Evaluation-only simulator measurements](docs/assets/object1-stability/partial-progress-pilot.json).
 
 **The earlier published PEAR/vision student scored 2/3 on TRAIN0/1/3 and 5/20 on
 held-out VAL10–29.** It is a separate-gripper sibling of the distributional OPD600
