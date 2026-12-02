@@ -1,0 +1,1 @@
+{"name": "calibrated_gated", "objective": "forward_kl", "selection": "nll_lepig", "replay": "all", "decision": "calibrated", "promotion": "gated", "max_updates": 400, "chunk": 50, "fresh_frac": 0.25}

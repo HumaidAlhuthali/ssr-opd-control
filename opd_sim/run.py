@@ -18,7 +18,7 @@ import numpy as np
 from edge_scheduler.gain_model import GainCalibrator, should_train
 from edge_scheduler.lepig import FisherPosterior, greedy_select, lepig_scores
 from edge_scheduler.metrics import spearman
-from opd_control.handoff.controller import HandoffConfig, HandoffController, HandoffPhase
+from opd_control.handoff.controller import Decision, HandoffConfig, HandoffController, HandoffPhase
 
 from .learner import NEEDS_SCORING, Buffer, Student, recipe_grads
 from .world import A, N_FAM, N_TASKS, World
@@ -40,19 +40,23 @@ class RunConfig:
     fixed_utd: float = 4.0
     batch: int = 16
     promotion: str = "none"          # none (train the acting head) | gated (shadow head, prequential gate)
+    gate_mode: str = "noninferior"   # noninferior (block only reliable regressions) | superior (require proof)
     handoff: str = "adaptive"        # adaptive | scheduled (the proposal's deterministic plan)
     query: str = "hybrid"            # audit | entropy | epistemic | ensemble | epistemic_async | hybrid | none
     query_rate: float = 0.15
+    gate_signal: str = "laplace"     # laplace | ensemble: score behind the epistemic takeover gate
     buffer: str = "reservoir"        # window | fifo | reservoir | balanced | lepig | unbounded
     capacity: int = 200
     student_size: str = "2.2b"
-    co_located: bool = True          # PEAR on the same 4090: any query stalls the robot
+    co_located: bool = False         # PEAR runs on a separate machine (never on the 4090)
+    teacher: str = "remote_live"     # remote_live (networked, can take over) | offline_batch (labels per batch, no live link)
+    batch_every: int = 8             # offline_batch: episodes between label hand-offs
     period_ms: float = 700.0
     eps_per_task: int = 6
     warm_demos: int = 2
     eval_every: int = 16
     n_eval_starts: int = 12
-    lr: float = 0.02
+    lr: float = 0.05
     track_decisions: bool = False
     z: float = 0.5
 
@@ -65,6 +69,7 @@ class Sim:
         D = self.world.D
         self.sigma_T = self.world.sigma
         self.shadow = Student(D, lr=c.lr, seed=c.seed)
+        self.pg_lr = c.lr / 5                                        # policy-gradient objectives use a smaller step
         self.active = self.shadow if c.promotion == "none" else self.shadow.copy()
         self.post = FisherPosterior(D, prior_precision=1.0, forget=0.999)
         self.scoring = c.loss in NEEDS_SCORING
@@ -74,6 +79,8 @@ class Sim:
         hc = HandoffConfig(mode=c.handoff, query=("none" if c.loss == "rlvr" else c.query), query_rate=c.query_rate)
         if hc.query == "ensemble":
             hc.query = "entropy"       # reuse the gate; the score passed in is the ensemble disagreement
+            self.ensemble = [Student(D, lr=c.lr, seed=c.seed + 100 + i) for i in range(4)]
+        elif c.gate_signal == "ensemble":
             self.ensemble = [Student(D, lr=c.lr, seed=c.seed + 100 + i) for i in range(4)]
         else:
             self.ensemble = None
@@ -194,7 +201,7 @@ class Sim:
         self.n_labels += 1
         phi = rec["phi"][None]
         a_act = (self.active.act_mse if c.loss == "mse" else self.active.act)(phi)[0]
-        accepted = bool(np.abs(a_act - rec["draws"][0]).max() <= 1.5)
+        accepted = bool(np.abs(a_act - rec["draws"][0]).max() <= 2.0)
         self.handoff.on_label(t, accepted, reason)
         d_pre = self.rec_loss(self.active, [rec])
         self.gap[t] = d_pre if np.isnan(self.gap[t]) else 0.9 * self.gap[t] + 0.1 * d_pre
@@ -205,7 +212,7 @@ class Sim:
         if c.decision == "ema_probe" and len(self.probe[t]) < 4:
             self.probe[t].append(rec)
             return
-        if c.decision == "calibrated" and self.n_labels % 4 == 0:
+        if c.decision in ("calibrated", "chunked", "chunked_rollback") and self.n_labels % 4 == 0:
             if len(self.V) == self.V.maxlen:
                 self.buf.add(self.V[0])
             self.V.append(rec)
@@ -218,11 +225,13 @@ class Sim:
             return
         d = np.array(self.pdiff)
         se = d.std(ddof=1) / math.sqrt(len(d)) + 1e-9
-        if d.mean() / se > 1.0:
+        t = d.mean() / se
+        ok = t > 1.0 if self.cfg.gate_mode == "superior" else t >= -1.0
+        if ok:
             self.active = self.shadow.copy()
             self.acct["promotions"] += 1
             self.pdiff.clear()
-        elif d.mean() / se < -1.0:
+        else:
             self.acct["promotion_rejects"] += 1
 
     def flush_pending(self) -> None:
@@ -276,9 +285,11 @@ class Sim:
         return pool[pick], feats
 
     # ================================================================ training
-    def apply_step(self, st: Student, idx: np.ndarray, absorb: bool = True) -> None:
+    def apply_step(self, st: Student, idx: np.ndarray, absorb: bool = True, loss: str | None = None) -> None:
         b = self.buf.batch(idx)
-        st.adam(recipe_grads(self.cfg.loss, st, b, self.beta(b["task"]), self.sigma_T))
+        loss = loss or self.cfg.loss
+        st.lr = self.pg_lr if loss == "rkl" else self.cfg.lr
+        st.adam(recipe_grads(loss, st, b, self.beta(b["task"]), self.sigma_T))
         if absorb:
             self.buf.d["uses"][idx] += 1
             new = idx[~self.buf.d["absorbed"][idx]]
@@ -304,6 +315,8 @@ class Sim:
         c = self.cfg
         if c.loss == "rlvr":
             return
+        if c.decision in ("chunked", "chunked_rollback"):
+            return self.train_chunks(rollback=c.decision == "chunked_rollback")
         while len(self.buf) and self.steps < c.utd_cap * max(self.n_labels, 1):
             if c.decision == "fixed" and self.steps >= c.fixed_utd * self.n_labels:
                 break
@@ -353,6 +366,35 @@ class Sim:
                 y = p0 - self.rec_loss(self.shadow, pr)
                 self.ema_gain = y if self.ema_gain is None else 0.8 * self.ema_gain + 0.2 * y
 
+    def train_chunks(self, rollback: bool, chunk: int = 25, min_new: int = 4) -> None:
+        """Round-level decision (what experiments/real/fit_arm.py does): after >= min_new new labels,
+        train in chunks; keep going while fresh held-out labels (V) improve, up to utd_cap per label.
+        With rollback, a chunk that made V worse is undone."""
+        c = self.cfg
+        if self.n_labels - getattr(self, "_last_round", 0) < min_new or len(self.V) < 8 or not len(self.buf):
+            if len(self.V) < 8 and self.steps < c.fixed_utd * self.n_labels and len(self.buf):   # cold start: fixed
+                for _ in range(int(c.fixed_utd * self.n_labels - self.steps)):
+                    self.apply_step(self.shadow, self.select(min(c.batch, len(self.buf)))[0])
+                    self.steps += 1
+                    self.acct["cpu_train_ms"] += self.step_ms
+            return
+        self._last_round = self.n_labels
+        while self.steps < c.utd_cap * self.n_labels:
+            before = self.rec_loss(self.shadow, list(self.V))
+            saved = self.shadow.copy() if rollback else None
+            for _ in range(chunk):
+                self.apply_step(self.shadow, self.select(min(c.batch, len(self.buf)))[0])
+                self.steps += 1
+                self.acct["cpu_train_ms"] += self.step_ms
+            if self.rec_loss(self.shadow, list(self.V)) >= before:
+                if rollback:
+                    saved.t = self.shadow.t
+                    self.shadow = saved
+                    if c.promotion == "none":
+                        self.active = self.shadow
+                self.acct["skips"] += 1
+                break
+
     def rlvr_update(self, traj, task, success) -> None:
         if not traj:
             return
@@ -360,6 +402,8 @@ class Sim:
         a = np.stack([x[1] for x in traj])
         adv = float(success) - self.rlvr_base[task]
         self.rlvr_base[task] = 0.9 * self.rlvr_base[task] + 0.1 * float(success)
+        adv = float(np.clip(adv, -1.0, 1.0)) * 0.2                  # small, clipped policy-gradient steps
+        self.shadow.lr = self.pg_lr
         for _ in range(2):
             gW, gV, gl = self.shadow.grad_logp(phi, a, np.full(len(a), adv))
             self.shadow.adam([-gW / len(a), -gV / len(a), -gl / len(a), None])
@@ -387,9 +431,10 @@ class Sim:
                 self.deliver(rec, "warm")
                 self.target.append(rec["phi"])
                 ep.step(rec["draws"][0][None], rng)
+        warm_loss = "mse" if self.cfg.loss == "mse" else "nll"     # every arm starts from demo fitting
         for _ in range(8 * self.n_labels):
             idx = self.rng.choice(self.buf.slots(), min(self.cfg.batch, len(self.buf)), replace=False)
-            self.apply_step(self.shadow, idx)
+            self.apply_step(self.shadow, idx, loss=warm_loss)
         if self.cfg.promotion == "gated":
             self.active = self.shadow.copy()
         self.n_warm = self.n_labels
@@ -408,6 +453,10 @@ class Sim:
                 self.seen[t] = True
                 res.append(self.episode(int(t), ood))
                 ep_idx += 1
+                if self.cfg.teacher == "offline_batch" and ep_idx % self.cfg.batch_every == 0:
+                    self.pending = [(0.0, r, why) for _, r, why in self.pending]   # labeled batch comes back
+                    self.flush_pending()
+                    self.train_round()
                 if ep_idx % self.cfg.eval_every == 0:
                     self.record(ep_idx)
             self.seg_assist[name] = res
@@ -439,11 +488,18 @@ class Sim:
                 scores["epistemic"] = float(self.post.variance(phi, np.ones(1))[0])
                 if self.ensemble is not None:
                     preds = np.stack([h.act(phi)[0] for h in self.ensemble])
-                    scores["entropy"] = float(preds.var(0).sum())
+                    key = "epistemic" if c.gate_signal == "ensemble" and c.query != "ensemble" else "entropy"
+                    scores[key] = float(preds.var(0).sum())
             dec = self.handoff.decide(task, scores)
             if ood and self.handoff.phase(task) == HandoffPhase.STUDENT_PRIMARY:
                 self.ood[0] += dec.actor == "teacher"
                 self.ood[1] += 1
+            halt = False
+            if c.teacher == "offline_batch" and dec.actor == "teacher":
+                # no live teacher: a takeover becomes "halt safely and queue this state"; teacher-led
+                # phases become "student acts, every state queued for the next labeling batch"
+                halt = dec.reason == "gate_takeover"
+                dec = Decision("student", "async", dec.reason)
             step_ms = c.period_ms + INFER_MS[c.student_size]
             if dec.label is not None:
                 rec = self.make_label(ep, erng)
@@ -461,11 +517,16 @@ class Sim:
                 student_steps += 1
                 self.acct["student_acted"] += 1
                 if dec.label == "async":
-                    self.pending.append((self.t_ms + L, rec, dec.reason))
+                    self.pending.append((math.inf if c.teacher == "offline_batch" else self.t_ms + L, rec, dec.reason))
                 elif self.handoff.cfg.query == "hybrid" and self.handoff.cfg.mode == "adaptive":
                     hind.append(self.make_label(ep, erng))   # sent only if the episode fails
                 if c.loss == "rlvr":
                     traj.append((phi[0], a_s))
+            if halt:
+                self.acct["halts"] = self.acct.get("halts", 0) + 1
+                ep.done[0] = True                      # safe stop: counted as a failed deployment episode
+                self.t_ms += step_ms
+                break
             ep.step(np.asarray(a_exec)[None], erng)
             self.t_ms += step_ms
             self.train_round()
@@ -479,7 +540,8 @@ class Sim:
             self.acct["teacher_s"] += L / 1e3
             if c.co_located:
                 self.t_ms += L
-            self.pending.append((self.t_ms + (0 if c.co_located else L), rec, "hindsight"))
+            arr = math.inf if c.teacher == "offline_batch" else self.t_ms + (0 if c.co_located else L)
+            self.pending.append((arr, rec, "hindsight"))
         self.handoff.end_episode(task, success, student_steps > 0)
         return success
 

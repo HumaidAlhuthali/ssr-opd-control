@@ -168,7 +168,8 @@ def recipe_grads(loss: str, st: Student, b: dict, beta: np.ndarray, sigma_T: flo
         lp = np.stack([st.logp(phi, cand[:, c]) for c in range(C)], 1)
         reward = lq - lp                                            # per-candidate reverse-KL reward
         adv = reward - reward.mean(1, keepdims=True)                # leave-mean-out baseline
-        iw = np.clip(np.exp(lp - lp_old), 0.0, 2.0)
+        adv = adv / (adv.std() + 1e-6)                              # normalized advantages (standard PG safeguard)
+        iw = np.clip(np.exp(np.minimum(lp - lp_old, 5.0)), 0.0, 2.0)
         scale = beta if loss == "ramp" else np.ones(n)
         for c in range(C):
             add(cand[:, c], scale * iw[:, c] * adv[:, c] / C)       # ascend adv * log pi

@@ -50,7 +50,7 @@ def disc_gauss(mu: np.ndarray, sigma: float) -> np.ndarray:
 
 class World:
     def __init__(self, seed: int, rff_dim: int = 320, lengthscale: float = 0.9, teacher_sigma: float = 0.55,
-                 blunder=(0.04, 0.10, 0.06, 0.08), exec_noise: float = 0.25) -> None:
+                 blunder=(0.06, 0.08, 0.05, 0.05), exec_noise: float = 0.25) -> None:
         rng = np.random.default_rng(10_000 + seed)
         self.env_center = np.array([[0.0, 0.0, 0.0], [6.0, -5.0, 0.0], [-5.0, 6.0, 1.0]])
         st = rng.standard_normal((N_ENV, 3))
@@ -60,7 +60,7 @@ class World:
         self.Omega = rng.standard_normal((D_IN, rff_dim)) / lengthscale
         self.phase_off = rng.uniform(0, 2 * np.pi, rff_dim)
         self.rff_dim = rff_dim
-        self.D = 1 + D_IN + 24 + rff_dim
+        self.D = 1 + D_IN + 96 + rff_dim
         self.sigma = teacher_sigma
         self.blunder = np.asarray(blunder)
         self.exec_noise = exec_noise
@@ -118,7 +118,7 @@ class Episodes:
         n, g, sg = len(self), self.g, self.subgoal()
         base = np.clip(sg - g, -5, 5)
         near = self.grasp_phase() & (np.abs(sg - g).max(1) <= 4.0)
-        base[near] = np.clip(base[near], -GRASP_SPEED, GRASP_SPEED)   # slow down before grasping
+        base[near] = np.clip(base[near], -2.0, 2.0)   # slow down before grasping (limit: GRASP_SPEED)
         MU = np.repeat(base[:, None, :], N_MODES, axis=1)
         W = np.zeros((n, N_MODES))
         W[:, 0] = 1.0
@@ -211,6 +211,7 @@ class Episodes:
         ph = np.eye(4)[np.minimum(self.phase, 3)]
         x = np.concatenate([d_obj, d_tgt, wr, self.has_wall[:, None].astype(float), FAM_EMB[self.fam],
                             self.style, ph], 1)
-        gated = (ph[:, :, None] * np.concatenate([d_obj, d_tgt], 1)[:, None, :]).reshape(n, 24)
+        fp = (np.eye(N_FAM)[self.fam][:, :, None] * ph[:, None, :]).reshape(n, 16)   # family x phase
+        gated = (fp[:, :, None] * np.concatenate([d_obj, d_tgt], 1)[:, None, :]).reshape(n, 96)
         rff = np.sqrt(2.0 / w.rff_dim) * np.cos(x @ w.Omega + w.phase_off)
         return np.concatenate([np.ones((n, 1)), x, gated, rff], 1)

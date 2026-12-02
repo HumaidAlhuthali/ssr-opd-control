@@ -44,23 +44,24 @@ class HandoffConfig:
     audit_every: int = 7
     # adaptive
     min_td_episodes: int = 1
-    acc_td_exit: float = 0.5
-    acc_primary: float = 0.85
-    acc_regress: float = 0.70
-    fail_regress: float = 0.5
+    acc_td_exit: float = 0.4
+    acc_primary: float = 0.75
+    acc_regress: float = 0.60
+    fail_regress: float = 0.65
     acc_ema: float = 0.15
     # PRIMARY query policy: audit | entropy | epistemic | epistemic_async | hybrid | none
     query: str = "hybrid"
     query_rate: float = 0.15          # teacher queries per student-primary step (shared budget)
     audit_rate: float = 0.03          # hybrid: part of the budget spent on random audits
     hindsight_steps: int = 4          # hybrid: label the last H student steps of a failed episode
-    burst: float = 8.0                # query tokens that may accumulate (lets the gate cover an OOD burst)
+    hindsight_rate: float = 0.03      # hybrid: hindsight labels have their OWN budget (never starve takeovers)
+    burst: float = 20.0               # query tokens that may accumulate (lets the gate cover an OOD burst)
 
 
 class QuantileGate:
     """Fires on ~`rate` of the scores it sees (Robbins-Monro quantile tracking in log space)."""
 
-    def __init__(self, rate: float, init: float = 1.0, eta: float = 0.05) -> None:
+    def __init__(self, rate: float, init: float = 1.0, eta: float = 0.01) -> None:
         self.rate, self.theta, self.eta = rate, init, eta
 
     def check(self, score: float) -> bool:
@@ -94,6 +95,7 @@ class HandoffController:
         self.cfg = cfg
         self.tasks = [TaskState() for _ in range(n_tasks)]
         self.tokens = 0.0
+        self.h_tokens = 0.0
         gate_rate = cfg.query_rate - (cfg.audit_rate if cfg.query == "hybrid" else 0.0)
         self.gate = QuantileGate(max(gate_rate * 0.8, 1e-3))
         self._audit_credit = 0.0
@@ -121,6 +123,7 @@ class HandoffController:
                 return Decision("student", "async", "audit")
             return Decision("student", None, "primary")
         self.tokens = min(self.tokens + c.query_rate, c.burst)
+        self.h_tokens = min(self.h_tokens + c.hindsight_rate, c.burst)
         q = c.query
         if q == "none":
             return Decision("student", None, "primary")
@@ -162,8 +165,8 @@ class HandoffController:
             return 0
         if self.tasks[task].phase != HandoffPhase.STUDENT_PRIMARY:
             return 0
-        n = int(min(c.hindsight_steps, student_steps, math.floor(self.tokens)))
-        self.tokens -= n
+        n = int(min(c.hindsight_steps, student_steps, math.floor(self.h_tokens)))
+        self.h_tokens -= n
         self.counts["hindsight"] += n
         return n
 

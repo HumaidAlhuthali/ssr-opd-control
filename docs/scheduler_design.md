@@ -3,6 +3,78 @@
 Companion to `edge_opd_scheduler_claude_implementation_spec.md` (the handoff spec). This records what
 was built, where it deliberately differs from the spec, and what is still a stand-in.
 
+## How the pieces fit together (read this first)
+
+The scheduler answers four questions, in a fixed order of authority:
+- **Is it safe to touch the GPU right now?**
+- **Is training worth anything right now?**
+- **Which data should a training step use?**
+- **Should the result be deployed?**
+
+The handoff controller answers a fifth question, who acts and when to ask PEAR. The two meet through labels and through the GPU.
+
+**1. Inference safety comes first and is never traded away.** A single loop owns every GPU submission,
+so nothing can sneak onto the GPU behind the scheduler's back. A ready student inference always runs
+before anything else. A launched GPU kernel cannot be preempted, so the only safe moment to decide is
+before launch. That is why training is cut into atomic operations (one optimizer step or one probe),
+each admitted separately by the `ResourceGate`.
+
+The gate admits an operation only if it will finish before the next inference is released:
+`now + worst-case duration + guard < next release`. The worst case is the larger of the profiled 99th
+percentile × 1.3 and the slowest of the last 8 runs, because one measured tail beats a nice average. An
+operation that has never been profiled is refused, because the gate cannot bound what it has not measured.
+
+Memory headroom, thermal state, telemetry validity and a circuit breaker are checked too. A missing
+sensor reading counts as unknown, never as zero. Repeated misses or a planner crash latch the breaker,
+which stops training rather than risking control. Everything after this point may only *decline*
+work; nothing can force work past the gate.
+
+**2. Budgets make compute a fixed, fair resource.** Training draws from a budget:
+- the per-minute token bucket, or the front-loadable `HorizonBudget`;
+- each operation reserves its worst case up front and is settled to its actual time afterwards.
+
+This guarantees that policies are compared at equal compute and that a burst of training cannot
+starve control. `HorizonBudget` exists because a constant per-minute rate can never spend more while
+the student is far from the teacher. Instead it gives the run a total budget and a price on GPU time
+that rises when spending runs ahead of plan, so spending naturally concentrates where predicted
+gains are high: early on, and again after a new task or shift. A reserve is released only over time.
+
+**3. Whether to train is a value decision, made only when it can matter.** Planning happens right
+after an inference, when slack is largest. A job is worth running only if its predicted improvement
+beats its cost (`H·Ĝ − λF·F̂ − λt·Ĉ > 0`); otherwise the scheduler SKIPs. Forgetting counts only when
+it is statistically credible, because noisy probes otherwise invent forgetting.
+
+On the real system, head updates are about 2 ms on CPU, so compute is rarely what makes training a bad
+idea; regression is. That is why the deployed rule pools evidence: a few shared coefficients fitted
+online on measured held-out gains (`GainCalibrator`) predict each step's gain. Separately, a
+**promotion gate** deploys a trained head only if fresh labels it never trained on show it is better.
+The shadow head trains; the acting head changes only on evidence.
+
+**4. Which data to train on is chosen by expected information × error.** LEPIG uses a last-layer Fisher
+posterior over the trainable head to measure how much a labeled state would reduce uncertainty on
+states the robot is visiting now. Multiplying by that state's current loss keeps the scheduler away from
+states that are informative but already fit (LEPIG alone) and from states that are wrong but
+unlearnable (error priority, which chased the plateaued cluster in the first mock). The replay buffer
+keeps a recent window plus a long-term store, and its eviction rule decides what the student can still
+rehearse.
+
+**5. Versions and attribution keep measurements honest.** Every training step records the shadow
+version and lineage, so a measured gain is never credited to a model it did not come from, even across
+a rollback. Probe, training and evaluation data are disjoint.
+
+**Where the handoff meets the scheduler.** The handoff decides who acts and which states go to PEAR.
+The scheduler decides what to do with the resulting labels and with the GPU time around them. They
+share three things:
+- **PEAR labels** (the handoff produces them; the scheduler consumes them);
+- **the student's uncertainty** (the same last-layer posterior scores both "ask PEAR here" and "train on this");
+- **time, not the GPU.** PEAR runs on a separate machine, so it never competes for the 4090. What the
+  two share is the label pipeline. With a live remote PEAR, a takeover pauses the simulator and a label
+  arrives asynchronously. With an offline PEAR machine, labels arrive per batch and a takeover becomes a
+  safe halt. The scheduler's GPU decisions are therefore only student inference versus local training.
+
+The handoff is still the open design, so the scheduler treats its query policy as an input and keeps it
+fixed across scheduler comparisons.
+
 ## Control loop (serialized GPU owner)
 
 One loop (`edge_scheduler/runner.py`) owns every GPU submission. Each iteration does, in order:
