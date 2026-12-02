@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Small native PEAR trajectory collector; no student fitting or cloud calls.
+
+Teacher rollout states are demonstrations. Only the first boundary after an
+archived student prefix is student-visited data. Every requested draw is saved;
+the first draw controls the robot, and a rejected pair stops the episode.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import signal
+import time
+from pathlib import Path
+
+from pear_recovery_probe import module, physical, request
+from tokenizers import Tokenizer
+
+from ssr_opd.pear import ARM, PearLibero, PearTeacher
+
+
+def history_entry(before, action, after):
+    """Only measured robot state and actual executed commands, never object poses."""
+    # Three decimals keep a full twelve-step ledger inside the exact prompt gate.
+    # Original, unrounded commands and observations remain in the turn files.
+    def vector(state):
+        return [round(float(state["arm"][k]), 3) for k in ARM] + [
+            round(float(state["gripper"]["width"]), 3)]
+    return [before["native_steps"], vector(action), vector(after["state"]),
+            after["gripper_command"]]
+
+
+class HistoryTeacher(PearTeacher):
+    def __init__(self, *args, ledger_turns=12, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ledger_turns, self.ledger = ledger_turns, []
+
+    def build_payload(self, observation, samples):
+        payload = super().build_payload(observation, samples)
+        if self.ledger and self.ledger_turns:
+            text = ("\nConfirmed transitions, oldest first, rounded to 3 decimals. Each row: "
+                    "[native_step_before, executed_action, measured_state_after, "
+                    "actuator_command]. "
+                    "Each action/state vector is [x,y,z,roll,pitch,yaw,gripper]; XYZ in cm, "
+                    "angles in radians, state gripper in cm; action gripper is a signed command. "
+                    "These measurements do not assert grasp or task success:\n"
+                    + json.dumps(self.ledger[-self.ledger_turns:], separators=(",", ":")))
+            payload["messages"][-1]["content"].append(dict(type="text", text=text))
+            self.prompt_budget.validate(payload)
+        return payload
+
+
+def run_episode(plan, case, output, deadline, base, tokenizer, guard):
+    env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
+        suite="libero_object", task_id=case["task_id"], timeout=120,
+        teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output))
+    teacher = HistoryTeacher(base_url="http://127.0.0.1:8000/v1",
+        model="pear-27b-nvfp4-550e58fc-low", pear_root=plan["pear_root"], samples=2,
+        temperature=plan["temperature"], top_p=.95, top_k=-1, repetition_penalty=1.,
+        timeout=600, max_tokens=7000, reasoning_effort=plan["reasoning_effort"],
+        control_contract=True, enable_thinking=True, preserve_thinking=True,
+        thinking_token_budget=6000, context_mode="one_transition",
+        student_history_mode="one_transition", action_contract="upstream",
+        tokenizer_snapshot=plan["tokenizer_snapshot"], tokenizer_python=plan["tokenizer_python"],
+        context_limit=10240, ledger_turns=plan["ledger_turns"])
+    trace, prefix, success, done, reason = [], 0, False, False, "macro_limit"
+    current = None
+    try:
+        teacher.healthcheck()
+        current = env.reset(case["trial_id"])
+        if case.get("student_prefix"):
+            source = Path(case["student_prefix"])
+            for turn in sorted(source.parent.glob("turn-*")):
+                if turn.name >= source.name:
+                    break
+                before = json.loads((turn/"before.json").read_text())
+                action = json.loads((turn/"action.json").read_text())["raw_macro"]
+                if physical(current.context) != physical(before):
+                    raise ValueError("Student prefix did not replay exactly")
+                previous = current.context
+                current, done, success = env.step_macro_with_actor(action, actor="student")
+                teacher.ledger.append(history_entry(previous, action, current.context))
+                prefix += 1
+                if done:
+                    raise ValueError("Student prefix ended before boundary")
+            target = json.loads((source/"before.json").read_text())
+            if physical(current.context) != physical(target):
+                raise ValueError("Wrong student boundary")
+        for i in range(plan["max_macros"]):
+            base.remaining(deadline)
+            turn = output/f"turn-{i:03d}"
+            turn.mkdir()
+            before = current.context
+            base.save(turn/"before.json", before)
+            command, payload, body, raw, http, quality = request(
+                teacher, current, 2, turn, deadline, tokenizer, base, guard)
+            origin = "student_boundary" if prefix and i == 0 else "teacher_rollout"
+            if not quality["eligible"]:
+                reason = "rejected_teacher_pair"
+                trace.append(dict(turn=i, origin=origin, eligible=False,
+                                  native_steps=before["native_steps"]))
+                break
+            current, done, success = env.step_macro_with_actor(command, actor="teacher")
+            teacher.ledger.append(history_entry(before, command, current.context))
+            base.save(turn/"after.json", current.context)
+            trace.append(dict(turn=i, origin=origin, eligible=True,
+                native_steps=current.context["native_steps"], success=success,
+                reasoning_tokens=[c["retokenized_reasoning_tokens"] for c in quality["choices"]],
+                seconds=http["elapsed_seconds"]))
+            base.save(output/f"progress-{i:03d}.json", trace[-1])
+            if done:
+                reason = "native_success" if success else "native_horizon"
+                break
+    except Exception as exc:
+        reason = type(exc).__name__ + ": " + str(exc)
+        base.save(output/"error.json", dict(error=reason))
+    finally:
+        teacher.close()
+        env.close()
+    result = dict(case=case, success=success, complete=done, stop_reason=reason,
+                  clean=bool(trace) and all(t["eligible"] for t in trace),
+                  native_steps=current.context["native_steps"] if current else None,
+                  student_prefix_macros=prefix,
+                  accepted_states=sum(t["eligible"] for t in trace), trace=trace)
+    base.save(output/"summary.json", result)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    plan = json.loads(Path(args.plan).read_text())
+    base = module(Path(plan["base_code_root"])/"scripts/vlm_distillation_experiment.py", "_base")
+    ready = json.loads(Path(plan["server_ready"]).read_text())
+    deadline = min(time.time()+plan["wall_seconds"], ready["dispatch_deadline"]-15)
+    tokenizer = Tokenizer.from_file(str(Path(plan["tokenizer_snapshot"])/"tokenizer.json"))
+    # The current per-choice guard also accepts complete numeric action lists.
+    # The parallel punctuation-only screen can flag those as false cutoffs.
+    guard = None
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=False)
+    base.save(output/"plan.json", plan)
+
+    def stop(*_):
+        raise TimeoutError("Bounded collection stopped")
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGALRM, stop)
+    results = []
+    for case in plan["cases"]:
+        directory = output/case["name"]
+        directory.mkdir()
+        result = run_episode(plan, case, directory, deadline, base, tokenizer, guard)
+        results.append(result)
+        if result["stop_reason"] not in (
+                "native_success", "native_horizon", "macro_limit", "rejected_teacher_pair"):
+            break
+    base.save(output/"summary.json", dict(results=results, optimizer_updates=0,
+        teacher_profile={k:plan[k] for k in ("temperature", "reasoning_effort", "ledger_turns")},
+        completed_epoch=time.time()))
+
+
+if __name__ == "__main__":
+    main()

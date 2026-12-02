@@ -34,8 +34,8 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--wall-seconds", type=int, required=True)
     args = parser.parse_args()
-    if not 900 <= args.wall_seconds <= 3600:
-        raise ValueError("Local lease must be900–3600seconds including startup and shutdown")
+    if not 900 <= args.wall_seconds <= 14400:
+        raise ValueError("Local lease must be 900–14400 seconds including startup and shutdown")
     root, out = Path(args.repository).absolute(), Path(args.output).absolute()
     launcher = root / "scripts/serve_pear_4090_vllm.sh"
     if sha(launcher) != LAUNCHER_SHA:

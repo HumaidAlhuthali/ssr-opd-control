@@ -137,6 +137,22 @@ def collect(plan, output, deadline, base):
     counts = {g: sum((r["size"], r["objective"]) == g for r in states) for g in groups}
     if len(set(counts.values())) != 1:
         raise ValueError("Equal selected-state budgets per compared arm required")
+    # A forced thinking-budget stop may still return finish_reason="stop" and
+    # valid action JSON. New collections must pin and pass this separate screen.
+    quality_path = Path(__file__).with_name("teacher_reasoning_quality.py")
+    if plan.get("quality_guard_sha256") != base.sha(quality_path):
+        raise ValueError("A pinned reasoning-quality guard is required for new labels")
+    spec = importlib.util.spec_from_file_location("_round_quality", quality_path)
+    quality_guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(quality_guard)
+    from tokenizers import Tokenizer
+
+    from ssr_opd.teacher_prompt_budget import ASSET_SHA256
+
+    tokenizer_path = Path(plan["tokenizer_snapshot"]) / "tokenizer.json"
+    if base.sha(tokenizer_path) != ASSET_SHA256["tokenizer.json"]:
+        raise ValueError("Unpinned reasoning tokenizer")
+    tokenizer = Tokenizer.from_file(str(tokenizer_path))
     ready = json.loads(Path(plan["server_ready"]).read_text())
     deadline = min(deadline, ready["dispatch_deadline"])
     manifest = json.loads(Path(plan["server_manifest"]).read_text())
@@ -184,6 +200,11 @@ def collect(plan, output, deadline, base):
                 if (body.get("model") != teacher.model or len(choices) != 2
                         or [c.get("index") for c in choices] != [0, 1]):
                     raise ValueError("Expected exact teacher model and two indexed choices")
+                quality = quality_guard.reasoning_quality(body, payload,
+                    lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids))
+                base.save(directory / "quality.json", quality)
+                if not quality["eligible"]:
+                    raise ValueError("Teacher reasoning quality failed; pair quarantined")
                 targets = np.stack([decode_action(extract_choice_action_text(c)[0])
                                     for c in choices])
                 meta = dict(behavior="student", policy_version=checkpoint["updates"],
@@ -209,7 +230,9 @@ def collect(plan, output, deadline, base):
                 row = dict(uid=uid, selection=selection, record_sha256=record["record_sha256"],
                            samples=targets.tolist(), elapsed_seconds=http["elapsed_seconds"],
                            request_sha256=base.sha(directory / "request.json"),
-                           response_sha256=base.sha(directory / "response.bin"))
+                           response_sha256=base.sha(directory / "response.bin"),
+                           reasoning_quality_verified=True,
+                           quality_sha256=base.sha(directory / "quality.json"))
                 base.save(directory / "accepted.json", row)
                 rows.append(row)
             except Exception as exc:
@@ -258,6 +281,8 @@ def features(plan, output, deadline, base):
     collected = json.loads((Path(plan["collection"]) / "summary.json").read_text())
     if collected["failures"] or collected["valid_K2_states"] != len(plan["states"]):
         raise ValueError("Matched comparison requires all preselected K2 pairs")
+    if not all(row.get("reasoning_quality_verified") is True for row in collected["states"]):
+        raise ValueError("Legacy unscreened correction labels cannot enter a new fit")
     new_rows = []
     for row in collected["states"]:
         record_path = (Path(plan["collection"]) / "archive/observations"
@@ -296,6 +321,7 @@ def features(plan, output, deadline, base):
         data = dict(original, features=torch.cat(x), targets=torch.cat(y), valid=torch.cat(mask),
                     rows=metadata, current_student_on_policy_states=len(new_rows),
                     historical_replay_states=0, collection=plan["collection"],
+                    new_labels_reasoning_quality_verified=True,
                     collection_summary_sha256=base.sha(Path(plan["collection"]) / "summary.json"))
         path = output / f"{size}-features.pt"
         base.save_torch(path, data)
@@ -315,6 +341,8 @@ def fit(plan, output, deadline, base):
     for size, candidates in plan["parents"].items():
         data_path = plan["round_feature_files"][size]
         all_data = torch.load(data_path, map_location="cpu", weights_only=True)
+        if all_data.get("new_labels_reasoning_quality_verified") is not True:
+            raise ValueError("New fits require screened correction labels; legacy pool quarantined")
         for objective, parent in candidates.items():
             base.remaining(deadline)
             data = (own_policy_subset(all_data, size, objective, parent)
