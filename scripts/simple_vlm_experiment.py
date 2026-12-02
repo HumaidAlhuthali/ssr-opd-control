@@ -212,7 +212,8 @@ def evaluate(plan, output):
                 suite="libero_object", task_id=case["task_id"], timeout=120,
                 teacher_context_mode="one_transition", action_contract="upstream",
                 progress_target="task_object" if plan.get("measure_progress", False) else None,
-                record_dir=str(directory))
+                record_dir=(str(directory) if case["trial_id"] in plan.get(
+                    "video_trial_ids", [c["trial_id"] for c in plan["cases"]]) else None))
             success, done, trace = False, False, []
             try:
                 current = env.reset(case["trial_id"])
@@ -221,7 +222,8 @@ def evaluate(plan, output):
                 for step in range(280):
                     turn = directory/f"turn-{step:03d}"
                     turn.mkdir()
-                    save(turn/"before.json", current.context)
+                    if plan.get("archive_observations", True):
+                        save(turn/"before.json", current.context)
                     if cuda:
                         torch.cuda.synchronize(encoder.device)
                     start = time.perf_counter()
@@ -236,7 +238,8 @@ def evaluate(plan, output):
                     save(turn/"action.json", dict(owner="student", raw_macro=command,
                                                   inference_seconds=elapsed))
                     current, done, success = env.step_macro_with_actor(command, actor="student")
-                    save(turn/"after.json", current.context)
+                    if plan.get("archive_observations", True):
+                        save(turn/"after.json", current.context)
                     trace.append(dict(step=step, native_steps=current.context["native_steps"],
                                       success=success, inference_seconds=elapsed))
                     if done:
