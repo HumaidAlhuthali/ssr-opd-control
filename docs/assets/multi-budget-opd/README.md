@@ -28,6 +28,10 @@ Final verification: eight checkpoints reload with 53 unique causal inputs each; 
 
 Frozen base-VLM features, PEAR action supervision, and an independently fitted action head. All results below use the same twenty Object1 starts30–49, with **zero teacher assistance**. Training and recipe selection use TRAIN0–9 only. These are real native LIBERO outcomes; incomplete teacher attempts never count as successful demonstrations.
 
+The NLL heads have 1,334,779 parameters for 500M and 1,891,835 for 2.2B, with 128-wide hidden layers. The VLM weights remain unchanged. This is an action-head learning experiment, not VLM fine-tuning.
+
+A subsequent [read-only TRAIN fitting audit](head-fit-audit.json) checks all saved heads without optimization or additional robot episodes. At 32 states, the 2.2B correction head's decoded XYZ action is on average 0.71 cm from the nearest valid teacher draw, versus 1.13 cm for its demonstration-trained counterpart. Both match at least one teacher gripper class at every training state, yet their native evaluation scores are 2/20 and 16/20. Smaller training error therefore does not explain control success. This diagnostic does not measure held-out action accuracy, certify teacher labels, or isolate head capacity; centimeter-scale errors can still matter for grasping.
+
 [Full paired results](results.json) · [Promotion log](promotion-log.json) · [Checkpoints and feature mapping](manifest.json) · [Protocol](protocol.json) · [Exact losses and state weighting](training-objectives.md)
 
 | Model | Branch / loss | Actual states | Native success | Wilson 95% CI | Sustained lift |

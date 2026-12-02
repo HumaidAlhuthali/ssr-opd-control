@@ -1,6 +1,8 @@
 # Minimal PEAR → base-VLM training and handoff
 
-The student is the frozen **507,482,304-parameter SmolVLM2-500M-Video-Instruct** backbone with a learned conditional action head. It receives camera images, the instruction, robot proprioception, and one confirmed previous transition. It has no robotics-pretrained action decoder or privileged object poses. PEAR supplies action labels.
+The students use frozen **507,482,304-parameter SmolVLM2-500M-Video-Instruct** or **2,246,784,880-parameter SmolVLM2-2.2B-Instruct** backbones with learned conditional action heads. They receive camera images, the instruction, robot proprioception, and one confirmed previous transition. Neither has a robotics-pretrained action decoder or privileged object poses. PEAR supplies action labels.
+
+Only the action head is trained: the NLL heads contain **1,334,779** and **1,891,835** parameters respectively, with 128-wide hidden layers. Images and language pass through the frozen backbone; RGB thumbnails and robot/history features also enter the head. The head produces a categorical gripper distribution and a conditional Gaussian-mixture arm distribution. These experiments do not fine-tune the VLM or its language-output decoder. The original proposal allowed action-head updates but did not require a frozen backbone or this head width. Those are implementation choices for a cheap, small-data baseline, not requirements of OPD or experimentally established optimal architecture choices.
 
 ## Training interface
 

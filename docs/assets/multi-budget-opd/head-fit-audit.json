@@ -1,0 +1,866 @@
+{
+  "scope": "TRAIN-only saved-checkpoint diagnostic; no training, new native episodes or teacher calls",
+  "limitation": "First-draw error is not distributional quality; nearest-draw agreement does not establish control success or isolate capacity",
+  "rows": [
+    {
+      "budget": "warm",
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "checkpoint": "warm/500m-forward_kl.pt",
+      "features": "warm/500m-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/forward_kl/warm/checkpoint.pt",
+      "unique_states": 18,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1334779,
+      "diagnostics": {
+        "all": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 1.2457231283187866,
+          "first_draw_xyz_l2_median_cm": 0.4011344015598297,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.2446248531341553,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.2446248531341553,
+          "fraction_grip_and_xyz_within_1cm": 0.5555555820465088,
+          "sample_nll_or_mse": -9.01097583770752
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 1.2457231283187866,
+          "first_draw_xyz_l2_median_cm": 0.4011344015598297,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.2446248531341553,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.2446248531341553,
+          "fraction_grip_and_xyz_within_1cm": 0.5555555820465088,
+          "sample_nll_or_mse": -9.01097583770752
+        }
+      }
+    },
+    {
+      "budget": "warm",
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "checkpoint": "warm/500m-mse.pt",
+      "features": "warm/500m-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/tune-fit-regularized/mse/warm/checkpoint.pt",
+      "unique_states": 18,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1323169,
+      "diagnostics": {
+        "all": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.22027237713336945,
+          "first_draw_xyz_l2_median_cm": 0.21344268321990967,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.22027237713336945,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.22027237713336945,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6268258690834045
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.22027237713336945,
+          "first_draw_xyz_l2_median_cm": 0.21344268321990967,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.22027237713336945,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.22027237713336945,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6268258690834045
+        }
+      }
+    },
+    {
+      "budget": "warm",
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "checkpoint": "warm/22b-forward_kl.pt",
+      "features": "warm/22b-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/forward_kl/warm/checkpoint.pt",
+      "unique_states": 18,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1891835,
+      "diagnostics": {
+        "all": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.6183995008468628,
+          "first_draw_xyz_l2_median_cm": 0.24426968395709991,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.5627419948577881,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.5627419948577881,
+          "fraction_grip_and_xyz_within_1cm": 0.7777777910232544,
+          "sample_nll_or_mse": -9.65359878540039
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.6183995008468628,
+          "first_draw_xyz_l2_median_cm": 0.24426968395709991,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.5627419948577881,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.5627419948577881,
+          "fraction_grip_and_xyz_within_1cm": 0.7777777910232544,
+          "sample_nll_or_mse": -9.65359878540039
+        }
+      }
+    },
+    {
+      "budget": "warm",
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "checkpoint": "warm/22b-mse.pt",
+      "features": "warm/22b-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/warm-fit-22b/mse/warm/checkpoint.pt",
+      "unique_states": 18,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1880225,
+      "diagnostics": {
+        "all": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.21085305511951447,
+          "first_draw_xyz_l2_median_cm": 0.22671429812908173,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.21085305511951447,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.21085305511951447,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6245687007904053
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.21085305511951447,
+          "first_draw_xyz_l2_median_cm": 0.22671429812908173,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.21085305511951447,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.21085305511951447,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6245687007904053
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget50/500m-off-policy-forward_kl.pt",
+      "features": "budget50/500m-off-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1334779,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 1.7043204307556152,
+          "first_draw_xyz_l2_median_cm": 0.851390540599823,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.0894140005111694,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.0894140005111694,
+          "fraction_grip_and_xyz_within_1cm": 0.5625,
+          "sample_nll_or_mse": -8.729097366333008
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.706872820854187,
+          "first_draw_xyz_l2_median_cm": 0.25092557072639465,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.684019148349762,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.684019148349762,
+          "fraction_grip_and_xyz_within_1cm": 0.7222222089767456,
+          "sample_nll_or_mse": -9.159408569335938
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 2.98675274848938,
+          "first_draw_xyz_l2_median_cm": 1.500730037689209,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.6106359958648682,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.6106359958648682,
+          "fraction_grip_and_xyz_within_1cm": 0.3571428656578064,
+          "sample_nll_or_mse": -8.175840377807617
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "checkpoint": "budget50/500m-off-policy-mse.pt",
+      "features": "budget50/500m-off-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-500m-mse/mse/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1323169,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 0.2888500690460205,
+          "first_draw_xyz_l2_median_cm": 0.26222068071365356,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.2888500690460205,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.2888500690460205,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6504608392715454
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.2554357945919037,
+          "first_draw_xyz_l2_median_cm": 0.26200899481773376,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.2554357945919037,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.2554357945919037,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6254208087921143
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 0.33181124925613403,
+          "first_draw_xyz_l2_median_cm": 0.3121146857738495,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.33181124925613403,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.33181124925613403,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6826551556587219
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget50/500m-on-policy-forward_kl.pt",
+      "features": "budget50/500m-on-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1334779,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 1.5085731744766235,
+          "first_draw_xyz_l2_median_cm": 0.48979833722114563,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.2776066064834595,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.2776066064834595,
+          "fraction_grip_and_xyz_within_1cm": 0.71875,
+          "sample_nll_or_mse": -9.07817268371582
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 1.9406763315200806,
+          "first_draw_xyz_l2_median_cm": 0.6570940017700195,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.9263420104980469,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.9263420104980469,
+          "fraction_grip_and_xyz_within_1cm": 0.5555555820465088,
+          "sample_nll_or_mse": -8.787158966064453
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 0.9530118703842163,
+          "first_draw_xyz_l2_median_cm": 0.10017608106136322,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.4435180127620697,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.4435180127620697,
+          "fraction_grip_and_xyz_within_1cm": 0.9285714030265808,
+          "sample_nll_or_mse": -9.452333450317383
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "mse",
+      "checkpoint": "budget50/500m-on-policy-mse.pt",
+      "features": "budget50/500m-on-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-500m-mse/mse/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1323169,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 0.3415037989616394,
+          "first_draw_xyz_l2_median_cm": 0.32400521636009216,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.3415037989616394,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.3415037989616394,
+          "fraction_grip_and_xyz_within_1cm": 0.96875,
+          "sample_nll_or_mse": 0.8810169696807861
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.34665802121162415,
+          "first_draw_xyz_l2_median_cm": 0.32891765236854553,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.34665802121162415,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.34665802121162415,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.626206636428833
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 0.33487698435783386,
+          "first_draw_xyz_l2_median_cm": 0.25764715671539307,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.33487698435783386,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.33487698435783386,
+          "fraction_grip_and_xyz_within_1cm": 0.9285714030265808,
+          "sample_nll_or_mse": 1.2086299657821655
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget50/22b-off-policy-forward_kl.pt",
+      "features": "budget50/22b-off-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1891835,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 1.9816128015518188,
+          "first_draw_xyz_l2_median_cm": 1.1508238315582275,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.1304348707199097,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.1304348707199097,
+          "fraction_grip_and_xyz_within_1cm": 0.5,
+          "sample_nll_or_mse": -8.679153442382812
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.8411262035369873,
+          "first_draw_xyz_l2_median_cm": 0.2945382595062256,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.7559144496917725,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.7559144496917725,
+          "fraction_grip_and_xyz_within_1cm": 0.6666666865348816,
+          "sample_nll_or_mse": -9.201372146606445
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 3.44795298576355,
+          "first_draw_xyz_l2_median_cm": 1.8297096490859985,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.611960768699646,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.611960768699646,
+          "fraction_grip_and_xyz_within_1cm": 0.2857142984867096,
+          "sample_nll_or_mse": -8.007728576660156
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "checkpoint": "budget50/22b-off-policy-mse.pt",
+      "features": "budget50/22b-off-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-mse/mse/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1880225,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 0.270771861076355,
+          "first_draw_xyz_l2_median_cm": 0.22026613354682922,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.270771861076355,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.270771861076355,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6501816511154175
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.24523404240608215,
+          "first_draw_xyz_l2_median_cm": 0.22026613354682922,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.24523404240608215,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.24523404240608215,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6281256079673767
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 0.303606241941452,
+          "first_draw_xyz_l2_median_cm": 0.21931099891662598,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.303606241941452,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.303606241941452,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6785395741462708
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget50/22b-on-policy-forward_kl.pt",
+      "features": "budget50/22b-on-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1891835,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 0.7635540962219238,
+          "first_draw_xyz_l2_median_cm": 0.5473430156707764,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.7073408365249634,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.7073408365249634,
+          "fraction_grip_and_xyz_within_1cm": 0.75,
+          "sample_nll_or_mse": -9.247819900512695
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.7867366671562195,
+          "first_draw_xyz_l2_median_cm": 0.5562050342559814,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.763114333152771,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.763114333152771,
+          "fraction_grip_and_xyz_within_1cm": 0.7222222089767456,
+          "sample_nll_or_mse": -9.173033714294434
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 0.7337480187416077,
+          "first_draw_xyz_l2_median_cm": 0.09286558628082275,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.6356321573257446,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.6356321573257446,
+          "fraction_grip_and_xyz_within_1cm": 0.7857142686843872,
+          "sample_nll_or_mse": -9.343972206115723
+        }
+      }
+    },
+    {
+      "budget": "budget50",
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "mse",
+      "checkpoint": "budget50/22b-on-policy-mse.pt",
+      "features": "budget50/22b-on-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-on-22b-mse/mse/budget50/checkpoint.pt",
+      "unique_states": 32,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1880225,
+      "diagnostics": {
+        "all": {
+          "n": 32,
+          "first_draw_xyz_l2_mean_cm": 0.3109043836593628,
+          "first_draw_xyz_l2_median_cm": 0.2426942139863968,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.3109043836593628,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.3109043836593628,
+          "fraction_grip_and_xyz_within_1cm": 0.9375,
+          "sample_nll_or_mse": 1.1118382215499878
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.31425559520721436,
+          "first_draw_xyz_l2_median_cm": 0.25340256094932556,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.31425559520721436,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.31425559520721436,
+          "fraction_grip_and_xyz_within_1cm": 0.9444444179534912,
+          "sample_nll_or_mse": 0.6231529712677002
+        },
+        "added": {
+          "n": 14,
+          "first_draw_xyz_l2_mean_cm": 0.30659565329551697,
+          "first_draw_xyz_l2_median_cm": 0.07459237426519394,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.30659565329551697,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.30659565329551697,
+          "fraction_grip_and_xyz_within_1cm": 0.9285714030265808,
+          "sample_nll_or_mse": 1.7401477098464966
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget90/500m-off-policy-forward_kl.pt",
+      "features": "budget90/500m-off-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-off-500m-forward_kl/forward_kl/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1334779,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 3.0284228324890137,
+          "first_draw_xyz_l2_median_cm": 1.601098895072937,
+          "nearest_valid_draw_xyz_l2_mean_cm": 2.3598310947418213,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 2.4088528156280518,
+          "fraction_grip_and_xyz_within_1cm": 0.43396225571632385,
+          "sample_nll_or_mse": -7.9083147048950195
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.9171665906906128,
+          "first_draw_xyz_l2_median_cm": 0.8101263046264648,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.9048320055007935,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.9048320055007935,
+          "fraction_grip_and_xyz_within_1cm": 0.6666666865348816,
+          "sample_nll_or_mse": -8.631107330322266
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 4.1142120361328125,
+          "first_draw_xyz_l2_median_cm": 2.4081130027770996,
+          "nearest_valid_draw_xyz_l2_mean_cm": 3.108116388320923,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 3.18234920501709,
+          "fraction_grip_and_xyz_within_1cm": 0.3142857253551483,
+          "sample_nll_or_mse": -7.536592483520508
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "500m",
+      "branch": "off-policy",
+      "objective": "mse",
+      "checkpoint": "budget90/500m-off-policy-mse.pt",
+      "features": "budget90/500m-off-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-off-500m-mse/mse/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1323169,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 0.6013513803482056,
+          "first_draw_xyz_l2_median_cm": 0.46899551153182983,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.5885260701179504,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.5885260701179504,
+          "fraction_grip_and_xyz_within_1cm": 0.8113207817077637,
+          "sample_nll_or_mse": 0.7208348512649536
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.25996389985084534,
+          "first_draw_xyz_l2_median_cm": 0.22894665598869324,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.25996389985084534,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.25996389985084534,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6078272461891174
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 0.7769221663475037,
+          "first_draw_xyz_l2_median_cm": 0.645789384841919,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.7575008869171143,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.7575008869171143,
+          "fraction_grip_and_xyz_within_1cm": 0.7142857313156128,
+          "sample_nll_or_mse": 0.7789530158042908
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget90/500m-on-policy-forward_kl.pt",
+      "features": "budget90/500m-on-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-on-500m-forward_kl/forward_kl/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1334779,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 2.449284076690674,
+          "first_draw_xyz_l2_median_cm": 1.2213950157165527,
+          "nearest_valid_draw_xyz_l2_mean_cm": 2.1322553157806396,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 2.1322553157806396,
+          "fraction_grip_and_xyz_within_1cm": 0.4528301954269409,
+          "sample_nll_or_mse": -8.452425003051758
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 3.3760733604431152,
+          "first_draw_xyz_l2_median_cm": 1.182306170463562,
+          "nearest_valid_draw_xyz_l2_mean_cm": 3.3325929641723633,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 3.3325929641723633,
+          "fraction_grip_and_xyz_within_1cm": 0.4444444477558136,
+          "sample_nll_or_mse": -8.364883422851562
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 1.9726499319076538,
+          "first_draw_xyz_l2_median_cm": 1.2213950157165527,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.5149389505386353,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.5149389505386353,
+          "fraction_grip_and_xyz_within_1cm": 0.4571428596973419,
+          "sample_nll_or_mse": -8.49744701385498
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "500m",
+      "branch": "on-policy",
+      "objective": "mse",
+      "checkpoint": "budget90/500m-on-policy-mse.pt",
+      "features": "budget90/500m-on-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-on-500m-mse/mse/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 507482304,
+      "training_seed": 7,
+      "head_parameters": 1323169,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 0.638302206993103,
+          "first_draw_xyz_l2_median_cm": 0.3177134096622467,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.5689944624900818,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.5689944624900818,
+          "fraction_grip_and_xyz_within_1cm": 0.8113207817077637,
+          "sample_nll_or_mse": 1.3270865678787231
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.3853191137313843,
+          "first_draw_xyz_l2_median_cm": 0.30952689051628113,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.3853191137313843,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.3853191137313843,
+          "fraction_grip_and_xyz_within_1cm": 0.9444444179534912,
+          "sample_nll_or_mse": 0.6376286745071411
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 0.7684078812599182,
+          "first_draw_xyz_l2_median_cm": 0.3177134096622467,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.6634561419487,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.6634561419487,
+          "fraction_grip_and_xyz_within_1cm": 0.7428571581840515,
+          "sample_nll_or_mse": 1.6816648244857788
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget90/22b-off-policy-forward_kl.pt",
+      "features": "budget90/22b-off-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-off-22b-forward_kl/forward_kl/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1891835,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 2.600364923477173,
+          "first_draw_xyz_l2_median_cm": 1.5398683547973633,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.4838379621505737,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.4838379621505737,
+          "fraction_grip_and_xyz_within_1cm": 0.3962264060974121,
+          "sample_nll_or_mse": -8.482950210571289
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 1.05526602268219,
+          "first_draw_xyz_l2_median_cm": 0.726654589176178,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.009477972984314,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.009477972984314,
+          "fraction_grip_and_xyz_within_1cm": 0.5555555820465088,
+          "sample_nll_or_mse": -9.137031555175781
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 3.394986629486084,
+          "first_draw_xyz_l2_median_cm": 1.7512781620025635,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.7277940511703491,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.7277940511703491,
+          "fraction_grip_and_xyz_within_1cm": 0.3142857253551483,
+          "sample_nll_or_mse": -8.146565437316895
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "22b",
+      "branch": "off-policy",
+      "objective": "mse",
+      "checkpoint": "budget90/22b-off-policy-mse.pt",
+      "features": "budget90/22b-off-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-off-22b-mse/mse/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1880225,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 0.5203230977058411,
+          "first_draw_xyz_l2_median_cm": 0.4165661931037903,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.5203230977058411,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.5203230977058411,
+          "fraction_grip_and_xyz_within_1cm": 0.9056603908538818,
+          "sample_nll_or_mse": 0.7678967118263245
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.247688427567482,
+          "first_draw_xyz_l2_median_cm": 0.21821270883083344,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.247688427567482,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.247688427567482,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6229472160339355
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 0.6605352759361267,
+          "first_draw_xyz_l2_median_cm": 0.503014862537384,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.6605352759361267,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.6605352759361267,
+          "fraction_grip_and_xyz_within_1cm": 0.8571428656578064,
+          "sample_nll_or_mse": 0.8424420952796936
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "forward_kl",
+      "checkpoint": "budget90/22b-on-policy-forward_kl.pt",
+      "features": "budget90/22b-on-policy-forward_kl-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-on-22b-forward_kl/forward_kl/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1891835,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 1.3203810453414917,
+          "first_draw_xyz_l2_median_cm": 1.1199644804000854,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.164430856704712,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.164430856704712,
+          "fraction_grip_and_xyz_within_1cm": 0.5094339847564697,
+          "sample_nll_or_mse": -8.684958457946777
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.9696182608604431,
+          "first_draw_xyz_l2_median_cm": 1.0414962768554688,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.9269402027130127,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.9269402027130127,
+          "fraction_grip_and_xyz_within_1cm": 0.5,
+          "sample_nll_or_mse": -9.102336883544922
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 1.5007734298706055,
+          "first_draw_xyz_l2_median_cm": 1.2622547149658203,
+          "nearest_valid_draw_xyz_l2_mean_cm": 1.2865689992904663,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 1.2865689992904663,
+          "fraction_grip_and_xyz_within_1cm": 0.5142857432365417,
+          "sample_nll_or_mse": -8.470305442810059
+        }
+      }
+    },
+    {
+      "budget": "budget90",
+      "model": "22b",
+      "branch": "on-policy",
+      "objective": "mse",
+      "checkpoint": "budget90/22b-on-policy-mse.pt",
+      "features": "budget90/22b-on-policy-mse-features.pt",
+      "source_checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget90-on-22b-mse/mse/budget90/checkpoint.pt",
+      "unique_states": 53,
+      "encoder_parameters": 2246784880,
+      "training_seed": 7,
+      "head_parameters": 1880225,
+      "diagnostics": {
+        "all": {
+          "n": 53,
+          "first_draw_xyz_l2_mean_cm": 0.5321194529533386,
+          "first_draw_xyz_l2_median_cm": 0.2903836965560913,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.4674668312072754,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.4674668312072754,
+          "fraction_grip_and_xyz_within_1cm": 0.8679245114326477,
+          "sample_nll_or_mse": 1.4532736539840698
+        },
+        "initial18": {
+          "n": 18,
+          "first_draw_xyz_l2_mean_cm": 0.2952996492385864,
+          "first_draw_xyz_l2_median_cm": 0.21433617174625397,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.2952996492385864,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.2952996492385864,
+          "fraction_grip_and_xyz_within_1cm": 1.0,
+          "sample_nll_or_mse": 0.6286603212356567
+        },
+        "added": {
+          "n": 35,
+          "first_draw_xyz_l2_mean_cm": 0.6539124846458435,
+          "first_draw_xyz_l2_median_cm": 0.3164055347442627,
+          "nearest_valid_draw_xyz_l2_mean_cm": 0.5560099482536316,
+          "any_draw_gripper_agreement": 1.0,
+          "nearest_same_grip_draw_xyz_l2_mean_cm": 0.5560099482536316,
+          "fraction_grip_and_xyz_within_1cm": 0.800000011920929,
+          "sample_nll_or_mse": 1.8773605823516846
+        }
+      }
+    }
+  ]
+}

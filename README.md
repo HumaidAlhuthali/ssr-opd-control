@@ -4,6 +4,11 @@
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.
 
+**What is trained:** the 500M and 2.2B VLM backbones are frozen. Learning updates
+their 1.33M and 1.89M parameter NLL action heads, respectively; it does not
+fine-tune the VLM weights. Both heads have 128-wide hidden layers. See the
+[student architecture and training interface](docs/simple-opd-handoff.md).
+
 The [local four-phase extension](docs/phased-opd-status.md) has completed its
 Object1 learning curves at **18 → 32 → 53 unique states**. **2.2B demonstration-NLL
 improves 5/20 → 16/20 at 32 states** (11 gains, no losses; Holm-adjusted paired
@@ -14,7 +19,11 @@ Phase4 device profiling is complete: both models ran concurrent GPU shadow-head
 updates and ten atomic checkpoint swaps with PEAR stopped.
 [Measured latency and memory](docs/simple-opd-handoff.md#concurrent-on-device-profile--december-2).
 Phase 5A filtering is complete on starts 30–49 and shows no gain. The genuine
-2.2B adaptive-rescue experiment and additional frozen 10–29 evaluation are next. Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
+2.2B adaptive-rescue collection is running: the first clean rescue succeeds on
+TRAIN8 at native step 179 after two student actions and eleven PEAR actions,
+where the student alone fails at 280. This is assisted success; post-training
+student evaluation and the additional frozen 10–29 checks remain pending.
+Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
 are used.
 
 The following paragraphs describe the earlier, smaller experiments.
