@@ -7,7 +7,7 @@ User-authorized December 2, 2026. Use only the existing local RTX 4090; no Modal
 | 1: 2.2B demonstration comparison | Complete; reuse the exact requested run | [Five checkpoints, twenty native checks, timing and memory](assets/simple-opd-2.2b/README.md), originally pushed as `a4ef155` |
 | 2: Three paired adaptive rescue checks | Complete: student-only 0/3, adaptive 0/3 | [All six episodes and telemetry](assets/simple-handoff/object1-paired-20261202/results.json); no rejected teacher responses |
 | 3: Teacher-state versus student-state label curves | Complete: 18 → 32 → 53 states | [Curves, all paired outcomes, twenty checkpoints and videos](assets/multi-budget-opd/README.md); all 400 native held-out episodes complete |
-| 4: Concurrent shadow-student profile | Pending | Teacher server stopped; measured local compute with replayed teacher delays |
+| 4: Concurrent shadow-student profile | Complete: ten swaps and 500 head updates per model | [Timing distributions, VRAM and telemetry](assets/simple-handoff/concurrent-scheduler-profile.json); PEAR off, zero new teacher queries |
 
 Phase 1 used the same eighteen clean states, newly encoded with the pinned 2.2B model. All five heads received independent 400-update fresh-Adam fits with the requested calibration and variance settings. The executed-action MSE model scored 2/4, the other four models 1/4, with zero teacher queries. Package checks and GPU shutdown are already recorded; duplicating the experiment would add no requested evidence.
 
@@ -74,4 +74,4 @@ Final verification: eight checkpoints reload with 53 unique causal inputs each; 
 
 ![Sustained lift versus actual unique labels](assets/multi-budget-opd/sustained_lift-curve.png)
 
-Phase4 is next. The subsequently authorized Phase5 starts only after Phase4 is verified and pushed. Phase5B stops teacher collection at four clean rescues or 20:15UTC; full publication/shutdown deadline 22:00UTC.
+Phase4 is complete. The subsequently authorized Phase5 starts only after the Phase4 publication. Phase5B stops teacher collection at four clean rescues or 20:15UTC; full publication/shutdown deadline 22:00UTC.

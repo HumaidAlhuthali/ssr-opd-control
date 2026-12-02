@@ -87,3 +87,19 @@ The separate manually selected PEAR continuation succeeded at native step170, bu
 The local `medium-01` run produced one clean full Object0 demonstration, succeeding at native step 125. Object6 and the legacy Object1 recovery timed out and were excluded from full-success fitting. The [student package](assets/simple-opd/README.md) contains the two working demonstration-trained student videos, matched label budgets, and completed own-policy correction/replay-control results. Neither correction arm improved success in the final two-start check.
 
 Large evaluations and the compute scheduler belong to the other teammates. No statistical significance is claimed from this smoke check.
+
+## Concurrent on-device profile — December 2
+
+[Full timing distributions and per-boundary telemetry](assets/simple-handoff/concurrent-scheduler-profile.json). The local PEAR server was stopped. Both frozen VLMs ran on the RTX 4090 while a separate GPU shadow head trained and published complete checkpoints. Ten recorded teacher-service delays were replayed at real time; this is archived-camera replay, not a live robot or network benchmark.
+
+| Model | Baseline inference p50 / p95 / p99 ms | Concurrent inference p50 / p95 / p99 ms | Peak allocation GiB |
+|---|---|---|---:|
+| 500m | 50.01 / 50.98 / 51.70 | 59.64 / 68.70 / 70.08 | 1.065 |
+| 22b | 74.41 / 76.08 / 76.68 | 74.55 / 90.53 / 91.69 | 4.307 |
+
+| Model | CPU head step p50 / p95 / p99 ms | GPU head step p50 / p95 / p99 ms | CPU batch preparation p50 / p95 / p99 ms | Atomic swap p50 / p95 / p99 ms |
+|---|---|---|---|---|
+| 500m | 1.85 / 1.89 / 1.93 | 1.26 / 1.29 / 1.31 | 0.05 / 0.36 / 0.48 | 18.17 / 24.52 / 24.60 |
+| 22b | 2.51 / 2.68 / 2.81 | 1.25 / 1.45 / 1.47 | 0.06 / 0.28 / 0.32 | 8.98 / 21.58 / 21.96 |
+
+Each model completed ten ordered atomic swaps and 500 shadow MSE updates. The active head was replaced only at replay macro boundaries. The JSON also reports inference specifically while an update was pending, since rare bursts can be hidden by aggregate percentiles. These measurements use MSE heads; NLL update cost is not measured. Single-gradient timings use a resident batch; train-and-publish includes transfer and checkpoint I/O. They quantify compute costs for the scheduler teammate, not policy quality or safe handoff. PyTorch memory excludes driver/renderer allocations. Profiling checkpoints are not deployment policies.

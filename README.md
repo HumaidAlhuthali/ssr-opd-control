@@ -10,8 +10,10 @@ improves 5/20 → 16/20 at 32 states** (11 gains, no losses; Holm-adjusted paire
 p=0.015625). This is off-policy PEAR distillation. Correction
 regressions and the final-budget outcomes are preserved in the
 [full curves and paired native videos](docs/assets/multi-budget-opd/README.md).
-Phase4 device profiling is next, followed by the authorized Phase5 correction and
-rescue experiments. Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
+Phase4 device profiling is complete: both models ran concurrent GPU shadow-head
+updates and ten atomic checkpoint swaps with PEAR stopped.
+[Measured latency and memory](docs/simple-opd-handoff.md#concurrent-on-device-profile--december-2).
+The authorized Phase5 correction and rescue experiments are next. Phase2 scored 0/3 student-only and 0/3 adaptive. No Modal resources
 are used.
 
 The following paragraphs describe the earlier, smaller experiments.
