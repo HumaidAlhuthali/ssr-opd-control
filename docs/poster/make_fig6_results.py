@@ -247,9 +247,13 @@ def make_fig6b():
     ax.set_xticklabels([f"{l}\n({h:.2f} h)" for l, h in zip(labels, xs)], fontsize=8.8)
     ax.set_ylabel("Closed-loop success (%)", fontsize=9.5, fontweight="bold")
     ax.set_title("(a) Deployed Head Success Across Live Rounds", fontsize=10.5, fontweight="bold", pad=8)
-    ax.set_ylim(0, 88); ax.set_xlim(-0.35, len(xs) - 0.65)
+    ax.set_ylim(0, 100); ax.set_xlim(-0.35, len(xs) - 0.65)
     ax.grid(axis="y", color=LINE, alpha=0.35, ls=":")
     ax.legend(frameon=True, facecolor=WHITE, fontsize=8.4, loc="upper left")
+    if len(recs) >= 2:
+        ax.text(len(xs) - 1, 22, f"Teacher macro share:\nR1 {t_shares[1]:.1f}% → R2 {t_shares[2]:.1f}%",
+                ha="right", va="bottom", fontsize=8.2, fontweight="bold", color=NAVY,
+                bbox=dict(boxstyle="round,pad=0.3", fc=WHITE, ec=LINE, lw=0.9))
 
     # Panel B: Candidate gate selection (all candidates across rounds)
     c_labels, c_vals, c_cols = ["R0 warm18"], [5], [MUTED]

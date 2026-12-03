@@ -44,10 +44,14 @@ Source: [docs/assets/full-system-4090/stress/stress.md](assets/full-system-4090/
 | Round | Pool (demos / corr, `demo_share`) | PEAR calls (demos ok/att, corr acc/att) | Candidates on `VAL 10–29` (vs current) | Gate Decision (`margin=2`) | Deployed `VAL 10–29` | Deployed `30–49` |
 |---:|---|---|---|---|---:|---:|
 | **R0 (`warm18`)** | 18 / 0 (`100%`) | — | baseline | — | **5/20** | **5/20** *(Phase 3)* |
-| **R1** | 18 / 3 (`85.7%`) | 66 (`0/3` demos on starts 9,8,6; `3/3` Tier C corr on starts 5,7) | `fresh_u400_s7`: **10/20** (`+7/-2`, $p=0.090$)<br>`fresh_u400_s11`: **2/20** (`+1/-4`, $p=0.969$, blocked)<br>**`fresh_u1600_s7`: 11/20** (`+8/-2`, $p=0.055$) | **DEPLOY `fresh_u1600_s7`** | **11/20** | **13/20** (`24/40` combined) |
-| **R2** | *(running now on deployed R1 head)* | *(Modal B200 live)* | *(running now)* | *(pending)* | — | — |
+| **R1** | 18 / 3 (`85.7%`) | 66 (`0/3` demos on starts 9,8,6; `3/3` Tier C corr on starts 5,7) | `fresh_u400_s7`: **10/20** (`+7/−2`, $p=0.090$)<br>`fresh_u400_s11`: **2/20** (`+1/−4`, $p=0.969$, blocked)<br>**`fresh_u1600_s7`: 11/20** (`+8/−2`, $p=0.055$) | **DEPLOY `fresh_u1600_s7`** | **11/20** | **13/20** (`24/40`) |
+| **R2** | 18 / 6 (`75.0%` guard!) | 46 (`0/2` demos on starts 6,8; `6/6` Tier C corr on starts 7,4; lowest-scored `train4` dropped to hold `demo_share=75%`) | `fresh_u400_s7`: **9/20** (`+3/−5`, $p=0.855$, blocked)<br>**`fresh_u1600_s7`: 14/20** (`+4/−1`, $p=0.188$) | **DEPLOY `fresh_u1600_s7`** | **14/20** | **17/20** (`31/40`) |
 
-- **Round 1 highlight:** Deployed `fresh_u1600_s7` jumped **`5/20 → 11/20`** on `VAL 10–29` (`+8/−2`, McNemar $p = 0.055$) and generalized to **`13/20`** on the held-out `30–49` report split (up from `5/20` `warm18`; **`24/40 = 60%`** combined vs **`10/40 = 25%`** `warm18`, `+14/40` in one live round). Teacher-driven macro share in Round 1: `63 / (63 + 127) = 33.2%`. Raw receipt: [rounds.jsonl](assets/full-system-4090/live/rounds.jsonl), [r1_report_30_49_summary.json](assets/full-system-4090/live/r1_report_30_49_summary.json).
+- **Headline 2-round continual learning result (`R0 → R1 → R2`):**
+  - **Deployed `VAL 10–29` (gate split):** **`5/20 (25%) → 11/20 (55%) → 14/20 (70%)`** (two consecutive `+2/20` gate deployments; zero collapse!).
+  - **Deployed `30–49` (report split):** **`5/20 (25%) → 13/20 (65%) → 17/20 (85%)`** (**`10/40 → 24/40 → 31/40 = 77.5%` combined**, `+21/40` over `warm18`, using only `24` training states: `18` demos + `6` Laplace Tier C corrections!).
+  - **Every system component worked together live:** (1) `75%` demo-share guard automatically dropped lower-scored Round 2 `train4` corrections (`66.7% → 75.0%`); (2) closed-loop deploy gate blocked a regression in **both** rounds (`R1: 2/20`, `R2: 9/20`) while deploying the best head (`11/20`, `14/20`); (3) teacher macro share fell **2.5×** (`33.2% → 13.4%`) as student autonomy improved (`TRAIN 2–9`: `3/8 → 4/8`).
+  - Raw receipts: [rounds.jsonl](assets/full-system-4090/live/rounds.jsonl), [r1_gate.json](assets/full-system-4090/live/r1_gate.json), [r2_gate.json](assets/full-system-4090/live/r2_gate.json), [r1_report_30_49_summary.json](assets/full-system-4090/live/r1_report_30_49_summary.json), [r2_report_30_49_summary.json](assets/full-system-4090/live/r2_report_30_49_summary.json), [FIG 6b](poster/fig6b-learning-curve.png).
 
 ---
 

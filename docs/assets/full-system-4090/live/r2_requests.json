@@ -1,0 +1,78 @@
+{
+  "thresholds": {
+    "tau_corr": 1.7264923820713305,
+    "tau_demo": 2.58689509364072,
+    "corr_q": 0.88,
+    "demo_q": 0.95,
+    "n_states": 258
+  },
+  "episodes": {
+    "total": 8,
+    "failed": 4,
+    "success": 4
+  },
+  "demos": [
+    {
+      "trial_id": 6,
+      "task_id": 1,
+      "top_score": 3.4854085813398923,
+      "n_above_demo": 9,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/fullsystem-20261202/runs/live/r2/train/cur/object1-s6"
+    },
+    {
+      "trial_id": 8,
+      "task_id": 1,
+      "top_score": 3.4435514936111344,
+      "n_above_demo": 1,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/fullsystem-20261202/runs/live/r2/train/cur/object1-s8"
+    }
+  ],
+  "demo_candidates_not_requested": [
+    {
+      "trial_id": 7,
+      "task_id": 1,
+      "top_score": 3.443171337426981,
+      "n_above_demo": 3,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/fullsystem-20261202/runs/live/r2/train/cur/object1-s7"
+    }
+  ],
+  "corrections": [
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/fullsystem-20261202/runs/live/r2/train/cur/object1-s7",
+      "trial_id": 7,
+      "turns": [
+        "turn-008",
+        "turn-130",
+        "turn-139"
+      ],
+      "scores": [
+        3.443171337426981,
+        1.7636998892584956,
+        1.7321375514404802
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/fullsystem-20261202/runs/live/r2/train/cur/object1-s4",
+      "trial_id": 4,
+      "turns": [
+        "turn-006",
+        "turn-014",
+        "turn-019"
+      ],
+      "scores": [
+        1.8370994577768722,
+        2.460045362625138,
+        2.0443382804153267
+      ]
+    }
+  ],
+  "budget": {
+    "pool_demo_states": 18,
+    "expected_demo_states_after": 38,
+    "pool_corrections": 3,
+    "correction_cap": 9,
+    "corrections_requested": 6,
+    "demo_share_target": 0.75,
+    "pear_calls_estimate": 26
+  }
+}

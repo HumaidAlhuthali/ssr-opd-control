@@ -1,0 +1,8 @@
+{
+  "states": 24,
+  "demonstration": 18,
+  "correction": 6,
+  "demo_share": 0.75,
+  "duplicates_dropped": 21,
+  "output": "/home/suraj-reddy/ssr-opd-control/runs/fullsystem-20261202/runs/live/r2/pool.pt"
+}
