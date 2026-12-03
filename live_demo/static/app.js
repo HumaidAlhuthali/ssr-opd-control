@@ -186,8 +186,8 @@ const ln = (x1, y1, x2, y2, c, sw = 1, x = '') => `<line x1="${r1(x1)}" y1="${r1
 const rc = (x, y, w, h, fill, x2 = '') => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Math.max(w, 0.8))}" height="${r1(Math.max(h, 0))}" fill="${fill}" ${x2}/>`;
 const tx = (x, y, s, o = {}) => `<text x="${r1(x)}" y="${r1(y)}" font-size="${o.size || 12}" fill="${o.fill || C.muted}" text-anchor="${o.anchor || 'start'}" font-weight="${o.weight || 400}"${o.extra || ''}>${esc(s)}</text>`;
 const tip = (s) => ` data-tip="${esc(s)}"`;
-function niceStep(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
-function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function niceStep(v) { if (!isFinite(v) || v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function niceMax(v) { if (!isFinite(v) || v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
 const empty = (el, msg) => { el.innerHTML = `<div class="empty">${esc(msg)}</div>`; };
 
 // ------------------------------------------------------------------ header + right-now strip
@@ -370,19 +370,35 @@ function renderTeacher(M) {
 // ------------------------------------------------------------------ (d) training loss
 function renderLoss(M) {
   const el = document.getElementById('loss');
-  const curves = [...M.losses.values()];
+  const curves = [...M.losses.values()].filter((c) => c.pts.length);
   if (!curves.length) { empty(el, 'Appears when the first candidate trains.'); return; }
   const { w, h } = size(el);
-  const L = 40, Rm = 96, T = 10, B = 40;
-  const xmax = niceMax(Math.max(...curves.flatMap((c) => c.pts.map((p) => p[0]))));
-  const ystep = niceStep(Math.max(...curves.flatMap((c) => c.pts.map((p) => p[1]))) / 3);
-  const ymax = ystep * Math.ceil(Math.max(...curves.flatMap((c) => c.pts.map((p) => p[1]))) / ystep);
-  const x = (v) => L + v / xmax * (w - L - Rm), y = (v) => T + (1 - v / ymax) * (h - T - B);
+  const L = 44, Rm = 96, T = 10, B = 40;
+  const xs = curves.flatMap((c) => c.pts.map((p) => p[0])).filter(isFinite);
+  const ys = curves.flatMap((c) => c.pts.map((p) => p[1])).filter(isFinite);
+  if (!xs.length || !ys.length) { empty(el, 'Appears when the first candidate trains.'); return; }
+  const xmax = niceMax(Math.max(...xs));
+  const lo = Math.min(...ys), hi = Math.max(...ys);
+  let ymin, ymax, ystep;
+  if (lo >= 0) {
+    ystep = niceStep(Math.max(hi, 1e-6) / 3);
+    ymin = 0;
+    ymax = ystep * Math.ceil(Math.max(hi, ystep) / ystep);
+  } else {
+    const span = hi > lo ? hi - lo : Math.max(Math.abs(hi) * 0.2, 1);
+    ystep = niceStep(span / 4);
+    ymin = ystep * Math.floor(lo / ystep);
+    ymax = ystep * Math.ceil(hi / ystep);
+    if (ymax <= ymin) ymax = ymin + ystep;
+  }
+  const x = (v) => L + v / xmax * (w - L - Rm);
+  const y = (v) => T + (1 - (v - ymin) / (ymax - ymin)) * (h - T - B);
   const gateOf = new Map(M.gates.map((g) => [g.round, g]));
   const status = (c) => { const g = gateOf.get(c.round); return !g ? 'pending' : g.deployed === c.cand ? 'deployed' : 'rejected'; };
   let s = '';
-  for (let v = 0, k = 0; v <= ymax + 1e-9; v += ystep, k++) {
-    s += ln(L, y(v), w - Rm, y(v), k ? C.grid : C.ink, k ? 0.6 : 0.8) + tx(L - 6, y(v) + 4, `${+v.toFixed(2)}`, { anchor: 'end', size: 11.5 });
+  for (let v = ymin, k = 0; v <= ymax + ystep * 1e-6 && k < 20; v += ystep, k++) {
+    const vv = Math.abs(v) < 1e-9 ? 0 : v;
+    s += ln(L, y(vv), w - Rm, y(vv), k ? C.grid : C.ink, k ? 0.6 : 0.8) + tx(L - 6, y(vv) + 4, `${+vv.toFixed(2)}`, { anchor: 'end', size: 11.5 });
   }
   for (let k = 0; k <= 4; k++) s += tx(x(xmax * k / 4), h - B + 15, num(xmax * k / 4), { anchor: k === 0 ? 'start' : 'middle', size: 11.5 });
   s += tx((L + w - Rm) / 2, h - B + 33, 'Update steps', { anchor: 'middle', size: 12 });

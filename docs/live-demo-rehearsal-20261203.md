@@ -57,7 +57,11 @@ python3 live_demo/check_feed.py --file docs/assets/live-demo-rehearsal-20261203/
    - Three concurrent evaluators on the 4090 pushed p95-of-p99 to `180.7 ms`. Default in `live_loop.py` and `live_config.example.json` is now **`max_evals = 2`** (which held `92.41% ≤ 100 ms`).
 4. **L40S demo wall-clock cap (`demo-template.json`) — DOCUMENTED:**
    - The 12-02 B200 template's `episode_wall_seconds: 1100` cut off `r1-demo-train9` after 11 turns (`stop_reason: "episode_time_limit"`). `SETUP_LIVE_RUN.md` now recommends `episode_wall_seconds: 2400` / `wall_seconds: 2700` on L40S.
-5. **Session-day ops checklist (`SETUP_LIVE_RUN.md`):**
+5. **Candidate Training Loss chart broke on real negative Gaussian NLL losses (`live_demo/static/app.js`) — FIXED:**
+   - Real `fit_arm.py` forward-KL / Gaussian NLL training losses are negative (`-2.49 → -9.52`), whereas `mock_feed.py` and `fake_steps.py` used positive synthetic losses (`+1.4 → +0.26`).
+   - `renderLoss()` called `niceStep(maxLoss / 3)` where `Math.log10(negative)` produced `NaN`, wiping out the y-axis and both SVG paths.
+   - **Fix committed:** guarded `niceStep`/`niceMax` against non-positive inputs and updated `renderLoss()` to auto-scale `[ymin, ymax]` cleanly for negative and mixed-sign loss ranges while keeping the `0`-anchored axis for non-negative losses.
+6. **Session-day ops checklist (`SETUP_LIVE_RUN.md`):**
    - Sync the 4090 system clock with NTP (`sudo timedatectl set-ntp true`; during rehearsal `opd-pc` lagged ORCD by `+389 s`).
    - Run `live_demo/tunnel.sh` directly from the 4090 (not through a sleeping laptop) and launch the free MIT ORCD L40S teacher with `live_demo/orcd_l40s_pear.sbatch`.
 
