@@ -112,6 +112,7 @@ def train_head(
     optimizer_kind: str = "adam",
     min_lr: float | None = None,
     state_weights: torch.Tensor | None = None,
+    before_update=None,
 ) -> tuple[StableMacroHead, list[float]]:
     """Train from scratch (warmstart) or refine from a parent with FRESH Adam."""
     torch.manual_seed(seed)
@@ -162,6 +163,8 @@ def train_head(
     losses: list[float] = []
     head.train()
     for _ in range(updates):
+        if before_update is not None:
+            before_update()
         opt.zero_grad(set_to_none=True)
         if batch_size is None:
             loss = (head.state_losses(features, targets, valid) * weights).sum()

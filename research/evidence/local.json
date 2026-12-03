@@ -1,0 +1,404 @@
+{
+  "records": {
+    "7": {
+      "seed": 7,
+      "device": "NVIDIA L4",
+      "val": {
+        "parent": 7,
+        "refit": 14,
+        "mixed": 12
+      },
+      "eligible": {
+        "refit": true,
+        "mixed": true
+      },
+      "outcomes": {
+        "parent": {
+          "30": false,
+          "31": true,
+          "32": false,
+          "33": false,
+          "34": false,
+          "35": true,
+          "36": false,
+          "37": true,
+          "38": false,
+          "39": true,
+          "40": false,
+          "41": false,
+          "42": false,
+          "43": false,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": false
+        },
+        "refit": {
+          "30": true,
+          "31": true,
+          "32": true,
+          "33": true,
+          "34": false,
+          "35": true,
+          "36": false,
+          "37": false,
+          "38": true,
+          "39": true,
+          "40": true,
+          "41": false,
+          "42": false,
+          "43": true,
+          "44": true,
+          "45": true,
+          "46": true,
+          "47": true,
+          "48": false,
+          "49": false
+        },
+        "mixed": {
+          "30": false,
+          "31": true,
+          "32": true,
+          "33": true,
+          "34": true,
+          "35": true,
+          "36": false,
+          "37": true,
+          "38": false,
+          "39": true,
+          "40": false,
+          "41": true,
+          "42": false,
+          "43": false,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": false
+        }
+      },
+      "successes": {
+        "parent": 6,
+        "refit": 13,
+        "mixed": 10
+      },
+      "fit": {
+        "refit": {
+          "n": 239,
+          "late": 0,
+          "p99_ms": 126.91441708,
+          "updates": 1600,
+          "update_seconds": 10.73751190099999
+        },
+        "mixed": {
+          "n": 240,
+          "late": 0,
+          "p99_ms": 117.29341278,
+          "updates": 1600,
+          "update_seconds": 10.601544049
+        }
+      },
+      "triggers": [
+        "periodic_audit",
+        "periodic_audit",
+        "periodic_audit",
+        "empty_grasp_detected",
+        "periodic_audit",
+        "periodic_audit"
+      ],
+      "teacher_seconds_median": 15.21241448100001,
+      "peak_gib": 19.417142868041992,
+      "load_gib": 20.893178939819336,
+      "hashes": {
+        "labels": "b4daae850205c84c8aba0cb8d7f6fd1b09cc99c54ec23e3417c2dc787660a2c6",
+        "refit": "ba07f7b0c3c7b08daf0c797afffccaa90986edc65dc584d948bfcc3e1f1e783e",
+        "mixed": "979fca50614b3bc25d457f46c0e0db1dca4cda7a99dce00404e19fd5c440b1ee"
+      }
+    },
+    "11": {
+      "seed": 11,
+      "device": "NVIDIA L4",
+      "val": {
+        "parent": 7,
+        "refit": 14,
+        "mixed": 8
+      },
+      "eligible": {
+        "refit": true,
+        "mixed": false
+      },
+      "outcomes": {
+        "parent": {
+          "30": false,
+          "31": true,
+          "32": false,
+          "33": false,
+          "34": false,
+          "35": true,
+          "36": false,
+          "37": true,
+          "38": false,
+          "39": true,
+          "40": false,
+          "41": false,
+          "42": false,
+          "43": false,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": false
+        },
+        "refit": {
+          "30": true,
+          "31": true,
+          "32": true,
+          "33": true,
+          "34": true,
+          "35": true,
+          "36": false,
+          "37": true,
+          "38": true,
+          "39": true,
+          "40": false,
+          "41": true,
+          "42": false,
+          "43": true,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": false
+        },
+        "mixed": {
+          "30": false,
+          "31": false,
+          "32": true,
+          "33": true,
+          "34": true,
+          "35": true,
+          "36": false,
+          "37": true,
+          "38": false,
+          "39": true,
+          "40": false,
+          "41": true,
+          "42": true,
+          "43": false,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": false
+        }
+      },
+      "successes": {
+        "parent": 6,
+        "refit": 13,
+        "mixed": 10
+      },
+      "fit": {
+        "refit": {
+          "n": 303,
+          "late": 2,
+          "p99_ms": 152.79673512000028,
+          "updates": 1600,
+          "update_seconds": 13.584498398999987
+        },
+        "mixed": {
+          "n": 263,
+          "late": 0,
+          "p99_ms": 122.59104659999998,
+          "updates": 1600,
+          "update_seconds": 11.609009977999982
+        }
+      },
+      "triggers": [
+        "periodic_audit",
+        "periodic_audit",
+        "periodic_audit",
+        "empty_grasp_detected",
+        "periodic_audit",
+        "periodic_audit"
+      ],
+      "teacher_seconds_median": 16.115234275000006,
+      "peak_gib": 19.417142868041992,
+      "load_gib": 20.893178939819336,
+      "hashes": {
+        "labels": "b4daae850205c84c8aba0cb8d7f6fd1b09cc99c54ec23e3417c2dc787660a2c6",
+        "refit": "67261141bc17c31b1cd5558c4bd9455e7fea161162752fe2ea1a48b363f5a950",
+        "mixed": "783c539e6e8beb7c21967f2443ad4680d6a2107c54a60a0e4efebec6b4831cee"
+      }
+    },
+    "23": {
+      "seed": 23,
+      "device": "NVIDIA L4",
+      "val": {
+        "parent": 7,
+        "refit": 14,
+        "mixed": 14
+      },
+      "eligible": {
+        "refit": true,
+        "mixed": true
+      },
+      "outcomes": {
+        "parent": {
+          "30": false,
+          "31": true,
+          "32": false,
+          "33": false,
+          "34": false,
+          "35": true,
+          "36": false,
+          "37": true,
+          "38": false,
+          "39": true,
+          "40": false,
+          "41": false,
+          "42": false,
+          "43": false,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": false
+        },
+        "refit": {
+          "30": true,
+          "31": false,
+          "32": true,
+          "33": true,
+          "34": false,
+          "35": true,
+          "36": false,
+          "37": false,
+          "38": true,
+          "39": true,
+          "40": true,
+          "41": true,
+          "42": true,
+          "43": false,
+          "44": true,
+          "45": true,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": true
+        },
+        "mixed": {
+          "30": false,
+          "31": true,
+          "32": false,
+          "33": true,
+          "34": false,
+          "35": true,
+          "36": true,
+          "37": true,
+          "38": true,
+          "39": true,
+          "40": true,
+          "41": true,
+          "42": true,
+          "43": true,
+          "44": true,
+          "45": false,
+          "46": false,
+          "47": true,
+          "48": false,
+          "49": true
+        }
+      },
+      "successes": {
+        "parent": 6,
+        "refit": 13,
+        "mixed": 14
+      },
+      "fit": {
+        "refit": {
+          "n": 241,
+          "late": 0,
+          "p99_ms": 122.55633879999999,
+          "updates": 1600,
+          "update_seconds": 10.829213669000017
+        },
+        "mixed": {
+          "n": 239,
+          "late": 0,
+          "p99_ms": 115.19500858,
+          "updates": 1600,
+          "update_seconds": 10.546999530000003
+        }
+      },
+      "triggers": [
+        "periodic_audit",
+        "periodic_audit",
+        "periodic_audit",
+        "empty_grasp_detected",
+        "periodic_audit",
+        "periodic_audit"
+      ],
+      "teacher_seconds_median": 15.942277793000002,
+      "peak_gib": 19.417142868041992,
+      "load_gib": 20.893178939819336,
+      "hashes": {
+        "labels": "b4daae850205c84c8aba0cb8d7f6fd1b09cc99c54ec23e3417c2dc787660a2c6",
+        "refit": "889bb6b0f1d693d34e7da3bd6983a2ec5b45eae3e5c94a52403eabfe03ac498c",
+        "mixed": "232dd3e6bfa296abe9f278ec31a4ee67e8d12642f22eaa7b17eb0e6bf5605f78"
+      }
+    }
+  },
+  "choices": {
+    "overall": {
+      "seed": 7,
+      "arm": "refit",
+      "path": "local-7/refit.pt"
+    },
+    "mixed": {
+      "seed": 23,
+      "arm": "mixed",
+      "path": "local-23/mixed.pt"
+    },
+    "refit": {
+      "seed": 7,
+      "arm": "refit",
+      "path": "local-7/refit.pt"
+    }
+  },
+  "selected_contrast": {
+    "n": 20,
+    "baseline": 13,
+    "candidate": 14,
+    "gains": [
+      36,
+      37,
+      41,
+      42,
+      49
+    ],
+    "losses": [
+      30,
+      32,
+      45,
+      46
+    ],
+    "mean_gain": 0.05,
+    "paired_bootstrap_95": [
+      -0.25,
+      0.35
+    ],
+    "paired_exact_p": 1.0
+  },
+  "average_gain": -0.08333333333333331,
+  "paired_start_95": [
+    -0.26666666666666666,
+    0.08333333333333333
+  ]
+}

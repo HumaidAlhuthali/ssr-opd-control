@@ -106,6 +106,8 @@ class SimpleAdaptiveHandoff:
         self,
         features: torch.Tensor,
         obs_context: dict[str, Any],
+        *,
+        respect_query_budget: bool = True,
     ) -> tuple[str, str, torch.Tensor, float, float, float]:
         """Decide 'student' or 'teacher' and return student proposal + metrics."""
         t0 = time.perf_counter()
@@ -116,7 +118,7 @@ class SimpleAdaptiveHandoff:
         if cfg.mode == "student_only":
             return "student", "student_only", student_action, uncertainty, ood_ratio, student_ms
         budget_ok = self.teacher_calls < cfg.max_teacher_calls_per_episode
-        if not budget_ok:
+        if respect_query_budget and not budget_ok:
             return ("student", "teacher_budget_exhausted", student_action,
                     uncertainty, ood_ratio, student_ms)
 

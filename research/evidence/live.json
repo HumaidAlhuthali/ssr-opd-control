@@ -1,0 +1,34 @@
+{
+  "choice": {
+    "seed": 23,
+    "arm": "mixed",
+    "path": "local-23/mixed.pt"
+  },
+  "arms": {
+    "block": {
+      "success": 7,
+      "commands": 93,
+      "late": 8,
+      "over_100_ms": 86,
+      "max_ms": 16088.488796,
+      "p50_ms": 109.892613,
+      "p99_ms": 15754.416810839999,
+      "median_reply_seconds": 16.313044288,
+      "during": 0,
+      "flagged": 36
+    },
+    "slice": {
+      "success": 7,
+      "commands": 93,
+      "late": 0,
+      "over_100_ms": 88,
+      "max_ms": 178.016649,
+      "p50_ms": 116.355484,
+      "p99_ms": 162.81416235999998,
+      "median_reply_seconds": 18.429762691,
+      "during": 65,
+      "flagged": 36
+    }
+  },
+  "peak_gib": 19.425649166107178
+}

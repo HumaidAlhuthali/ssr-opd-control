@@ -49,6 +49,10 @@ def encoder_for(plan):
     encoder = cls(model_id=model["path"], revision=model["revision"],
         device=plan.get("device", "cpu"), spatial_side=16, state_encoding="continuous",
         history_mode="one_transition", action_contract="upstream")
+    if plan.get("reuse_frozen_frames", False):
+        from ssr_opd.frame_cache import FrozenFrameCache
+
+        encoder._encode_current = FrozenFrameCache(encoder._encode_current)
     encoder.manifest["model_id"] = model["model_id"]
     return encoder
 

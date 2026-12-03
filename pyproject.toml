@@ -24,7 +24,8 @@ ssr-opd = "ssr_opd.cli:main"
 packages = ["src/ssr_opd", "edge_scheduler", "opd_control", "opd_sim"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "research/deadline"]
+pythonpath = ["src", "scripts", "research/deadline", "."]
 
 [tool.ruff]
 line-length = 100

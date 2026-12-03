@@ -1,0 +1,67 @@
+{
+  "n": 70,
+  "late": 0,
+  "worst_ms": 138.439391,
+  "successes": 8,
+  "gpu_peak_gib": 19.484017372131348,
+  "temperature_range": [
+    57.0,
+    72.0
+  ],
+  "updates": {
+    "during_teacher": 7,
+    "after": 1
+  },
+  "refusals": {},
+  "probes": [
+    {
+      "verdict": "defer",
+      "reason": "requires_native_panel",
+      "max_regression": 0.0006135464908687399,
+      "worst_cluster": "demo-retention",
+      "weighted_gain": 0.007022306206591407
+    }
+  ],
+  "queued": 0,
+  "profiles": {
+    "train": {
+      "key": "train/action_head/forward_kl/b0",
+      "n": 24,
+      "p50": 7.192989000000001,
+      "p95": 7.63015435,
+      "p99": 7.68867045,
+      "max": 7.705871,
+      "max_ever": 7.705871,
+      "upper_bound": 9.995271585000001
+    },
+    "probe": {
+      "key": "probe/action_head/forward_kl/b0",
+      "n": 24,
+      "p50": 2.5438105,
+      "p95": 4.21525955,
+      "p99": 4.295801620000001,
+      "max": 4.318044,
+      "max_ever": 4.318044,
+      "upper_bound": 5.584542106000001
+    }
+  },
+  "panel": {
+    "deploy": false,
+    "paired": {
+      "n": 20,
+      "baseline": 13,
+      "candidate": 12,
+      "gains": [],
+      "losses": [
+        23
+      ],
+      "mean_gain": -0.05,
+      "paired_bootstrap_95": [
+        -0.15,
+        0.0
+      ],
+      "paired_exact_p": 1.0
+    },
+    "seconds": 322.906795444
+  }
+}
