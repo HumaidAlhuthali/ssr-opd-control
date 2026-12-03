@@ -1,0 +1,53 @@
+{
+ "round": 9,
+ "t0": 1796304452.9914503,
+ "deployed": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/r1/cand/fresh_u400_s7/head.pt",
+ "deployed_name": "R1 fresh_u400_s7",
+ "pool": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/r9/pool.pt",
+ "pool_states": 21,
+ "pool_demo_states": 18,
+ "pool_corrections": 3,
+ "gate_dir": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/r1/gate/fresh_u400_s7/fresh_u400_s7",
+ "gate_successes": 11,
+ "report_successes": 14,
+ "tau_fixed": 3.04164381425149,
+ "labelled": [
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   5,
+   "turn-015"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   5,
+   "turn-020"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   7,
+   "turn-011"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/r1/cand/fresh_u400_s7/head.pt",
+   8,
+   "turn-004"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/r1/cand/fresh_u400_s7/head.pt",
+   6,
+   "turn-007"
+  ]
+ ],
+ "demos_merged": [],
+ "round_times": [
+  1237.2321121692657,
+  163.13775420188904,
+  3.009246826171875,
+  2.9696438312530518,
+  2.935314893722534,
+  260.2223072052002,
+  3.150735855102539,
+  3.070735454559326,
+  3.002497673034668
+ ]
+}

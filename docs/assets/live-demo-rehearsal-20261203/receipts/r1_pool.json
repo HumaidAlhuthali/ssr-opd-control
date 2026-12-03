@@ -1,0 +1,8 @@
+{
+  "states": 21,
+  "demonstration": 18,
+  "correction": 3,
+  "demo_share": 0.8571428571428571,
+  "duplicates_dropped": 36,
+  "output": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/r1/pool.pt"
+}

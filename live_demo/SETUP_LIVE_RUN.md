@@ -154,11 +154,12 @@ Expect the following, and explain it this way at the poster:
    - PEAR tokenizer snapshot under `external/huggingface/hub`, and `.venv-vllm` as `tokenizer_python`. The 4090 checks every prompt's token count locally.
    - Warm start: `docs/assets/multi-budget-opd/warm/22b-forward_kl.pt` and `22b-forward_kl-features.pt`.
 3. **Templates.** Build them exactly as in `docs/full-system-4090.md` §3 step 2:
-   - `runs/live/eval-template.json`
-   - `runs/live/demo-template.json`, with `server_ready` pointing at `runs/live/ready.json`
+   - `runs/live/eval-template.json` (`live_loop.py` automatically sets `archive_observations: true` for practice plans and `false` for gate/report plans)
+   - `runs/live/demo-template.json`, with `server_ready` pointing at `runs/live/ready.json`. On an L40S (~60–90 s/turn), bump `episode_wall_seconds` / `wall_seconds` from the B200 values (`1100` / `1200`) to `2400` / `2700` so multi-turn demos do not stop early at `episode_time_limit`
    - `runs/live/corr-template.json`, likewise
    - Reuse the 12-02 ones if they still exist on the 4090: `runs/fullsystem-20261202/runs/live/*.json`.
-4. **Nothing else on the 4090 GPU.**
+4. **Clock sync and clean 4090 GPU.**
+   - Ensure the 4090 clock is NTP-synced (`sudo timedatectl set-ntp true`) so event timestamps match the L40S host (`check_feed.py` warns on skew).
    - The PEAR server must not run on the 4090 any more.
    - Check: `nvidia-smi` shows no other processes.
 
@@ -268,9 +269,10 @@ Edit it. These keys matter; the defaults are the 12-02 values.
 - `labels_in_flight`: 2. `demos_in_flight + labels_in_flight` must be ≤ PEAR `max_num_seqs`.
 
 **4090 load**
-- `max_evals`: 3, meaning GPU evaluation processes at once: practice plus 2 gate processes, about 14 GB.
-- Practice yields to gate, report and encode work. If inference p99 rises above 100 ms or gate episodes slow down by more than 30%, set 2.
+- `max_evals`: 2 (default after the 2026-12-03 rehearsal; 3 spiked concurrent p99 above 180 ms, while 2 kept >92% of inferences within 100 ms).
+- Practice yields to gate, report and encode work.
 - `practice_continuous`: true. Set false to run one practice batch per deployed head.
+- `practice_keep_batches`: 3 (auto-prunes superseded `practice/b*` archives so continuous practice stays ~3–4 GB instead of growing ~39 GB/hr; set 0 to keep all batches).
 
 **Session timing**
 - `planned_min`: 120.

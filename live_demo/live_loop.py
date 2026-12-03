@@ -70,8 +70,9 @@ DEFAULTS = {
     "demo_retry_same_start": False,               # 12-02 retried failed starts (all 5 of its demos failed)
     "labels_in_flight": 2,                        # correction jobs at once; + demos_in_flight <= PEAR max_num_seqs
     "label_timeout_s": 900,
-    "max_evals": 3,                               # GPU evaluation processes at once (practice + 2 gate)
+    "max_evals": 2,                               # GPU evaluation processes at once (rehearsal: 3 spiked p99 to 180 ms)
     "practice_continuous": True,
+    "practice_keep_batches": 3,                   # prune older practice/b* folders to avoid ~39 GB/hr disk growth (0 = keep all)
     "min_round_s": 480,
     "planned_min": 120,
     "no_new_round_if_left_min": 12,
@@ -304,6 +305,7 @@ class LiveLoop:
         self.state_path = self.rd / "state.json"
         self.lock = threading.RLock()
         self.batches: list[dict] = []                  # finished practice batches
+        self.active_batch_dir: str | None = None       # practice batch currently pinned by tier/label
         self.demo_jobs: list[dict] = []                # async teacher demos
         self.practice_video_round = 0
         self.threads: list[threading.Thread] = []
@@ -344,6 +346,7 @@ class LiveLoop:
             return None
         p = jload(plan)
         p["video_trial_ids"] = sorted(video_ids)
+        p["archive_observations"] = (kind == "practice")
         jsave(plan, p)
         if not self.slots.acquire(hi, self.stop):
             return None
@@ -370,8 +373,31 @@ class LiveLoop:
         finally:
             self.slots.release()
 
+    def prune_practice_batches(self) -> None:
+        keep = int(self.cfg.get("practice_keep_batches", 0) or 0)
+        if keep <= 0:
+            return
+        to_delete: list[Path] = []
+        with self.lock:
+            if len(self.batches) <= keep:
+                return
+            protected = {b["dir"] for b in self.batches[-keep:]}
+            if self.active_batch_dir:
+                protected.add(self.active_batch_dir)
+            kept = []
+            for b in self.batches:
+                if b["dir"] in protected:
+                    kept.append(b)
+                else:
+                    to_delete.append(Path(b["dir"]).parent)
+            self.batches = kept
+        for d in to_delete:
+            shutil.rmtree(d, ignore_errors=True)
+
     def practice_loop(self) -> None:
-        n = len(list((self.rd / "practice").glob("b*"))) if (self.rd / "practice").exists() else 0
+        pdir = self.rd / "practice"
+        existing = [int(p.name[1:]) for p in pdir.glob("b*") if p.name[1:].isdigit()] if pdir.exists() else []
+        n = max(existing, default=0)
         starts = parse_starts(self.cfg["practice_starts"])
         while not self.stop.is_set():
             with self.lock:
@@ -396,6 +422,7 @@ class LiveLoop:
                 self.batches.append({"n": n, "head": head, "dir": str(self.rd / "practice" / f"b{n:03d}" / "cur"),
                                      "success": sum(r["success"] for r in res), "episodes": len(res),
                                      "steps": sum(r["steps"] for r in res), "t0": t0, "t1": time.time()})
+            self.prune_practice_batches()
 
     def wait_batch(self, head: str) -> dict | None:
         """The latest finished practice batch of the deployed head (waits for one if there is none yet)."""
@@ -447,9 +474,10 @@ class LiveLoop:
                                   round=j["round"], model="PEAR", success=j["success"], teacher_steps=j["turns"])
             time.sleep(1)
 
-    def run_labels(self, rnd: int, corrections: list[dict], head: str) -> list[Path]:
-        """One simple_student_corrections.py per requested trajectory, a few at a time. Returns feature files."""
-        outs, queue, running = [], list(enumerate(corrections)), []
+    def run_labels(self, rnd: int, corrections: list[dict], head: str) -> tuple[list[Path], list[list]]:
+        """One simple_student_corrections.py per requested trajectory, a few at a time.
+        Returns (feature_files, succeeded_turns) so failed jobs are retried in the next round."""
+        outs, done, queue, running = [], [], list(enumerate(corrections)), []
         deadline = time.time() + float(self.cfg["label_timeout_s"])
         while (queue or running) and not self.stop.is_set():
             while queue and len(running) < int(self.cfg["labels_in_flight"]):
@@ -464,9 +492,9 @@ class LiveLoop:
                 out = self.rd / f"r{rnd}" / f"corr{i}"
                 p = self.steps.start(f"r{rnd}-corr{i}", "scripts/simple_student_corrections.py", "--plan", pp,
                                      "--output", out)
-                running.append((p, TeacherWatch(self.tel, out, "label", rnd), out))
+                running.append((p, TeacherWatch(self.tel, out, "label", rnd), out, c))
             for item in list(running):
-                p, w, out = item
+                p, w, out, c = item
                 w.poll()
                 if p.poll() is not None:
                     self.steps.done(p)
@@ -475,12 +503,13 @@ class LiveLoop:
                     f = out / "forward_kl" / "features.pt"
                     if p.returncode == 0 and f.exists():
                         outs.append(f)
+                        done.extend([head, c["trial_id"], t] for t in c["turns"])
                     else:
                         self.note(f"round {rnd}: correction job {out.name} exited {p.returncode}")
                 elif time.time() > deadline:
                     self.steps.kill(p)
             time.sleep(0.5)
-        return outs
+        return outs, done
 
     # ------------------------------------------------------------------ one round
     def round(self, rnd: int) -> None:
@@ -497,61 +526,68 @@ class LiveLoop:
                 return
             log["train_student_successes"] = f"{batch['success']}/{batch['episodes']}"
 
-            # 1. which states to ask about
-            episodes = sorted(str(d) for d in Path(batch["dir"]).glob("*/") if (d / "summary.json").exists())
-            with tel.stage("tier", round=rnd) as S:
-                base = ["--head", head, "--features", st["pool"], "--episodes", *episodes,
-                        "--pool-demo-states", st["pool_demo_states"], "--pool-corrections", st["pool_corrections"],
-                        "--max-demos", c["max_demos_round1"] if rnd == 1 else c["max_demos"],
-                        "--demo-share", c["demo_share"]]
-                if self.steps.run(f"r{rnd}-tier", "experiments/real/tier_requests.py", *base,
-                                  "--out", rdir / "requests.json") != 0:
-                    raise RuntimeError("tier_requests failed")
-                req = jload(rdir / "requests.json")
-                if st["tau_fixed"] is None:              # round 1's correction threshold stays fixed all session
-                    with self.lock:
-                        self.st["tau_fixed"] = st["tau_fixed"] = req["thresholds"]["tau_corr"]
-                self.steps.run(f"r{rnd}-tier-fixed", "experiments/real/tier_requests.py", *base,
-                               "--count-above", st["tau_fixed"], "--out", rdir / "requests-fixed.json")
-                fixed = (jload(rdir / "requests-fixed.json") or {}).get("fixed_threshold") or {}
-                done_turns = {tuple(x) for x in st["labelled"]}
-                corrections = []
-                for e in req.get("corrections", []):      # never ask twice about the same state of the same head
-                    turns = [t for t in e["turns"] if (head, e["trial_id"], t) not in done_turns]
-                    if turns:
-                        corrections.append(dict(e, turns=turns))
-                # Demos run in the background, so only demos that already finished cleanly count toward the
-                # 75% demo share this round. Asking for more labels than that would only get them dropped at merge.
-                with self.lock:
-                    busy = {j["trial"] for j in self.demo_jobs if not j["done"]}
-                    clean = sum(1 for j in self.demo_jobs if j["done"] and not j["merged"] and j["success"])
-                d_now = st["pool_demo_states"] + 10 * clean
-                cap = max(0, int(d_now * (1 - c["demo_share"]) / c["demo_share"] + 1e-9) - st["pool_corrections"])
-                flat = sorted(((sc, e, t) for e in corrections for sc, t in zip(e.get("scores") or [0] * len(e["turns"]),
-                                                                               e["turns"])), key=lambda x: -x[0])[:cap]
-                keep = {}
-                for sc, e, t in flat:
-                    k = keep.setdefault(e["trajectory"], dict(e, turns=[], scores=[]))
-                    k["turns"].append(t)
-                    k["scores"].append(sc)
-                corrections = list(keep.values())
-                if not c.get("demo_retry_same_start", True):
-                    busy |= {j["trial"] for j in self.demo_jobs}
-                free = max(0, int(c["demos_in_flight"]) - len(busy))
-                demos = [d["trial_id"] for d in req.get("demos", []) if d["trial_id"] not in busy][:free]
-                S.result(demos=len(demos), labels=sum(len(e["turns"]) for e in corrections),
-                         student_steps=batch["steps"], states=fixed.get("n_states"), flagged=fixed.get("above"),
-                         tau=st["tau_fixed"])
-            log.update(tier_note=f"{len(req.get('demos', []))} demo(s) requested, {len(demos)} started; "
-                                 f"{sum(len(e['turns']) for e in corrections)} label(s)",
-                       requests=str(rdir / "requests.json"))
-
-            # 2. teacher: demos run in the background; labels are waited for
-            for t in demos:
-                self.start_demo(rnd, t)
-            corr_files = self.run_labels(rnd, corrections, head) if corrections else []
             with self.lock:
-                self.st["labelled"] += [[head, e["trial_id"], t] for e in corrections for t in e["turns"]]
+                self.active_batch_dir = batch["dir"]
+            try:
+                # 1. which states to ask about
+                episodes = sorted(str(d) for d in Path(batch["dir"]).glob("*/") if (d / "summary.json").exists())
+                with tel.stage("tier", round=rnd) as S:
+                    base = ["--head", head, "--features", st["pool"], "--episodes", *episodes,
+                            "--pool-demo-states", st["pool_demo_states"], "--pool-corrections", st["pool_corrections"],
+                            "--max-demos", c["max_demos_round1"] if rnd == 1 else c["max_demos"],
+                            "--demo-share", c["demo_share"]]
+                    if self.steps.run(f"r{rnd}-tier", "experiments/real/tier_requests.py", *base,
+                                      "--out", rdir / "requests.json") != 0:
+                        raise RuntimeError("tier_requests failed")
+                    req = jload(rdir / "requests.json")
+                    if st["tau_fixed"] is None:              # round 1's correction threshold stays fixed all session
+                        with self.lock:
+                            self.st["tau_fixed"] = st["tau_fixed"] = req["thresholds"]["tau_corr"]
+                    self.steps.run(f"r{rnd}-tier-fixed", "experiments/real/tier_requests.py", *base,
+                                   "--count-above", st["tau_fixed"], "--out", rdir / "requests-fixed.json")
+                    fixed = (jload(rdir / "requests-fixed.json") or {}).get("fixed_threshold") or {}
+                    done_turns = {tuple(x) for x in st["labelled"]}
+                    corrections = []
+                    for e in req.get("corrections", []):      # never ask twice about the same state of the same head
+                        turns = [t for t in e["turns"] if (head, e["trial_id"], t) not in done_turns]
+                        if turns:
+                            corrections.append(dict(e, turns=turns))
+                    # Demos run in the background, so only demos that already finished cleanly count toward the
+                    # 75% demo share this round. Asking for more labels than that would only get them dropped at merge.
+                    with self.lock:
+                        busy = {j["trial"] for j in self.demo_jobs if not j["done"]}
+                        clean = sum(1 for j in self.demo_jobs if j["done"] and not j["merged"] and j["success"])
+                    d_now = st["pool_demo_states"] + 10 * clean
+                    cap = max(0, int(d_now * (1 - c["demo_share"]) / c["demo_share"] + 1e-9) - st["pool_corrections"])
+                    flat = sorted(((sc, e, t) for e in corrections for sc, t in zip(e.get("scores") or [0] * len(e["turns"]),
+                                                                                   e["turns"])), key=lambda x: -x[0])[:cap]
+                    keep = {}
+                    for sc, e, t in flat:
+                        k = keep.setdefault(e["trajectory"], dict(e, turns=[], scores=[]))
+                        k["turns"].append(t)
+                        k["scores"].append(sc)
+                    corrections = list(keep.values())
+                    if not c.get("demo_retry_same_start", True):
+                        busy |= {j["trial"] for j in self.demo_jobs}
+                    free = max(0, int(c["demos_in_flight"]) - len(busy))
+                    demos = [d["trial_id"] for d in req.get("demos", []) if d["trial_id"] not in busy][:free]
+                    S.result(demos=len(demos), labels=sum(len(e["turns"]) for e in corrections),
+                             student_steps=batch["steps"], states=fixed.get("n_states"), flagged=fixed.get("above"),
+                             tau=st["tau_fixed"])
+                log.update(tier_note=f"{len(req.get('demos', []))} demo(s) requested, {len(demos)} started; "
+                                     f"{sum(len(e['turns']) for e in corrections)} label(s)",
+                           requests=str(rdir / "requests.json"))
+
+                # 2. teacher: demos run in the background; labels are waited for
+                for t in demos:
+                    self.start_demo(rnd, t)
+                corr_files, labelled_done = self.run_labels(rnd, corrections, head) if corrections else ([], [])
+                if labelled_done:
+                    with self.lock:
+                        self.st["labelled"] += labelled_done
+            finally:
+                with self.lock:
+                    self.active_batch_dir = None
 
             # 3. encode demos that finished cleanly since the last merge
             with self.lock:

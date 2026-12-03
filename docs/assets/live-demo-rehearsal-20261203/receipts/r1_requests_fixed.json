@@ -1,0 +1,76 @@
+{
+  "thresholds": {
+    "tau_corr": 3.04164381425149,
+    "tau_demo": 3.608494723458575,
+    "corr_q": 0.88,
+    "demo_q": 0.95,
+    "n_states": 127
+  },
+  "episodes": {
+    "total": 8,
+    "failed": 5,
+    "success": 3
+  },
+  "demos": [
+    {
+      "trial_id": 9,
+      "task_id": 1,
+      "top_score": 4.232755494105334,
+      "n_above_demo": 3,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/practice/b001/cur/object1-s9"
+    },
+    {
+      "trial_id": 8,
+      "task_id": 1,
+      "top_score": 3.6977400472625312,
+      "n_above_demo": 2,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/practice/b001/cur/object1-s8"
+    },
+    {
+      "trial_id": 6,
+      "task_id": 1,
+      "top_score": 3.6563188583907067,
+      "n_above_demo": 1,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/practice/b001/cur/object1-s6"
+    }
+  ],
+  "demo_candidates_not_requested": [],
+  "corrections": [
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/practice/b001/cur/object1-s5",
+      "trial_id": 5,
+      "turns": [
+        "turn-015",
+        "turn-020"
+      ],
+      "scores": [
+        3.5684041858361915,
+        3.1972119812299233
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_test/practice/b001/cur/object1-s7",
+      "trial_id": 7,
+      "turns": [
+        "turn-011"
+      ],
+      "scores": [
+        3.0850968025230507
+      ]
+    }
+  ],
+  "budget": {
+    "pool_demo_states": 18,
+    "expected_demo_states_after": 48,
+    "pool_corrections": 0,
+    "correction_cap": 16,
+    "corrections_requested": 3,
+    "demo_share_target": 0.75,
+    "pear_calls_estimate": 33
+  },
+  "fixed_threshold": {
+    "tau": 3.04164381425149,
+    "above": 16,
+    "n_states": 127
+  }
+}

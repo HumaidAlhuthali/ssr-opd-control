@@ -1,0 +1,16 @@
+ok     run            run started 120.0 min ago and has ended; 6509 events; planned 60 min
+ok     status strip   rtx4090: GPU 0.0%, 0.6/24.0 GB
+ok     status strip   l40s: GPU 0.0%, 40.1/45.0 GB
+ok     timeline       9 round(s); current 9
+ok     practice line  149 practice episodes; last 20: 8 solved
+ok     timeline       finished episodes: practice 149, demo 2, gate 40, report 20
+ok     teacher        33 teacher calls, 0 failed, 3 waiting
+ok     inference      18460 inferences, 92.4% within 100 ms; 0.4% flagged unsure (tier counts)
+ok     loss           2 candidate curves
+ok     success        baseline 10/40; 25/40
+ok     rollouts       9 videos; newest round 9
+WARN   notes          round 2: correction job corr0 exited 1
+WARN   notes          round 2: correction job corr1 exited 1
+WARN   notes          loop stopped before the end; restart it with --resume
+
+0 error(s), 3 warning(s)

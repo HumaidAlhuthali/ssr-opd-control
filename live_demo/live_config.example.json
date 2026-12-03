@@ -33,8 +33,9 @@
   "labels_in_flight": 2,
   "label_timeout_s": 900,
 
-  "max_evals": 3,
+  "max_evals": 2,
   "practice_continuous": true,
+  "practice_keep_batches": 3,
   "min_round_s": 480,
   "planned_min": 120,
   "no_new_round_if_left_min": 12,
