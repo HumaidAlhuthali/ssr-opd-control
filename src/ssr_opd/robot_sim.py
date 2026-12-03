@@ -37,7 +37,7 @@ def environment_class():
 # file made by scripts/make_fresh_starts.py: object placements sampled by LIBERO itself, from the same
 # regions as the shipped 50. Only practice and teacher demos use them; gate/report stay on 10-49.
 FRESH_BASE = 1000
-_FRESH = {"path": None, "cache": {}, "patched": False}
+_FRESH = {"path": None, "cache": {}, "patched": False, "orig_trials": None}
 
 
 def _fresh_states(path):
@@ -72,6 +72,15 @@ def use_fresh_starts(path):
         Benchmark.get_task_init_states = get_task_init_states
         _FRESH["patched"] = True
     _FRESH["path"] = str(path) if path else None
+    try:
+        from pear.envs.libero.env import LiberoEnv
+    except ImportError:
+        return
+    if _FRESH.get("orig_trials") is None:
+        _FRESH["orig_trials"] = LiberoEnv.TRIALS_PER_TASK
+    LiberoEnv.TRIALS_PER_TASK = (
+        FRESH_BASE + len(_fresh_states(_FRESH["path"])) if _FRESH["path"] else _FRESH["orig_trials"]
+    )
 
 
 def sim_state(env):
