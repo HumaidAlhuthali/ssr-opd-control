@@ -1,65 +1,88 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="574" height="309" viewBox="0 0 574 309">
 <text x="10" y="15" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14.5" font-weight="700" fill="#14242B" text-anchor="start">(a) Slowest 1% of decisions, alone vs while learning</text>
-<text x="10" y="31" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">2.2B student. Each pair runs on one machine; the pairs differ in machine and setup (matched test: §5).</text>
-<line x1="377.1" y1="37" x2="377.1" y2="101" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="470.6" y1="37" x2="470.6" y2="101" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="564.0" y1="37" x2="564.0" y2="101" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="283.7" y1="35" x2="283.7" y2="104" stroke="#14242B" stroke-width="1.3" stroke-dasharray="4 3"/>
-<line x1="190.3" y1="37" x2="190.3" y2="101" stroke="#5B676D" stroke-width="1.2"/>
-<text x="184.3" y="48.8" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">RTX 4090 · student alone</text>
-<path d="M190.3 40 H260.0 Q262.0 40 262.0 42 V48 Q262.0 50 260.0 50 H190.3 Z" fill="#8C979C"/>
-<text x="289.7" y="48.6" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">76.7 ms</tspan></text>
-<text x="184.3" y="63.8" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">RTX 4090 · + scheduled GPU training</text>
-<path d="M190.3 55 H274.0 Q276.0 55 276.0 57 V63 Q276.0 65 274.0 65 H190.3 Z" fill="#14242B"/>
-<text x="289.7" y="63.6" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">91.7 ms</tspan><tspan fill="#5B676D"> · 1.2× slower</tspan></text>
-<text x="184.3" y="82.8" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">L40S · student alone</text>
-<path d="M190.3 74 H233.7 Q235.7 74 235.7 76 V82 Q235.7 84 233.7 84 H190.3 Z" fill="#8C979C"/>
-<text x="289.7" y="82.6" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">48.6 ms</tspan></text>
-<text x="184.3" y="97.8" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">L40S · + unscheduled CPU training</text>
-<path d="M190.3 89 H556.3 Q558.3 89 558.3 91 V97 Q558.3 99 556.3 99 H190.3 Z" fill="#B23A2E"/>
-<text x="552.3" y="97.6" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="end"><tspan font-weight="700">393.9 ms</tspan> · 8.1× slower</text>
-<text x="190.3" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">0</text>
-<text x="283.7" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="700" fill="#14242B" text-anchor="middle">100 ms limit</text>
-<text x="377.1" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">200</text>
-<text x="470.6" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">300</text>
-<text x="568.0" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="end">400 ms</text>
-<text x="10" y="129.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">Scheduled learning slows decisions only 1.2× and stays under 100 ms; unscheduled CPU training: 8.1×.</text>
-<text x="10" y="162.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14.5" font-weight="700" fill="#14242B" text-anchor="start">(b) How long each job takes (log scale)</text>
-<text x="10" y="178.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">Bars start at 0.1 ms. RTX 4090, except PEAR (separate H200 server, n = 87 calls).</text>
-<line x1="241.5" y1="184.5" x2="241.5" y2="259.5" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="292.7" y1="184.5" x2="292.7" y2="259.5" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="395.0" y1="184.5" x2="395.0" y2="259.5" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="446.2" y1="184.5" x2="446.2" y2="259.5" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="497.4" y1="184.5" x2="497.4" y2="259.5" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="548.6" y1="184.5" x2="548.6" y2="259.5" stroke="#E2DDD2" stroke-width="1.0"/>
-<line x1="343.9" y1="182.5" x2="343.9" y2="262.5" stroke="#14242B" stroke-width="1.3" stroke-dasharray="4 3"/>
-<line x1="190.3" y1="184.5" x2="190.3" y2="259.5" stroke="#5B676D" stroke-width="1.2"/>
-<text x="184.3" y="196.3" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">one training step</text>
-<path d="M190.3 187.5 H244.4 Q246.4 187.5 246.4 189.5 V195.5 Q246.4 197.5 244.4 197.5 H190.3 Z" fill="#8C979C"/>
-<text x="252.4" y="196.1" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="700" fill="#14242B" text-anchor="start">1.25 ms</text>
-<text x="184.3" y="211.3" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">load a new model</text>
-<path d="M190.3 202.5 H288.3 Q290.3 202.5 290.3 204.5 V210.5 Q290.3 212.5 288.3 212.5 H190.3 Z" fill="#8C979C"/>
-<text x="296.3" y="211.1" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="700" fill="#14242B" text-anchor="start">9 ms</text>
-<text x="184.3" y="226.3" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">student decision (slowest 1%)</text>
-<path d="M190.3 217.5 H339.9 Q341.9 217.5 341.9 219.5 V225.5 Q341.9 227.5 339.9 227.5 H190.3 Z" fill="#14242B"/>
-<text x="349.9" y="226.1" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="700" fill="#14242B" text-anchor="start">91.7 ms</text>
-<text x="184.3" y="241.3" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">PEAR teacher answer</text>
-<path d="M190.3 232.5 H487.1 Q489.1 232.5 489.1 234.5 V240.5 Q489.1 242.5 487.1 242.5 H190.3 Z" fill="#E0A100"/>
-<line x1="489.1" y1="237.5" x2="514.4" y2="237.5" stroke="#14242B" stroke-width="1.2"/>
-<line x1="514.4" y1="234.0" x2="514.4" y2="241.0" stroke="#14242B" stroke-width="1.2"/>
-<text x="483.1" y="241.1" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="700" fill="#14242B" text-anchor="end">69 s median · 215 s p95</text>
-<text x="184.3" y="256.3" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">full PEAR demonstration</text>
-<path d="M190.3 247.5 H544.2 Q546.2 247.5 546.2 249.5 V255.5 Q546.2 257.5 544.2 257.5 H190.3 Z" fill="#EFD58A"/>
-<rect x="546.2" y="247.5" width="11.4" height="10" fill="none" stroke="#B07E00" stroke-width="1" stroke-dasharray="3 2"/>
-<text x="540.2" y="256.1" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="700" fill="#14242B" text-anchor="end">≈ 15–25 min (estimate)</text>
-<text x="190.3" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">0.1 ms</text>
-<text x="241.5" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">1 ms</text>
-<text x="292.7" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">10 ms</text>
-<text x="343.9" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="700" fill="#14242B" text-anchor="middle">100 ms limit</text>
-<text x="395.0" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">1 s</text>
-<text x="446.2" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">10 s</text>
-<text x="497.4" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">100 s</text>
-<text x="548.6" y="271.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">1000 s</text>
-<text x="10" y="287.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">Training steps and model loads take milliseconds, so they fit between decisions. One PEAR answer takes about</text>
-<text x="10" y="302.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">700× the 100 ms limit, so teacher labels, not GPU time, are the scarce resource.</text>
+<line x1="10" y1="20.5" x2="564" y2="20.5" stroke="#BEC3C5" stroke-width="0.7"/>
+<text x="10" y="33.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.0" font-weight="400" fill="#5B676D" text-anchor="start">2.2B student. Each pair runs on one machine; the pairs differ in machine and setup (matched test: §5).</text>
+<line x1="379.1" y1="37.5" x2="379.1" y2="102.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<line x1="470.6" y1="37.5" x2="470.6" y2="102.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<text x="188.2" y="49.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">RTX 4090 · student alone</text>
+<rect x="196.2" y="40.5" width="70.1" height="10" fill="#86BCE6"/>
+<text x="293.6" y="48.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">76.7 ms</text>
+<text x="188.2" y="64.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">RTX 4090 · + scheduled GPU training</text>
+<rect x="196.2" y="55.5" width="83.9" height="10" fill="#D0682A"/>
+<text x="293.6" y="63.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">91.7 ms</text>
+<text x="331.6" y="63.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="400" fill="#5B676D" text-anchor="start">· 1.2× slower</text>
+<text x="188.2" y="83.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">L40S · student alone</text>
+<rect x="196.2" y="74.5" width="44.4" height="10" fill="#86BCE6"/>
+<text x="293.6" y="82.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">48.6 ms</text>
+<text x="188.2" y="98.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">L40S · + unscheduled CPU training</text>
+<rect x="196.2" y="89.5" width="360.2" height="10" fill="#6B2C53"/>
+<text x="450.2" y="97.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="start">393.9 ms</text>
+<text x="493.4" y="97.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="400" fill="#FFFFFF" text-anchor="start">· 8.1× slower</text>
+<line x1="196.2" y1="37.5" x2="562" y2="37.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="562" y1="37.5" x2="562" y2="102.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="196.2" y1="37.5" x2="196.2" y2="102.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="196.2" y1="102.5" x2="562" y2="102.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="287.6" y1="35.5" x2="287.6" y2="104.5" stroke="#14242B" stroke-width="1.0" stroke-dasharray="3 2"/>
+<line x1="196.2" y1="102.5" x2="196.2" y2="105.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="196.2" y="114.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">0</text>
+<line x1="287.6" y1="102.5" x2="287.6" y2="105.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="287.6" y="114.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="700" fill="#14242B" text-anchor="middle">100 ms limit</text>
+<line x1="379.1" y1="102.5" x2="379.1" y2="105.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="379.1" y="114.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">200</text>
+<line x1="470.6" y1="102.5" x2="470.6" y2="105.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="470.6" y="114.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">300</text>
+<line x1="562.0" y1="102.5" x2="562.0" y2="105.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="562.0" y="114.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="end">400 ms</text>
+<text x="10" y="130.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">Scheduled learning slows decisions only 1.2× and stays under 100 ms; unscheduled CPU training: 8.1×.</text>
+<text x="10" y="162.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14.5" font-weight="700" fill="#14242B" text-anchor="start">(b) How long each job takes (log scale)</text>
+<line x1="10" y1="167.5" x2="564" y2="167.5" stroke="#BEC3C5" stroke-width="0.7"/>
+<text x="10" y="180.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.0" font-weight="400" fill="#5B676D" text-anchor="start">Bars start at 0.1 ms. RTX 4090, except PEAR (separate H200 server, n = 87 calls).</text>
+<line x1="246.3" y1="184.5" x2="246.3" y2="260.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<line x1="296.4" y1="184.5" x2="296.4" y2="260.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<line x1="396.6" y1="184.5" x2="396.6" y2="260.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<line x1="446.7" y1="184.5" x2="446.7" y2="260.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<line x1="496.8" y1="184.5" x2="496.8" y2="260.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<line x1="546.9" y1="184.5" x2="546.9" y2="260.5" stroke="#E0DCD3" stroke-width="0.6"/>
+<text x="188.2" y="196.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">one training step</text>
+<rect x="196.2" y="187.5" width="55.0" height="10" fill="#EAAA7E"/>
+<text x="257.2" y="195.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">1.25 ms</text>
+<text x="188.2" y="211.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">load a new model</text>
+<rect x="196.2" y="202.5" width="97.9" height="10" fill="#EAAA7E"/>
+<text x="300.1" y="210.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">9 ms</text>
+<text x="188.2" y="226.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">student decision (slowest 1%)</text>
+<rect x="196.2" y="217.5" width="148.4" height="10" fill="#D0682A"/>
+<text x="352.5" y="225.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">91.7 ms</text>
+<text x="188.2" y="241.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">PEAR teacher answer</text>
+<rect x="196.2" y="232.5" width="292.4" height="10" fill="#2F6DB0"/>
+<line x1="488.6" y1="237.5" x2="513.4" y2="237.5" stroke="#14242B" stroke-width="1.1"/>
+<line x1="513.4" y1="234.0" x2="513.4" y2="241.0" stroke="#14242B" stroke-width="1.1"/>
+<text x="482.6" y="240.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="end">69 s median · 215 s p95</text>
+<text x="188.2" y="256.1" font-family="'STIX Two Text', serif" font-size="11" font-weight="400" fill="#14242B" text-anchor="end">full PEAR demonstration</text>
+<rect x="196.2" y="247.5" width="348.4" height="10" fill="#86BCE6"/>
+<rect x="544.6" y="248.0" width="10.6" height="9" fill="none" stroke="#2F6DB0" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="436.6" y="255.8" font-family="'STIX Two Text', serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="start">15–25 min (estimate)</text>
+<text x="434.1" y="255.8" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="700" fill="#14242B" text-anchor="end">≈</text>
+<line x1="196.2" y1="184.5" x2="562" y2="184.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="562" y1="184.5" x2="562" y2="260.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="196.2" y1="184.5" x2="196.2" y2="260.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="196.2" y1="260.5" x2="562" y2="260.5" stroke="#14242B" stroke-width="0.7"/>
+<line x1="346.5" y1="182.5" x2="346.5" y2="262.5" stroke="#14242B" stroke-width="1.0" stroke-dasharray="3 2"/>
+<line x1="196.2" y1="260.5" x2="196.2" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="196.2" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">0.1 ms</text>
+<line x1="246.3" y1="260.5" x2="246.3" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="246.3" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">1 ms</text>
+<line x1="296.4" y1="260.5" x2="296.4" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="296.4" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">10 ms</text>
+<line x1="346.5" y1="260.5" x2="346.5" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="346.5" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="700" fill="#14242B" text-anchor="middle">100 ms limit</text>
+<line x1="396.6" y1="260.5" x2="396.6" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="396.6" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">1 s</text>
+<line x1="446.7" y1="260.5" x2="446.7" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="446.7" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">10 s</text>
+<line x1="496.8" y1="260.5" x2="496.8" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="496.8" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">100 s</text>
+<line x1="546.9" y1="260.5" x2="546.9" y2="263.5" stroke="#14242B" stroke-width="0.8"/>
+<text x="546.9" y="272.5" font-family="'STIX Two Text', serif" font-size="9.5" font-weight="400" fill="#14242B" text-anchor="middle">1000 s</text>
+<text x="10" y="288.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">Training steps and model loads take milliseconds, so they fit between decisions. One PEAR answer takes about</text>
+<text x="10" y="303.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">700× the 100 ms limit, so teacher labels, not GPU time, are the scarce resource.</text>
 </svg>

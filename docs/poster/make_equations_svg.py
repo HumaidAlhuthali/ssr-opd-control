@@ -3,9 +3,10 @@
 
     .venv/bin/python docs/poster/make_equations_svg.py --fonts DIR [--outdir docs/poster/equations]
 
-Style (after the example poster's "Lossy verification" box): Source Sans 3, italic variables, upright
-operators and function names, centred, with labelled underbraces in muted text. Glyphs that Source Sans 3
-lacks (ℒ 𝔼 𝒩 ∼) fall back to STIX Two Math. Every glyph run is its own <text> element, because Figma's SVG
+Style (after the example poster, docs: ~/Downloads/poster (1).pdf): its math sets variables in Computer Modern
+math italic (CMMI12) and symbols in CMSY10, with digits, brackets and words in Source Sans 3. Figma has no
+Computer Modern, so variables use STIX Two Text Italic and symbols (− | ‖ ≈ ∼ < Σ ⁄ …) STIX Two Math; digits,
+brackets, = + and words stay Source Sans 3. Centred, with labelled underbraces in muted Source Sans 3. Every glyph run is its own <text> element, because Figma's SVG
 import gives a whole text layer the style of its first run.
 
 At most two equations per box:
@@ -24,7 +25,8 @@ NAVY, MUTED = "#14242B", "#5B676D"
 W = 556
 SIZE, SMALL, LAB = 20.0, 14.0, 11.5      # main glyphs, sub/superscripts, brace labels
 SUB_DY, SUP_DY = 4.5, -8.0
-SANS, MATH = "Source Sans 3", "STIX Two Math"
+SANS, MATH, MITAL = "Source Sans 3", "STIX Two Math", "STIX Two Text"
+SYMBOLS = set("−|‖≈∼<≤≥×·∈⁄Σ")             # CMSY-style symbols -> STIX Two Math
 
 _fonts = {}                              # key -> (cmap, upm, hmtx)
 
@@ -32,7 +34,7 @@ _fonts = {}                              # key -> (cmap, upm, hmtx)
 def load(dirp: Path) -> None:
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
-    for key, fn in (("r", "SourceSans3.ttf"), ("i", "SourceSans3-Italic.ttf"), ("s", "STIXTwoMath.ttf")):
+    for key, fn in (("r", "SourceSans3.ttf"), ("i", "STIXTwoText-Italic.ttf"), ("s", "STIXTwoMath.ttf")):
         f = TTFont(dirp / fn)
         cmap, upm = f.getBestCmap(), f["head"].unitsPerEm
         if "fvar" in f:
@@ -77,7 +79,7 @@ class Layout:
                 seg, segkey = "", None
                 x += 0.26 * size
                 continue
-            k = key if has(key, ch) else "s"
+            k = "s" if (key == "r" and ch in SYMBOLS) else key if has(key, ch) else "s"
             if segkey not in (None, k):
                 x = flush(x)
                 seg = ""
@@ -147,7 +149,7 @@ def render(toks) -> tuple[str, int, int, list, dict]:
     pad = 2.0
     dy = -top + pad
     H = round(bottom - top + 2 * pad)
-    family = {"r": (SANS, "normal"), "i": (SANS, "italic"), "s": (MATH, "normal")}
+    family = {"r": (SANS, "normal"), "i": (MITAL, "italic"), "s": (MATH, "normal")}
     out, styles = [], []
     spec = {"H": H, "t": [], "b": [], "l": []}           # compact form; the Figma script rebuilds the same SVG
     for x, y, s, k, t in lay.glyphs:
@@ -170,10 +172,10 @@ def render(toks) -> tuple[str, int, int, list, dict]:
     return svg, round(width), H, styles, spec
 
 
-th = sub(R("θ"))
+th = sub(I("θ"))
 EQS = {
     # S2: how the two-draw loss uses KL (forward KL to PEAR on the states the student visits)
-    "s2-1": [I("ℒ"), R("(θ) = "),
+    "s2-1": [I("ℒ"), R("("), I("θ"), R(") = "),
              brace("states the student visits (on-policy)", R("𝔼"), sub(I("x"), R(" ∼ "), R("student"))),
              R(" [ "),
              brace("≈ KL(q ‖ p) + const, from PEAR’s two sampled actions a₁, a₂",
@@ -209,7 +211,7 @@ EQS = {
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fonts", required=True, help="directory with SourceSans3.ttf, SourceSans3-Italic.ttf, STIXTwoMath.ttf")
+    ap.add_argument("--fonts", required=True, help="directory with SourceSans3.ttf, STIXTwoText-Italic.ttf, STIXTwoMath.ttf")
     ap.add_argument("--outdir", default="docs/poster/equations")
     a = ap.parse_args()
     load(Path(a.fonts))

@@ -1,17 +1,29 @@
 {
  "s2-1": {
-  "w": 350,
+  "w": 357,
   "h": 50,
-  "len": 3648,
+  "len": 4031,
   "styles": [
    [
     "ℒ",
-    "STIX Two Math",
+    "STIX Two Text",
+    "Italic",
+    20.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
     "Regular",
     20.0
    ],
    [
-    "(θ)",
+    "θ",
+    "STIX Two Text",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
     "Source Sans 3",
     "Regular",
     20.0
@@ -30,7 +42,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
@@ -53,20 +65,26 @@
     20.0
    ],
    [
-    "−½",
+    "−",
+    "STIX Two Math",
+    "Regular",
+    20.0
+   ],
+   [
+    "½",
     "Source Sans 3",
     "Regular",
     20.0
    ],
    [
     "Σ",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "k",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
@@ -84,14 +102,14 @@
    ],
    [
     "p",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "θ",
-    "Source Sans 3",
-    "Regular",
+    "STIX Two Text",
+    "Italic",
     14.0
    ],
    [
@@ -102,25 +120,25 @@
    ],
    [
     "a",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "k",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
    [
     "|",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -151,20 +169,20 @@
   ]
  },
  "s2-2": {
-  "w": 382,
+  "w": 387,
   "h": 52,
   "len": 5532,
   "styles": [
    [
     "p",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "θ",
-    "Source Sans 3",
-    "Regular",
+    "STIX Two Text",
+    "Italic",
     14.0
    ],
    [
@@ -175,19 +193,19 @@
    ],
    [
     "a",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "|",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -205,14 +223,14 @@
    ],
    [
     "p",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "θ",
-    "Source Sans 3",
-    "Regular",
+    "STIX Two Text",
+    "Italic",
     14.0
    ],
    [
@@ -223,19 +241,19 @@
    ],
    [
     "g",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "|",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -247,25 +265,25 @@
    ],
    [
     "Σ",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "m",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
    [
     "π",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "m",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
@@ -277,7 +295,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -301,7 +319,7 @@
    ],
    [
     "a",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -313,13 +331,13 @@
    ],
    [
     "μ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "m",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
@@ -331,7 +349,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -343,13 +361,13 @@
    ],
    [
     "σ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "m",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
@@ -367,7 +385,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -392,13 +410,13 @@
   ]
  },
  "s3-1": {
-  "w": 281,
+  "w": 290,
   "h": 52,
-  "len": 4404,
+  "len": 4532,
   "styles": [
    [
     "u",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -410,7 +428,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -428,7 +446,7 @@
    ],
    [
     "φ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -440,7 +458,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -464,7 +482,7 @@
    ],
    [
     "λI",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -476,49 +494,49 @@
    ],
    [
     "Σ",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "i",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
    [
     "κ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "i",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
    [
     "φ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "i",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
    [
     "φ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "i",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     14.0
    ],
@@ -535,14 +553,20 @@
     20.0
    ],
    [
-    "−1",
+    "−",
+    "STIX Two Math",
+    "Regular",
+    14.0
+   ],
+   [
+    "1",
     "Source Sans 3",
     "Regular",
     14.0
    ],
    [
     "φ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -554,7 +578,7 @@
    ],
    [
     "x",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -579,13 +603,13 @@
   ]
  },
  "s4-1": {
-  "w": 146,
+  "w": 149,
   "h": 50,
   "len": 2189,
   "styles": [
    [
     "t",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -597,7 +621,7 @@
    ],
    [
     "Û",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -609,7 +633,7 @@
    ],
    [
     "o",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -627,19 +651,19 @@
    ],
    [
     "g",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "<",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "t",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -664,7 +688,7 @@
   ]
  },
  "s4-2": {
-  "w": 323,
+  "w": 330,
   "h": 50,
   "len": 3591,
   "styles": [
@@ -676,7 +700,7 @@
    ],
    [
     "t",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -694,7 +718,7 @@
    ],
    [
     "B",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -712,13 +736,13 @@
    ],
    [
     "−",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "ρ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -742,7 +766,7 @@
    ],
    [
     "ρ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -754,19 +778,19 @@
    ],
    [
     "t",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
    [
     "⁄",
-    "Source Sans 3",
+    "STIX Two Math",
     "Regular",
     20.0
    ],
    [
     "H",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],
@@ -778,7 +802,7 @@
    ],
    [
     "ρ",
-    "Source Sans 3",
+    "STIX Two Text",
     "Italic",
     20.0
    ],

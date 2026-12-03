@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Act on the Fly · live run</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="/static/fonts/SourceSans3.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="mast-title">
+    <h1>Act on the Fly</h1>
+  </div>
+  <div class="mast-run">
+    <div class="clock"><span id="clock">0:00:00</span></div>
+    <div class="mast-round" id="roundlabel">waiting for the run to start</div>
+  </div>
+  <div class="mast-feed" id="feed"></div>
+</header>
+
+<section class="now" id="now" aria-live="polite"></section>
+
+<main class="board">
+  <section class="panel p-timeline">
+    <div class="ph">
+      <h2><b>(a)</b> What each machine is doing</h2>
+      <div class="keys" id="timeline-keys"></div>
+    </div>
+    <p class="sub">The whole session on one clock. Each shaded band is one round of ask the teacher, train, test, and maybe swap in a better model.</p>
+    <div class="chart" id="timeline"></div>
+  </section>
+
+  <section class="panel p-success">
+    <div class="ph">
+      <h2><b>(b)</b> Success of the deployed student</h2>
+      <div class="big" id="bignum"></div>
+    </div>
+    <p class="sub" id="success-sub">Held-out starts 10–49 (40 episodes). A point is added each time the gate deploys a better model.</p>
+    <div class="chart" id="success"></div>
+    <div class="steady" id="steady"></div>
+  </section>
+
+  <section class="panel p-teacher">
+    <h2><b>(c)</b> How much the student still needs the teacher</h2>
+    <p class="sub">Per round; * = current round so far.<span class="sw" style="background:#2F6DB0"></span>demo turn<span class="sw" style="background:#86BCE6"></span>single-step label</p>
+    <div class="chart" id="teacher"></div>
+  </section>
+
+  <section class="panel p-video">
+    <h2><b>(d)</b> Robot rollouts</h2>
+    <div class="player">
+      <video id="player" muted autoplay loop playsinline></video>
+      <div class="player-empty" id="player-empty">No rollout recorded yet.</div>
+    </div>
+    <p class="caption" id="caption"></p>
+    <div class="history-head"><span>Earlier rollouts</span><span class="muted" id="history-count"></span></div>
+    <div class="history" id="history"></div>
+  </section>
+
+  <section class="panel p-loss">
+    <h2><b>(e)</b> Training loss of each candidate</h2>
+    <p class="sub">Each round fits fresh candidates on the growing label pool; the gate keeps one only if it wins.</p>
+    <div class="chart" id="loss"></div>
+  </section>
+
+  <section class="panel p-stages">
+    <h2><b>(f)</b> Last run of each stage</h2>
+    <table class="stages" id="stages"></table>
+  </section>
+
+</main>
+
+<div id="tip" class="tip" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
