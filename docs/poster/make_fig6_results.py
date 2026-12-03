@@ -204,8 +204,87 @@ def make_fig_p3():
     save_fig(fig, "fig-p3-fair-corrections")
 
 
+def make_fig6b():
+    rounds_path = ASSETS / "live/rounds.jsonl"
+    if not rounds_path.exists():
+        return
+    recs = [json.loads(line) for line in rounds_path.read_text().splitlines() if line.strip()]
+    t0 = recs[0]["start_unix"]
+    xs = [0.0]
+    vals = [5.0]
+    reps = [5.0]
+    labels = ["R0\n(warm18)"]
+    t_shares = [0.0]
+    for r in recs:
+        hrs = (r["end_unix"] - t0) / 3600.0
+        xs.append(hrs)
+        v = int(str(r["deployed_val_10_29"]).split("/")[0])
+        rep_s = str(r["deployed_30_49"]).split("/")[0]
+        rep = int(rep_s) if rep_s.isdigit() else reps[-1]
+        vals.append(v)
+        reps.append(rep)
+        tag = "DEPLOY" if r["deployed"] else "KEEP"
+        labels.append(f"R{r['round']}\n({tag})")
+        t_shares.append(100.0 * r.get("teacher_macro_share", 0.0))
+
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.0), gridspec_kw={"width_ratios": [1.35, 1.0]})
+    fig.subplots_adjust(wspace=0.30, top=0.80, bottom=0.22)
+    fig.suptitle("FIG 6b · Live Continual Distillation Curve & Closed-Loop Deploy Gate (RTX 4090 + Modal B200 PEAR)",
+                 fontsize=12.2, fontweight="bold", y=0.96, color=NAVY)
+
+    # Panel A: Deployed VAL 10-29 & 30-49 vs round
+    idx = np.arange(len(xs))
+    ax.plot(idx, [v/20*100 for v in vals], "-o", color=TEAL, lw=2.3, ms=8, label="VAL 10–29 (deploy gate)")
+    ax.plot(idx, [v/20*100 for v in reps], "-s", color=GOLD, lw=2.3, ms=8, label="30–49 (report split)")
+    for i, (v, rp) in enumerate(zip(vals, reps)):
+        ax.annotate(f"{int(v)}/20", (idx[i], v/20*100), textcoords="offset points",
+                    xytext=(-14, -17 if rp > v else 9),
+                    fontsize=8.8, fontweight="bold", color=TEAL)
+        ax.annotate(f"{int(rp)}/20", (idx[i], rp/20*100), textcoords="offset points",
+                    xytext=(8, -14 if v == rp else 8),
+                    fontsize=8.8, fontweight="bold", color="#9C6F00")
+    ax.set_xticks(idx)
+    ax.set_xticklabels([f"{l}\n({h:.2f} h)" for l, h in zip(labels, xs)], fontsize=8.8)
+    ax.set_ylabel("Closed-loop success (%)", fontsize=9.5, fontweight="bold")
+    ax.set_title("(a) Deployed Head Success Across Live Rounds", fontsize=10.5, fontweight="bold", pad=8)
+    ax.set_ylim(0, 88); ax.set_xlim(-0.35, len(xs) - 0.65)
+    ax.grid(axis="y", color=LINE, alpha=0.35, ls=":")
+    ax.legend(frameon=True, facecolor=WHITE, fontsize=8.4, loc="upper left")
+
+    # Panel B: Candidate gate selection (all candidates across rounds)
+    c_labels, c_vals, c_cols = ["R0 warm18"], [5], [MUTED]
+    for r in recs:
+        chosen = r["gate"].get("chosen")
+        for c in r["gate"]["candidates"]:
+            nm = Path(c["candidate"]).name.replace("fresh_", "")
+            c_labels.append(f"R{r['round']} {nm}")
+            c_vals.append(c["successes"])
+            if c["candidate"] == chosen and r["deployed"]:
+                c_cols.append(TEAL)
+            elif c["successes"] < c["current"]:
+                c_cols.append(RED)
+            else:
+                c_cols.append(GOLD)
+    cx = np.arange(len(c_labels))
+    ax2.bar(cx, c_vals, 0.56, color=c_cols, edgecolor=NAVY, lw=0.85)
+    for i, v in enumerate(c_vals):
+        ax2.text(cx[i], v + 0.4, f"{v}/20", ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+    ax2.axhline(5 + 2, color=TEAL, ls="--", lw=1.0, label="R1 deploy bar (cur + 2 = 7/20)")
+    ax2.set_xticks(cx); ax2.set_xticklabels(c_labels, fontsize=8.0, rotation=18, ha="right")
+    ax2.set_ylabel("VAL 10–29 gate successes (of 20)", fontsize=9.5, fontweight="bold")
+    ax2.set_title("(b) Closed-Loop Gate Blocks Regressions", fontsize=10.5, fontweight="bold", pad=8)
+    ax2.set_ylim(0, 16.5); ax2.grid(axis="y", color=LINE, alpha=0.35, ls=":")
+    ax2.legend(frameon=True, facecolor=WHITE, fontsize=7.8, loc="upper left")
+
+    fig.text(0.5, 0.03,
+             "Separate ordered processes on RTX 4090 + off-device Modal B200 PEAR (13–16 s/turn). Teal = deployed winner; Red = regression blocked by gate; 30–49 reused dev split.",
+             ha="center", fontsize=8.2, color=MUTED, style="italic")
+    save_fig(fig, "fig6b-learning-curve")
+
+
 if __name__ == "__main__":
     make_fig6a()
+    make_fig6b()
     make_fig6d()
     make_fig_p3()
-    print("Generated fig6a-stress-test, fig6d-tinyml-extras, fig-p3-fair-corrections OK!")
+    print("Generated fig6a, fig6b, fig6d, fig-p3 OK!")
