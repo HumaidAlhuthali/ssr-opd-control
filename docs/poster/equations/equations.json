@@ -1,0 +1,817 @@
+{
+ "s2-1": {
+  "w": 350,
+  "h": 50,
+  "len": 3648,
+  "styles": [
+   [
+    "ℒ",
+    "STIX Two Math",
+    "Regular",
+    20.0
+   ],
+   [
+    "(θ)",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "=",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "𝔼",
+    "STIX Two Math",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "∼",
+    "STIX Two Math",
+    "Regular",
+    14.0
+   ],
+   [
+    "student",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "[",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "−½",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "Σ",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "k",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "=1,2",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "log",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "p",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "θ",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "a",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "k",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "|",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "]",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "states the student visits (on-policy)",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ],
+   [
+    "≈ KL(q ‖ p) + const, from PEAR’s two sampled actions a₁, a₂",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ]
+  ]
+ },
+ "s2-2": {
+  "w": 382,
+  "h": 52,
+  "len": 5532,
+  "styles": [
+   [
+    "p",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "θ",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "a",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "|",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "=",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "p",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "θ",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "g",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "|",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "Σ",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "m",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "π",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "m",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "𝒩",
+    "STIX Two Math",
+    "Regular",
+    20.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "a",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ";",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "μ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "m",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "),",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "σ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "m",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "2",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "))",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "gripper open / close",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ],
+   [
+    "Gaussian mixture over the arm’s motion",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ]
+  ]
+ },
+ "s3-1": {
+  "w": 281,
+  "h": 52,
+  "len": 4404,
+  "styles": [
+   [
+    "u",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "=",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "φ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "T",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "λI",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "+",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "Σ",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "i",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "κ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "i",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "φ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "i",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "φ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "i",
+    "Source Sans 3",
+    "Italic",
+    14.0
+   ],
+   [
+    "T",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "−1",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "φ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "x",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "covariance of the last layer after every label so far (κ: head precision)",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ],
+   [
+    "last hidden layer",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ]
+  ]
+ },
+ "s4-1": {
+  "w": 146,
+  "h": 50,
+  "len": 2189,
+  "styles": [
+   [
+    "t",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "+",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "Û",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "o",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "+",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "g",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "<",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "t",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "next",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "start + padded runtime of job o + 10 ms margin",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ],
+   [
+    "next live decision",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ]
+  ]
+ },
+ "s4-2": {
+  "w": 323,
+  "h": 50,
+  "len": 3591,
+  "styles": [
+   [
+    "cap(",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "t",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "=",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "B",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "[",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "(1",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "−",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "ρ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "r",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    ")",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "+",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "ρ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "r",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "t",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "⁄",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "H",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "],",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "ρ",
+    "Source Sans 3",
+    "Italic",
+    20.0
+   ],
+   [
+    "r",
+    "Source Sans 3",
+    "Regular",
+    14.0
+   ],
+   [
+    "=",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "0.2",
+    "Source Sans 3",
+    "Regular",
+    20.0
+   ],
+   [
+    "80% usable at once",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ],
+   [
+    "the rest, released linearly",
+    "Source Sans 3",
+    "Regular",
+    11.5
+   ]
+  ]
+ }
+}

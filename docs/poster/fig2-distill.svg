@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="574" height="728" viewBox="0 0 574 728">
+<text x="10" y="15" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14.5" font-weight="700" fill="#14242B" text-anchor="start">(a) Loss: only two-draw NLL beats its warm start</text>
+<text x="10" y="31" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">Native success of the 2.2B student on held-out starts; the dashed tick on each bar is its warm start.</text>
+<rect x="10" y="44" width="10" height="10" rx="0" fill="#14242B" stroke="none" stroke-width="0"/>
+<text x="24" y="53" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">full demonstrations</text>
+<rect x="130.365" y="44" width="10" height="10" rx="0" fill="#E0A100" stroke="none" stroke-width="0"/>
+<text x="144.365" y="53" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">demos + single-step corrections</text>
+<rect x="306.225" y="44" width="10" height="10" rx="0" fill="#8C979C" stroke="none" stroke-width="0"/>
+<text x="320.225" y="53" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">corrections only</text>
+<line x1="414.442" y1="42" x2="414.442" y2="56" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="420.442" y="53" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">warm start</text>
+<circle cx="494.442" cy="49" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<text x="500.442" y="53" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">seed</text>
+<line x1="287.0" y1="73" x2="287.0" y2="90" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="73" x2="354.0" y2="90" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="73" x2="421.0" y2="90" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="73" x2="488.0" y2="90" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="90" x2="287.0" y2="107" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="90" x2="354.0" y2="107" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="90" x2="421.0" y2="107" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="90" x2="488.0" y2="107" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="121" x2="287.0" y2="138" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="121" x2="354.0" y2="138" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="121" x2="421.0" y2="138" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="121" x2="488.0" y2="138" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="138" x2="287.0" y2="155" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="138" x2="354.0" y2="155" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="138" x2="421.0" y2="155" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="138" x2="488.0" y2="155" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="155" x2="287.0" y2="172" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="155" x2="354.0" y2="172" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="155" x2="421.0" y2="172" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="155" x2="488.0" y2="172" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="172" x2="287.0" y2="189" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="172" x2="354.0" y2="189" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="172" x2="421.0" y2="189" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="172" x2="488.0" y2="189" stroke="#E2DDD2" stroke-width="1.0"/>
+<text x="10" y="73" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="700" fill="#5B676D" text-anchor="start">Same 32 demonstration states · N = 40</text>
+<line x1="220" y1="73" x2="220" y2="90" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="85.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">MSE (DAgger-style)</text>
+<path d="M220 76 H310.1 Q312.1 76 312.1 78 V85 Q312.1 87 310.1 87 H220 Z" fill="#14242B"/>
+<line x1="295.4" y1="73" x2="295.4" y2="90" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="319.1" y="85.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">27.5%</tspan><tspan fill="#5B676D" font-size="10.5"> +5 pp</tspan></text>
+<line x1="220" y1="90" x2="220" y2="107" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="102.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Two-draw NLL · 3 seeds</text>
+<path d="M220 93 H433.1 Q435.1 93 435.1 95 V102 Q435.1 104 433.1 104 H220 Z" fill="#14242B"/>
+<line x1="435.1" y1="98.5" x2="454.5" y2="98.5" stroke="#14242B" stroke-width="1.2"/>
+<circle cx="404.2" cy="98.5" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<circle cx="446.1" cy="98.5" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<circle cx="454.5" cy="98.5" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<line x1="303.8" y1="90" x2="303.8" y2="107" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="461.5" y="102.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">64.2%</tspan><tspan fill="#5B676D" font-size="10.5"> +39.2 pp</tspan></text>
+<text x="10" y="121" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="700" fill="#5B676D" text-anchor="start">Same corrections pool, from the warm start · N = 20</text>
+<line x1="220" y1="121" x2="220" y2="138" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="133.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">MSE · 10 teacher calls</text>
+<line x1="220" y1="124" x2="220" y2="135" stroke="#E0A100" stroke-width="2"/>
+<line x1="303.8" y1="121" x2="303.8" y2="138" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="227.0" y="133.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">0%</tspan><tspan fill="#5B676D" font-size="10.5"> −25 pp</tspan></text>
+<line x1="220" y1="138" x2="220" y2="155" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="150.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">One-draw NLL · 10 calls</text>
+<path d="M220 141 H234.8 Q236.8 141 236.8 143 V150 Q236.8 152 234.8 152 H220 Z" fill="#E0A100"/>
+<line x1="303.8" y1="138" x2="303.8" y2="155" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="309.8" y="150.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">5%</tspan><tspan fill="#5B676D" font-size="10.5"> −20 pp</tspan></text>
+<line x1="220" y1="155" x2="220" y2="172" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="167.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Two-draw NLL · 5 states, 10 calls</text>
+<path d="M220 158 H335.2 Q337.2 158 337.2 160 V167 Q337.2 169 335.2 169 H220 Z" fill="#E0A100"/>
+<line x1="303.8" y1="155" x2="303.8" y2="172" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="344.2" y="167.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">35%</tspan><tspan fill="#5B676D" font-size="10.5"> +10 pp</tspan></text>
+<line x1="220" y1="172" x2="220" y2="189" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="184.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Two-draw NLL · 10 states, 20 calls</text>
+<path d="M220 175 H234.8 Q236.8 175 236.8 177 V184 Q236.8 186 234.8 186 H220 Z" fill="#E0A100"/>
+<line x1="303.8" y1="172" x2="303.8" y2="189" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="309.8" y="184.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">5%</tspan><tspan fill="#5B676D" font-size="10.5"> −20 pp</tspan></text>
+<text x="220.0" y="201" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">0%</text>
+<text x="287.0" y="201" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">20%</text>
+<text x="354.0" y="201" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">40%</text>
+<text x="421.0" y="201" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">60%</text>
+<text x="488.0" y="201" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">80%</text>
+<text x="10" y="220.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">On the same demonstrations, two-draw NLL adds 39 points and MSE adds 5. At 10 teacher calls, two draws on</text>
+<text x="10" y="234.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">5 states beat one draw on 10 (35% vs 5%, p = 0.03), though that arm also had fewer corrected states.</text>
+<text x="10" y="263.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14.5" font-weight="700" fill="#14242B" text-anchor="start">(b) Teacher data: full demonstrations beat every mix</text>
+<text x="10" y="279.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">2.2B, two-draw NLL, 32 states, N = 40 unless noted. † Separate runs with other recipes.</text>
+<line x1="287.0" y1="285.5" x2="287.0" y2="302.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="285.5" x2="354.0" y2="302.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="285.5" x2="421.0" y2="302.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="285.5" x2="488.0" y2="302.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="302.5" x2="287.0" y2="319.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="302.5" x2="354.0" y2="319.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="302.5" x2="421.0" y2="319.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="302.5" x2="488.0" y2="319.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="319.5" x2="287.0" y2="336.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="319.5" x2="354.0" y2="336.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="319.5" x2="421.0" y2="336.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="319.5" x2="488.0" y2="336.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="336.5" x2="287.0" y2="353.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="336.5" x2="354.0" y2="353.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="336.5" x2="421.0" y2="353.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="336.5" x2="488.0" y2="353.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="287.0" y1="353.5" x2="287.0" y2="370.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="354.0" y1="353.5" x2="354.0" y2="370.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="421.0" y1="353.5" x2="421.0" y2="370.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="488.0" y1="353.5" x2="488.0" y2="370.5" stroke="#E2DDD2" stroke-width="1.0"/>
+<line x1="220" y1="285.5" x2="220" y2="302.5" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="298.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Full demonstrations · 3 seeds</text>
+<path d="M220 288.5 H433.1 Q435.1 288.5 435.1 290.5 V297.5 Q435.1 299.5 433.1 299.5 H220 Z" fill="#14242B"/>
+<line x1="435.1" y1="294.0" x2="454.5" y2="294.0" stroke="#14242B" stroke-width="1.2"/>
+<circle cx="404.2" cy="294.0" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<circle cx="446.1" cy="294.0" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<circle cx="454.5" cy="294.0" r="2.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<line x1="303.8" y1="285.5" x2="303.8" y2="302.5" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="461.5" y="298.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">64.2%</tspan><tspan fill="#5B676D" font-size="10.5"> +39.2 pp</tspan></text>
+<line x1="220" y1="302.5" x2="220" y2="319.5" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="315.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">18 demos + 14 corrections</text>
+<path d="M220 305.5 H276.6 Q278.6 305.5 278.6 307.5 V314.5 Q278.6 316.5 276.6 316.5 H220 Z" fill="#E0A100"/>
+<line x1="303.8" y1="302.5" x2="303.8" y2="319.5" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="309.8" y="315.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">17.5%</tspan><tspan fill="#5B676D" font-size="10.5"> −7.5 pp</tspan></text>
+<line x1="220" y1="319.5" x2="220" y2="336.5" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="332.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Same pool, demos weighted 4× †</text>
+<path d="M220 322.5 H343.6 Q345.6 322.5 345.6 324.5 V331.5 Q345.6 333.5 343.6 333.5 H220 Z" fill="#EFD58A"/>
+<line x1="303.8" y1="319.5" x2="303.8" y2="336.5" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="352.6" y="332.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">37.5%</tspan><tspan fill="#5B676D" font-size="10.5"> +12.5 pp</tspan></text>
+<line x1="220" y1="336.5" x2="220" y2="353.5" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="349.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Demos + corrections, trust-region †</text>
+<path d="M220 339.5 H402.2 Q404.2 339.5 404.2 341.5 V348.5 Q404.2 350.5 402.2 350.5 H220 Z" fill="#EFD58A"/>
+<line x1="303.8" y1="336.5" x2="303.8" y2="353.5" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="411.2" y="349.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">55%</tspan><tspan fill="#5B676D" font-size="10.5"> +30 pp</tspan></text>
+<line x1="220" y1="353.5" x2="220" y2="370.5" stroke="#5B676D" stroke-width="1.2"/>
+<text x="214" y="366.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="end">Corrections only, no replay · N = 20 †</text>
+<line x1="220" y1="356.5" x2="220" y2="367.5" stroke="#8C979C" stroke-width="2"/>
+<line x1="303.8" y1="353.5" x2="303.8" y2="370.5" stroke="#14242B" stroke-width="1.3" stroke-dasharray="2 2"/>
+<text x="227.0" y="366.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">0%</tspan><tspan fill="#5B676D" font-size="10.5"> −25 pp</tspan></text>
+<text x="220.0" y="382.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">0%</text>
+<text x="287.0" y="382.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">20%</text>
+<text x="354.0" y="382.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">40%</text>
+<text x="421.0" y="382.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">60%</text>
+<text x="488.0" y="382.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">80%</text>
+<text x="10" y="401.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">At equal state counts, full demonstrations lead (64%); mixing in single-step corrections costs 9–47 points and</text>
+<text x="10" y="416.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">corrections alone collapse to 0%. A matched corrections re-test (3 seeds) is in progress.</text>
+<text x="10" y="445.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="14.5" font-weight="700" fill="#14242B" text-anchor="start">(c) Sample efficiency: success vs teacher-labeled states</text>
+<text x="10" y="461.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">2.2B, starts 30–49 (N = 20), one seed, fresh fit at each budget. Every arm is shown.</text>
+<line x1="10" y1="478.0" x2="36" y2="478.0" stroke="#14242B" stroke-width="2"/>
+<circle cx="23" cy="478.0" r="3.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<text x="42" y="482.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">two-draw NLL</text>
+<line x1="130" y1="478.0" x2="156" y2="478.0" stroke="#14242B" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="139.7" y="474.7" width="6.6" height="6.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<text x="162" y="482.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">MSE</text>
+<text x="250" y="482.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">hollow = warm start, shared by both pools</text>
+<line x1="46" y1="622.0" x2="330" y2="622.0" stroke="#5B676D" stroke-width="1.2"/>
+<text x="41" y="625.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="end">0%</text>
+<line x1="46" y1="589.5" x2="330" y2="589.5" stroke="#E2DDD2" stroke-width="1"/>
+<text x="41" y="593.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="end">25%</text>
+<line x1="46" y1="557.0" x2="330" y2="557.0" stroke="#E2DDD2" stroke-width="1"/>
+<text x="41" y="560.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="end">50%</text>
+<line x1="46" y1="524.5" x2="330" y2="524.5" stroke="#E2DDD2" stroke-width="1"/>
+<text x="41" y="528.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="end">75%</text>
+<line x1="46" y1="492.0" x2="330" y2="492.0" stroke="#E2DDD2" stroke-width="1"/>
+<text x="41" y="495.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="end">100%</text>
+<text x="60.0" y="635.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="400" fill="#14242B" text-anchor="middle">18</text>
+<text x="60.0" y="647.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">(2 demos)</text>
+<text x="162.4" y="635.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="400" fill="#14242B" text-anchor="middle">32</text>
+<text x="162.4" y="647.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">(3 demos)</text>
+<text x="316.0" y="635.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="400" fill="#14242B" text-anchor="middle">53</text>
+<text x="316.0" y="647.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10" font-weight="400" fill="#5B676D" text-anchor="middle">(4 demos)</text>
+<text x="188.0" y="661.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="10.5" font-weight="400" fill="#5B676D" text-anchor="middle">teacher-labeled states</text>
+<path d="M60.0 589.5 L162.4 518.0 L316.0 602.5" fill="none" stroke="#14242B" stroke-width="2"/>
+<circle cx="162.4" cy="518.0" r="3.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<circle cx="316.0" cy="602.5" r="3.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<path d="M60.0 602.5 L162.4 596.0 L316.0 609.0" fill="none" stroke="#14242B" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="159.1" y="592.7" width="6.6" height="6.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<rect x="312.7" y="605.7" width="6.6" height="6.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<path d="M60.0 589.5 L162.4 609.0 L316.0 609.0" fill="none" stroke="#E0A100" stroke-width="2"/>
+<circle cx="162.4" cy="609.0" r="3.6" fill="#E0A100" stroke="#E0A100" stroke-width="1.5"/>
+<circle cx="316.0" cy="609.0" r="3.6" fill="#E0A100" stroke="#E0A100" stroke-width="1.5"/>
+<path d="M60.0 602.5 L162.4 622.0 L316.0 615.5" fill="none" stroke="#E0A100" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="159.1" y="618.7" width="6.6" height="6.6" fill="#E0A100" stroke="#E0A100" stroke-width="1.5"/>
+<rect x="312.7" y="612.2" width="6.6" height="6.6" fill="#E0A100" stroke="#E0A100" stroke-width="1.5"/>
+<circle cx="60.0" cy="589.5" r="3.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.5"/>
+<rect x="56.7" y="599.2" width="6.6" height="6.6" fill="#FFFFFF" stroke="#14242B" stroke-width="1.5"/>
+<circle cx="162.4" cy="518.0" r="8" fill="none" stroke="#14242B" stroke-width="1.2"/>
+<text x="174.4" y="522.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="700" fill="#14242B" text-anchor="start">80% peak</text>
+<text x="350" y="500.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="700" fill="#14242B" text-anchor="start">Peak success (states needed)</text>
+<line x1="350" y1="516.0" x2="368" y2="516.0" stroke="#14242B" stroke-width="2"/>
+<circle cx="359" cy="516.0" r="3.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<text x="374" y="520.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">Demos, two-draw NLL</text>
+<text x="374" y="533.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="700" fill="#14242B" text-anchor="start">80% at 32</text>
+<line x1="350" y1="546.0" x2="368" y2="546.0" stroke="#14242B" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="355.7" y="542.7" width="6.6" height="6.6" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<text x="374" y="550.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">Demos, MSE</text>
+<text x="374" y="563.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="700" fill="#14242B" text-anchor="start">20% at 32</text>
+<line x1="350" y1="576.0" x2="368" y2="576.0" stroke="#E0A100" stroke-width="2"/>
+<circle cx="359" cy="576.0" r="3.6" fill="#E0A100" stroke="#E0A100" stroke-width="1.5"/>
+<text x="374" y="580.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">Mix, two-draw NLL</text>
+<text x="374" y="593.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="700" fill="#14242B" text-anchor="start">no gain (25% at 18)</text>
+<line x1="350" y1="606.0" x2="368" y2="606.0" stroke="#E0A100" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="355.7" y="602.7" width="6.6" height="6.6" fill="#E0A100" stroke="#E0A100" stroke-width="1.5"/>
+<text x="374" y="610.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11" font-weight="400" fill="#5B676D" text-anchor="start">Mix, MSE</text>
+<text x="374" y="623.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="11.5" font-weight="700" fill="#14242B" text-anchor="start">no gain (15% at 18)</text>
+<text x="10" y="680.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">Only demonstrations with two-draw NLL improve with more labels: one extra demonstration (14 states) lifts</text>
+<text x="10" y="694.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">success from 25% to 80%. The 53-state pool adds a fumbled demonstration (22.5% once cleaned, N = 40). The</text>
+<text x="10" y="709.0" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B">500M student gains at most one start in any arm.</text>
+</svg>

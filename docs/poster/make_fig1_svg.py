@@ -103,7 +103,7 @@ def build() -> str:
 
     TOP, AH = 42, 82            # top row: acting
     BOT, BH = 178, 58           # bottom row: learning in the background
-    box(16, TOP, 150, AH, "Robot / sim", ["LIBERO-Object tasks", "one macro action", "per decision"], stroke=LINE)
+    box(16, TOP, 150, AH, "Robot / sim", ["LIBERO-Object task 1", "one macro action", "per decision"], stroke=LINE)
     box(246, TOP, 240, AH, "Student policy", ["SmolVLM2-2.2B (frozen) + 1.88M head", "acts every macro action",
                                               "77 ms p99 per decision"])
     box(572, TOP, 270, AH, "Laplace handoff", [

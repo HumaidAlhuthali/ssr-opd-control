@@ -4,7 +4,7 @@
 <text x="1168" y="26" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="end"><tspan font-weight="700">navy</tspan> = on the RTX 4090 <tspan font-weight="700" fill="#B07E00">gold dashed</tspan> = remote, asynchronous</text>
 <rect x="16" y="42" width="150" height="82" rx="0" fill="#FFFFFF" stroke="#B4BBBE" stroke-width="1.8"/>
 <text x="26" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Robot / sim</text>
-<text x="26" y="81" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">LIBERO-Object tasks</text>
+<text x="26" y="81" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">LIBERO-Object task 1</text>
 <text x="26" y="97" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">one macro action</text>
 <text x="26" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">per decision</text>
 <rect x="246" y="42" width="240" height="82" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.8"/>
