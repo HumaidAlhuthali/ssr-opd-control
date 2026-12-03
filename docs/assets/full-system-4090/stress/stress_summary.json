@@ -1,0 +1,465 @@
+[
+  {
+    "mode": "solo",
+    "seconds": 300.0,
+    "period_ms": 800.0,
+    "deadline_ms": 100.0,
+    "fake": false,
+    "decisions": 375,
+    "deadline_misses": 7,
+    "miss_fraction": 0.018666666666666668,
+    "decision_response_ms": {
+      "count": 375,
+      "p50": 84.63663098518737,
+      "p95": 96.40255869890098,
+      "p99": 103.66326681571078,
+      "max": 112.46952498913743
+    },
+    "inference_only_ms": {
+      "count": 375,
+      "p50": 84.5579250017181,
+      "p95": 96.30214100179728,
+      "p99": 103.56860369793137,
+      "max": 112.25083697354421
+    },
+    "start_lateness_ms": {
+      "count": 375,
+      "p50": 0.0706430000718683,
+      "p95": 0.18476029799785468,
+      "p99": 0.21937253593932837,
+      "max": 0.26235601399093866
+    },
+    "warmup_ms": {
+      "live": {
+        "count": 25,
+        "p50": 74.11133099230938,
+        "p95": 78.65233920747413,
+        "p99": 215.31431564944762,
+        "max": 258.15777500974946
+      },
+      "train": {
+        "count": 25,
+        "p50": 13.665131002198905,
+        "p95": 16.66770098963752,
+        "p99": 153.85498123127002,
+        "max": 197.07626299350522
+      },
+      "publish": {
+        "count": 12,
+        "p50": 9.89927549380809,
+        "p95": 12.688557953515554,
+        "p99": 13.792029998439832,
+        "max": 14.067898009670898
+      },
+      "gate": {
+        "count": 12,
+        "p50": 74.59181451122276,
+        "p95": 75.494961955701,
+        "p99": 75.5246931972215,
+        "max": 75.53212600760162
+      },
+      "swap": {
+        "count": 12,
+        "p50": 6.2955369940027595,
+        "p95": 7.330937159713358,
+        "p99": 7.472752237226814,
+        "max": 7.508206006605178
+      }
+    },
+    "swaps": 0,
+    "swap_ms": {
+      "count": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "rounds_completed": 0,
+    "round_latency_s": {
+      "p50": null,
+      "max": null
+    },
+    "updates": 0,
+    "updates_per_hour": 0.0,
+    "gate_decisions": 0,
+    "gate_decisions_per_hour": 0.0,
+    "teacher_arrivals": 5,
+    "dropped_arrivals": 0,
+    "scheduler": null,
+    "background_errors": [],
+    "workload": {
+      "candidates": 2,
+      "round_updates": 400,
+      "chunk_updates": 10,
+      "gate_decisions_per_candidate": 280,
+      "arrival_scale": 1.0
+    },
+    "telemetry": {
+      "gpu_samples": 2986,
+      "cpu_samples": 598,
+      "power_w_avg": 62.27174146014735,
+      "power_w_max": 213.01,
+      "energy_j": 18624.83493529117,
+      "energy_window_s": 299.2066849049879,
+      "gpu_mem_used_mib_max": 5461.0,
+      "gpu_util_avg": 8.01038178164769,
+      "gpu_temp_c_max": 49.0,
+      "cpu_load_avg": 0.01361238338653617,
+      "cpu_load_max": 0.19499999999999995
+    },
+    "limitations": "archived observations (no live physics or rendering); gate load = encoder+head decisions without gate-episode physics; PEAR arrivals replayed from a measured latency trace",
+    "torch_peak_allocated_mb_above_inference": 48.9951171875,
+    "torch_peak_allocated_mb": 4361.21630859375,
+    "energy_j_per_decision_total": 49.66622649410978
+  },
+  {
+    "mode": "scheduled",
+    "seconds": 600.0,
+    "period_ms": 800.0,
+    "deadline_ms": 100.0,
+    "fake": false,
+    "decisions": 750,
+    "deadline_misses": 38,
+    "miss_fraction": 0.050666666666666665,
+    "decision_response_ms": {
+      "count": 750,
+      "p50": 86.35429351124913,
+      "p95": 99.96372351597527,
+      "p99": 106.90819380484753,
+      "max": 124.18213998898864
+    },
+    "inference_only_ms": {
+      "count": 750,
+      "p50": 86.24982400215231,
+      "p95": 99.88133529841433,
+      "p99": 106.84691404108888,
+      "max": 124.0479160042014
+    },
+    "start_lateness_ms": {
+      "count": 750,
+      "p50": 0.16392150428146124,
+      "p95": 0.20344535296317184,
+      "p99": 0.21992193418554962,
+      "max": 0.37275199429132044
+    },
+    "warmup_ms": {
+      "live": {
+        "count": 25,
+        "p50": 74.44660799228586,
+        "p95": 77.98775939736515,
+        "p99": 224.47503124247265,
+        "max": 270.69021700299345
+      },
+      "train": {
+        "count": 25,
+        "p50": 15.470535989152268,
+        "p95": 19.481642992468547,
+        "p99": 129.0504293132105,
+        "max": 163.59163899323903
+      },
+      "publish": {
+        "count": 12,
+        "p50": 9.983284006011672,
+        "p95": 14.382351243693844,
+        "p99": 17.148299037071414,
+        "max": 17.8397859854158
+      },
+      "gate": {
+        "count": 12,
+        "p50": 74.96750149584841,
+        "p95": 77.1132511421456,
+        "p99": 77.77797981369076,
+        "max": 77.94416198157705
+      },
+      "swap": {
+        "count": 12,
+        "p50": 6.427447486203164,
+        "p95": 7.647491502575576,
+        "p99": 7.848980715498328,
+        "max": 7.899353018729016
+      }
+    },
+    "swaps": 8,
+    "swap_ms": {
+      "count": 8,
+      "p50": 6.6145665041403845,
+      "p95": 8.185975441301707,
+      "p99": 8.205349478230346,
+      "max": 8.210192987462506
+    },
+    "rounds_completed": 8,
+    "round_latency_s": {
+      "p50": 84.38026814248587,
+      "max": 153.38224543901742
+    },
+    "updates": 7200,
+    "updates_per_hour": 43251.91494739106,
+    "gate_decisions": 4997,
+    "gate_decisions_per_hour": 30018.030415571266,
+    "teacher_arrivals": 10,
+    "dropped_arrivals": 0,
+    "scheduler": {
+      "admissions": 5743,
+      "denials": {
+        "insufficient_slack": 482,
+        "budget": 115,
+        "circuit_open": 28063
+      },
+      "bound_violations": 5,
+      "budget_ms_per_min": 45000.0,
+      "guard_ms": 10.0,
+      "breaker_trips": 38
+    },
+    "background_errors": [],
+    "workload": {
+      "candidates": 2,
+      "round_updates": 400,
+      "chunk_updates": 10,
+      "gate_decisions_per_candidate": 280,
+      "arrival_scale": 1.0
+    },
+    "telemetry": {
+      "gpu_samples": 5982,
+      "cpu_samples": 1198,
+      "power_w_avg": 202.82780006686724,
+      "power_w_max": 266.77,
+      "energy_j": 121525.6108399473,
+      "energy_window_s": 599.2054956759966,
+      "gpu_mem_used_mib_max": 7831.0,
+      "gpu_util_avg": 45.9839518555667,
+      "gpu_temp_c_max": 59.0,
+      "cpu_load_avg": 0.08376360402048191,
+      "cpu_load_max": 0.3231058234189105
+    },
+    "limitations": "archived observations (no live physics or rendering); gate load = encoder+head decisions without gate-episode physics; PEAR arrivals replayed from a measured latency trace",
+    "torch_peak_allocated_mb_above_inference": 147.1826171875,
+    "torch_peak_allocated_mb": 4459.40380859375,
+    "energy_j_per_decision_total": 162.0341477865964
+  },
+  {
+    "mode": "unscheduled",
+    "seconds": 600.0,
+    "period_ms": 800.0,
+    "deadline_ms": 100.0,
+    "fake": false,
+    "decisions": 750,
+    "deadline_misses": 340,
+    "miss_fraction": 0.4533333333333333,
+    "decision_response_ms": {
+      "count": 750,
+      "p50": 97.4768454907462,
+      "p95": 144.52253919589563,
+      "p99": 152.06915639631916,
+      "max": 168.1322599761188
+    },
+    "inference_only_ms": {
+      "count": 750,
+      "p50": 97.42007100430783,
+      "p95": 144.46930210106072,
+      "p99": 151.9288049210445,
+      "max": 168.06716201244853
+    },
+    "start_lateness_ms": {
+      "count": 750,
+      "p50": 0.05902598786633462,
+      "p95": 0.17296500154770908,
+      "p99": 0.2305166286532767,
+      "max": 0.3833739901892841
+    },
+    "warmup_ms": {
+      "live": {
+        "count": 25,
+        "p50": 77.23745200200938,
+        "p95": 88.99707800010216,
+        "p99": 227.1808248700105,
+        "max": 270.11056398623623
+      },
+      "train": {
+        "count": 25,
+        "p50": 15.737302979687229,
+        "p95": 24.42877779249101,
+        "p99": 141.33091163705072,
+        "max": 178.12936499831267
+      },
+      "publish": {
+        "count": 12,
+        "p50": 10.573994004516862,
+        "p95": 12.553101599041836,
+        "p99": 13.473400326038247,
+        "max": 13.703475007787347
+      },
+      "gate": {
+        "count": 12,
+        "p50": 78.47345249319915,
+        "p95": 84.4262761893333,
+        "p99": 88.90611683746101,
+        "max": 90.02607699949294
+      },
+      "swap": {
+        "count": 12,
+        "p50": 6.441214500227943,
+        "p95": 7.108033055556006,
+        "p99": 7.609205810003915,
+        "max": 7.734498998615891
+      }
+    },
+    "swaps": 10,
+    "swap_ms": {
+      "count": 10,
+      "p50": 6.371931987814605,
+      "p95": 8.184228160826024,
+      "p99": 8.22891603660537,
+      "max": 8.240088005550206
+    },
+    "rounds_completed": 10,
+    "round_latency_s": {
+      "p50": 45.7692689095129,
+      "max": 64.90392188998521
+    },
+    "updates": 8000,
+    "updates_per_hour": 48057.111338874434,
+    "gate_decisions": 5600,
+    "gate_decisions_per_hour": 33639.977937212105,
+    "teacher_arrivals": 10,
+    "dropped_arrivals": 0,
+    "scheduler": null,
+    "background_errors": [],
+    "workload": {
+      "candidates": 2,
+      "round_updates": 400,
+      "chunk_updates": 10,
+      "gate_decisions_per_candidate": 280,
+      "arrival_scale": 1.0
+    },
+    "telemetry": {
+      "gpu_samples": 5983,
+      "cpu_samples": 1198,
+      "power_w_avg": 217.6966488383754,
+      "power_w_max": 283.47,
+      "energy_j": 130449.2189462794,
+      "energy_window_s": 599.2312910549808,
+      "gpu_mem_used_mib_max": 5792.0,
+      "gpu_util_avg": 46.748788233327765,
+      "gpu_temp_c_max": 63.0,
+      "cpu_load_avg": 0.06406139177930507,
+      "cpu_load_max": 0.19409547738693467
+    },
+    "limitations": "archived observations (no live physics or rendering); gate load = encoder+head decisions without gate-episode physics; PEAR arrivals replayed from a measured latency trace",
+    "torch_peak_allocated_mb_above_inference": 163.64990234375,
+    "torch_peak_allocated_mb": 4475.87109375,
+    "energy_j_per_decision_total": 173.93229192837254
+  },
+  {
+    "mode": "unscheduled_cpu",
+    "seconds": 300.0,
+    "period_ms": 800.0,
+    "deadline_ms": 100.0,
+    "fake": false,
+    "decisions": 375,
+    "deadline_misses": 219,
+    "miss_fraction": 0.584,
+    "decision_response_ms": {
+      "count": 375,
+      "p50": 107.39277198445052,
+      "p95": 159.63233379006851,
+      "p99": 164.93507475126535,
+      "max": 170.31934697297402
+    },
+    "inference_only_ms": {
+      "count": 375,
+      "p50": 107.33720200369135,
+      "p95": 159.5742246019654,
+      "p99": 164.71532218216453,
+      "max": 170.1613070035819
+    },
+    "start_lateness_ms": {
+      "count": 375,
+      "p50": 0.057055993238464,
+      "p95": 0.09342860430479052,
+      "p99": 0.23905983834993005,
+      "max": 0.4105749831069261
+    },
+    "warmup_ms": {
+      "live": {
+        "count": 25,
+        "p50": 99.73747099866159,
+        "p95": 270.0698166037909,
+        "p99": 351.75461886916287,
+        "max": 376.7818519845605
+      },
+      "train": {
+        "count": 25,
+        "p50": 21.498560992768034,
+        "p95": 64.44971399614587,
+        "p99": 147.8130601486189,
+        "max": 174.09835598664358
+      },
+      "publish": {
+        "count": 12,
+        "p50": 12.234604000695981,
+        "p95": 15.31980579457013,
+        "p99": 15.690305147727486,
+        "max": 15.782929986016825
+      },
+      "gate": {
+        "count": 12,
+        "p50": 79.37972449872177,
+        "p95": 143.57368253549788,
+        "p99": 173.78885168844138,
+        "max": 181.3426439766772
+      },
+      "swap": {
+        "count": 12,
+        "p50": 8.78576900868211,
+        "p95": 15.991369751282033,
+        "p99": 18.597813141532246,
+        "max": 19.249423989094794
+      }
+    },
+    "swaps": 4,
+    "swap_ms": {
+      "count": 4,
+      "p50": 7.367683501797728,
+      "p95": 8.309775553061627,
+      "p99": 8.399444713140838,
+      "max": 8.42186200316064
+    },
+    "rounds_completed": 4,
+    "round_latency_s": {
+      "p50": 56.59056614799192,
+      "max": 80.9141381449881
+    },
+    "updates": 4000,
+    "updates_per_hour": 48096.11113479185,
+    "gate_decisions": 2628,
+    "gate_decisions_per_hour": 31599.145015558246,
+    "teacher_arrivals": 5,
+    "dropped_arrivals": 0,
+    "scheduler": null,
+    "background_errors": [],
+    "workload": {
+      "candidates": 2,
+      "round_updates": 400,
+      "chunk_updates": 10,
+      "gate_decisions_per_candidate": 280,
+      "arrival_scale": 1.0
+    },
+    "telemetry": {
+      "gpu_samples": 2990,
+      "cpu_samples": 599,
+      "power_w_avg": 207.81861204013376,
+      "power_w_max": 258.72,
+      "energy_j": 62194.53576319307,
+      "energy_window_s": 299.2936973699834,
+      "gpu_mem_used_mib_max": 5735.0,
+      "gpu_util_avg": 44.92207357859532,
+      "gpu_temp_c_max": 60.0,
+      "cpu_load_avg": 0.04882684853389054,
+      "cpu_load_max": 0.27186910006293263
+    },
+    "limitations": "archived observations (no live physics or rendering); gate load = encoder+head decisions without gate-episode physics; PEAR arrivals replayed from a measured latency trace",
+    "torch_peak_allocated_mb_above_inference": 57.0576171875,
+    "torch_peak_allocated_mb": 4369.27880859375,
+    "energy_j_per_decision_total": 165.85209536851485
+  }
+]

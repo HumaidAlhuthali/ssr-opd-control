@@ -82,7 +82,7 @@ Reverse KL is excluded: a probability conditioned on one sampled reasoning trace
 - Demonstration-heavy training: demonstrations are at least 75% of states and weigh 2:1.
 - Two-draw NLL loss, with a fresh refit of the whole pool each round.
 - Several candidate heads per round, chosen by the closed-loop gate (Section 3).
-- *Corrections remain under test: a fair rerun with the team's recipe and 3 seeds is in progress.*
+- *Fair matched-recipe rerun (P3, `F_fair` on `VAL 10–29`):* single-step corrections scored **`2.67/20` mean** across 3 seeds (`5, 0, 3 / 20` fresh; `6, 5 / 20` parent-init) vs `demos32`'s **`11.67/20`** (`11, 15, 9 / 20`, recipe check `8/20`) — decisively confirming demonstration-heavy under the exact same recipe.
 
 ---
 
@@ -219,18 +219,20 @@ The student head maps frozen VLM features to a last hidden layer, φ(x) ∈ ℝ�
 | Takeover signal | Ensemble disagreement | **Refuted**: Laplace is best, but none qualifies |
 | Scheduling needed | Yes | **Confirmed** (8.1× vs 1.2×) |
 
-**Key results of the full system on the RTX 4090** *(pending; to be filled from the runs)*:
-- **[FIG 6a] Real-time stress test** *(pending)*. Our scheduler vs unscheduled on the same workload: p99 latency, deadline misses, energy per decision and per update.
-- **[FIG 6b] Continual learning curve** *(pending)*. Deployed success against wall-clock hours across rounds, the teacher's share of control and PEAR calls per hour.
-- **[TABLE 6c] Gate decisions per round** *(pending)*.
-- **[FIG 6d] TinyML extras** *(pending)*. Compressed replay memory (int8: 9.2 vs 27.5 MB per 1,000 states) and success vs memory for 500M vs 2.2B.
+**Key results of the full system on the RTX 4090** *(measured Dec 2, 2026; see `docs/full-system-4090-results.md`)*:
+- **[FIG 6a] Real-time stress test** (`docs/poster/fig6a-stress-test.png`): archived-observation replay with replayed PEAR latencies (800 ms macro period, 100 ms deadline). `ResourceGate` keeps p99 within **`1.03×`** of `solo` (`106.9` vs `103.7 ms`) and cuts deadline misses **8.9×** vs `unscheduled` GPU (`5.1%` vs `45.3%`) and **11.5×** vs `unscheduled_cpu` (`58.4%`), while preserving **`80%`** of rounds (`8` vs `10`) and **`90%`** of updates/h (`43.3k` vs `48.1k`) at lower average GPU power (`202.8 W / 162.0 J/dec` vs `217.7 W / 173.9 J/dec`), `6.6 ms` p50 atomic swap, and `+147 MB` training VRAM overhead.
+- **[FIG 6b] Continual learning curve** *(updating live from P2 Rounds 1–2)*: Round 0 (`warm18`) `5/20` VAL (`5/20` on `30–49`) → Round 1 deployed `fresh_u1600_s7` at **`11/20` VAL** (`+8/−2`, McNemar $p = 0.055$, off-device Modal B200 PEAR `13.0–15.6 s` median/turn); Round 1 `30–49` and Round 2 running now.
+- **[TABLE 6c] Gate decisions per round** *(Round 1 done; Round 2 running)*: Round 1 candidates on `VAL 10–29`: `fresh_u400_s7` `10/20` (`+7/−2`, $p=0.090$), `fresh_u400_s11` `2/20` (`+1/−4`, $p=0.969$, blocked regression), **`fresh_u1600_s7` `11/20`** (`+8/−2`, $p=0.055$, **DEPLOYED**).
+- **[FIG 6d] TinyML extras** (`docs/poster/fig6d-tinyml-extras.png`):
+  - *Model scaling:* SmolVLM2-2.2B (`4.56 GB`, `91.7 ms` concurrent p99) hits **`16/20`** vs 500M (`1.10 GB`, `70.1 ms` p99) at **`5/20`** (`+3.2×` success while staying <100 ms).
+  - *Compressed replay memory (`demos32`, seed 7, discrete gripper/history kept exact):* `fp32` `27.5 MB/1k` (`8/20`, team ref `11/20`) → **`fp16` `15.3 MB/1k` (`1.79×` smaller, `11/20` zero loss)** → **`int8` `9.2 MB/1k` (`2.97×` smaller, `0/20` total closed-loop collapse)**.
 
 **Limitations.**
 - 20 starts per evaluation.
-- A single task family.
-- Starts reused from earlier development, so no result here is confirmatory.
-- Timing tests replay recorded observations.
-- Corrections are still being re-tested under a matched recipe.
+- A single task family (`LIBERO-Object`, Object1).
+- Starts `30–49` were reused from earlier development, so no result here is confirmatory.
+- P1 timing/energy tests replay archived observations with replayed PEAR latencies on a desktop 4090 (even `solo` had `1.9%` misses at `103.7 ms` p99).
+- P2 runs real LIBERO episodes and live off-device PEAR as separate ordered processes (full single-process scheduler integration is next week's work).
 
 ---
 
