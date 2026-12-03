@@ -1,0 +1,126 @@
+{
+  "rows": [
+    {
+      "arm": "baseline",
+      "deploy": true,
+      "gate_reason": "(counterfactual) fresh-label loss improved",
+      "fresh_t": 1.6184802124210587,
+      "fresh_improvement": 0.9271405339241028,
+      "retention_t": -1.8948302830672465,
+      "new_task_delta": "-4/20",
+      "old_task_delta": "+0/10",
+      "native_regressed": true,
+      "native_improved": false
+    },
+    {
+      "arm": "fixed_gate",
+      "deploy": false,
+      "gate_reason": "old-task retention: child reliably worse (forgetting)",
+      "fresh_t": -1.8948302830672465,
+      "fresh_improvement": -0.7756144791841507,
+      "retention_t": -1.8948302830672465,
+      "new_task_delta": "-4/20",
+      "old_task_delta": "+0/10",
+      "native_regressed": true,
+      "native_improved": false
+    },
+    {
+      "arm": "gate_upd1600",
+      "deploy": false,
+      "gate_reason": "old-task retention: child reliably worse (forgetting)",
+      "fresh_t": -4.373730478196662,
+      "fresh_improvement": -1.644161307811737,
+      "retention_t": -4.373730478196662,
+      "new_task_delta": "+4/20",
+      "old_task_delta": "+0/10",
+      "native_regressed": false,
+      "native_improved": true
+    },
+    {
+      "arm": "no_replay",
+      "deploy": true,
+      "gate_reason": "(counterfactual) fresh-label loss not reliably worse",
+      "fresh_t": -0.6104672088054595,
+      "fresh_improvement": -0.7720843255519867,
+      "retention_t": -3.0485206867244026,
+      "new_task_delta": "-5/20",
+      "old_task_delta": "+0/10",
+      "native_regressed": true,
+      "native_improved": false
+    },
+    {
+      "arm": "per_label16",
+      "deploy": true,
+      "gate_reason": "(counterfactual) fresh-label loss improved",
+      "fresh_t": 1.7464681187546387,
+      "fresh_improvement": 0.7232981324195862,
+      "retention_t": -1.0508927050932555,
+      "new_task_delta": "-2/20",
+      "old_task_delta": null,
+      "native_regressed": true,
+      "native_improved": false
+    },
+    {
+      "arm": "per_label4",
+      "deploy": true,
+      "gate_reason": "(counterfactual) fresh-label loss improved",
+      "fresh_t": 1.4634694380027389,
+      "fresh_improvement": 0.6987778544425964,
+      "retention_t": -1.9309840714084558,
+      "new_task_delta": "-4/20",
+      "old_task_delta": null,
+      "native_regressed": true,
+      "native_improved": false
+    },
+    {
+      "arm": "recent_half",
+      "deploy": false,
+      "gate_reason": "(counterfactual) fewer than 4 fresh labels",
+      "fresh_t": null,
+      "fresh_improvement": null,
+      "retention_t": -4.112981238712869,
+      "new_task_delta": "+7/20",
+      "old_task_delta": "+0/10",
+      "native_regressed": false,
+      "native_improved": true
+    },
+    {
+      "arm": "upd100",
+      "deploy": true,
+      "gate_reason": "(counterfactual) fresh-label loss not reliably worse",
+      "fresh_t": -0.33632672903671573,
+      "fresh_improvement": -0.25946757197380066,
+      "retention_t": -0.8767880082505258,
+      "new_task_delta": "+1/20",
+      "old_task_delta": null,
+      "native_regressed": false,
+      "native_improved": false
+    },
+    {
+      "arm": "upd1600",
+      "deploy": true,
+      "gate_reason": "(counterfactual) fresh-label loss improved",
+      "fresh_t": 1.34543671176995,
+      "fresh_improvement": 1.247668445110321,
+      "retention_t": -4.373730478196662,
+      "new_task_delta": "+4/20",
+      "old_task_delta": null,
+      "native_regressed": false,
+      "native_improved": true
+    }
+  ],
+  "missed_regressions": [
+    "baseline",
+    "no_replay",
+    "per_label16",
+    "per_label4"
+  ],
+  "false_alarms": [
+    "gate_upd1600",
+    "recent_half"
+  ],
+  "spearman_fresh_vs_native": 0.1428571428571429,
+  "n_deployed": 6,
+  "n_rejected": 3,
+  "verdict": "gate UNSAFE: it deployed heads that regressed natively -- tighten t_min or add retention data"
+}

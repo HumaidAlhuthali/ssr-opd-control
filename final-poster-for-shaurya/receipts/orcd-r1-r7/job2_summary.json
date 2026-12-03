@@ -1,0 +1,18 @@
+{
+  "h200_pear_latency": {
+    "count": 87,
+    "p50_s": 68.74221229553223,
+    "p95_s": 214.45270507335667,
+    "min_s": 15.565107583999634,
+    "max_s": 428.1550703048706
+  },
+  "clean_demos": [
+    "object2-train2"
+  ],
+  "total_states": 14,
+  "warm_states": 14,
+  "object2_heldout_30_49": {
+    "22b-mse-all_demos-14st": "0/20",
+    "22b-forward_kl-all_demos-14st": "0/20"
+  }
+}

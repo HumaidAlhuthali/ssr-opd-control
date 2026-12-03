@@ -1,0 +1,829 @@
+{
+  "protocol_hash": "5472b3ee8ee6e20aa3a972e29add67a2f66768a520f065dbff2cd95d97b9fd0e",
+  "provenance": "model",
+  "hardware": "MIT ORCD NVIDIA L40S 48GB (SmolVLM2-2.2B .venv-cu130 + LIBERO native pear_waypoint)",
+  "suite": "libero_object",
+  "task": 1,
+  "interval_ms": 273.73392885,
+  "calibration": {
+    "condition": "demos32-nll",
+    "commands": 110,
+    "starts": [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "quantile": 0.95
+  },
+  "validation_scores": {
+    "warm18-nll": {
+      "successes": 1,
+      "attempts": 5
+    },
+    "demos32-nll": {
+      "successes": 1,
+      "attempts": 5
+    },
+    "j4-handoff-filtered": {
+      "successes": 1,
+      "attempts": 5
+    }
+  },
+  "validation_student_scores": {
+    "warm18-nll": {
+      "successes": 1,
+      "attempts": 5
+    },
+    "demos32-nll": {
+      "successes": 1,
+      "attempts": 5
+    },
+    "j4-handoff-filtered": {
+      "successes": 1,
+      "attempts": 5
+    }
+  },
+  "target_success": 0.8,
+  "conditions": {
+    "warm18-nll": {
+      "profile": {
+        "teacher_response_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "student_action_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "student_update_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "peak_device_memory_bytes": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        }
+      },
+      "condition": "warm18-nll",
+      "role": "student",
+      "successes": 8,
+      "attempts": 20,
+      "success_rate": 0.4,
+      "wilson95": [
+        0.2188065323728171,
+        0.6134184992377468
+      ],
+      "outcomes": {
+        "native_limit": 12,
+        "success": 8
+      },
+      "attempts_detail": [
+        {
+          "start": 30,
+          "episode_id": "b7c23757-234e-40ed-a3d7-1f374d91955d",
+          "status": "native_limit",
+          "elapsed_ms": 8753.262703,
+          "commands": 19,
+          "error": null
+        },
+        {
+          "start": 31,
+          "episode_id": "0a9c976f-b5ba-4631-a5de-55feb552bf9e",
+          "status": "success",
+          "elapsed_ms": 4277.899072,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 32,
+          "episode_id": "4cae17ba-a116-448a-a6ba-40c94f6f9488",
+          "status": "success",
+          "elapsed_ms": 4239.762896,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 33,
+          "episode_id": "12363acd-e777-4bb2-9da0-016f84ac5d10",
+          "status": "native_limit",
+          "elapsed_ms": 9130.391517,
+          "commands": 20,
+          "error": null
+        },
+        {
+          "start": 34,
+          "episode_id": "6bd2d9f0-e846-451c-aebb-500be15d2f02",
+          "status": "success",
+          "elapsed_ms": 4195.221453,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 35,
+          "episode_id": "ce9499b0-81b1-442e-b752-347f61101757",
+          "status": "native_limit",
+          "elapsed_ms": 9984.849023,
+          "commands": 22,
+          "error": null
+        },
+        {
+          "start": 36,
+          "episode_id": "a8aa5974-c87f-44b3-9aca-5dc1e26b7a41",
+          "status": "native_limit",
+          "elapsed_ms": 9637.988248,
+          "commands": 22,
+          "error": null
+        },
+        {
+          "start": 37,
+          "episode_id": "94189be0-2f78-437e-88ca-6c77b6133632",
+          "status": "success",
+          "elapsed_ms": 4248.850082,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 38,
+          "episode_id": "eaa90355-1078-42ed-90fd-9f3ffb75ff6c",
+          "status": "success",
+          "elapsed_ms": 4373.358945,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 39,
+          "episode_id": "675727ff-35d0-4e3e-aa04-c9355c75e5dd",
+          "status": "success",
+          "elapsed_ms": 4356.132551,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 40,
+          "episode_id": "93cf2fbe-ad3c-4e90-bd6c-6bc40510c4a0",
+          "status": "native_limit",
+          "elapsed_ms": 9855.170718,
+          "commands": 22,
+          "error": null
+        },
+        {
+          "start": 41,
+          "episode_id": "3e2eb997-033a-4d97-a3ab-d703588702fb",
+          "status": "native_limit",
+          "elapsed_ms": 9671.093793,
+          "commands": 22,
+          "error": null
+        },
+        {
+          "start": 42,
+          "episode_id": "eb90b301-b156-45af-b618-5ea00116412b",
+          "status": "native_limit",
+          "elapsed_ms": 9902.383181,
+          "commands": 22,
+          "error": null
+        },
+        {
+          "start": 43,
+          "episode_id": "0f23b898-817f-4a75-8299-9cc2de7b83d9",
+          "status": "native_limit",
+          "elapsed_ms": 10673.295244,
+          "commands": 25,
+          "error": null
+        },
+        {
+          "start": 44,
+          "episode_id": "6a9a71ba-2c7b-4ea7-92d6-1eda3b434754",
+          "status": "success",
+          "elapsed_ms": 4210.090631,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 45,
+          "episode_id": "fe52400e-f861-44f8-bea5-c54e5fc07257",
+          "status": "native_limit",
+          "elapsed_ms": 9102.218972,
+          "commands": 20,
+          "error": null
+        },
+        {
+          "start": 46,
+          "episode_id": "38693c76-bb75-4d13-81a6-89dd8723050f",
+          "status": "native_limit",
+          "elapsed_ms": 9339.218089,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 47,
+          "episode_id": "b11100a6-8ca7-42b8-bcf3-0fc76c1cc9df",
+          "status": "success",
+          "elapsed_ms": 4233.562019,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 48,
+          "episode_id": "6dedbda7-406d-45ac-870c-53e3661c0d4d",
+          "status": "native_limit",
+          "elapsed_ms": 9738.697035,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 49,
+          "episode_id": "ae5392ed-6b85-41ea-8f2a-3d014b5a4bfc",
+          "status": "native_limit",
+          "elapsed_ms": 10017.063253,
+          "commands": 23,
+          "error": null
+        }
+      ],
+      "median_episode_ms": 9116.3052445,
+      "p95_episode_ms": 10049.874852550001,
+      "timing": {
+        "commands": 323,
+        "median_ms": 259.280449,
+        "p95_ms": 272.2509028,
+        "late": 8,
+        "late_fraction": 0.02476780185758514
+      },
+      "timing_by_actor": {
+        "student": {
+          "commands": 323,
+          "median_ms": 259.280449,
+          "p95_ms": 272.2509028,
+          "late": 8,
+          "late_fraction": 0.02476780185758514
+        }
+      },
+      "failed_dispatches": 0,
+      "teacher_actions": 0,
+      "teacher_labels_requested": 0,
+      "label_status_unknown": 0,
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      },
+      "limits": {},
+      "budget_status": {}
+    },
+    "demos32-nll": {
+      "profile": {
+        "teacher_response_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "student_action_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "student_update_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "peak_device_memory_bytes": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        }
+      },
+      "condition": "demos32-nll",
+      "role": "student",
+      "successes": 14,
+      "attempts": 20,
+      "success_rate": 0.7,
+      "wilson95": [
+        0.4810271816464765,
+        0.8545227551323956
+      ],
+      "outcomes": {
+        "success": 14,
+        "native_limit": 6
+      },
+      "attempts_detail": [
+        {
+          "start": 30,
+          "episode_id": "1d874e06-24da-4f68-8f25-85fae6f8dd0f",
+          "status": "success",
+          "elapsed_ms": 4316.953172,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 31,
+          "episode_id": "f69f309e-00a9-49c5-b759-9db40b9fec67",
+          "status": "success",
+          "elapsed_ms": 4229.730278,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 32,
+          "episode_id": "53081991-3520-458d-9e88-d5e303298a94",
+          "status": "success",
+          "elapsed_ms": 4252.841946,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 33,
+          "episode_id": "166a4dc5-d23e-42b2-bb26-52eb35421f01",
+          "status": "native_limit",
+          "elapsed_ms": 14429.606061,
+          "commands": 40,
+          "error": null
+        },
+        {
+          "start": 34,
+          "episode_id": "e5f56aa7-c529-4b5a-864e-af29aec50a6a",
+          "status": "success",
+          "elapsed_ms": 4289.500188,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 35,
+          "episode_id": "dfc8d6ce-4b12-4b34-897b-c8b711d33f67",
+          "status": "native_limit",
+          "elapsed_ms": 10073.942724,
+          "commands": 23,
+          "error": null
+        },
+        {
+          "start": 36,
+          "episode_id": "a208b223-e55a-4947-941c-1efd491d07ce",
+          "status": "success",
+          "elapsed_ms": 4386.363572,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 37,
+          "episode_id": "5e240213-41fe-46e6-b0e5-cab04745ab32",
+          "status": "success",
+          "elapsed_ms": 4234.509042,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 38,
+          "episode_id": "2ede00aa-4f23-414e-aa26-beaa94626166",
+          "status": "native_limit",
+          "elapsed_ms": 12447.849927,
+          "commands": 32,
+          "error": null
+        },
+        {
+          "start": 39,
+          "episode_id": "9c0b4a1d-296b-4d6c-aab3-fbd66b6ce45a",
+          "status": "native_limit",
+          "elapsed_ms": 9617.22695,
+          "commands": 20,
+          "error": null
+        },
+        {
+          "start": 40,
+          "episode_id": "844f85c6-2188-4dcf-8e98-c68c52f13713",
+          "status": "success",
+          "elapsed_ms": 4307.848282,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 41,
+          "episode_id": "e5f7c988-8334-4583-9254-873d015fb317",
+          "status": "success",
+          "elapsed_ms": 5084.084705,
+          "commands": 10,
+          "error": null
+        },
+        {
+          "start": 42,
+          "episode_id": "ada249bd-f5ab-49b5-9d4c-7ffff936c9d7",
+          "status": "success",
+          "elapsed_ms": 4203.577394,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 43,
+          "episode_id": "04543ffc-6966-4de8-ad2e-a07efb2a3a95",
+          "status": "success",
+          "elapsed_ms": 4347.225828,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 44,
+          "episode_id": "b1f1b9e0-7170-48a6-8b38-43ee287a5908",
+          "status": "success",
+          "elapsed_ms": 4238.036803,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 45,
+          "episode_id": "0ac4b0b3-6f09-4592-9b49-1184700be2b1",
+          "status": "native_limit",
+          "elapsed_ms": 9136.175094,
+          "commands": 20,
+          "error": null
+        },
+        {
+          "start": 46,
+          "episode_id": "6a411677-7daf-4616-bf44-6abe44fa8f06",
+          "status": "success",
+          "elapsed_ms": 7906.471536,
+          "commands": 18,
+          "error": null
+        },
+        {
+          "start": 47,
+          "episode_id": "ebe9e0ce-ddd0-4568-8d10-529f25b44ba4",
+          "status": "success",
+          "elapsed_ms": 4389.068396,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 48,
+          "episode_id": "9ca0adfb-070c-4ee9-b0ad-d25fe9f0e00b",
+          "status": "native_limit",
+          "elapsed_ms": 10432.449261,
+          "commands": 24,
+          "error": null
+        },
+        {
+          "start": 49,
+          "episode_id": "057d10f6-1cd2-467b-a658-24cb4a133fd1",
+          "status": "success",
+          "elapsed_ms": 4996.082164,
+          "commands": 10,
+          "error": null
+        }
+      ],
+      "median_episode_ms": 4387.715984,
+      "p95_episode_ms": 12546.9377337,
+      "timing": {
+        "commands": 285,
+        "median_ms": 260.750569,
+        "p95_ms": 274.5375722,
+        "late": 18,
+        "late_fraction": 0.06315789473684211
+      },
+      "timing_by_actor": {
+        "student": {
+          "commands": 285,
+          "median_ms": 260.750569,
+          "p95_ms": 274.5375722,
+          "late": 18,
+          "late_fraction": 0.06315789473684211
+        }
+      },
+      "failed_dispatches": 0,
+      "teacher_actions": 0,
+      "teacher_labels_requested": 0,
+      "label_status_unknown": 0,
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      },
+      "limits": {},
+      "budget_status": {}
+    },
+    "j4-handoff-filtered": {
+      "profile": {
+        "teacher_response_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "student_action_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "student_update_ms": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        },
+        "peak_device_memory_bytes": {
+          "samples": 0,
+          "median": null,
+          "p95": null,
+          "peak": null
+        }
+      },
+      "condition": "j4-handoff-filtered",
+      "role": "student",
+      "successes": 4,
+      "attempts": 20,
+      "success_rate": 0.2,
+      "wilson95": [
+        0.08065766257979806,
+        0.4160174322518935
+      ],
+      "outcomes": {
+        "native_limit": 16,
+        "success": 4
+      },
+      "attempts_detail": [
+        {
+          "start": 30,
+          "episode_id": "b8a5f3ad-2509-457d-890b-8712c34841c8",
+          "status": "native_limit",
+          "elapsed_ms": 8872.85035,
+          "commands": 18,
+          "error": null
+        },
+        {
+          "start": 31,
+          "episode_id": "9d290a9c-cfa1-4f25-896c-7fd40969fe56",
+          "status": "native_limit",
+          "elapsed_ms": 8731.930048,
+          "commands": 18,
+          "error": null
+        },
+        {
+          "start": 32,
+          "episode_id": "df0fb9a5-d5ac-48c5-99af-f887de39d534",
+          "status": "success",
+          "elapsed_ms": 4421.946283,
+          "commands": 9,
+          "error": null
+        },
+        {
+          "start": 33,
+          "episode_id": "a2da9a7f-329e-4b3e-9aa9-c8d089fd8899",
+          "status": "success",
+          "elapsed_ms": 4580.650384,
+          "commands": 9,
+          "error": null
+        },
+        {
+          "start": 34,
+          "episode_id": "5e135494-159c-47db-b66b-cd3149937d75",
+          "status": "native_limit",
+          "elapsed_ms": 9802.614784,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 35,
+          "episode_id": "2a04f22f-997b-462b-9918-d488d1a8da62",
+          "status": "native_limit",
+          "elapsed_ms": 8646.437285,
+          "commands": 18,
+          "error": null
+        },
+        {
+          "start": 36,
+          "episode_id": "deb2be18-7ca9-4c3f-9e94-863e7bac0717",
+          "status": "native_limit",
+          "elapsed_ms": 9420.894377,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 37,
+          "episode_id": "ab2f9473-679e-48e1-ad70-b91dc4c3de36",
+          "status": "native_limit",
+          "elapsed_ms": 9205.492911,
+          "commands": 19,
+          "error": null
+        },
+        {
+          "start": 38,
+          "episode_id": "58afb1cb-a95b-4c20-92d8-1ed62f1ed5de",
+          "status": "native_limit",
+          "elapsed_ms": 8371.083685,
+          "commands": 17,
+          "error": null
+        },
+        {
+          "start": 39,
+          "episode_id": "8ae0d0e4-2c68-4af8-8d88-2de94eea44f3",
+          "status": "success",
+          "elapsed_ms": 4274.123943,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 40,
+          "episode_id": "dd6f3d5f-26a9-47da-9250-2ff336a9a7ac",
+          "status": "native_limit",
+          "elapsed_ms": 9353.48947,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 41,
+          "episode_id": "31be792c-b375-4a97-a69d-20301cd6b188",
+          "status": "native_limit",
+          "elapsed_ms": 8898.897059,
+          "commands": 19,
+          "error": null
+        },
+        {
+          "start": 42,
+          "episode_id": "fd4afef1-1018-49e9-8be0-2e41eb7e28b6",
+          "status": "success",
+          "elapsed_ms": 4235.90905,
+          "commands": 8,
+          "error": null
+        },
+        {
+          "start": 43,
+          "episode_id": "807b2227-3db6-4340-be54-82b22c5669f9",
+          "status": "native_limit",
+          "elapsed_ms": 8989.672677,
+          "commands": 19,
+          "error": null
+        },
+        {
+          "start": 44,
+          "episode_id": "393b9aa4-46a4-4a36-bf3f-fe63c8270821",
+          "status": "native_limit",
+          "elapsed_ms": 9211.189401,
+          "commands": 20,
+          "error": null
+        },
+        {
+          "start": 45,
+          "episode_id": "fa14715f-8f3d-4c64-98e3-7789d8e78e07",
+          "status": "native_limit",
+          "elapsed_ms": 8857.041627,
+          "commands": 19,
+          "error": null
+        },
+        {
+          "start": 46,
+          "episode_id": "20bd720d-50d3-4d92-b55e-4bc51b999a00",
+          "status": "native_limit",
+          "elapsed_ms": 9518.022476,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 47,
+          "episode_id": "6b819bc8-dd7a-4fdf-a159-10016b34f17b",
+          "status": "native_limit",
+          "elapsed_ms": 9677.211701,
+          "commands": 21,
+          "error": null
+        },
+        {
+          "start": 48,
+          "episode_id": "de58a218-2168-4d01-9228-6264c2311117",
+          "status": "native_limit",
+          "elapsed_ms": 8915.376553,
+          "commands": 19,
+          "error": null
+        },
+        {
+          "start": 49,
+          "episode_id": "9d88daea-2957-47f3-9259-59b10cf94eb2",
+          "status": "native_limit",
+          "elapsed_ms": 8703.140636,
+          "commands": 18,
+          "error": null
+        }
+      ],
+      "median_episode_ms": 8885.873704500002,
+      "p95_episode_ms": 9683.48185515,
+      "timing": {
+        "commands": 343,
+        "median_ms": 260.192826,
+        "p95_ms": 273.72148799999997,
+        "late": 18,
+        "late_fraction": 0.052478134110787174
+      },
+      "timing_by_actor": {
+        "student": {
+          "commands": 343,
+          "median_ms": 260.192826,
+          "p95_ms": 273.72148799999997,
+          "late": 18,
+          "late_fraction": 0.052478134110787174
+        }
+      },
+      "failed_dispatches": 0,
+      "teacher_actions": 0,
+      "teacher_labels_requested": 0,
+      "label_status_unknown": 0,
+      "accounting": {
+        "teacher_queries": 0,
+        "training_gpu_seconds": 0.0
+      },
+      "limits": {},
+      "budget_status": {}
+    }
+  },
+  "scheduler_streams": {},
+  "missing_test_groups": [
+    "demos32-nll-cpu-unsched"
+  ],
+  "learning_curves": {
+    "warmstart": {
+      "points": [
+        {
+          "labels": 18,
+          "condition": "warm18-nll",
+          "successes": 8,
+          "attempts": 20,
+          "success_rate": 0.4
+        }
+      ],
+      "first_observed_target_labels": null
+    },
+    "handoff_opd": {
+      "points": [
+        {
+          "labels": 26,
+          "condition": "j4-handoff-filtered",
+          "successes": 4,
+          "attempts": 20,
+          "success_rate": 0.2
+        }
+      ],
+      "first_observed_target_labels": null
+    },
+    "offline": {
+      "points": [
+        {
+          "labels": 32,
+          "condition": "demos32-nll",
+          "successes": 14,
+          "attempts": 20,
+          "success_rate": 0.7
+        }
+      ],
+      "first_observed_target_labels": null
+    },
+    "offline_cpu_replay": {
+      "points": [],
+      "first_observed_target_labels": null
+    }
+  },
+  "paired_comparisons": [
+    {
+      "reference": "warm18-nll",
+      "candidate": "demos32-nll",
+      "pairs": 20,
+      "gained": 8,
+      "lost": 2,
+      "success_rate_difference": 0.3,
+      "exact_paired_p": 0.109375,
+      "budget_status": {}
+    },
+    {
+      "reference": "warm18-nll",
+      "candidate": "j4-handoff-filtered",
+      "pairs": 20,
+      "gained": 2,
+      "lost": 6,
+      "success_rate_difference": -0.2,
+      "exact_paired_p": 0.2890625,
+      "budget_status": {}
+    },
+    {
+      "reference": "demos32-nll",
+      "candidate": "j4-handoff-filtered",
+      "pairs": 20,
+      "gained": 2,
+      "lost": 12,
+      "success_rate_difference": -0.5,
+      "exact_paired_p": 0.012939453125,
+      "budget_status": {}
+    },
+    {
+      "reference": "demos32-nll",
+      "candidate": "demos32-nll-cpu-unsched",
+      "missing": [
+        "demos32-nll-cpu-unsched"
+      ]
+    }
+  ]
+}

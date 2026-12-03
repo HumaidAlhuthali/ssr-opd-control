@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="384" viewBox="0 0 1184 384">
+<rect x="0" y="0" width="1184" height="384" rx="0" fill="#F1ECDF" stroke="none" stroke-width="0"/>
+<text x="16" y="26" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700" font-size="15">(a) System and loops</tspan><tspan fill="#5B676D" font-size="12.5"> 2.2B student on one RTX 4090 · PEAR-27B teacher on a remote GPU</tspan></text>
+<text x="1168" y="26" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="end"><tspan font-weight="700">navy</tspan> = on the RTX 4090 <tspan font-weight="700" fill="#B07E00">gold dashed</tspan> = remote, asynchronous</text>
+<rect x="16" y="42" width="150" height="82" rx="0" fill="#FFFFFF" stroke="#B4BBBE" stroke-width="1.8"/>
+<text x="26" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Robot / sim</text>
+<text x="26" y="81" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">LIBERO-Object tasks</text>
+<text x="26" y="97" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">one macro action</text>
+<text x="26" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">per decision</text>
+<rect x="246" y="42" width="240" height="82" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.8"/>
+<text x="256" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Student policy</text>
+<text x="256" y="81" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">SmolVLM2-2.2B (frozen) + 1.88M head</text>
+<text x="256" y="97" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">acts every macro action</text>
+<text x="256" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">77 ms p99 per decision</text>
+<rect x="572" y="42" width="270" height="82" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.8"/>
+<text x="582" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Laplace handoff</text>
+<text x="832" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="700" fill="#E0A100" text-anchor="end">§3</text>
+<text x="582" y="82" font-family="'STIX Two Math', serif" font-size="14" font-weight="400" fill="#14242B" text-anchor="start">u(x) = φ(x)<tspan font-size="9" dy="-6">T</tspan><tspan dy="6"> S φ(x)</tspan></text>
+<text x="582" y="97" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">failed and max u &gt; Q<tspan font-size="9" dy="3">95</tspan><tspan dy="-3"> → full demonstration</tspan></text>
+<text x="582" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">u &gt; Q<tspan font-size="9" dy="3">88</tspan><tspan dy="-3"> → single-step corrections</tspan></text>
+<rect x="962" y="42" width="206" height="82" rx="0" fill="#FFFFFF" stroke="#E0A100" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="972" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">PEAR-27B teacher</text>
+<text x="972" y="81" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">remote GPU (H200), async</text>
+<text x="972" y="97" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">69 s p50 per call</text>
+<text x="972" y="113" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">2 sampled actions per query</text>
+<rect x="246" y="178" width="240" height="58" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.8"/>
+<text x="256" y="199" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Closed-loop gate</text>
+<text x="476" y="199" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="700" fill="#E0A100" text-anchor="end">§3</text>
+<text x="256" y="217" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">20 real episodes per candidate</text>
+<rect x="526" y="178" width="230" height="58" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.8"/>
+<text x="536" y="199" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Shadow training</text>
+<text x="746" y="199" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="700" fill="#E0A100" text-anchor="end">§2</text>
+<text x="536" y="217" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">two-draw NLL, fresh refit, 1.25 ms/step</text>
+<rect x="796" y="178" width="214" height="58" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.8"/>
+<text x="806" y="199" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="15" font-weight="700" fill="#14242B" text-anchor="start">Experience buffer</text>
+<text x="1000" y="199" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="700" fill="#E0A100" text-anchor="end">§2</text>
+<text x="806" y="217" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#5B676D" text-anchor="start">≥ 75% demos (weight 2:1) + replay</text>
+<line x1="166" y1="70" x2="237.0" y2="70.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M246 70 L237.0 74.5 L237.0 65.5 Z" fill="#14242B"/>
+<text x="206" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">observation</text>
+<line x1="246" y1="98" x2="175.0" y2="98.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M166 98 L175.0 93.5 L175.0 102.5 Z" fill="#14242B"/>
+<text x="206" y="114" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">macro action</text>
+<line x1="486" y1="83" x2="563.0" y2="83.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M572 83 L563.0 87.5 L563.0 78.5 Z" fill="#14242B"/>
+<text x="529" y="76" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">every state</text>
+<line x1="842" y1="70" x2="953.0" y2="70.0" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M962 70 L953.0 74.5 L953.0 65.5 Z" fill="#E0A100"/>
+<text x="902" y="63" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">tiered requests</text>
+<text x="902" y="87" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="middle">async</text>
+<line x1="986" y1="124" x2="986.0" y2="169.0" stroke="#E0A100" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M986 178 L981.5 169.0 L990.5 169.0 Z" fill="#E0A100"/>
+<text x="994" y="150" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="start">demonstrations</text>
+<text x="994" y="165" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="start">+ corrections</text>
+<line x1="819" y1="178" x2="819.0" y2="133.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M819 124 L823.5 133.0 L814.5 133.0 Z" fill="#14242B"/>
+<text x="811" y="157" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="end">each label updates S</text>
+<line x1="796" y1="207.0" x2="765.0" y2="207.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M756 207.0 L765.0 202.5 L765.0 211.5 Z" fill="#14242B"/>
+<line x1="526" y1="207.0" x2="495.0" y2="207.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M486 207.0 L495.0 202.5 L495.0 211.5 Z" fill="#14242B"/>
+<line x1="366" y1="178" x2="366.0" y2="133.0" stroke="#14242B" stroke-width="1.8"/>
+<path d="M366 124 L370.5 133.0 L361.5 133.0 Z" fill="#14242B"/>
+<text x="374" y="157" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="600">swap in if ≥ 2 more wins of 20</tspan><tspan fill="#5B676D">  (9 ms)</tspan></text>
+<g transform="translate(0,-5)">
+<line x1="16" y1="252" x2="1168" y2="252" stroke="#B4BBBE" stroke-width="1"/>
+<text x="16" y="276" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700" font-size="15">(b) One control period on the GPU</tspan><tspan fill="#5B676D" font-size="12.5"> compute scheduler (§4), not to scale</tspan></text>
+<text x="16" y="304" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="700" fill="#14242B" text-anchor="start">GPU</text>
+<text x="16" y="330" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="700" fill="#14242B" text-anchor="start">Admitted</text>
+<rect x="86" y="289" width="100" height="22" rx="0" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<text x="136.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">decision 77 ms</text>
+<text x="136.0" y="330" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="middle">always first</text>
+<rect x="192" y="289" width="40" height="22" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<text x="212.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">swap</text>
+<path d="M207.0 325 L210.5 329 L218.0 320" fill="none" stroke="#14242B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="238" y="289" width="72" height="22" rx="0" fill="#FFFFFF" stroke="#14242B" stroke-width="1.2"/>
+<text x="274.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">gate step</text>
+<path d="M269.0 325 L272.5 329 L280.0 320" fill="none" stroke="#14242B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="316" y="289" width="46" height="22" rx="0" fill="#E2D6BC" stroke="#5B676D" stroke-width="1.2"/>
+<text x="339.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">train</text>
+<path d="M334.0 325 L337.5 329 L345.0 320" fill="none" stroke="#14242B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="368" y="289" width="46" height="22" rx="0" fill="#E2D6BC" stroke="#5B676D" stroke-width="1.2"/>
+<text x="391.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">train</text>
+<path d="M386.0 325 L389.5 329 L397.0 320" fill="none" stroke="#14242B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="420" y="289" width="46" height="22" rx="0" fill="#E2D6BC" stroke="#5B676D" stroke-width="1.2"/>
+<text x="443.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">train</text>
+<path d="M438.0 325 L441.5 329 L449.0 320" fill="none" stroke="#14242B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="472" y="289" width="46" height="22" rx="0" fill="#E2D6BC" stroke="#5B676D" stroke-width="1.2"/>
+<text x="495.0" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#14242B" text-anchor="middle">train</text>
+<path d="M490.0 325 L493.5 329 L501.0 320" fill="none" stroke="#14242B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="579" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="middle">idle</text>
+<line x1="640" y1="282" x2="640" y2="342" stroke="#E0A100" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="640" y="289" width="100" height="22" rx="0" fill="#14242B" stroke="#14242B" stroke-width="1.5"/>
+<text x="690" y="304.5" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">decision</text>
+<rect x="598" y="316" width="84" height="20" rx="0" fill="none" stroke="#B23A2E" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="618" y="330" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#B23A2E" text-anchor="middle">train</text>
+<path d="M689.5 321.5 L698.5 330.5 M698.5 321.5 L689.5 330.5" stroke="#B23A2E" stroke-width="2" stroke-linecap="round"/>
+<text x="136" y="356" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="middle">decision at t</text>
+<text x="640" y="356" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12" font-weight="400" fill="#5B676D" text-anchor="middle">next decision</text>
+<text x="772" y="296" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">Decisions run first</tspan> and finish within the 100 ms deadline.</text>
+<text x="772" y="314" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#14242B" text-anchor="start"><tspan font-weight="700">Priority:</tspan> decision &gt; swap &gt; gate &gt; train.</text>
+<text x="772" y="332" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#14242B" text-anchor="start">Any other op runs only if <tspan font-family="'STIX Two Math', serif" font-size="13.5">t + Û + g</tspan> ends before the next decision.</text>
+<text x="772" y="350" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="12.5" font-weight="400" fill="#14242B" text-anchor="start">This train chunk would cross it, so it <tspan font-weight="700" fill="#B23A2E">waits</tspan>.</text>
+</g>
+<text x="16" y="374" font-family="'Source Sans 3', 'Source Sans Pro', sans-serif" font-size="13.5" font-weight="700" fill="#14242B" text-anchor="start">Paced on-GPU training moves p99 decision latency from 76.7 to 91.7 ms (deadline 100 ms) for +60 MB; the 69 s teacher never blocks a decision.</text>
+</svg>

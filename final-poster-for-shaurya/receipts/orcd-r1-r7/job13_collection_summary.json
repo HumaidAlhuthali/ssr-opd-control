@@ -1,0 +1,38 @@
+{
+  "task_id": 0,
+  "clean_successes": [
+    "object0-train3"
+  ],
+  "attempts": [
+    {
+      "name": "object0-train0",
+      "success": false,
+      "clean": true,
+      "native_steps": 154
+    },
+    {
+      "name": "object0-train1",
+      "success": false,
+      "clean": true,
+      "native_steps": 92
+    },
+    {
+      "name": "object0-train2",
+      "success": false,
+      "clean": true,
+      "native_steps": 161
+    },
+    {
+      "name": "object0-train3",
+      "success": true,
+      "clean": true,
+      "native_steps": 125
+    },
+    {
+      "name": "object0-train4",
+      "success": false,
+      "clean": true,
+      "native_steps": 136
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "heldout_30_49": {
+    "1_gate_upd1600_exact": "8/20",
+    "2_ctrl_warm18_upd1600": "4/20",
+    "3_opd32_all32_parent_u1600_s7": "2/20",
+    "4_opd32_all32_parent_u1600_s11": "0/20",
+    "5_opd32_all32_fresh_u1600_s7": "6/20",
+    "6_opd53_all53_parent_u1600_s7": "2/20"
+  },
+  "val10_29": {
+    "2_ctrl_warm18_upd1600": "2/20",
+    "3_opd32_all32_parent_u1600_s7": "2/20",
+    "4_opd32_all32_parent_u1600_s11": "1/20",
+    "5_opd32_all32_fresh_u1600_s7": "6/20",
+    "6_opd53_all53_parent_u1600_s7": "3/20"
+  }
+}

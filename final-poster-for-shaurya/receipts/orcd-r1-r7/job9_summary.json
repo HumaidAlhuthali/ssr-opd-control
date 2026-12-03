@@ -1,0 +1,17 @@
+{
+  "heldout_30_49": {
+    "1_r5_recent_half_exact": "11/20",
+    "2_ctrl_warm18_upd400_fb": "8/20",
+    "3_r5_recent_half_s11": "7/20",
+    "4_r5_recent_half_u1600": "3/20",
+    "5_opd32_anchor4x_u400": "10/20",
+    "6_opd32_anchor4x_u1600": "4/20"
+  },
+  "val10_29": {
+    "2_ctrl_warm18_upd400_fb": "9/20",
+    "3_r5_recent_half_s11": "5/20",
+    "4_r5_recent_half_u1600": "2/20",
+    "5_opd32_anchor4x_u400": "5/20",
+    "6_opd32_anchor4x_u1600": "3/20"
+  }
+}

@@ -1,0 +1,30 @@
+{"t":1796266838,"event":"p0_start"}
+{"t":1796267024,"event":"p0_done"}
+{"t":1796267024,"event":"p1_start"}
+{"t":1796269046,"event":"p1_done"}
+{"t": 1796269110, "event": "r1_start"}
+{"t": 1796269110, "event": "r1_rollouts"}
+{"t": 1796269183, "event": "r1_tier"}
+{"t": 1796269184, "event": "r1_pear_start"}
+{"t": 1796269184, "event": "p3_start"}
+{"t": 1796269920, "event": "r1_pear_done"}
+{"t": 1796270553, "event": "p3_done"}
+{"t": 1796270553, "event": "p4_start"}
+{"t": 1796270815, "event": "p4_done"}
+{"t": 1796270815, "event": "r1_merge"}
+{"t": 1796270815, "event": "r1_fit"}
+{"t": 1796270830, "event": "r1_gate_start"}
+{"t": 1796272142, "event": "r1_gate_done"}
+{"t": 1796272142, "event": "r1_report_30_49"}
+{"t": 1796272521, "event": "r1_done"}
+{"t": 1796272574, "event": "r2_start"}
+{"t": 1796272574, "event": "r2_rollouts"}
+{"t": 1796272680, "event": "r2_tier"}
+{"t": 1796272681, "event": "r2_pear_start"}
+{"t": 1796273164, "event": "r2_pear_done"}
+{"t": 1796273164, "event": "r2_merge"}
+{"t": 1796273166, "event": "r2_fit"}
+{"t": 1796273177, "event": "r2_gate_start"}
+{"t": 1796273617, "event": "r2_gate_done"}
+{"t": 1796273617, "event": "r2_report_30_49"}
+{"t": 1796273785, "event": "r2_done"}

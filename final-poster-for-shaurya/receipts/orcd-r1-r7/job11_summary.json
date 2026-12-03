@@ -1,0 +1,18 @@
+{
+  "heldout_30_49": {
+    "1_dual_stall_j4filt": "17/20",
+    "2_dual_stall_trb30": "17/20",
+    "3_dual_stall_u1600": "17/20",
+    "4_dual_stall_ctrl_warm": "17/20",
+    "5_dual_poe_trb30": "13/20",
+    "6_dual_poe_j4filt": "10/20"
+  },
+  "val10_29": {
+    "1_dual_stall_j4filt": "11/20",
+    "2_dual_stall_trb30": "11/20",
+    "3_dual_stall_u1600": "11/20",
+    "4_dual_stall_ctrl_warm": "11/20",
+    "5_dual_poe_trb30": "10/20",
+    "6_dual_poe_j4filt": "10/20"
+  }
+}

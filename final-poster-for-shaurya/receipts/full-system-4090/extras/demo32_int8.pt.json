@@ -1,0 +1,12 @@
+{
+  "mode": "int8",
+  "states": 32,
+  "dim": 7198,
+  "exact_columns": 830,
+  "fp32_bytes_per_state": 28792,
+  "stored_bytes_per_state": 9692.0,
+  "mb_per_1000_states": 9.243011474609375,
+  "fp32_mb_per_1000_states": 27.45819091796875,
+  "max_abs_error": 0.1123431921005249,
+  "mean_abs_error": 0.04929330572485924
+}
