@@ -114,7 +114,7 @@ All of these are logged in `rounds.jsonl` and visible on the page. Say so if ask
    - The L40S is slower, so the round no longer waits. A demo that finishes cleanly is encoded into the pool of the next round that merges after it.
    - Bookkeeping that follows from this: a demo's PEAR calls count in the "Teacher calls" bar of the round in which they were made. Its moves count in "Teacher's share of moves" for the round that collects the finished demo, the same per-round macro count as 12-02's `rounds.jsonl`. So round 1 can show teacher calls but a 0% share.
    - At most `demos_in_flight` demos (default 1) run at once.
-   - By default a start whose demo already failed is not demoed again (`demo_retry_same_start: false`). 12-02 retried starts 6 and 8, and every demo it ran failed.
+   - As in 12-02, a start whose demo failed can be demoed again (`demo_retry_same_start: true`; PEAR samples, so a retry can succeed). 12-02 retried starts 6 and 8, and every demo it ran failed. Set it to `false` to spend fewer teacher calls on starts that already failed.
 3. **Label cap counts only finished demos.**
    - 12-02 kept demonstrations ≥ 75% of the pool, enforced by hand.
    - `tier_requests.py` sizes the label budget assuming requested demos will add states. Since demos are now asynchronous, `live_loop.py` caps labels using only demos that have already finished cleanly. This avoids paying for labels the merge would drop.
@@ -265,7 +265,7 @@ Edit it. These keys matter; the defaults are the 12-02 values.
 - `max_demos_round1` / `max_demos`: 3 and 2.
 - `demo_share`: 0.75.
 - `demos_in_flight`: 1. Set 0 for labels only.
-- `demo_retry_same_start`: false.
+- `demo_retry_same_start`: true (12-02 behavior).
 - `labels_in_flight`: 2. `demos_in_flight + labels_in_flight` must be ≤ PEAR `max_num_seqs`.
 
 **4090 load**
@@ -382,7 +382,7 @@ Other outputs:
 | Inference p99 above 100 ms | Too many evaluation processes for this CPU/GPU. Set `max_evals` to 2 and resume |
 | Rounds keep saying "skipped: no new labels" | Expected once the 75% demo-share cap is reached and no demo succeeds (§1). Not a fault |
 | Videos don't appear | `video_trial_ids` was not honored (check the plan in `run_dir/plans`), or the mp4 is still being written. The loop waits for the size to settle |
-| Loop crashed | `python live_demo/live_loop.py --config live_demo/live_config.json --resume`. A round in progress is closed as "interrupted" and the loop goes on with the next round number. The page keeps the history. After a hard crash (`kill -9`, OOM), first stop leftover jobs: `pkill -f 'simple_vlm_experiment.py\|simple_student_corrections.py\|collect_pear_trajectories.py'` |
+| Loop crashed | `python live_demo/live_loop.py --config live_demo/live_config.json --resume`. A round in progress is closed as "interrupted" and the loop goes on with the next round number. If the crash came after a new model went live but before its 30–49 report, the report is run first, so the page gets that model's score. The page keeps the history. After a hard crash (`kill -9`, OOM), first stop leftover jobs: `pkill -f 'simple_vlm_experiment.py\|simple_student_corrections.py\|collect_pear_trajectories.py'` |
 
 ---
 

@@ -619,11 +619,12 @@ function renderTimeline(M, now) {
   }
   const bs = [...buckets.values()].sort((a, b) => a.k - b.k);
   if (bs.length) {
-    const pts = bs.map((b) => `${r1(x(M.t0 + (b.k + 0.5) * 30))},${r1(yv(b.max))}`).join(' ');
+    const bx = (b) => x(Math.min(M.t0 + (b.k + 0.5) * 30, now));   // the newest, partial bucket stays at "now"
+    const pts = bs.map((b) => `${r1(bx(b))},${r1(yv(b.max))}`).join(' ');
     s += `<polyline points="${pts}" fill="none" stroke="${C.muted}" stroke-width="1"/>`;
     for (const b of bs) {
       const over = b.max > dl;
-      const px = x(M.t0 + (b.k + 0.5) * 30);
+      const px = bx(b);
       s += `<circle cx="${r1(px)}" cy="${r1(yv(b.max))}" r="${over ? 3 : 1.3}" fill="${over ? C.plum : C.muted}"${tip(`${clock(b.k * 30)} to ${clock(b.k * 30 + 30)}: slowest model inference ${r1(b.max)} ms\n${b.late} of ${b.n} model inferences over the ${dl} ms limit`)}/>`;
     }
     const tot = bs.reduce((a, b) => [a[0] + b.n, a[1] + b.late], [0, 0]);

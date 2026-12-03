@@ -67,7 +67,7 @@ DEFAULTS = {
     "max_demos": 2,
     "demo_share": 0.75,
     "demos_in_flight": 1,                         # teacher demos running at once (each is ~10-27 PEAR calls)
-    "demo_retry_same_start": False,               # 12-02 retried failed starts (all 5 of its demos failed)
+    "demo_retry_same_start": True,                # as in 12-02: a start whose demo failed can be demoed again
     "labels_in_flight": 2,                        # correction jobs at once; + demos_in_flight <= PEAR max_num_seqs
     "label_timeout_s": 900,
     "max_evals": 2,                               # GPU evaluation processes at once (rehearsal: 3 spiked p99 to 180 ms)
@@ -324,7 +324,8 @@ class LiveLoop:
                 "pool_states": c["warm_demo_states"], "pool_demo_states": c["warm_demo_states"],
                 "pool_corrections": 0, "gate_dir": str((ROOT / c["baseline_gate_dir"]).resolve()),
                 "gate_successes": c["baseline_gate_succ"], "report_successes": c["baseline_report_succ"],
-                "tau_fixed": None, "labelled": [], "demos_merged": [], "round_times": []}
+                "tau_fixed": None, "labelled": [], "demos_merged": [], "round_times": [], "reported": "warm18",
+                "demoed": []}
 
     def save_state(self) -> None:
         with self.lock:
@@ -367,7 +368,8 @@ class LiveLoop:
                 w.poll()
             w.poll(final=True)
             if proc.returncode != 0:
-                self.note(f"{label}: evaluate exited {proc.returncode} (see {self.logs}/{label}.log)", "error")
+                if not self.stop.is_set():          # jobs stopped at the end of the session are not failures
+                    self.note(f"{label}: evaluate exited {proc.returncode} (see {self.logs}/{label}.log)", "error")
                 return None
             return w.results
         finally:
@@ -567,10 +569,11 @@ class LiveLoop:
                         k["turns"].append(t)
                         k["scores"].append(sc)
                     corrections = list(keep.values())
+                    skip = set(busy)
                     if not c.get("demo_retry_same_start", True):
-                        busy |= {j["trial"] for j in self.demo_jobs}
+                        skip |= {j["trial"] for j in self.demo_jobs} | set(st.get("demoed", []))
                     free = max(0, int(c["demos_in_flight"]) - len(busy))
-                    demos = [d["trial_id"] for d in req.get("demos", []) if d["trial_id"] not in busy][:free]
+                    demos = [d["trial_id"] for d in req.get("demos", []) if d["trial_id"] not in skip][:free]
                     S.result(demos=len(demos), labels=sum(len(e["turns"]) for e in corrections),
                              student_steps=batch["steps"], states=fixed.get("n_states"), flagged=fixed.get("above"),
                              tau=st["tau_fixed"])
@@ -581,6 +584,8 @@ class LiveLoop:
                 # 2. teacher: demos run in the background; labels are waited for
                 for t in demos:
                     self.start_demo(rnd, t)
+                    with self.lock:
+                        self.st.setdefault("demoed", []).append(t)
                 corr_files, labelled_done = self.run_labels(rnd, corrections, head) if corrections else ([], [])
                 if labelled_done:
                     with self.lock:
@@ -642,6 +647,12 @@ class LiveLoop:
             changed = info["states"] > st["pool_states"]
             log.update(pool_states=info["states"], pool_demo_states=info["demonstration"],
                        pool_corrections=info["correction"], demo_share=info["demo_share"])
+            # the merged pool is kept whatever the gate decides (12-02 rule: the data is good even if this round's
+            # fit was not). Saved now, so a crash later in the round cannot leave the state on an older pool.
+            with self.lock:
+                self.st.update(pool=str(pool.resolve()), pool_states=info["states"],
+                               pool_demo_states=info["demonstration"], pool_corrections=info["correction"])
+            self.save_state()
 
             deployed = False
             if not changed:
@@ -702,21 +713,8 @@ class LiveLoop:
                                            gate_dir=str((rdir / "gate" / chosen / chosen).resolve()), gate_successes=gs)
                         self.save_state()
                         S.result(ms=round((time.perf_counter() - t0) * 1000, 2))
-                    first = parse_starts(c["report_starts"])[0]
-                    with tel.stage("report", round=rnd, model=f"R{rnd} {chosen}") as S:
-                        rep = self.evaluate(f"r{rnd}-report", new, chosen, c["report_starts"], rdir / "report",
-                                            "report", rnd, f"R{rnd} {chosen}", video_ids=[first])
-                        rs = sum(r["success"] for r in rep) if rep else None
-                        S.result(succ=rs, n=20)
-                    if rs is not None:
-                        hooks.deployed(tel, round=rnd, model=f"R{rnd} {chosen}", gate_succ=gs, report_succ=rs)
-                        with self.lock:
-                            self.st["report_successes"] = rs
+                    rs = self.report(rnd, chosen, new, gs, rdir / "report")
                     log.update(deployed_head=new, deployed_val_10_29=f"{gs}/20", deployed_30_49=f"{rs}/20")
-            # the merged pool is kept either way (12-02 rule: the data is good even if this round's fit was not)
-            with self.lock:
-                self.st.update(pool=str(pool.resolve()), pool_states=info["states"],
-                               pool_demo_states=info["demonstration"], pool_corrections=info["correction"])
             R.deployed = deployed
             R.teacher_actions, R.student_actions = teacher_turns, batch["steps"]
         log.update(end_unix=time.time(), deployed=deployed, teacher_macros=teacher_turns,
@@ -725,6 +723,21 @@ class LiveLoop:
         log["wall_seconds"] = log["end_unix"] - log["start_unix"]
         with open(self.rd / "rounds.jsonl", "a") as f:
             f.write(json.dumps(log) + "\n")
+
+    def report(self, rnd: int, chosen: str, head: str, gs: int, out: Path) -> int | None:
+        """Report test of a newly deployed head on 30-49, then the page's success point."""
+        c, name = self.cfg, f"R{rnd} {chosen}"
+        with self.tel.stage("report", round=rnd, model=name) as S:
+            rep = self.evaluate(f"r{rnd}-report", head, chosen, c["report_starts"], out, "report", rnd, name,
+                                video_ids=[parse_starts(c["report_starts"])[0]])
+            rs = sum(r["success"] for r in rep) if rep else None
+            S.result(succ=rs, n=20)
+        if rs is not None:
+            hooks.deployed(self.tel, round=rnd, model=name, gate_succ=gs, report_succ=rs)
+            with self.lock:
+                self.st.update(report_successes=rs, reported=name)
+            self.save_state()
+        return rs
 
     def fake_gpus(self) -> None:
         """--dry-run only: stands in for the two gpu_agent.py processes."""
@@ -785,6 +798,13 @@ class LiveLoop:
             self.st["round"] = r
         self.save_state()
         c = self.cfg
+        if self.resume and self.st.get("reported", "warm18") != self.st["deployed_name"]:
+            # the crash came after the swap but before the 30-49 report: the page has no score for this model yet
+            name = self.st["deployed_name"]
+            r, chosen = int(name.split()[0][1:]), name.split()[1]
+            self.note(f"finishing the report test of {name} that the crash cut off")
+            self.report(r, chosen, self.st["deployed"], self.st["gate_successes"],
+                        self.rd / f"r{r}" / f"report-resumed-{int(time.time())}")
         if not (self.resume and self.st["round"] > 0):
             hooks.start_run(self.tel, run_id=self.rd.name, task=c["task_name"],
                             baseline_succ=c["baseline_gate_succ"] + c["baseline_report_succ"],

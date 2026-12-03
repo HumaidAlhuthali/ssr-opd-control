@@ -158,7 +158,7 @@ def check(events: list[dict], url: str | None, now: float | None) -> Report:
             continue
         if "deployed" not in end:
             rp.err("success", f"round_end {n} has no 'deployed' (needed for the steady-state check)")
-        if "teacher_actions" not in end or "student_actions" not in end:
+        if ("teacher_actions" not in end or "student_actions" not in end) and end.get("ok") is not False:
             rp.warn("teacher", f"round_end {n} lacks teacher_actions/student_actions; the share bar falls back "
                                "to demo steps vs the tier's student steps")
     open_rounds = [n for n, r in rounds.items() if "round_end" not in r]

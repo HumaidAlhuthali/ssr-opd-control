@@ -29,7 +29,7 @@
   "max_demos": 2,
   "demo_share": 0.75,
   "demos_in_flight": 1,
-  "demo_retry_same_start": false,
+  "demo_retry_same_start": true,
   "labels_in_flight": 2,
   "label_timeout_s": 900,
 
