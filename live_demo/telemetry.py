@@ -37,7 +37,7 @@ class _Stage:
         self._tel, self._name, self._meta, self._res = tel, name, meta, {}
 
     def progress(self, **fields) -> None:
-        self._tel.emit("stage", name=self._name, phase="progress", **self._meta, **fields)
+        self._tel.emit("stage", **{**self._meta, **fields, "name": self._name, "phase": "progress"})
         if self._name == "train" and "step" in fields and "loss" in fields:
             self._tel.emit("loss", round=self._meta.get("round"), candidate=self._meta.get("candidate"),
                            step=fields["step"], loss=fields["loss"])
@@ -100,9 +100,9 @@ class Telemetry:
         except BaseException:
             ok = False
             raise
-        finally:
-            self.emit("stage", name=name, phase="end", seconds=round(self.clock() - t0, 3), ok=ok, **meta,
-                      **st._res)
+        finally:                                   # later keys win, so a field given twice can't raise here
+            self.emit("stage", **{**meta, **st._res, "name": name, "phase": "end",
+                                  "seconds": round(self.clock() - t0, 3), "ok": ok and st._res.get("ok", True)})
 
     def skip(self, name: str, reason: str, **meta) -> None:
         """A stage that did not run this round, and why (shown on the dashboard)."""
@@ -118,8 +118,8 @@ class Telemetry:
         try:
             yield res
         finally:
-            self.emit("episode", phase="end", id=eid, kind=kind, start_id=start_id, round=round, model=model,
-                      **meta, **res)
+            self.emit("episode", **{**meta, **res, "phase": "end", "id": eid, "kind": kind, "start_id": start_id,
+                                    "round": round, "model": model})
 
     @contextmanager
     def teacher_call(self, kind: str, round: int | None = None, **meta):
@@ -135,7 +135,7 @@ class Telemetry:
             raise
         finally:
             res.setdefault("ok", True)
-            self.emit("teacher", phase="end", id=cid, kind=kind, round=round, **meta, **res)
+            self.emit("teacher", **{**meta, **res, "phase": "end", "id": cid, "kind": kind, "round": round})
 
     def video(self, path: str | os.PathLike, t: float | None = None, **meta) -> None:
         """Upload an .mp4/.webm in the background, then emit a 'video' event pointing at it."""

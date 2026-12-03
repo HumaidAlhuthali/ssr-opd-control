@@ -54,6 +54,8 @@ def main() -> None:
     ap.add_argument("--demo-min-states", type=int, default=1)
     ap.add_argument("--per-episode", type=int, default=3)
     ap.add_argument("--min-gap", type=int, default=2)
+    ap.add_argument("--count-above", type=float, default=None,
+                    help="also report how many visited states score above this fixed threshold (live dashboard)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
@@ -125,6 +127,9 @@ def main() -> None:
                     demo_share_target=a.demo_share,
                     pear_calls_estimate=len(demos) * a.states_per_demo + len(picks)),
     )
+    if a.count_above is not None:
+        out["fixed_threshold"] = dict(tau=a.count_above, above=int((allsc > a.count_above).sum()),
+                                     n_states=int(len(allsc)))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=2))
     print(json.dumps(dict(tau_corr=round(tau_c, 4), tau_demo=round(tau_d, 4), demos=[d["trial_id"] for d in demos],

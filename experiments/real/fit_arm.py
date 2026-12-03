@@ -167,6 +167,7 @@ def main() -> None:
         w = w * np.where(is_demo, float(arm["demo_weight"]), 1.0)
     fresh_parent = state_losses(ref, X[fresh], Y[fresh], V[fresh]) if (ref is not None and len(fresh)) else None
     head, history, done = ref, [], 0
+    loss_curve = []          # [update, train loss] every 10 updates, for the live dashboard
     chunk = arm["max_updates"] if arm["decision"] == "fixed" else arm["chunk"]
     best = None
     while done < arm["max_updates"]:
@@ -174,6 +175,8 @@ def main() -> None:
         cand, losses = train_head(features=x, targets=y, valid=v, encoder_manifest=d["encoder_manifest"],
                                   objective=objective, updates=n, parent_head=head, seed=arm["seed"] + done,
                                   state_weights=torch.as_tensor(w, dtype=torch.float32), **arm["training"])
+        loss_curve += [[done + i + 1, round(float(v), 5)] for i, v in enumerate(losses)
+                       if (done + i + 1) % 10 == 0 or i == len(losses) - 1]
         done += n
         row = dict(updates=done, train_loss=float(losses[-1]))
         if fresh_parent is not None:
@@ -217,7 +220,7 @@ def main() -> None:
                                         seed=arm["seed"], updates=used, training_recipe=arm["training"],
                                         demo_weight=arm["demo_weight"]))
     write_json(out / "fit.json", dict(arm=arm, kept=len(keep), fresh_held_out=len(fresh), accepted_self=n_acc,
-                                      updates_used=used, history=history, gate=gate,
+                                      updates_used=used, history=history, loss_curve=loss_curve, gate=gate,
                                       weights=dict(min=float(w.min()), max=float(w.max())),
                                       fitted_states=int(len(fit_idx)), new_fitted_states=n_new_fit,
                                       fresh_losses=dict(parent=None if fresh_parent is None else fresh_parent.tolist(),

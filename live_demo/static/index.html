@@ -24,48 +24,47 @@
 <main class="board">
   <section class="panel p-timeline">
     <div class="ph">
-      <h2><b>(a)</b> What each machine is doing</h2>
+      <h2>System Overview</h2>
       <div class="keys" id="timeline-keys"></div>
     </div>
-    <p class="sub">The whole session on one clock. Each shaded band is one round of ask the teacher, train, test, and maybe swap in a better model.</p>
+    <p class="sub">The whole session on one clock. Each shaded band is one round: ask the teacher, train, test, and maybe swap in a better model. ▼ marks a better model going live, with its score on the 40 held-out test episodes.</p>
     <div class="chart" id="timeline"></div>
   </section>
 
   <section class="panel p-success">
     <div class="ph">
-      <h2><b>(b)</b> Success of the deployed student</h2>
+      <h2>Student Success Rate</h2>
       <div class="big" id="bignum"></div>
     </div>
-    <p class="sub" id="success-sub">Held-out starts 10–49 (40 episodes). A point is added each time the gate deploys a better model.</p>
+    <p class="sub" id="success-sub">Out of 40 held-out test episodes. A point is added each time the gate deploys a better model.</p>
     <div class="chart" id="success"></div>
     <div class="steady" id="steady"></div>
   </section>
 
   <section class="panel p-teacher">
-    <h2><b>(c)</b> How much the student still needs the teacher</h2>
-    <p class="sub">Per round; * = current round so far.<span class="sw" style="background:#2F6DB0"></span>demo turn<span class="sw" style="background:#86BCE6"></span>single-step label</p>
+    <h2>Teacher Supervision Influence</h2>
+    <p class="sub">* = current round so far<span class="sw" style="background:#2F6DB0"></span>demo turn<span class="sw" style="background:#86BCE6"></span>single-step label</p>
     <div class="chart" id="teacher"></div>
   </section>
 
   <section class="panel p-video">
-    <h2><b>(d)</b> Robot rollouts</h2>
+    <h2>Robot rollouts</h2>
     <div class="player">
       <video id="player" muted autoplay loop playsinline></video>
       <div class="player-empty" id="player-empty">No rollout recorded yet.</div>
     </div>
     <p class="caption" id="caption"></p>
-    <div class="history-head"><span>Earlier rollouts</span><span class="muted" id="history-count"></span></div>
+    <div class="history-head"><span>Earlier rollouts</span></div>
     <div class="history" id="history"></div>
   </section>
 
   <section class="panel p-loss">
-    <h2><b>(e)</b> Training loss of each candidate</h2>
-    <p class="sub">Each round fits fresh candidates on the growing label pool; the gate keeps one only if it wins.</p>
+    <h2>Candidate Training Loss</h2>
     <div class="chart" id="loss"></div>
   </section>
 
   <section class="panel p-stages">
-    <h2><b>(f)</b> Last run of each stage</h2>
+    <h2>Per-Stage Running Metrics</h2>
     <table class="stages" id="stages"></table>
   </section>
 

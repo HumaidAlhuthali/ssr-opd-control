@@ -16,7 +16,8 @@ body {
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
   display: flex; flex-direction: column; min-height: 100vh; padding: 18px 28px 14px;
 }
-@media (min-width: 1500px) and (min-height: 880px) { body { height: 100vh; overflow: hidden; } }
+/* fills a 1080p screen exactly; a shorter window keeps the same layout and scrolls a little */
+@media (min-width: 1500px) and (min-height: 880px) { body { height: max(100vh, 1010px); } }
 svg { display: block; font-family: inherit; font-variant-numeric: tabular-nums; }
 h1, h2, p { margin: 0; }
 [hidden] { display: none !important; }
@@ -57,7 +58,7 @@ h1 { font-size: 31px; font-weight: 700; letter-spacing: -0.012em; line-height: 1
 /* ---------------------------------------------------------------- board */
 .board { flex: 1; min-height: 0; display: grid; gap: 14px 30px; padding-top: 12px;
          grid-template-columns: 1fr 0.92fr 1.08fr;
-         grid-template-rows: 1.3fr 1fr 0.92fr;
+         grid-template-rows: minmax(330px, 1.45fr) minmax(260px, 1fr) minmax(230px, 0.95fr);
          grid-template-areas: "timeline timeline timeline" "success teacher video" "loss stages video"; }
 .p-success { grid-area: success; } .p-teacher { grid-area: teacher; } .p-video { grid-area: video; }
 .p-loss { grid-area: loss; } .p-stages { grid-area: stages; } .p-timeline { grid-area: timeline; }
@@ -67,6 +68,7 @@ h1 { font-size: 31px; font-weight: 700; letter-spacing: -0.012em; line-height: 1
   .p-timeline { min-height: 400px; }
 }
 .panel { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.p-success, .p-teacher, .p-video { margin-top: 18px; }   /* breathing room below the overview */
 .ph { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 h2 { font-size: 16.5px; font-weight: 700; padding-bottom: 4px; border-bottom: 1px solid var(--rule); }
 .ph h2 { border-bottom: 0; flex: 1; }
@@ -102,6 +104,7 @@ h2 b { font-weight: 700; color: var(--muted); margin-right: 3px; }
                 color: var(--muted); font-size: 14px; }
 .caption { margin-top: 6px; font-size: 14px; min-height: 38px; }
 .caption .res { font-weight: 700; }
+.caption .gap { display: inline-block; width: 18px; }
 .caption .note { display: block; font-size: 12.5px; color: var(--muted); }
 .history-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600;
                 border-top: 1px solid var(--rule); padding-top: 5px; margin-top: 4px; }
@@ -121,10 +124,10 @@ h2 b { font-weight: 700; color: var(--muted); margin-right: 3px; }
 
 /* ---------------------------------------------------------------- stage table */
 .stages { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 13.8px; table-layout: fixed; }
-.stages tr { height: 27px; }
+.stages tr { height: 24px; }
 .stages th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; padding: 3px 8px 3px 0;
              border-bottom: 1px solid var(--rule); }
-.stages td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--grid); vertical-align: top;
+.stages td { padding: 3px 8px 3px 0; border-bottom: 1px solid var(--grid); vertical-align: top;
              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stages td.where { color: var(--muted); }
 .stages td.took { font-weight: 600; }
@@ -132,8 +135,8 @@ h2 b { font-weight: 700; color: var(--muted); margin-right: 3px; }
 .stages .skip { color: var(--plum); }
 .stages .bar { height: 3px; background: var(--idle); margin-top: 3px; }
 .stages .bar i { display: block; height: 100%; background: var(--orange); }
-.stages col.c1 { width: 21%; } .stages col.c2 { width: 8%; } .stages col.c3 { width: 14%; }
-.stages col.c4 { width: 10%; } .stages col.c5 { width: 47%; }
+.stages col.c1 { width: 29%; } .stages col.c2 { width: 7%; } .stages col.c3 { width: 13%; }
+.stages col.c4 { width: 10%; } .stages col.c5 { width: 41%; }
 .stages td.res { position: relative; }
 .stages td.res .bar { position: absolute; left: 0; right: 8px; bottom: 2px; margin: 0; }
 

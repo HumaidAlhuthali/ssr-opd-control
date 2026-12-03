@@ -58,7 +58,7 @@ settings = {
     "linear_backend": "auto",
     "dtype": "bfloat16",
     "max_model_len": int(os.environ.get("OPD_MAX_MODEL_LEN", "8192")),
-    "max_num_seqs": 1,
+    "max_num_seqs": int(os.environ.get("OPD_MAX_NUM_SEQS", "1")),   # live demo on the L40S: 3
     "max_num_batched_tokens": 1024,
     "gpu_memory_utilization": float(os.environ.get("OPD_GPU_MEMORY_UTILIZATION", "0.93")),
     "cpu_offload_gb": float(os.environ.get("OPD_CPU_OFFLOAD_GB", "0")),

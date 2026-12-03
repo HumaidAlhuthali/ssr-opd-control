@@ -1,0 +1,47 @@
+{
+  "_notes": "Copy to live_demo/live_config.json and fix the paths for this machine. Keys starting with _ are ignored. Every other key overrides DEFAULTS in live_demo/live_loop.py. See SETUP_LIVE_RUN.md section 5.",
+
+  "python": ".venv/bin/python",
+  "pythonpath": "src:scripts:.:experiments/real",
+  "run_dir": "runs/live_demo_run",
+
+  "eval_template": "runs/live/eval-template.json",
+  "demo_template": "runs/live/demo-template.json",
+  "corr_template": "runs/live/corr-template.json",
+  "ready_json": "runs/live/ready.json",
+
+  "warm_head": "docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+  "warm_features": "docs/assets/multi-budget-opd/warm/22b-forward_kl-features.pt",
+  "warm_demo_states": 18,
+  "baseline_gate_dir": "runs/live/eval/gate-r0/warm18",
+  "baseline_gate_succ": 5,
+  "baseline_report_succ": 5,
+
+  "task_id": 1,
+  "task_name": "LIBERO Object1",
+  "practice_starts": "2-9",
+  "gate_starts": "10-29",
+  "report_starts": "30-49",
+
+  "candidates": ["fresh_u400_s7", "fresh_u1600_s7"],
+  "margin": 2,
+  "max_demos_round1": 3,
+  "max_demos": 2,
+  "demo_share": 0.75,
+  "demos_in_flight": 1,
+  "demo_retry_same_start": false,
+  "labels_in_flight": 2,
+  "label_timeout_s": 900,
+
+  "max_evals": 3,
+  "practice_continuous": true,
+  "min_round_s": 480,
+  "planned_min": 120,
+  "no_new_round_if_left_min": 12,
+
+  "pear_models_url": "http://127.0.0.1:8000/v1/models",
+  "pear_model": "pear-27b-nvfp4-550e58fc-low",
+  "steady": {"rounds_without_deploy": 2, "max_teacher_calls": 10, "max_change": 2},
+  "student_machine": "RTX 4090",
+  "teacher_machine": "L40S"
+}

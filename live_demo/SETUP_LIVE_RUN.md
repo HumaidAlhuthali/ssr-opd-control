@@ -1,0 +1,400 @@
+# Live poster demo on the real machines: setup and run guide
+
+**Audience:** the coding agent (or person) setting up the 120-minute live demo on Suraj's machines.
+- Follow the sections in order.
+- Every step ends with a check. Do not move on until the check passes.
+- Where this guide and the code disagree, the code wins. Read the named file before changing anything.
+
+**What you are building:** the continual-OPD loop from the 2026-12-02 ("12-02") run, made to run unattended for 120 minutes and streamed to the dashboard in `live_demo/`.
+- The student, training, and the whole loop run on the **RTX 4090**.
+- The PEAR teacher runs on the **L40S**.
+- Visitors watch the dashboard in a browser on a laptop at the poster.
+
+**Nothing in the dashboard may be simulated during the session.** `mock_feed.py` and `preview.sh` exist only to preview the page. Never point them at the session's dashboard.
+
+---
+
+## 0. Picture
+
+```
+ L40S (teacher machine)                  RTX 4090 (student machine)                      laptop at the poster
+ ───────────────────────                 ───────────────────────────────────────        ──────────────────────
+ vLLM: PEAR-27B NVFP4  :8000  ◄── ssh -L 8000 ─┐                                         browser
+ gpu_agent.py --src l40s ─── ssh -R 8765 ──►   │  live_demo/server.py :8765  ◄── ssh -L 8765 ─┘
+   (posts GPU load + PEAR health)              │    (dashboard, event log, videos)
+                                               └─ live_demo/live_loop.py
+                                                    ├─ practice: evaluate warm/deployed head on starts 2–9, nonstop
+                                                    ├─ round: tier → labels/demos (call PEAR) → merge → fit → gate → swap → report
+                                                    └─ watches the files those scripts write → events → server
+                                                  gpu_agent.py --src rtx4090
+```
+
+- **One SSH connection carries both directions:** `live_demo/tunnel.sh`, run on the 4090.
+- **Both servers bind to 127.0.0.1 only.** Nothing is exposed to the network.
+
+---
+
+## 1. What runs where, and what it costs
+
+The loop runs the same scripts and arguments as 12-02 (`docs/full-system-4090.md` §5.1). `live_loop.py` only orchestrates them and reads their output files.
+
+**Student acting (one "model inference")**
+- Script: `scripts/simple_vlm_experiment.py evaluate` (:194–262).
+- Device: 4090. SmolVLM2-2.2B encoder in fp16 on the GPU (two forward passes per decision). The head runs on CPU.
+- 12-02 numbers:
+  - p50 77–78 ms per decision.
+  - About 4.6 GB GPU per process.
+  - About 9 s per successful episode. Failures run to 280 native steps.
+
+**Simulator**
+- PEAR's LIBERO subprocess, rendered by CPU Mesa EGL.
+- Device: 4090 machine's CPU.
+- This is the main CPU load.
+
+**Pick what to ask**
+- Script: `experiments/real/tier_requests.py`. Scores states with last-layer Laplace variance.
+- Device: CPU.
+- 12-02 number: about 1 s.
+
+**Teacher labels (Tier C)**
+- Script: `scripts/simple_student_corrections.py`, one process per trajectory. One PEAR call per labelled state.
+- Device: 4090 CPU (it runs `CUDA_VISIBLE_DEVICES=""`) plus PEAR on the L40S.
+- Latency per 2-draw call:
+  - Modal B200: 13–16 s.
+  - Local 4090: about 54 s.
+  - L40S: **measure it** (§3.4).
+
+**Teacher demos (Tier D)**
+- Script: `scripts/collect_pear_trajectories.py`. One PEAR call per macro; 10–27 calls per demo.
+- Device: 4090 CPU (simulator) plus PEAR on the L40S.
+- 12-02 number: **all 5 demos failed** (native horizon).
+
+**Merge the pool**
+- Script: `experiments/real/merge_features.py`.
+- Device: CPU.
+- 12-02 number: seconds.
+
+**Fit candidates**
+- Script: `experiments/real/fit_arm.py`, using `arms/live/fresh_u400_s7` and `fresh_u1600_s7`.
+- Device: CPU.
+- 12-02 number: 11–15 s for 2–3 fits.
+
+**Gate test**
+- Script: `evaluate` on starts 10–29, one process per candidate, then `gate_decide.py --margin 2`.
+- Device: 4090 GPU and CPU.
+- 12-02 numbers: 440 s (2 candidates) to 1312 s (3 weak candidates).
+
+**Report test**
+- Script: `evaluate` of the new head on starts 30–49.
+- Device: 4090 GPU and CPU.
+- 12-02 numbers: 168–379 s.
+
+**PEAR server**
+- Script: `scripts/serve_pear_4090_vllm.sh` (vLLM 0.28.0, NVFP4 rev 550e58fc).
+- Device: **L40S**.
+
+**Splits.** Object1, `task_id` 1:
+- **Practice:** TRAIN starts 2–9. Teacher questions also come only from here.
+- **Gate:** VAL 10–29.
+- **Report only:** 30–49.
+- The dashboard's X/40 = gate + report.
+
+`check_feed.py` raises an ERROR if a practice or demo episode ever runs on a start outside 2–9.
+
+### What is new compared with 12-02, and why
+
+All of these are logged in `rounds.jsonl` and visible on the page. Say so if asked.
+
+1. **Continuous practice.**
+   - 12-02 ran 8 practice episodes per round. Here the deployed head practices on starts 2–9 nonstop, which is the dashboard's "Student practicing" row.
+   - The simulator and the student are deterministic, so **repeated practice with the same head gives the same episodes**. The practice line is therefore flat between deploys. That is correct, not a bug.
+   - Tiering uses the latest batch of the deployed head. States already sent to the teacher for that head are never asked again.
+2. **Teacher demos run in the background.**
+   - 12-02 waited 15–25 min per round for demos on a B200.
+   - The L40S is slower, so the round no longer waits. A demo that finishes cleanly is encoded into the pool of the next round that merges after it.
+   - Bookkeeping that follows from this: a demo's PEAR calls count in the "Teacher calls" bar of the round in which they were made. Its moves count in "Teacher's share of moves" for the round that collects the finished demo, the same per-round macro count as 12-02's `rounds.jsonl`. So round 1 can show teacher calls but a 0% share.
+   - At most `demos_in_flight` demos (default 1) run at once.
+   - By default a start whose demo already failed is not demoed again (`demo_retry_same_start: false`). 12-02 retried starts 6 and 8, and every demo it ran failed.
+3. **Label cap counts only finished demos.**
+   - 12-02 kept demonstrations ≥ 75% of the pool, enforced by hand.
+   - `tier_requests.py` sizes the label budget assuming requested demos will add states. Since demos are now asynchronous, `live_loop.py` caps labels using only demos that have already finished cleanly. This avoids paying for labels the merge would drop.
+   - It then enforces the 75% rule at merge automatically, dropping the lowest-scored correction files first. That is the manual 12-02 rule.
+4. **Skip identical refits.**
+   - If the pool did not grow, new fresh fits with the same seeds would reproduce the last candidates. Train and gate are skipped and the page shows "skipped: no new labels".
+5. **"Flagged unsure" per round.**
+   - This is the share of that round's practice states whose Laplace score is above **round 1's** correction threshold (`tau_corr`, the 0.88 quantile in round 1), held fixed for the session.
+   - It is produced by `tier_requests.py --count-above`.
+
+### What the dashboard will honestly show
+
+Expect the following, and explain it this way at the poster:
+- **Labels are capped by the 75% demo-share rule.**
+  - The warm pool has 18 demo states, so at most 6 correction states fit unless a teacher demo succeeds.
+  - In 12-02, round 1 used 3 corrections and round 2 used 6 (one file was dropped).
+  - So **after about two rounds, label requests drop to zero unless a demo succeeds**. Train and gate are then skipped and the deployed model holds.
+  - The falling "Teacher calls" bars after that point come from the budget rule as much as from the student needing less help. Say so.
+- **Teacher demos count as teacher calls** in the round that started them, 10–27 calls each.
+  - A round that starts a demo will usually have more than 10 calls, which postpones "Steady".
+- **The steady-state rule** (2 rounds without a better model, ≤ 10 teacher calls in the last round, success within ±2/40) is a display rule for this demo, not part of the method.
+
+---
+
+## 2. Prerequisites (both machines)
+
+1. **Code.**
+   - Check out the branch that contains `live_demo/` and these three small, additive patches:
+     - `scripts/serve_pear_4090_vllm.sh`: `max_num_seqs` reads `OPD_MAX_NUM_SEQS` (default 1, unchanged).
+     - `experiments/real/fit_arm.py`: `fit.json` gains `loss_curve`. Training is unchanged.
+     - `experiments/real/tier_requests.py`: new optional `--count-above`. Output is unchanged without it.
+   - Check: `git diff origin/main -- scripts/serve_pear_4090_vllm.sh experiments/real/fit_arm.py experiments/real/tier_requests.py` shows only those lines.
+2. **The 12-02 environment on the 4090** (`docs/full-system-4090.md` §3, and `docs/team-poster-and-agent-handoff.md` for the student env):
+   - Student env: the Python used for the 12-02 evaluations (`.venv` or `.venv-smolvla`, with torch 2.13.0+cu130 and transformers 5.22.2). This becomes `python` in the config.
+   - LIBERO env: `external/pear-work/envs/libero/bin/python` (PEAR 31fd1cf, LIBERO 8f1084e).
+   - SmolVLM2-2.2B-Instruct rev be92141c at the path in the eval template.
+   - PEAR tokenizer snapshot under `external/huggingface/hub`, and `.venv-vllm` as `tokenizer_python`. The 4090 checks every prompt's token count locally.
+   - Warm start: `docs/assets/multi-budget-opd/warm/22b-forward_kl.pt` and `22b-forward_kl-features.pt`.
+3. **Templates.** Build them exactly as in `docs/full-system-4090.md` §3 step 2:
+   - `runs/live/eval-template.json`
+   - `runs/live/demo-template.json`, with `server_ready` pointing at `runs/live/ready.json`
+   - `runs/live/corr-template.json`, likewise
+   - Reuse the 12-02 ones if they still exist on the 4090: `runs/fullsystem-20261202/runs/live/*.json`.
+4. **Nothing else on the 4090 GPU.**
+   - The PEAR server must not run on the 4090 any more.
+   - Check: `nvidia-smi` shows no other processes.
+
+---
+
+## 3. L40S: serve PEAR
+
+1. **Environment.** Same as the 4090 teacher setup:
+   - `.venv-vllm` from `requirements/teacher-vllm-4090.txt`.
+   - Weights from `python scripts/download_pear_teacher.py --variant nvfp4`.
+   - The Marlin patch from `scripts/patch_vllm_marlin_memory.py`. The L40S is Ada, like the 4090, so the same NVFP4→Marlin path applies.
+   - The launcher refuses to start if the patch manifest is missing (`serve_pear_4090_vllm.sh` :129–167).
+2. **Start it** (in tmux):
+   ```bash
+   OPD_MAX_MODEL_LEN=12288 OPD_IMAGE_LIMIT=4 OPD_MAX_NUM_SEQS=3 bash scripts/serve_pear_4090_vllm.sh
+   ```
+   - `12288` and `4` images are required by one-transition requests. The defaults, 8192 and 2, fail the client's health check.
+   - `OPD_MAX_NUM_SEQS=3` lets 1 demo and 2 label jobs run at once. If vLLM runs out of KV cache at 3, use 2 and set `labels_in_flight: 1`.
+   - Do **not** use `scripts/pear_local_lease.py`. It assumes the teacher shares the student's GPU and asserts `max_num_seqs == 1`.
+3. **Check:**
+   ```bash
+   curl -s 127.0.0.1:8000/v1/models | python -m json.tool | head -30
+   ```
+   The output must show all of these:
+   - id `pear-27b-nvfp4-550e58fc-low`
+   - root `mit-han-lab/Qwen3.8-27B-PEAR-NVFP4` at revision `550e58fc…`
+   - `max_model_len` ≥ 12288
+
+   The client (`src/ssr_opd/pear.py` `healthcheck()` :326–364) rejects anything else.
+4. **Measure latency.** After the tunnel (§4) is up, run one correction job from the 4090 on any archived 12-02 student trajectory and note `http.json` `elapsed_seconds`.
+   - Write the p50 in `rounds.jsonl` notes.
+   - It decides the round time (§6).
+5. **GPU agent.** After the tunnel is up and the token exists (§4):
+   ```bash
+   LIVE_DEMO_TOKEN=<contents of runs/live_demo/token on the 4090> bash live_demo/teacher_side.sh start
+   ```
+   - It prints "dashboard reachable".
+   - It reports `teacher_up` from `/v1/models` every 5 s. The dashboard's status strip shows "L40S … GPU x%".
+
+---
+
+## 4. RTX 4090: dashboard, tunnel, ready file
+
+```bash
+cd ~/ssr-opd-control
+bash live_demo/student_side.sh start --fresh   # dashboard on 127.0.0.1:8765 + GPU agent; creates runs/live_demo/token
+source live_demo/env.sh                        # LIVE_DEMO_URL / LIVE_DEMO_TOKEN / LIVE_DEMO_SPOOL for this shell
+tmux new -s tunnel 'bash live_demo/tunnel.sh <user>@<l40s-host>'      # add "-J <user>@<login-host>" if needed
+```
+
+**Checks:**
+- **On the 4090:**
+  - `curl -s 127.0.0.1:8000/v1/models` lists the PEAR model. That is the `-L` direction.
+- **On the L40S:**
+  - `curl -s 127.0.0.1:8765/api/health` answers `{"ok": true, ...}`. That is the `-R` direction.
+- **Ready file, created only after PEAR answers.** It must outlast the session:
+  ```bash
+  python - <<'EOF'
+  import json, time; t = time.time()
+  json.dump(dict(ready_epoch=t, dispatch_deadline=t + 6*3600, cleanup_deadline=t + 6*3600 + 60),
+            open("runs/live/ready.json", "w"))
+  EOF
+  ```
+- **Plumbing test, no GPU:**
+  ```bash
+  python live_demo/selftest.py
+  ```
+  It must end with `0 error(s)`. It uses its own throwaway server, so it never touches the session's log.
+- **Laptop:**
+  ```bash
+  ssh -N -L 8765:127.0.0.1:8765 <user>@<4090-host>
+  ```
+  Open `http://127.0.0.1:8765/` in Chrome, full screen (⌃⌘F). The layout is designed for 1920×1080; it scrolls a little on shorter screens.
+
+Restart rules:
+- `student_side.sh start` **without** `--fresh` restarts the dashboard and replays the full event log, so nothing is lost.
+- Use `--fresh` exactly once, at the start of the session.
+
+---
+
+## 5. Configure the loop
+
+```bash
+cp live_demo/live_config.example.json live_demo/live_config.json
+```
+
+Edit it. These keys matter; the defaults are the 12-02 values.
+
+**Paths**
+- `python`: the student env Python that ran the 12-02 evaluations.
+- `eval_template`, `demo_template`, `corr_template`, `ready_json`: from §2 and §4.
+- `warm_head`, `warm_features`, `warm_demo_states` (18): warm18.
+- `run_dir`: a **new** folder per session. `runs/live_demo_run` for the session; something else for rehearsals.
+
+**Baseline (`baseline_gate_dir`, `baseline_gate_succ` 5, `baseline_report_succ` 5)**
+- The P0 reproduction check from `docs/full-system-4090.md` §3 step 3 (warm18 on 10–29 must score **5/20**).
+- Run it once in rehearsal. Its folder (`runs/live/eval/gate-r0/warm18`) is the gate's round-0 "current".
+- The page's starting point is 5 + 5 = 10/40.
+
+**Learning settings**
+- `candidates`: `fresh_u400_s7` and `fresh_u1600_s7`. These are the two R2 used; u1600_s7 won both 12-02 rounds.
+- `margin`: 2.
+- `max_demos_round1` / `max_demos`: 3 and 2.
+- `demo_share`: 0.75.
+- `demos_in_flight`: 1. Set 0 for labels only.
+- `demo_retry_same_start`: false.
+- `labels_in_flight`: 2. `demos_in_flight + labels_in_flight` must be ≤ PEAR `max_num_seqs`.
+
+**4090 load**
+- `max_evals`: 3, meaning GPU evaluation processes at once: practice plus 2 gate processes, about 14 GB.
+- Practice yields to gate, report and encode work. If inference p99 rises above 100 ms or gate episodes slow down by more than 30%, set 2.
+- `practice_continuous`: true. Set false to run one practice batch per deployed head.
+
+**Session timing**
+- `planned_min`: 120.
+- `min_round_s`: 480, so an idle round still lasts 8 minutes.
+- `no_new_round_if_left_min`: 12.
+- The loop also skips starting a round if less than 0.8 × the median round time remains.
+
+---
+
+## 6. Dry run (no GPU, about 8 min) → rehearsal (full 120 min) → session
+
+### 6.1 Dry run
+
+This runs `live_loop.py` with `fake_steps.py` in place of the heavy scripts. The file layouts are identical; `make_plan.py` and `gate_decide.py` are the real ones. Run it against a scratch dashboard:
+
+```bash
+python live_demo/server.py --data runs/dry_dash --port 8766 --token t --fresh &
+LIVE_DEMO_URL=http://127.0.0.1:8766 LIVE_DEMO_TOKEN=t python live_demo/live_loop.py --dry-run --preflight   # preflight ok
+LIVE_DEMO_URL=http://127.0.0.1:8766 LIVE_DEMO_TOKEN=t python live_demo/live_loop.py --dry-run             # about 8 min
+python live_demo/check_feed.py --url http://127.0.0.1:8766      # 0 errors; open the page on :8766 too
+```
+
+### 6.2 Rehearsal
+
+This is mandatory, the day before, full length, on the real machines.
+- Use a separate `run_dir` (e.g. `runs/live_demo_rehearsal`) and `--fresh` on the dashboard.
+- Watch it with:
+  ```bash
+  python live_demo/check_feed.py --watch 60
+  ```
+
+Pass criteria. Write the numbers down.
+
+| Check | Pass |
+|---|---|
+| `check_feed.py` | 0 ERROR during the whole run |
+| Model inference p99 (stage table and timeline) | ≤ 100 ms with practice and gate running together. If not, set `max_evals` to 2 |
+| warm18 practice on 2–9 | Close to the 12-02 R1 rollouts. Deterministic, so the same every batch |
+| Round 1 | Tier, labels, fit, gate and decision complete in ≤ 35 min. The deploy decision is plausible against 12-02 (u1600_s7 11/20 vs 5) |
+| PEAR label latency p50 | Recorded. Corrections finish in ≤ 10 min |
+| Videos | The newest rollout plays and seeks on the laptop browser |
+| Crash test | `kill <loop pid>` mid-gate (plain `kill`/Ctrl-C stops its child jobs too, and does not end the run on the page), then run `python live_demo/live_loop.py --config live_demo/live_config.json --resume`. The page continues. Then `bash live_demo/student_side.sh stop && bash live_demo/student_side.sh start` (no `--fresh`). The page replays and continues |
+| Disk | `du -sh <run_dir>` growth per hour. Every practice turn archives `before/after.json` and `features.pt`. Keep 3× the rehearsal's growth free |
+| Session end | `run_end` arrives, and the clock stops at 2:00:xx |
+
+### 6.3 Session day
+
+| When | Do |
+|---|---|
+| T−60 min | L40S: start PEAR (§3), check `/v1/models` |
+| T−40 | 4090: `bash live_demo/student_side.sh start --fresh`; tunnel; `ready.json`; L40S `teacher_side.sh start` |
+| T−30 | `python live_demo/selftest.py` gives 0 errors, then `python live_demo/live_loop.py --config live_demo/live_config.json --preflight` prints `preflight ok` |
+| T−10 | Laptop tunnel; browser full screen on the page |
+| T0 | `tmux new -s loop 'source live_demo/env.sh && python live_demo/live_loop.py --config live_demo/live_config.json'` |
+| During | Second tmux pane: `python live_demo/check_feed.py --watch 60`. Read the "notes" lines: the loop reports failed steps there and on the page's feed |
+| T+120 | The loop stops starting rounds about 12 min before the end, emits `run_end`, and stops practice. Keep the dashboard up for questions. It replays from the log |
+
+**Only start the loop once the preflight passes.** It checks:
+- the templates, warm files and baseline folder exist;
+- `ready.json` lasts the session;
+- PEAR serves the right model;
+- the candidate recipes exist;
+- the dashboard answers.
+
+---
+
+## 7. How the loop reports to the page
+
+`live_loop.py` never changes how the scripts work. It **watches the files they already write** and turns them into events, using `live_demo/hooks.py` and `telemetry.py`:
+
+| File written by the pipeline | Event | Panel |
+|---|---|---|
+| `<eval out>/<arm>/<case>/` appears | `episode` start (kind practice / gate / report, `start_id` from `object1-s<T>`) | System Overview rows |
+| `turn-NNN/action.json` (`inference_seconds`) | `tel.decision(ms)`, sent as 5 s summaries | Model inference time, stage table |
+| `<case>/summary.json` (`success`, `trace`) | `episode` end (`success`, `student_steps`) | practice line, test rows, gate progress |
+| `<case>/trial-<T>.mp4` (when `video_trial_ids` asks for it) | uploaded, then `video` | Robot rollouts |
+| `requests.json` + `requests-fixed.json` | `stage tier` end (`demos`, `labels`, `student_steps`, `states`, `flagged`) | Pick what to ask; flagged-unsure bars |
+| `**/started.json`, `**/http.json` in correction and demo folders | `teacher` start/end (`kind` label / demo_turn, `ok`) | Answering requests, teacher calls |
+| demo `<case>/summary.json`, `progress-*.json` | demo `episode` end (`success`, `teacher_steps`) | Teacher demonstrating, share of moves |
+| `cand/<c>/fit.json` `loss_curve` | `stage train` progress + `loss` | Candidate Training Loss |
+| `gate.json` | `stage gate` end (`results`, `current`, `margin`, `deployed`) | gate row, loss status |
+| state switch to the new head | `stage swap` (ms) | swap row |
+| report evaluation | `stage report` and `deployed` (`val`, `report`) | Student Success Rate |
+
+Video cadence (`hooks.VideoSchedule` logic, built into the loop):
+- one practice clip per round, a different start each round;
+- the first report episode (start 30) of every newly deployed model.
+
+Recording is the simulator's own `imageio` H.264 writer (1024×512, 20 fps). It costs CPU encoding only.
+
+Other outputs:
+- The loop also appends a **`rounds.jsonl`** line per round in `run_dir`, in the 12-02 schema subset: calls, demos, corrections, pool, `gate.json`, deployed scores, and teacher vs student macros.
+- It keeps **`state.json`** for `--resume`.
+- These are the receipts for the report afterwards.
+
+---
+
+## 8. Troubleshooting
+
+| Symptom | Likely cause → fix |
+|---|---|
+| `preflight failed: PEAR not reachable` | The tunnel is down or PEAR isn't up. Check the `tunnel.sh` tmux; on the L40S, `curl 127.0.0.1:8000/v1/models` |
+| Correction jobs exit non-zero at once | `ready.json` is missing or expired, `corr-template.json` paths are wrong, or the PEAR health check failed (model id, root/revision, `max_model_len` < 12288). Read `run_dir/logs/r<R>-corr<i>.log` |
+| `evaluate` exits at once with "Checkpoint and live encoder differ" | The eval template's `model`/`device` differs from the one warm18 was encoded with. Use the 12-02 template |
+| warm18 gate check is not 5/20 | Wrong environment (the transformers<5 trap) or plan paths. Stop; every number depends on this (`docs/full-system-4090.md` troubleshooting) |
+| Page: "No data for N s" | The loop or the 4090 GPU agent stopped, or (L40S side) the reverse tunnel is down. `bash live_demo/student_side.sh status` |
+| Inference p99 above 100 ms | Too many evaluation processes for this CPU/GPU. Set `max_evals` to 2 and resume |
+| Rounds keep saying "skipped: no new labels" | Expected once the 75% demo-share cap is reached and no demo succeeds (§1). Not a fault |
+| Videos don't appear | `video_trial_ids` was not honored (check the plan in `run_dir/plans`), or the mp4 is still being written. The loop waits for the size to settle |
+| Loop crashed | `python live_demo/live_loop.py --config live_demo/live_config.json --resume`. A round in progress is closed as "interrupted" and the loop goes on with the next round number. The page keeps the history. After a hard crash (`kill -9`, OOM), first stop leftover jobs: `pkill -f 'simple_vlm_experiment.py\|simple_student_corrections.py\|collect_pear_trajectories.py'` |
+
+---
+
+## 9. Files
+
+| File | Role |
+|---|---|
+| `live_loop.py` | The session driver (this guide). `--dry-run`, `--resume`, `--minutes` |
+| `live_config.example.json` | Settings to copy and edit |
+| `hooks.py` | Event helpers with the page's exact field names (run start, rounds, gate rule, deploys, timed inference, video schedule) |
+| `telemetry.py` | Non-blocking event client (queue, batching, retry, spool) |
+| `check_feed.py` | Checks a live or saved run against the page's contract, including the held-out guard |
+| `selftest.py` | 15 s end-to-end plumbing test |
+| `student_side.sh`, `env.sh`, `teacher_side.sh`, `tunnel.sh` | Start/stop scripts per machine and the SSH link |
+| `server.py`, `static/` | The dashboard |
+| `fake_steps.py` | Stand-ins used only by `--dry-run` |
+| `mock_feed.py`, `preview.sh` | UI preview with invented data. **Never during the session** |

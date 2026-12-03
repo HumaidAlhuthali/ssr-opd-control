@@ -110,6 +110,7 @@ function derive(all) {
           s.t1 = e.t; s.end = e; M.open.delete(key); M.last[e.name] = s;
           if (e.name === 'gate') { M.gates.push(e); const r = R(e.round); if (r) r.gate = e; }
           if (e.name === 'tier' && e.student_steps != null) { const r = R(e.round); if (r) r.tierSteps = e.student_steps; }
+          if (e.name === 'tier' && e.states != null && e.flagged != null) { const r = R(e.round); if (r) { r.unsure = e.flagged; r.decN = e.states; r.fromTier = true; } }
         } else if (e.phase === 'skip') {
           const s = { name: e.name, round: e.round, t0: e.t, t1: e.t, skip: e.reason || 'no reason given', skipDetail: e.detail };
           M.stages.push(s); M.last[e.name] = s;
@@ -125,7 +126,7 @@ function derive(all) {
       }
       case 'decisions': {
         M.dec.push(e);
-        const r = R(M.curRound); if (r) { r.unsure += e.handoffs || 0; r.decN += e.n || 0; }
+        const r = R(M.curRound); if (r && !r.fromTier) { r.unsure += e.handoffs || 0; r.decN += e.n || 0; }
         break;
       }
       case 'deployed': M.deploys.push(e); break;
@@ -142,6 +143,7 @@ function derive(all) {
 
 function nowT(M) {
   if (M.ended) return M.ended.t;
+  if (S.once) return M.maxT;
   if (M.maxT > S.clockBase) { S.clockBase = M.maxT; S.clockWall = performance.now(); }
   const run = (performance.now() - S.clockWall) / 1000 * M.speed;
   return S.clockBase + Math.min(run, 15 * M.speed);
@@ -199,7 +201,7 @@ function renderHeader(M, now) {
   const stale = (performance.now() - S.lastMsg) / 1000;
   let feed = '';
   if (!S.connected && S.lastMsg === 0) feed = '<span class="feed-tag stale">Not connected</span><div class="feed-note">Start live_demo/server.py, then reload.</div>';
-  else if (M.run?.simulated) feed = `<span class="feed-tag sim">Simulated feed</span><div class="feed-note">${esc(M.run.sim_note || 'Preview data, not a result.')}</div>`;
+  else if (M.run?.simulated) feed = '';
   else if (M.run) {
     const m = M.run.machines || {};
     feed = `<span class="feed-tag live">Live</span><div class="feed-note">${esc(m.student || 'RTX 4090')} + ${esc(m.teacher || 'L40S')} · ${esc(M.run.task || '')}</div>`;
@@ -213,7 +215,7 @@ function renderHeader(M, now) {
   const tr = M.last.train;
   if (tr && tr.t1 == null && !tr.skip) {
     const p = tr.prog; const steps = tr.start?.steps;
-    acts.push(`training ${esc(tr.cand || 'a candidate')}${p && steps ? ` (update ${num(p.step)} of ${num(steps)})` : ''}`);
+    acts.push(`training a new model${p && steps ? ` (update ${num(p.step)} of ${num(steps)})` : ''}`);
   }
   for (const k of ['gate', 'report']) {
     const s = M.last[k];
@@ -225,7 +227,7 @@ function renderHeader(M, now) {
   }
   const pr = open.find((x) => x.kind === 'practice') ||
     [...M.eps.values()].filter((x) => x.kind === 'practice' && x.t1 != null && now - x.t1 < 10).pop();
-  if (pr) acts.push(`student practicing on start ${pr.start}`);
+  if (pr) acts.push('student practicing');
   const demos = open.filter((x) => x.kind === 'demo');
   if (demos.length) acts.push(`${demos.length} teacher demo${demos.length > 1 ? 's' : ''} in the sim`);
   const g = (src) => { const x = M.gpu[src]; return x && x.util != null ? `<span class="gpu">GPU ${Math.round(x.util)}%<span class="sep"></span>${x.mem_gb} / ${x.mem_total_gb} GB</span>` : ''; };
@@ -245,23 +247,24 @@ function renderSuccess(M, now) {
   const pts = successSeries(M);
   const big = document.getElementById('bignum');
   if (!pts.length) { empty(el, 'Waiting for the warm-start baseline.'); big.innerHTML = ''; return; }
-  const cur = pts[pts.length - 1], first = pts[0];
-  big.innerHTML = `<span class="n">${cur.succ}/${cur.n}</span><span class="pct">${pct(cur.succ / cur.n, cur.succ % cur.n && (cur.succ * 1000 / cur.n) % 10 ? 1 : 0)}</span>` +
-    `<span class="from">${pts.length > 1 ? `from ${first.succ}/${first.n} at the start` : 'warm start'}</span>`;
+  const cur = pts[pts.length - 1];
+  big.innerHTML = `<span class="n">${cur.succ}/${cur.n}</span>`;
   const st = steady(M);
   renderSteady(M, st);
   const { w, h } = size(el);
-  const L = 34, Rm = 66, T = 16, B = 24;
+  const L = 50, Rm = 66, T = 26, B = 24;   // T leaves a strip above the plot for the round names
   const X = Math.max(M.planned, now - M.t0);
   const n = cur.n || 40;
   const x = (t) => L + (t - M.t0) / X * (w - L - Rm);
   const y = (v) => T + (1 - v / n) * (h - T - B);
   let s = '';
-  for (const r of M.rounds.values()) {
-    if (r.t0 == null) continue;
-    s += ln(x(r.t0), T - 4, x(r.t0), h - B, C.grid, 1);
-    if (x(r.t0) < w - Rm - 8) s += tx(x(r.t0) + 3, T + 7, `R${r.n}`, { size: 11 });
-  }
+  // rounds: a line where each starts, its name centred over its span
+  const rs = [...M.rounds.values()].filter((r) => r.t0 != null).sort((a, b) => a.n - b.n);
+  rs.forEach((r, i) => {
+    const x0 = x(r.t0), x1 = Math.min(x(rs[i + 1]?.t0 ?? now), w - Rm);
+    s += ln(x0, T, x0, h - B, C.grid, 1);
+    if (x1 - x0 >= 20) s += tx((x0 + x1) / 2, T - 8, `R${r.n}`, { anchor: 'middle', size: 11 });
+  });
   for (let v = 0; v <= n; v += n / 4) {
     s += ln(L, y(v), w - Rm, y(v), v === 0 ? C.ink : C.grid, v === 0 ? 0.8 : 0.6);
     s += tx(L - 6, y(v) + 4, `${v}`, { anchor: 'end', size: 11.5 });
@@ -272,7 +275,7 @@ function renderSuccess(M, now) {
     if (g.deployed) continue;
     const at = successAt(pts, g.t);
     const best = (g.results || []).reduce((a, b) => (b.succ > (a?.succ ?? -1) ? b : a), null);
-    if (at) s += `<circle cx="${r1(x(g.t))}" cy="${r1(y(at.succ))}" r="4" fill="${C.bg}" stroke="${C.mauve}" stroke-width="1.6"${tip(`Round ${g.round}: gate kept the current model\nbest candidate ${best ? `${best.candidate} ${best.succ}/20` : '–'} vs current ${g.current?.succ}/20 (needs +${g.margin ?? 2})`)}/>`;
+    if (at) s += `<circle cx="${r1(x(g.t))}" cy="${r1(y(at.succ))}" r="4" fill="${C.bg}" stroke="${C.mauve}" stroke-width="1.6"${tip(`Round ${g.round}: gate kept the current model\nbest new model ${best ? `${best.succ}/20` : '–'} vs current ${g.current?.succ}/20 (needs +${g.margin ?? 2})`)}/>`;
   }
   // step line
   const tEnd = Math.min(now, M.t0 + X);
@@ -282,34 +285,30 @@ function renderSuccess(M, now) {
   s += `<path d="${d}" fill="none" stroke="${C.orange}" stroke-width="2.2" stroke-linejoin="round"/>`;
   if (st?.reachedAt) {
     const xs = x(st.reachedAt.t);
-    s += ln(xs, T - 4, xs, h - B, C.ink, 1, 'stroke-dasharray="3 3"') + tx(xs + 4, h - B - 6, 'steady state', { size: 11.5, fill: C.ink, weight: 600 });
+    s += ln(xs, T, xs, h - B, C.ink, 1, 'stroke-dasharray="3 3"') + tx(xs + 4, h - B - 6, 'steady state', { size: 11.5, fill: C.ink, weight: 600 });
   }
   pts.forEach((p, i) => {
     const px = x(p.t), py = y(p.succ);
-    const t = p.base ? `${p.label || 'warm start'}: ${p.succ}/${p.n}` : `Round ${p.round} deployed ${p.model}\n${p.succ}/${p.n} = gate starts ${p.val?.[0]}/20 + report starts ${p.report?.[0]}/20\nat ${clock(p.t - M.t0)}`;
+    const t = p.base ? `${p.label || 'warm start'}: ${p.succ}/${p.n}` : `Round ${p.round}: better model deployed\n${p.succ}/${p.n} = gate test ${p.val?.[0]}/20 + report test ${p.report?.[0]}/20\nat ${clock(p.t - M.t0)}`;
     s += `<circle cx="${r1(px)}" cy="${r1(py)}" r="${p.base ? 4.5 : 5}" fill="${p.base ? C.blueL : C.orange}" stroke="${C.bg}" stroke-width="1.5"${tip(t)}/>`;
     const lab = p.base ? `${p.succ}/${p.n} warm start` : `${p.succ}/${p.n}`;
     const last = i === pts.length - 1;
     s += tx(px + (p.base ? 7 : -6), py - 9, lab, { size: 12.5, fill: C.ink, weight: last ? 700 : 600, anchor: p.base ? 'start' : 'end' });
   });
   s += tx(w - Rm + 6, y(cur.succ) + 4, `${cur.succ}/${cur.n} now`, { size: 12, fill: C.ink, weight: 600 });
-  s += tx(L, T - 5, 'successes of 40', { size: 11.5 });
+  s += `<text transform="translate(12 ${r1(T + (h - T - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="${C.muted}">successes of ${n}</text>`;
   el.innerHTML = svg(w, h, s);
 }
 
 function renderSteady(M, st) {
   const el = document.getElementById('steady');
+  el.removeAttribute('data-tip');
   if (!st) { el.innerHTML = ''; return; }
-  const c = st.cfg, x = st.st;
-  const item = (met, text) => `<span class="c${met ? ' met' : ''}"><i></i>${esc(text)}</span>`;
-  const head = st.reachedAt ? `<span class="st yes">Steady since ${clock(st.reachedAt.t - M.t0)}</span>` : '<span class="st no">Steady state: not yet</span>';
-  const rule = `Rule: the gate found no better model for ${c.rounds_without_deploy} rounds, the last round used ≤ ${c.max_teacher_calls} teacher calls, and success moved ≤ ${c.max_change}/40 over those rounds.`;
-  el.setAttribute('data-tip', rule);
-  if (!x) { el.innerHTML = head + item(false, `no new model, ${c.rounds_without_deploy} rounds`) + item(false, `≤ ${c.max_teacher_calls} teacher calls`) + item(false, `success flat (±${c.max_change})`); return; }
-  el.innerHTML = head +
-    item(x.quiet >= c.rounds_without_deploy, `no new model, ${c.rounds_without_deploy} rounds (${Math.min(x.quiet, c.rounds_without_deploy)}/${c.rounds_without_deploy})`) +
-    item(x.calls <= c.max_teacher_calls, `≤ ${c.max_teacher_calls} teacher calls (${x.calls})`) +
-    item(Math.abs(x.change) <= c.max_change, `success flat, ±${c.max_change} (${x.change >= 0 ? '+' : ''}${x.change})`);
+  const c = st.cfg;
+  const rule = `Rule: the gate found no better model for ${c.rounds_without_deploy} rounds in a row, the last round used ${c.max_teacher_calls} or fewer teacher calls, and success moved by at most ${c.max_change}/40 over those rounds.`;
+  el.innerHTML = st.reachedAt
+    ? `<span class="st yes"${tip(rule)}>Steady since ${clock(st.reachedAt.t - M.t0)}</span>`
+    : `<span class="st no"${tip(rule)}>Steady state: not yet</span>`;
 }
 
 // ------------------------------------------------------------------ (b) teacher dependence per round
@@ -329,7 +328,7 @@ function renderTeacher(M) {
   const rows = [
     { key: 'calls', title: 'Teacher calls', note: 'demo turns + single-step labels' },
     { key: 'share', title: 'Teacher’s share of moves', note: 'demos vs student rollouts' },
-    { key: 'unsure', title: 'Decisions flagged unsure', note: 'by the uncertainty check' },
+    { key: 'unsure', title: 'Model inferences', title2: 'flagged unsure', note: 'by the uncertainty check' },
   ].filter((r) => r.key !== 'unsure' || rounds.some((x) => x.decN > 0));
   const rh = (h - xAx - rowGap * (rows.length - 1)) / rows.length;
   const slot = (w - labW) / Math.max(rounds.length, 6);
@@ -343,7 +342,8 @@ function renderTeacher(M) {
       : row.key === 'share' ? share(r).v : (r.decN ? r.unsure / r.decN : 0));
     const vmax = row.key === 'calls' ? niceMax(Math.max(10, ...vals)) : niceMax(Math.max(0.1, ...vals));
     const y = (v) => base - v / vmax * (rh - 16);
-    s += tx(0, top + 13, row.title, { size: 13, fill: C.ink, weight: 600 }) + tx(0, top + 28, row.note, { size: 11.5 });
+    const t2 = row.title2 ? 15 : 0;
+    s += tx(0, top + 13, row.title, { size: 13, fill: C.ink, weight: 600 }) + (t2 ? tx(0, top + 28, row.title2, { size: 13, fill: C.ink, weight: 600 }) : '') + tx(0, top + 28 + t2, row.note, { size: 11.5 });
     s += ln(labW - 4, base, w, base, C.ink, 0.8);
     rounds.forEach((r, i) => {
       const v = vals[i], x0 = xc(i) - bw / 2, so = live(r) ? ' so far' : '';
@@ -357,7 +357,7 @@ function renderTeacher(M) {
         const col = row.key === 'share' ? C.blue : C.mauve;
         const sh = share(r);
         const tipText = row.key === 'share' ? `Round ${r.n}${so}: teacher chose ${sh.t} of ${sh.t + sh.s} moves\n(its demos vs the student's rollouts this round)`
-          : `Round ${r.n}${so}: ${r.unsure} of ${num(r.decN)} decisions flagged unsure`;
+          : `Round ${r.n}${so}: ${r.unsure} of ${num(r.decN)} model inferences flagged unsure${r.fromTier ? '\n(practice states above round 1\'s uncertainty threshold)' : ''}`;
         s += rc(x0, y(v), bw, base - y(v), col, dash + tip(tipText));
         s += tx(xc(i), y(v) - 4, pct(v, v < 0.1 && v > 0 ? 1 : 0), { anchor: 'middle', size: 12, fill: C.ink, weight: 600 });
       }
@@ -373,7 +373,7 @@ function renderLoss(M) {
   const curves = [...M.losses.values()];
   if (!curves.length) { empty(el, 'Appears when the first candidate trains.'); return; }
   const { w, h } = size(el);
-  const L = 40, Rm = 96, T = 10, B = 26;
+  const L = 40, Rm = 96, T = 10, B = 40;
   const xmax = niceMax(Math.max(...curves.flatMap((c) => c.pts.map((p) => p[0]))));
   const ystep = niceStep(Math.max(...curves.flatMap((c) => c.pts.map((p) => p[1]))) / 3);
   const ymax = ystep * Math.ceil(Math.max(...curves.flatMap((c) => c.pts.map((p) => p[1]))) / ystep);
@@ -385,7 +385,7 @@ function renderLoss(M) {
     s += ln(L, y(v), w - Rm, y(v), k ? C.grid : C.ink, k ? 0.6 : 0.8) + tx(L - 6, y(v) + 4, `${+v.toFixed(2)}`, { anchor: 'end', size: 11.5 });
   }
   for (let k = 0; k <= 4; k++) s += tx(x(xmax * k / 4), h - B + 15, num(xmax * k / 4), { anchor: k === 0 ? 'start' : 'middle', size: 11.5 });
-  s += tx(w - Rm, h - 3, 'update steps', { anchor: 'end', size: 11.5 });
+  s += tx((L + w - Rm) / 2, h - B + 33, 'Update steps', { anchor: 'middle', size: 12 });
   const order = { rejected: 0, deployed: 1, pending: 2 };
   const sorted = curves.slice().sort((a, b) => order[status(a)] - order[status(b)] || a.round - b.round);
   const lastRound = Math.max(...curves.map((c) => c.round));
@@ -397,8 +397,7 @@ function renderLoss(M) {
     const d = c.pts.map((p, i) => `${i ? 'L' : 'M'}${r1(x(p[0]))} ${r1(y(p[1]))}`).join(' ');
     const lp = c.pts[c.pts.length - 1];
     const op = st !== 'pending' && c.round < lastRound - 2 ? ' stroke-opacity="0.45"' : '';
-    s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}"${dash}${op}${tip(`Round ${c.round} ${c.cand}: ${st === 'pending' ? 'waiting for the gate' : st}\nloss ${lp[1].toFixed(3)} after ${num(lp[0])} updates`)}/>`;
-    if (c.round === lastRound) s += tx(x(lp[0]) + 5, y(lp[1]) + 4 + (c.cand.includes('400') ? -9 : 4), `R${c.round} ${c.cand}`, { size: 11.5, fill: C.ink });
+    s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}"${dash}${op}${tip(`Round ${c.round} new model, ${num(c.pts[c.pts.length - 1][0])} updates: ${st === 'pending' ? 'waiting for the gate' : st}\nloss ${lp[1].toFixed(3)} after ${num(lp[0])} updates`)}/>`;
   }
   const key = [['pending', C.orange, 'latest round'], ['deployed', C.peach, 'deployed'], ['rejected', C.mauve, 'not deployed']];
   key.forEach(([k, col, lab], i) => {
@@ -425,9 +424,9 @@ function renderStages(M, now) {
     const all = M.dec.reduce((a, d) => [a[0] + d.n, a[1] + d.late], [0, 0]);
     const p50 = recent.length ? recent.reduce((a, d) => a + d.p50_ms * d.n, 0) / recent.reduce((a, d) => a + d.n, 0) : null;
     const slow = recent.length ? Math.max(...recent.map((d) => d.max_ms ?? d.p99_ms)) : null;
-    rows.push(['Student decision', '4090', ago(now - M.dec[M.dec.length - 1].t), p50 != null ? `${Math.round(p50)} ms` : '–',
+    rows.push(['Student model inference', '4090', ago(now - M.dec[M.dec.length - 1].t), p50 != null ? `${Math.round(p50)} ms` : '–',
       `${pct(1 - all[1] / Math.max(1, all[0]), 1)} on time`,
-      `${num(all[0] - all[1])} of ${num(all[0])} decisions finished within ${dl} ms\nslowest in the last minute: ${slow != null ? `${Math.round(slow)} ms` : '–'}`]);
+      `${num(all[0] - all[1])} of ${num(all[0])} model inferences finished within ${dl} ms\nslowest in the last minute: ${slow != null ? `${Math.round(slow)} ms` : '–'}`]);
   }
   const t = M.last.tier;
   if (t) {
@@ -455,7 +454,7 @@ function renderStages(M, now) {
       const n = M.stages.filter((s) => s.name === 'train' && !s.skip && s.round === tr.round && s.t1 != null).length;
       rows.push(['Train candidates', '4090', when(tr), dur(tr.t1 == null ? now - tr.t0 : tr.end?.seconds ?? tr.t1 - tr.t0),
         tr.t1 == null ? `training${bar((p?.step || 0) / (steps || 1))}` : `trained ${plural(n, 'candidate')}`,
-        `Round ${tr.round}, ${tr.cand}: ${num(p?.step ?? steps ?? 0)} of ${num(steps || 0)} updates on ${tr.end?.pool_states ?? tr.start?.pool_states ?? '?'} labelled states`]);
+        `Round ${tr.round}: ${num(p?.step ?? steps ?? 0)} of ${num(steps || 0)} updates on ${tr.end?.pool_states ?? tr.start?.pool_states ?? '?'} labelled states`]);
     }
   }
   const g = M.last.gate;
@@ -470,20 +469,20 @@ function renderStages(M, now) {
     } else {
       const e = g.end;
       out = e.deployed ? '<b>new model deployed</b>' : 'kept the current model';
-      detail = `Round ${g.round}: ${(e.results || []).map((c) => `${c.candidate} ${c.succ}/${c.n}`).join(', ')} vs current ${e.current?.succ}/${e.current?.n ?? 20}\na candidate must beat the current model by ${e.margin ?? 2}`;
+      detail = `Round ${g.round}: new models ${(e.results || []).map((c) => `${c.succ}/${c.n}`).join(', ')} vs current ${e.current?.succ}/${e.current?.n ?? 20}\na candidate must beat the current model by ${e.margin ?? 2}`;
     }
     rows.push(['Gate test', '4090', g.skip ? ago(now - g.t0) : when(g), g.skip ? '–' : dur(g.t1 == null ? now - g.t0 : g.end?.seconds ?? g.t1 - g.t0), out, detail]);
   }
   const sw = M.last.swap;
   if (sw) rows.push(['Swap model', '4090', when(sw), sw.end?.ms != null ? `${sw.end.ms} ms` : dur(sw.end?.seconds),
-    sw.t1 == null ? 'swapping' : 'new model live', `Round ${sw.round}: ${sw.cand || ''} replaced the acting model`]);
+    sw.t1 == null ? 'swapping' : 'new model live', `Round ${sw.round}: the better model replaced the acting one`]);
   const rp = M.last.report;
   if (rp) {
     const done = [...M.eps.values()].filter((x) => x.kind === 'report' && x.round === rp.round && x.t1 != null);
     const total = (M.deploys.find((d) => d.round === rp.round) || {}).succ;
     rows.push(['Report test', '4090', when(rp), dur(rp.t1 == null ? now - rp.t0 : rp.end?.seconds ?? rp.t1 - rp.t0),
       rp.t1 == null ? `testing${bar(done.length / 20)}` : `${total ?? '?'}/40 solved`,
-      rp.t1 == null ? `Round ${rp.round}: ${done.length} of 20 episodes on starts 30–49` : `Round ${rp.round}: ${rp.end.succ}/${rp.end.n} on starts 30–49 plus ${total != null ? total - rp.end.succ : '?'}/20 on the gate starts`]);
+      rp.t1 == null ? `Round ${rp.round}: ${done.length} of 20 report episodes` : `Round ${rp.round}: ${rp.end.succ}/${rp.end.n} on the report test plus ${total != null ? total - rp.end.succ : '?'}/20 on the gate test`]);
   }
   el.innerHTML = '<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>' +
     '<thead><tr><th>Stage</th><th>Where</th><th>Last run</th><th>Took</th><th>Outcome</th></tr></thead><tbody>' +
@@ -506,49 +505,59 @@ function renderTimeline(M, now) {
   const el = document.getElementById('timeline');
   document.getElementById('timeline-keys').innerHTML = [
     [C.orange, 'student'], [C.blue, 'teacher'], [C.dorange, 'training'], [C.peach, 'testing'],
-    [C.plum, 'decision over the limit', true]].map(([c, l, dot]) => `<span><i style="background:${c}${dot ? ';border-radius:50%' : ''}"></i>${l}</span>`).join('');
+    [C.plum, 'model inference over the limit', true]].map(([c, l, dot]) => `<span><i style="background:${c}${dot ? ';border-radius:50%' : ''}"></i>${l}</span>`).join('');
   if (!M.run) { empty(el, 'Waiting for the run to start.'); return; }
   const { w, h } = size(el);
-  const L = 262, Rm = 12, T = 40, B = 24;
+  const G = 128, L = 318, Rm = 46, T = 38, B = 24;   // Rm leaves room for the practice % at the end   // G: machine column, L: start of the plot
   const X = Math.max(M.planned, now - M.t0);
   const x = (t) => L + Math.max(0, t - M.t0) / X * (w - L - Rm);
   const end = (it) => it.t1 ?? now;
   const eps = [...M.eps.values()];
   const student = M.run.machines?.student || 'RTX 4090', teacher = M.run.machines?.teacher || 'L40S';
   const lanes = [
-    { label: 'Student practicing', hint: 'tall bar = solved, short = failed', group: [student, 'student machine'], items: eps.filter((e) => e.kind === 'practice'), kind: 'ep', col: C.orange, rows: 1 },
-    { label: 'Teacher demonstrating', hint: 'one row per demo', items: eps.filter((e) => e.kind === 'demo'), kind: 'demo', col: C.blue, rows: 3 },
-    { label: 'Training new models', hint: 'a few seconds each', items: M.stages.filter((s) => s.name === 'train' && !s.skip), kind: 'train', col: C.dorange, rows: 1 },
-    { label: 'Testing new models', hint: 'tall bar = solved, short = failed', items: eps.filter((e) => e.kind === 'gate' || e.kind === 'report'), kind: 'ep', col: C.peach, rows: 1 },
-    { label: 'Answering requests', hint: 'one bar per teacher call', group: [teacher, 'teacher machine'], items: [...M.calls.values()], kind: 'call', col: C.blue, rows: 4 },
+    { label: 'Student practicing', hint: '% solved', group: [student, 'student'], items: eps.filter((e) => e.kind === 'practice'), kind: 'practice', col: C.orange, rows: 1, weight: 2.2 },
+    { label: 'Teacher demonstrating', hint: '', items: eps.filter((e) => e.kind === 'demo'), kind: 'demo', col: C.blue, rows: 3 },
+    { label: 'Training new models', hint: '', items: M.stages.filter((s) => s.name === 'train' && !s.skip), kind: 'train', col: C.dorange, rows: 1 },
+    { label: 'Testing new models', hint: 'tall = solved', items: eps.filter((e) => e.kind === 'gate' || e.kind === 'report'), kind: 'ep', col: C.peach, rows: 1 },
+    { label: 'Answering requests', hint: '', group: [teacher, 'teacher'], items: [...M.calls.values()], kind: 'call', col: C.blue, rows: 4 },
   ];
-  const decH = Math.max(56, (h - T - B) * 0.27);
-  const laneH = (h - T - B - decH - 10) / lanes.length;
+  const decH = Math.max(46, (h - T - B) * 0.24);
+  const unitH = (h - T - B - decH - 8) / lanes.reduce((a, l) => a + (l.weight || 1), 0);
   let s = '';
   // rounds: shaded bands with their names on top
   const rounds = [...M.rounds.values()].filter((r) => r.t0 != null).sort((a, b) => a.n - b.n);
   rounds.forEach((r, i) => {
     const x0 = x(r.t0), x1 = x(rounds[i + 1]?.t0 ?? now);
     if (i % 2 === 0) s += rc(x0, T, x1 - x0, h - T - B, C.band);
-    const name = x1 - x0 > 62 ? `Round ${r.n}` : `R${r.n}`;
+    const name = `R${r.n}`;
     if (x1 - x0 > 18) s += tx(x0 + 4, T - 24, name, { size: 12.5, fill: C.ink, weight: 600 });
   });
   // a new model goes live
+  let lastLab = -1e9;
   for (const d of M.deploys) {
     const xd = x(d.t);
-    s += `<path d="M${r1(xd)} ${T - 1} l-4.5 -7 h9 z" fill="${C.orange}"${tip(`Round ${d.round}: new model ${d.model} went live\nit solves ${d.succ} of ${d.n} test starts`)}/>`;
-    s += tx(xd + 7, T - 4, `new model ${d.succ}/${d.n}`, { size: 12, fill: C.ink });
+    s += `<path d="M${r1(xd)} ${T - 1} l-4.5 -7 h9 z" fill="${C.orange}"${tip(`Round ${d.round}: a better model went live\nit solved ${d.succ} of the ${d.n} held-out test episodes\n(gate test + report test, not practice)`)}/>`;
+    if (xd > lastLab + 6) { s += tx(xd + 7, T - 3, `${d.succ}/${d.n}`, { size: 12, fill: C.ink, weight: 600 }); lastLab = xd + 46; }
   }
-  const groupHead = (y, [name, role]) => {
+  const groupHead = (y, [name, role], mid) => {
     s += ln(0, y, w, y, C.rule, 0.8);
-    s += tx(0, y + 16, name, { size: 13.5, fill: C.ink, weight: 700 }) + tx(0, y + 31, role, { size: 12 });
+    s += `<text x="0" y="${r1(mid)}" font-size="13.5" fill="${C.ink}" font-weight="700">${esc(name)}<tspan dx="5" font-weight="400" fill="${C.muted}" font-size="12.5">(${esc(role)})</tspan></text>`;
   };
   let y = T;
   lanes.forEach((ln_) => {
-    const y0 = y + 4, lh = laneH - 8;
-    if (ln_.group) groupHead(y, ln_.group);
-    s += tx(L - 12, y0 + lh / 2 - 1, ln_.label, { anchor: 'end', size: 13, fill: C.ink });
-    s += tx(L - 12, y0 + lh / 2 + 13, ln_.hint, { anchor: 'end', size: 11.5 });
+    const laneH = unitH * (ln_.weight || 1);
+    const y0 = y + 3, lh = laneH - 6;
+    if (ln_.kind === 'practice') {
+      if (ln_.group) groupHead(y, ln_.group, y0 + lh / 2 + 4.5);
+      s += `<text x="${L - 12}" y="${r1(y0 + lh / 2 - 2)}" text-anchor="end" font-size="13" fill="${C.ink}">${esc(ln_.label)}</text>`;
+      s += tx(L - 12, y0 + lh / 2 + 13, `line = % solved, last ${PRACTICE_WIN} episodes`, { anchor: 'end', size: 11.5 });
+      s += practiceLane(ln_.items, x, y0, lh, now);
+      y += laneH;
+      return;
+    }
+    if (ln_.group) groupHead(y, ln_.group, y0 + lh / 2 + 4.5);
+    s += `<text x="${L - 12}" y="${r1(y0 + lh / 2 + 4.5)}" text-anchor="end" font-size="13" fill="${C.ink}">${esc(ln_.label)}` +
+      (ln_.hint ? `<tspan dx="6" font-size="11.5" fill="${C.muted}">${esc(ln_.hint)}</tspan>` : '') + '</text>';
     let nrows = 1;
     if (ln_.rows > 1) {
       const tmp = ln_.items.map((it) => ({ t0: it.t0, t1: end(it), ref: it }));
@@ -564,11 +573,11 @@ function renderTimeline(M, now) {
       if (ln_.kind === 'ep') {
         if (it.t1 != null && !it.success) { yy += hh * 0.55; hh *= 0.45; }
         const what = it.kind === 'practice' ? 'Practice' : it.kind === 'gate' ? 'Gate test' : 'Report test';
-        t = `${what} episode on start ${it.start}\n${it.model ? `model ${it.model}\n` : ''}${it.t1 == null ? 'running' : it.success ? 'solved' : 'failed'} in ${dur(end(it) - it.t0)}`;
+        t = `${what} episode\n${it.t1 == null ? 'running' : it.success ? 'solved' : 'failed'} in ${dur(end(it) - it.t0)}`;
       } else if (ln_.kind === 'demo') {
-        t = `Teacher demo on start ${it.start}\n${it.t1 == null ? 'running' : it.success ? 'solved, used for training' : 'failed, not used'} after ${dur(end(it) - it.t0)}`;
+        t = `Teacher demo\n${it.t1 == null ? 'running' : it.success ? 'solved, used for training' : 'failed, not used'} after ${dur(end(it) - it.t0)}`;
       } else if (ln_.kind === 'train') {
-        t = `Round ${it.round}: training ${it.cand}\n${it.t1 == null ? 'running' : `took ${dur(it.end?.seconds ?? it.t1 - it.t0)}`}`;
+        t = `Round ${it.round}: training a new model\n${it.t1 == null ? 'running' : `took ${dur(it.end?.seconds ?? it.t1 - it.t0)}`}`;
       } else {
         t = `${it.kind === 'label' ? 'Single-step label' : 'Demo step'} for round ${it.round}\n${it.t1 == null ? `waiting ${dur(now - it.t0)}` : `answered in ${dur(it.t1 - it.t0)}`}`;
       }
@@ -577,16 +586,15 @@ function renderTimeline(M, now) {
     y += laneH;
   });
   // decision time against the limit
-  groupHead(y + 4, [student, 'student machine']);
+  const decMid = y + 4 + (decH + 4) / 2;
+  groupHead(y + 4, [student, 'student'], decMid - 3);
   const dl = M.run.deadline_ms || 100;
-  const yTop = y + 14, yBot = y + 6 + decH;
+  const yTop = y + 12, yBot = y + 4 + decH;
   const lo = 50, hi = 125;
   const yv = (v) => yBot - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (yBot - yTop);
-  s += tx(L - 12, (yTop + yBot) / 2 - 1, 'Student decision time', { anchor: 'end', size: 13, fill: C.ink });
-  s += tx(L - 12, (yTop + yBot) / 2 + 13, 'slowest in each 30 s', { anchor: 'end', size: 11.5 });
-  for (const v of [lo, dl]) s += ln(L - 3, yv(v), L, yv(v), C.ink, 0.8) + tx(L + 4, yv(v) - 3, `${v} ms`, { size: 11 });
-  s += ln(L, yTop - 4, L, yBot, C.ink, 0.8);
-  s += ln(L, yv(dl), w - Rm, yv(dl), C.ink, 1, 'stroke-dasharray="4 3"') + tx(w - Rm - 2, yv(dl) - 5, `${dl} ms limit`, { anchor: 'end', size: 12, fill: C.ink, weight: 600 });
+  s += tx(L - 12, decMid - 3, 'Model inference time', { anchor: 'end', size: 13, fill: C.ink });
+  s += tx(L - 12, decMid + 12, `slowest per 30 s; dashed = ${dl} ms limit`, { anchor: 'end', size: 11.5 });
+  s += ln(L, yv(dl), w - Rm, yv(dl), C.ink, 1, 'stroke-dasharray="4 3"');
   const buckets = new Map();
   for (const d of M.dec) {
     const k = Math.floor((d.t - M.t0) / 30);
@@ -600,10 +608,10 @@ function renderTimeline(M, now) {
     for (const b of bs) {
       const over = b.max > dl;
       const px = x(M.t0 + (b.k + 0.5) * 30);
-      s += `<circle cx="${r1(px)}" cy="${r1(yv(b.max))}" r="${over ? 3 : 1.3}" fill="${over ? C.plum : C.muted}"${tip(`${clock(b.k * 30)} to ${clock(b.k * 30 + 30)}: slowest decision ${r1(b.max)} ms\n${b.late} of ${b.n} decisions over the ${dl} ms limit`)}/>`;
+      s += `<circle cx="${r1(px)}" cy="${r1(yv(b.max))}" r="${over ? 3 : 1.3}" fill="${over ? C.plum : C.muted}"${tip(`${clock(b.k * 30)} to ${clock(b.k * 30 + 30)}: slowest model inference ${r1(b.max)} ms\n${b.late} of ${b.n} model inferences over the ${dl} ms limit`)}/>`;
     }
     const tot = bs.reduce((a, b) => [a[0] + b.n, a[1] + b.late], [0, 0]);
-    s += tx(w - Rm - 2, yBot - 4, `${pct(1 - tot[1] / Math.max(1, tot[0]), 1)} of ${num(tot[0])} decisions on time`, { anchor: 'end', size: 12, fill: C.ink });
+    s += tx(L + 6, yBot - 2, `${pct(1 - tot[1] / Math.max(1, tot[0]), 1)} of ${num(tot[0])} model inferences on time`, { size: 12, fill: C.ink });
   }
   // time axis, now, and the part of the session still to come
   const axY = h - B;
@@ -613,17 +621,49 @@ function renderTimeline(M, now) {
     s += ln(xm, axY, xm, axY + 3, C.ink, 0.8) + tx(xm, axY + 16, hm(m * 60), { anchor: m === 0 ? 'start' : 'middle', size: 12 });
   }
   const xn = x(now);
-  if (!M.ended && w - Rm - xn > 160) s += tx((xn + w - Rm) / 2, T + (y - T) / 2 + 4, 'still to run', { anchor: 'middle', size: 13 });
-  s += ln(xn, T - 2, xn, axY, C.ink, 1.3) + tx(xn + 5, axY - 5, `now ${clock(now - M.t0)}`, { size: 12, fill: C.ink, weight: 700 });
+  const nearEnd = xn > w - Rm - 110;
+  s += ln(xn, T - 2, xn, axY, C.ink, 1.3) + tx(nearEnd ? xn - 5 : xn + 5, axY - 5, `now ${clock(now - M.t0)}`, { size: 12, fill: C.ink, weight: 700, anchor: nearEnd ? 'end' : 'start' });
   el.innerHTML = svg(w, h, s);
+}
+
+// the student's practice: one tick per try along the bottom, and its rolling success rate above them
+const PRACTICE_WIN = 20;
+function practiceLane(items, x, y0, lh, now) {
+  const rugH = 7, top = y0 + 3, bot = y0 + lh - rugH - 5;
+  const yr = (r) => bot - r * (bot - top);
+  let s = ln(x(-Infinity), yr(0.5), x(now), yr(0.5), C.grid, 0.8, 'stroke-dasharray="2 3"');
+  for (const it of items) {
+    const xa = x(it.t0), xb = x(it.t1 ?? now);
+    const ok = it.t1 != null && it.success;
+    s += rc(xa, y0 + lh - (ok ? rugH : 3), Math.max(xb - xa, 0.9), ok ? rugH : 3, it.t1 == null ? C.peach : ok ? C.orange : C.rule);
+  }
+  const done = items.filter((e) => e.t1 != null).sort((a, b) => a.t1 - b.t1);
+  const pts = [];
+  let solved = 0;
+  done.forEach((e, i) => {
+    solved += e.success ? 1 : 0;
+    if (i >= PRACTICE_WIN) solved -= done[i - PRACTICE_WIN].success ? 1 : 0;
+    const n = Math.min(i + 1, PRACTICE_WIN);
+    if (i >= 4) pts.push({ t: e.t1, r: solved / n, k: solved, n });
+  });
+  if (pts.length > 1) {
+    s += `<polyline points="${pts.map((p) => `${r1(x(p.t))},${r1(yr(p.r))}`).join(' ')}" fill="none" stroke="${C.orange}" stroke-width="2" stroke-linejoin="round"/>`;
+    pts.forEach((p, i) => {            // invisible hover strips, one per try
+      const xa = x(p.t), xb = i + 1 < pts.length ? x(pts[i + 1].t) : xa + 4;
+      s += rc(xa, y0, Math.max(1, xb - xa), lh, 'transparent', tip(`Practice success ${pct(p.r)}\n${p.k} of the last ${p.n} episodes solved\npractice starts only, not the held-out test`));
+    });
+    // current value just right of the "now" line, level with the line's end, kept inside the lane
+    const last = pts[pts.length - 1];
+    const yl = Math.min(Math.max(yr(last.r) + 4.5, top + 10), bot + 2);
+    s += tx(x(now) + 6, yl, pct(last.r), { size: 12.5, fill: C.ink, weight: 700 });
+  }
+  return s;
 }
 
 // ------------------------------------------------------------------ (c) videos
 function videoCaption(M, v) {
-  const kind = { report: 'report test', gate: 'gate test', practice: 'practice' }[v.kind] || v.kind || 'rollout';
-  const res = v.success == null ? '' : v.success ? '<span class="res">solved</span>' : '<span class="res">not solved</span>';
-  return `Round ${v.round ?? '–'} · ${esc(kind)} on start ${esc(v.start_id ?? '?')} · ${res} · ${esc(v.model || '')} · at ${clock(v.t - M.t0)}` +
-    (v.note ? `<span class="note">${esc(v.note)}</span>` : '');
+  const res = v.success == null ? '' : `<span class="res">${v.success ? 'Solved' : 'Not solved'}</span>`;
+  return `Round ${esc(v.round ?? '–')}<span class="gap"></span>${res}`;
 }
 function renderVideos(M) {
   const vids = M.videos;
@@ -638,12 +678,11 @@ function renderVideos(M) {
   const v = vids[S.selected];
   if (v && player.dataset.url !== v.url) { player.dataset.url = v.url; player.src = v.url; player.play().catch(() => {}); }
   document.getElementById('caption').innerHTML = v ? videoCaption(M, v) : '';
-  document.getElementById('history-count').textContent = newCount ? `${newCount} recorded · click to play` : '';
   const hist = document.getElementById('history');
   const items = vids.map((x, i) => ({ x, i })).reverse();
-  hist.innerHTML = items.map(({ x, i }) => `<button class="thumb${i === S.selected ? ' sel' : ''}" data-i="${i}"${tip(`${x.kind || 'rollout'} · start ${x.start_id} · ${x.success ? 'solved' : 'not solved'}\n${x.model || ''} · at ${clock(x.t - M.t0)}`)}>` +
+  hist.innerHTML = items.map(({ x, i }) => `<button class="thumb${i === S.selected ? ' sel' : ''}" data-i="${i}"${tip(`Round ${x.round ?? '–'}: ${x.success ? 'solved' : 'not solved'}`)}>` +
     `<video src="${esc(x.url)}#t=0.6" preload="metadata" muted playsinline></video>` +
-    `<span class="tl"><span><i class="mark ${x.success ? 'ok' : 'fail'}"></i>R${x.round ?? '–'} · s${x.start_id ?? '?'}</span><span class="r">${clock(x.t - M.t0).slice(0, -3)}</span></span></button>`).join('');
+    `<span class="tl"><span><i class="mark ${x.success ? 'ok' : 'fail'}"></i>R${x.round ?? '–'} at S${x.start_id ?? '?'}</span><span class="r">${clock(x.t - M.t0).slice(0, -3)}</span></span></button>`).join('');
 }
 document.getElementById('history').addEventListener('click', (e) => {
   const b = e.target.closest('.thumb'); if (!b) return;
@@ -679,6 +718,7 @@ function paint(ts) {
 }
 // ?once loads the log a single time instead of streaming (for screenshots, or a network that blocks SSE)
 if (new URLSearchParams(location.search).has('once')) {
+  S.once = true;
   fetch('/api/events?since=0').then((r) => r.json()).then((d) => { S.epoch = d.epoch; S.connected = true; ingest(d.events); });
 } else connect();
 requestAnimationFrame(paint);
