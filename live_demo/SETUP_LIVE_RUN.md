@@ -1,11 +1,11 @@
 # Live poster demo on the real machines: setup and run guide
 
-**Audience:** the coding agent (or person) setting up the 120-minute live demo on Suraj's machines.
+**Audience:** the coding agent (or person) setting up the live demo on Suraj's machines.
 - Follow the sections in order.
 - Every step ends with a check. Do not move on until the check passes.
 - Where this guide and the code disagree, the code wins. Read the named file before changing anything.
 
-**What you are building:** the continual-OPD loop from the 2026-12-02 ("12-02") run, made to run unattended for 120 minutes and streamed to the dashboard in `live_demo/`.
+**What you are building:** the continual-OPD loop from the 2026-12-02 ("12-02") run, made to run unattended until the student reaches a steady state, and streamed to the dashboard in `live_demo/`. There is no fixed end time (§5, session end).
 - The student, training, and the whole loop run on the **RTX 4090**.
 - The PEAR teacher runs on the **L40S**.
 - Visitors watch the dashboard in a browser on a laptop at the poster.
@@ -112,7 +112,7 @@ All of these are logged in `rounds.jsonl` and visible on the page. Say so if ask
 2. **Teacher demos run in the background.**
    - 12-02 waited 15–25 min per round for demos on a B200.
    - The L40S is slower, so the round no longer waits. A demo that finishes cleanly is encoded into the pool of the next round that merges after it.
-   - Bookkeeping that follows from this: a demo's PEAR calls count in the "Teacher calls" bar of the round in which they were made. Its moves count in "Teacher's share of moves" for the round that collects the finished demo, the same per-round macro count as 12-02's `rounds.jsonl`. So round 1 can show teacher calls but a 0% share.
+   - Bookkeeping that follows from this: a demo's PEAR calls count in the "Teacher calls" bar of the round that started the demo, including calls it makes after that round has ended. Its moves count in "Teacher's share of moves" for the round that collects the finished demo, the same per-round macro count as 12-02's `rounds.jsonl`. So round 1 can show teacher calls but a 0% share.
    - At most `demos_in_flight` demos (default 1) run at once.
    - As in 12-02, a start whose demo failed can be demoed again (`demo_retry_same_start: true`; PEAR samples, so a retry can succeed). 12-02 retried starts 6 and 8, and every demo it ran failed. Set it to `false` to spend fewer teacher calls on starts that already failed.
 3. **Label cap counts only finished demos.**
@@ -135,7 +135,8 @@ Expect the following, and explain it this way at the poster:
   - The falling "Teacher calls" bars after that point come from the budget rule as much as from the student needing less help. Say so.
 - **Teacher demos count as teacher calls** in the round that started them, 10–27 calls each.
   - A round that starts a demo will usually have more than 10 calls, which postpones "Steady".
-- **The steady-state rule** (2 rounds without a better model, ≤ 10 teacher calls in the last round, success within ±2/40) is a display rule for this demo, not part of the method.
+- **The steady-state rule** (2 rounds without a better model, ≤ 10 teacher calls in the last round, success within ±2/40) is a rule for this demo, not part of the method. It also **ends the session**: once it has held for more than `stop_after_steady_rounds` (5) rounds in a row, that is at the 6th steady round, the loop ends the run. That can be before or after two hours.
+- **Teacher demos can keep the session from ending.** A round whose demo makes more than 10 calls is not steady, and calls count toward the round that started the demo. With `demo_retry_same_start: true` and `demos_in_flight: 1`, a new 10–27-call demo can start every round on a start that keeps failing, so the rule may never hold. If the rehearsal shows this, set `demo_retry_same_start: false` (each start is demoed at most once, so demos run out), or set `max_minutes` as a safety cap.
 
 ---
 
@@ -219,7 +220,7 @@ tmux new -s tunnel 'bash live_demo/tunnel.sh <user>@<l40s-host>'      # add "-J 
   ```bash
   python - <<'EOF'
   import json, time; t = time.time()
-  json.dump(dict(ready_epoch=t, dispatch_deadline=t + 6*3600, cleanup_deadline=t + 6*3600 + 60),
+  json.dump(dict(ready_epoch=t, dispatch_deadline=t + 12*3600, cleanup_deadline=t + 12*3600 + 60),
             open("runs/live/ready.json", "w"))
   EOF
   ```
@@ -274,15 +275,16 @@ Edit it. These keys matter; the defaults are the 12-02 values.
 - `practice_continuous`: true. Set false to run one practice batch per deployed head.
 - `practice_keep_batches`: 3 (auto-prunes superseded `practice/b*` archives so continuous practice stays ~3–4 GB instead of growing ~39 GB/hr; set 0 to keep all batches).
 
-**Session timing**
-- `planned_min`: 120.
-- `min_round_s`: 480, so an idle round still lasts 8 minutes.
-- `no_new_round_if_left_min`: 12.
-- The loop also skips starting a round if less than 0.8 × the median round time remains.
+**Session timing and end**
+- `stop_after_steady_rounds`: 5. The session ends after the round at which the page's steady-state rule has held for more than 5 rounds in a row (6 steady rounds). The loop computes the rule exactly as the page does, then sends `run_end` with the reason, stops practice and freezes the page clock. The loop prints and notes the current streak after each round.
+- `max_minutes`: null, meaning no time limit. Optional safety cap: `--minutes N` sets it. With a cap, the loop stops starting rounds `no_new_round_if_left_min` (12) minutes before it, or when less than 0.8 × the median round time remains, and ends at the cap.
+- `min_round_s`: 480, so an idle round still lasts 8 minutes. Reaching steady state takes at least 2 rounds, and ending takes 6 steady rounds, so after the last change the session runs at least about 50 more minutes.
+- `chart_min`: 120. This is only the page's time axis at the start; it stretches once the run goes longer. (Older configs with `planned_min` are read as `chart_min`.)
+- To end early by hand: Ctrl-C the loop. The page keeps the last state but gets no `run_end`, so its clock keeps running.
 
 ---
 
-## 6. Dry run (no GPU, about 8 min) → rehearsal (full 120 min) → session
+## 6. Dry run (no GPU, about 8 min) → rehearsal (until it ends on its own) → session
 
 ### 6.1 Dry run
 
@@ -316,7 +318,7 @@ Pass criteria. Write the numbers down.
 | Videos | The newest rollout plays and seeks on the laptop browser |
 | Crash test | `kill <loop pid>` mid-gate (plain `kill`/Ctrl-C stops its child jobs too, and does not end the run on the page), then run `python live_demo/live_loop.py --config live_demo/live_config.json --resume`. The page continues. Then `bash live_demo/student_side.sh stop && bash live_demo/student_side.sh start` (no `--fresh`). The page replays and continues |
 | Disk | `du -sh <run_dir>` growth per hour. Every practice turn archives `before/after.json` and `features.pt`. Keep 3× the rehearsal's growth free |
-| Session end | `run_end` arrives, and the clock stops at 2:00:xx |
+| Session end | The loop ends on its own after 6 steady rounds in a row: `session ended: steady state held for 6 rounds in a row` in the notes, `run_end` arrives, the clock stops. Write down how long it took. If it never settles, see the demo note in §1 |
 
 ### 6.3 Session day
 
@@ -328,7 +330,7 @@ Pass criteria. Write the numbers down.
 | T−10 | Laptop tunnel; browser full screen on the page |
 | T0 | `tmux new -s loop 'source live_demo/env.sh && python live_demo/live_loop.py --config live_demo/live_config.json'` |
 | During | Second tmux pane: `python live_demo/check_feed.py --watch 60`. Read the "notes" lines: the loop reports failed steps there and on the page's feed |
-| T+120 | The loop stops starting rounds about 12 min before the end, emits `run_end`, and stops practice. Keep the dashboard up for questions. It replays from the log |
+| End | No fixed time. The loop ends itself once steady state has held for more than 5 rounds in a row (or at `--minutes`, if set): it emits `run_end` and stops practice. Keep the dashboard up for questions. It replays from the log |
 
 **Only start the loop once the preflight passes.** It checks:
 - the templates, warm files and baseline folder exist;

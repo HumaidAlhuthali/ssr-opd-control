@@ -230,7 +230,7 @@ def dry_config(root: Path, cfg: dict, fresh: bool = True) -> dict:
                 demo_template=rel(fx / "demo-template.json"), corr_template=rel(fx / "corr-template.json"),
                 ready_json=rel(fx / "ready.json"), warm_head=rel(fx / "warm-head.pt"),
                 warm_features=rel(fx / "warm-features.pt"), baseline_gate_dir=rel(g), python=sys.executable,
-                planned_min=cfg.get("dry_minutes", 8), min_round_s=25, label_timeout_s=60,
+                max_minutes=cfg.get("max_minutes") or 8, chart_min=8, min_round_s=25, label_timeout_s=60,
                 no_new_round_if_left_min=1)
 
 

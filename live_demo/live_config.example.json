@@ -37,7 +37,9 @@
   "practice_continuous": true,
   "practice_keep_batches": 3,
   "min_round_s": 480,
-  "planned_min": 120,
+  "stop_after_steady_rounds": 5,
+  "max_minutes": null,
+  "chart_min": 120,
   "no_new_round_if_left_min": 12,
 
   "pear_models_url": "http://127.0.0.1:8000/v1/models",

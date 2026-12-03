@@ -16,7 +16,6 @@
     <div class="clock"><span id="clock">0:00:00</span></div>
     <div class="mast-round" id="roundlabel">waiting for the run to start</div>
   </div>
-  <div class="mast-feed" id="feed"></div>
 </header>
 
 <section class="now" id="now" aria-live="polite"></section>
@@ -33,10 +32,9 @@
 
   <section class="panel p-success">
     <div class="ph">
-      <h2>Student Success Rate</h2>
+      <h2 data-tip="Out of 40 held-out test episodes. A point is added each time the gate deploys a better model.">Student Success Rate</h2>
       <div class="big" id="bignum"></div>
     </div>
-    <p class="sub" id="success-sub">Out of 40 held-out test episodes. A point is added each time the gate deploys a better model.</p>
     <div class="chart" id="success"></div>
     <div class="steady" id="steady"></div>
   </section>

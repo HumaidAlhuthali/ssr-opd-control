@@ -74,8 +74,11 @@ DEFAULTS = {
     "practice_continuous": True,
     "practice_keep_batches": 3,                   # prune older practice/b* folders to avoid ~39 GB/hr disk growth (0 = keep all)
     "min_round_s": 480,
-    "planned_min": 120,
-    "no_new_round_if_left_min": 12,
+    "stop_after_steady_rounds": 5,                # end the session once the page's steady-state rule has held for MORE
+                                                  # than this many rounds in a row (no fixed end time)
+    "max_minutes": None,                          # optional safety cap in minutes (None = no time limit; --minutes sets it)
+    "chart_min": 120,                             # the page's time axis at the start only; it stretches if the run is longer
+    "no_new_round_if_left_min": 12,               # only used with max_minutes
     "pear_models_url": "http://127.0.0.1:8000/v1/models",
     "pear_model": "pear-27b-nvfp4-550e58fc-low",
     "steady": hooks.STEADY,
@@ -325,6 +328,7 @@ class LiveLoop:
                 "pool_corrections": 0, "gate_dir": str((ROOT / c["baseline_gate_dir"]).resolve()),
                 "gate_successes": c["baseline_gate_succ"], "report_successes": c["baseline_report_succ"],
                 "tau_fixed": None, "labelled": [], "demos_merged": [], "round_times": [], "reported": "warm18",
+                "page_succ": c["baseline_gate_succ"] + c["baseline_report_succ"], "history": [],
                 "demoed": []}
 
     def save_state(self) -> None:
@@ -735,9 +739,35 @@ class LiveLoop:
         if rs is not None:
             hooks.deployed(self.tel, round=rnd, model=name, gate_succ=gs, report_succ=rs)
             with self.lock:
-                self.st.update(report_successes=rs, reported=name)
+                self.st.update(report_successes=rs, reported=name, page_succ=gs + rs)
             self.save_state()
         return rs
+
+    def baseline(self) -> int:
+        return self.cfg["baseline_gate_succ"] + self.cfg["baseline_report_succ"]
+
+    def round_calls(self, n: int) -> int:
+        """Teacher calls the page counts for round n: label calls and the calls of demos started in round n."""
+        d = self.rd / f"r{n}"
+        return sum(1 for sub in [*d.glob("corr*"), d / "demos"] if sub.is_dir() for _ in sub.rglob("started.json"))
+
+    def steady_streak(self) -> int:
+        """Rounds in a row, ending with the latest, at which the page's steady-state rule holds.
+        Same rule and the same counts as steady() in static/app.js."""
+        cfg, hist = self.cfg["steady"], self.st.get("history", [])
+        streak = 0
+        for i, h in enumerate(hist):
+            quiet = 0
+            for j in range(i, -1, -1):
+                if hist[j]["deployed"]:
+                    break
+                quiet += 1
+            k = i - cfg["rounds_without_deploy"]
+            before = hist[k]["succ"] if k >= 0 else self.baseline()
+            ok = (quiet >= cfg["rounds_without_deploy"] and self.round_calls(h["round"]) <= cfg["max_teacher_calls"]
+                  and abs(h["succ"] - before) <= cfg["max_change"])
+            streak = streak + 1 if ok else 0
+        return streak
 
     def fake_gpus(self) -> None:
         """--dry-run only: stands in for the two gpu_agent.py processes."""
@@ -764,8 +794,10 @@ class LiveLoop:
             if not Path(c["python"]).exists() and not (ROOT / c["python"]).exists():
                 bad.append(f"python {c['python']} not found")
             rj = jload(ROOT / c["ready_json"])
-            if not rj or rj.get("dispatch_deadline", 0) < time.time() + c["planned_min"] * 60 + 1800:
-                bad.append(f"{c['ready_json']} missing or its dispatch_deadline ends before the session does")
+            need_min = c.get("max_minutes") or 360         # no fixed end: ask for 6 h of headroom unless capped
+            if not rj or rj.get("dispatch_deadline", 0) < time.time() + need_min * 60 + 1800:
+                bad.append(f"{c['ready_json']} missing or its dispatch_deadline is less than {need_min / 60:g} h "
+                           f"+ 30 min away (the session has no fixed end; set it generously, e.g. 12 h)")
             try:
                 import urllib.request
                 with urllib.request.urlopen(c["pear_models_url"], timeout=5) as r:
@@ -796,6 +828,8 @@ class LiveLoop:
             self.tel.emit("round_end", round=r, deployed=False, ok=False)
             self.note(f"round {r} was interrupted; continuing with round {r + 1}")
             self.st["round"] = r
+            self.st.setdefault("history", []).append(
+                {"round": r, "deployed": False, "succ": self.st.get("page_succ", self.baseline())})
         self.save_state()
         c = self.cfg
         if self.resume and self.st.get("reported", "warm18") != self.st["deployed_name"]:
@@ -808,11 +842,13 @@ class LiveLoop:
         if not (self.resume and self.st["round"] > 0):
             hooks.start_run(self.tel, run_id=self.rd.name, task=c["task_name"],
                             baseline_succ=c["baseline_gate_succ"] + c["baseline_report_succ"],
-                            planned_min=c["planned_min"], gate_margin=c["margin"], steady=c["steady"],
+                            planned_min=c["chart_min"], gate_margin=c["margin"], steady=c["steady"],
                             student_machine=c["student_machine"], teacher_machine=c["teacher_machine"],
                             splits={k: [min(parse_starts(c[f"{k}_starts"])), max(parse_starts(c[f"{k}_starts"]))]
                                     for k in ("practice", "gate", "report")})
-        t_end = self.st["t0"] + c["planned_min"] * 60
+        cap = self.st["t0"] + c["max_minutes"] * 60 if c.get("max_minutes") else None
+        n_stop = int(c["stop_after_steady_rounds"])
+        why = ""
         targets = [self.practice_loop, self.demo_loop] + ([self.fake_gpus] if self.dry else [])
         for target in targets:
             t = threading.Thread(target=target, daemon=True)
@@ -821,13 +857,16 @@ class LiveLoop:
         finished = False
         try:
             while not self.stop.is_set():
-                left = t_end - time.time()
-                durs = sorted(self.st["round_times"])
-                est = durs[len(durs) // 2] if durs else c["min_round_s"]
-                if left < max(c["no_new_round_if_left_min"] * 60, 0.8 * est):
-                    break
+                if cap is not None:                   # optional safety cap only
+                    left = cap - time.time()
+                    durs = sorted(self.st["round_times"])
+                    est = durs[len(durs) // 2] if durs else c["min_round_s"]
+                    if left < max(c["no_new_round_if_left_min"] * 60, 0.8 * est):
+                        why = f"time cap of {c['max_minutes']:g} min reached"
+                        break
                 rnd = self.st["round"] + 1
                 t0 = time.time()
+                dep_before = self.st["deployed_name"]
                 try:
                     self.round(rnd)
                 except Exception as ex:               # noqa: BLE001 - log it, keep the session going
@@ -836,12 +875,24 @@ class LiveLoop:
                 with self.lock:
                     self.st["round"] = rnd
                     self.st["round_times"].append(time.time() - t0)
+                    self.st.setdefault("history", []).append(
+                        {"round": rnd, "deployed": self.st["deployed_name"] != dep_before,
+                         "succ": self.st.get("page_succ", self.baseline())})
+                streak = self.steady_streak()
                 self.save_state()
-                while time.time() - t0 < c["min_round_s"] and time.time() < t_end and not self.stop.is_set():
+                if streak:
+                    self.note(f"steady state for {streak} round(s) in a row; the session ends after {n_stop + 1}",
+                              "info")
+                if streak > n_stop:
+                    why = f"steady state held for {streak} rounds in a row"
+                    break
+                while time.time() - t0 < c["min_round_s"] and (cap is None or time.time() < cap) \
+                        and not self.stop.is_set():
                     time.sleep(1)
-            while time.time() < t_end and not self.stop.is_set():   # practice keeps running to the end
-                time.sleep(1)
-            finished = time.time() >= t_end
+            if why.startswith("time cap"):
+                while time.time() < cap and not self.stop.is_set():    # practice keeps running up to the cap
+                    time.sleep(1)
+            finished = bool(why)
         except KeyboardInterrupt:
             print("stopping (Ctrl-C / kill); continue later with --resume")
             finished = False
@@ -849,7 +900,8 @@ class LiveLoop:
             self.stop.set()
             self.steps.kill_all()                     # no orphaned simulator / PEAR jobs
             if finished:                              # run_end stops the page clock: only at the real end
-                hooks.end_run(self.tel, rounds=self.st["round"], deployed=self.st["deployed_name"])
+                self.note(f"session ended: {why}", "info")
+                hooks.end_run(self.tel, rounds=self.st["round"], deployed=self.st["deployed_name"], reason=why)
             else:
                 self.note("loop stopped before the end; restart it with --resume", "error")
             self.save_state()
@@ -861,17 +913,23 @@ def main() -> None:
     ap.add_argument("--config", help="JSON file overriding the defaults at the top of this script")
     ap.add_argument("--resume", action="store_true", help="continue the run in run_dir after a crash")
     ap.add_argument("--dry-run", action="store_true", help="fake steps (no GPU, no PEAR) to test the plumbing")
-    ap.add_argument("--minutes", type=float, help="override planned_min (e.g. a 30-minute rehearsal)")
+    ap.add_argument("--minutes", type=float, help="safety cap: end after this many minutes even if not steady "
+                                                  "(e.g. a 30-minute rehearsal). Default: no time limit")
     ap.add_argument("--preflight", action="store_true", help="only check the setup, then exit (0 = ready)")
     a = ap.parse_args()
     cfg = dict(DEFAULTS)
     if a.config:
-        cfg.update(json.loads(Path(a.config).read_text()))
+        user = json.loads(Path(a.config).read_text())
+        if "planned_min" in user:                     # older configs: it is now only the chart's starting time axis
+            user.setdefault("chart_min", user.pop("planned_min"))
+            print("note: planned_min is no longer an end time; using it as chart_min. The session ends on steady state.")
+        cfg.update(user)
     if a.dry_run:
         from live_demo import fake_steps
         cfg.update(fake_steps.dry_config(ROOT, cfg, fresh=not a.resume))
     if a.minutes:
-        cfg["planned_min"] = a.minutes
+        cfg["max_minutes"] = a.minutes
+        cfg["chart_min"] = a.minutes
     loop = LiveLoop(cfg, a.dry_run, a.resume)
     if a.preflight:
         bad = loop.preflight()

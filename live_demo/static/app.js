@@ -198,16 +198,6 @@ function renderHeader(M, now) {
   const rn = M.curRound;
   el('roundlabel').textContent = !M.run ? 'waiting for the run to start'
     : M.ended ? `run finished after ${rn} rounds` : rn ? `round ${rn} in progress` : 'warming up · round 1 starts soon';
-  const stale = (performance.now() - S.lastMsg) / 1000;
-  let feed = '';
-  if (!S.connected && S.lastMsg === 0) feed = '<span class="feed-tag stale">Not connected</span><div class="feed-note">Start live_demo/server.py, then reload.</div>';
-  else if (M.run?.simulated) feed = '';
-  else if (M.run) {
-    const m = M.run.machines || {};
-    feed = `<span class="feed-tag live">Live</span><div class="feed-note">${esc(m.student || 'RTX 4090')} + ${esc(m.teacher || 'L40S')} · ${esc(M.run.task || '')}</div>`;
-  }
-  if (M.run && !M.ended && stale > 30) feed = `<span class="feed-tag stale">No data for ${Math.round(stale)} s</span><div class="feed-note">Check the RTX 4090 loop and the SSH tunnel. The screen resumes on its own.</div>`;
-  el('feed').innerHTML = feed;
 
   if (!M.run) { el('now').innerHTML = '<div>Waiting for the RTX 4090 to send <b>run_start</b>.</div><div></div><div></div>'; return; }
   const open = [...M.eps.values()].filter((x) => x.t1 == null);
