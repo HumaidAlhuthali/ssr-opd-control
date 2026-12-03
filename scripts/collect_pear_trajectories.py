@@ -109,7 +109,8 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
     deadline = min(deadline, time.time() + plan.get("episode_wall_seconds", 3600))
     env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
         suite="libero_object", task_id=case["task_id"], timeout=120,
-        teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output))
+        teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output),
+        fresh_starts=plan.get("fresh_starts"), native_step_limit=plan.get("native_step_limit"))
     teacher = HistoryTeacher(base_url="http://127.0.0.1:8000/v1",
         model="pear-27b-nvfp4-550e58fc-low", pear_root=plan["pear_root"], samples=2,
         temperature=plan["temperature"], top_p=.95, top_k=-1, repetition_penalty=1.,

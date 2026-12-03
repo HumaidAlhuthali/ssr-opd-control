@@ -383,7 +383,13 @@ class PearLibero:
         teacher_context_mode: str = "legacy",
         action_contract: str = "bounded",
         progress_target: str | None = None,
+        fresh_starts: str | None = None,
+        native_step_limit: int | None = None,
     ):
+        # fresh_starts: layouts file for starts >= 1000 (scripts/make_fresh_starts.py). native_step_limit:
+        # longer episodes for teacher demos only. Both default off; starts 0-49 are unaffected either way.
+        self.fresh_starts = str(Path(fresh_starts).absolute()) if fresh_starts else None
+        self.native_step_limit = int(native_step_limit) if native_step_limit else None
         if backend not in ("persistent", "replay"):
             raise ValueError("Unknown simulator backend")
         if teacher_context_mode not in ("legacy", "one_transition"):
@@ -513,8 +519,9 @@ class PearLibero:
 
     def reset(self, seed: int):
         # Trial IDs are explicit; never modulo-wrap train/validation/test splits.
-        if not 0 <= seed < 50:
-            raise ValueError("PEAR LIBERO trial_id must be in [0, 50)")
+        fresh, limit = getattr(self, "fresh_starts", None), getattr(self, "native_step_limit", None)
+        if not (0 <= seed < 50 or (fresh and seed >= 1000)):
+            raise ValueError("PEAR LIBERO trial_id must be in [0, 50), or >= 1000 with fresh_starts")
         result = self._rpc(
             dict(
                 command="reset",
@@ -522,6 +529,8 @@ class PearLibero:
                 task_id=self.task_id,
                 trial_id=seed,
                 backend=self.backend,
+                **({"fresh_starts": fresh} if fresh else {}),
+                **({"native_step_limit": limit} if limit else {}),
                 progress_target=getattr(self, "progress_target", None),
                 record_path=str(Path(self.record_dir) / f"trial-{seed}.mp4")
                 if self.record_dir

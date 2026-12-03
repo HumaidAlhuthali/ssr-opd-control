@@ -24,6 +24,7 @@ requests, gate results and deployed successes; later rounds are made up, and the
 |---|---|
 | `live_loop.py`, `live_config.example.json` | The session driver for the real machines: runs the 12-02 pipeline scripts round after round and turns the files they write into events (`--dry-run`, `--preflight`, `--resume`). |
 | `fake_steps.py` | Stand-ins for the heavy scripts, used only by `live_loop.py --dry-run`. |
+| `../scripts/make_fresh_starts.py` | Makes and checks extra LIBERO starting layouts (starts 1000+) for practice and teacher demos (SETUP §5b). |
 | `server.py` | Stdlib HTTP server. Producers POST events; browsers get them over Server-Sent Events. Appends to `<data>/events.jsonl` so a restart or reload replays the run. Stores uploaded videos and serves them with Range support. |
 | `static/` | The page: plain HTML, CSS and JS with hand-built SVG charts, plus the poster's font (Source Sans 3, OFL). No CDN, so it works offline. |
 | `telemetry.py` | Client for the run's Python code. Non-blocking: a background thread batches, retries and spools events, so it never slows or breaks the control loop. |

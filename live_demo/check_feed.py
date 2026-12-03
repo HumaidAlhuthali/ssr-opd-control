@@ -41,15 +41,29 @@ def load_file(path: str) -> list[dict]:
 
 
 def parse_range(v, default):
-    """run_start may carry splits like {"practice": "2-9"} or [2, 9]."""
+    """run_start may carry splits like {"practice": "2-9,1000-1499"}, "2-9" or [2, 9]. Returns the set of starts."""
     if isinstance(v, (list, tuple)) and len(v) == 2:
-        return int(v[0]), int(v[1])
-    if isinstance(v, str):
-        for sep in ("–", "-", ".."):
-            if sep in v:
-                a, b = v.split(sep, 1)
-                return int(a), int(b)
-    return default
+        return set(range(int(v[0]), int(v[1]) + 1))
+    if isinstance(v, str) and v.strip():
+        out = set()
+        for part in v.replace("–", "-").replace("..", "-").split(","):
+            a, _, b = part.strip().partition("-")
+            out |= set(range(int(a), int(b or a) + 1))
+        return out
+    return set(range(default[0], default[1] + 1))
+
+
+def show(starts: set) -> str:
+    """Compact text for a set of starts, e.g. 2–9, 1000–1499."""
+    xs, out = sorted(starts), []
+    i = 0
+    while i < len(xs):
+        j = i
+        while j + 1 < len(xs) and xs[j + 1] == xs[j] + 1:
+            j += 1
+        out.append(f"{xs[i]}–{xs[j]}" if j > i else f"{xs[i]}")
+        i = j + 1
+    return ", ".join(out)
 
 
 class Report:
@@ -108,6 +122,8 @@ def check(events: list[dict], url: str | None, now: float | None) -> Report:
     if run.get("speed", 1) != 1:
         rp.warn("run", f"run_start.speed={run.get('speed')}: the real run should use 1")
     splits = {k: parse_range((run.get("splits") or {}).get(k), v) for k, v in DEFAULT_SPLITS.items()}
+    if "demo" not in (run.get("splits") or {}):        # teacher demos run on failed practice starts
+        splits["demo"] = splits["practice"]
     elapsed = (ref - run["t"]) / 60
     rp.ok("run", f"run started {elapsed:.1f} min ago" + (" and has ended" if ended else "")
           + f"; {len(ev)} events; planned {run.get('planned_min')} min")
@@ -178,13 +194,14 @@ def check(events: list[dict], url: str | None, now: float | None) -> Report:
         if not eid:
             ep_err["episode without an id"] += 1
             continue
-        lo, hi = splits[k]
-        if not isinstance(sid, int) or not lo <= sid <= hi:
-            ep_err[f"{k} episode on start {sid!r} (expected {lo}–{hi})"] += 1
+        if not isinstance(sid, int) or sid not in splits[k]:
+            held_out = isinstance(sid, int) and sid in (splits["gate"] | splits["report"])
+            ep_err[f"{k} episode on start {sid!r} (expected {show(splits[k])})"
+                   + (" [held-out]" if held_out and k in ("practice", "demo") else "")] += 1
         x = eps.setdefault(eid, {"kind": k, "start": None, "end": None})
         x[e.get("phase")] = e
     for msg, c in ep_err.items():
-        leak = ("practice episode" in msg or "demo episode" in msg) and "expected 2–9" in msg
+        leak = "[held-out]" in msg
         (rp.err if leak or "kind=" in msg or "id" in msg else rp.warn)("timeline", f"{c}× {msg}"
                                                                       + ("  <- held-out leak" if leak else ""))
     done = Counter()

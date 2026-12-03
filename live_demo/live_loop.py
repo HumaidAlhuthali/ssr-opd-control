@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import shutil
+import random
 import signal
 import subprocess
 import sys
@@ -72,6 +73,16 @@ DEFAULTS = {
     "label_timeout_s": 900,
     "max_evals": 2,                               # GPU evaluation processes at once (rehearsal: 3 spiked p99 to 180 ms)
     "practice_continuous": True,
+    "practice_batch_size": None,                  # starts per practice batch; None = every start in practice_starts.
+                                                  # With a large pool (new layouts, SETUP §5b) set 8: each batch takes
+                                                  # the next 8 unseen starts, so every round brings new failures to ask
+                                                  # about and new starts for teacher demos
+    "fresh_starts": None,                         # layouts file for starts >= 1000 (scripts/make_fresh_starts.py);
+                                                  # practice and demos only, gate/report never use it
+    "demo_native_steps": 336,                     # teacher demos may run 20% past the 280-step student limit
+    "demo_max_macros": 30,                        # teacher turns per demo, at least this (336 steps is ~24 turns)
+    "demo_episode_wall_s": 2880,                  # teacher-demo time limits, applied over demo_template (the larger
+    "demo_wall_s": 3180,                          # value wins); sized for 336 steps at L40S speed
     "practice_keep_batches": 3,                   # prune older practice/b* folders to avoid ~39 GB/hr disk growth (0 = keep all)
     "min_round_s": 480,
     "stop_after_steady_rounds": 3,                # end the session once the page's steady-state rule has held for MORE
@@ -352,6 +363,8 @@ class LiveLoop:
         p = jload(plan)
         p["video_trial_ids"] = sorted(video_ids)
         p["archive_observations"] = (kind == "practice")
+        if kind == "practice" and self.cfg.get("fresh_starts"):
+            p["fresh_starts"] = str((ROOT / self.cfg["fresh_starts"]).resolve())
         jsave(plan, p)
         if not self.slots.acquire(hi, self.stop):
             return None
@@ -404,7 +417,10 @@ class LiveLoop:
         pdir = self.rd / "practice"
         existing = [int(p.name[1:]) for p in pdir.glob("b*") if p.name[1:].isdigit()] if pdir.exists() else []
         n = max(existing, default=0)
-        starts = parse_starts(self.cfg["practice_starts"])
+        pool = parse_starts(self.cfg["practice_starts"])
+        size = min(int(self.cfg.get("practice_batch_size") or len(pool)), len(pool))
+        order = pool if size == len(pool) else random.Random(0).sample(pool, len(pool))   # fixed, reproducible order
+        cursor = 0
         while not self.stop.is_set():
             with self.lock:
                 head, name, rnd = self.st["deployed"], self.st["deployed_name"], max(1, self.st["round"])
@@ -413,12 +429,17 @@ class LiveLoop:
                 time.sleep(2)
                 continue
             n += 1
+            if size == len(pool):
+                starts = pool
+            else:                                      # the next `size` starts of the pool, wrapping around
+                starts = [order[(cursor + i) % len(order)] for i in range(size)]
+                cursor = (cursor + size) % len(order)
             video = []
             if self.practice_video_round < rnd:            # one practice clip per round, a different start each time
                 video = [starts[rnd % len(starts)]]
                 self.practice_video_round = rnd
             t0 = time.time()
-            res = self.evaluate(f"practice-b{n:03d}", head, "cur", self.cfg["practice_starts"],
+            res = self.evaluate(f"practice-b{n:03d}", head, "cur", ",".join(map(str, starts)),
                                 self.rd / "practice" / f"b{n:03d}", "practice", rnd, name, video, hi=False)
             if res is None:
                 if not self.stop.is_set():
@@ -427,6 +448,7 @@ class LiveLoop:
             with self.lock:
                 self.batches.append({"n": n, "head": head, "dir": str(self.rd / "practice" / f"b{n:03d}" / "cur"),
                                      "success": sum(r["success"] for r in res), "episodes": len(res),
+                                     "size": len(starts),
                                      "steps": sum(r["steps"] for r in res), "t0": t0, "t1": time.time()})
             self.prune_practice_batches()
 
@@ -434,8 +456,7 @@ class LiveLoop:
         """The latest finished practice batch of the deployed head (waits for one if there is none yet)."""
         while not self.stop.is_set():
             with self.lock:
-                bs = [b for b in self.batches if b["head"] == head and b["episodes"] == len(
-                    parse_starts(self.cfg["practice_starts"]))]
+                bs = [b for b in self.batches if b["head"] == head and b["episodes"] == b.get("size", b["episodes"])]
             if bs:
                 return bs[-1]
             time.sleep(1)
@@ -447,6 +468,14 @@ class LiveLoop:
         if out.exists():
             return
         plan = jload(ROOT / self.cfg["demo_template"])
+        for k, ck in (("episode_wall_seconds", "demo_episode_wall_s"), ("wall_seconds", "demo_wall_s"),
+                      ("max_macros", "demo_max_macros")):
+            if self.cfg.get(ck):
+                plan[k] = max(plan.get(k) or 0, type(self.cfg[ck])(self.cfg[ck]))
+        if self.cfg.get("demo_native_steps"):
+            plan["native_step_limit"] = int(self.cfg["demo_native_steps"])
+        if trial >= 1000:
+            plan["fresh_starts"] = str((ROOT / self.cfg["fresh_starts"]).resolve())
         plan["cases"] = [{"name": f"r{rnd}-demo-train{trial}", "task_id": self.cfg["task_id"], "trial_id": trial}]
         plan["server_ready"] = self.cfg["ready_json"]
         pp = self.rd / "plans" / f"r{rnd}-demo-train{trial}.json"
@@ -790,6 +819,27 @@ class LiveLoop:
         if not (ROOT / c["baseline_gate_dir"]).exists():
             bad.append(f"baseline_gate_dir {c['baseline_gate_dir']} not found: run the P0 reproduction check "
                        "(warm18 on 10-29, expect 5/20) first")
+        prac = set(parse_starts(c["practice_starts"]))
+        held = set(parse_starts(c["gate_starts"])) | set(parse_starts(c["report_starts"]))
+        if prac & held:
+            bad.append(f"practice_starts overlap the held-out gate/report starts: {sorted(prac & held)}")
+        if any(50 <= t < 1000 for t in prac):
+            bad.append("practice_starts 50-999 do not exist: LIBERO has 0-49, new layouts start at 1000")
+        fresh = [t for t in prac if t >= 1000]
+        if fresh:
+            f = ROOT / str(c.get("fresh_starts") or "")
+            if not c.get("fresh_starts") or not f.is_file():
+                bad.append("practice_starts include 1000+ but fresh_starts is not set to a layouts file "
+                           "(scripts/make_fresh_starts.py, SETUP §5b)")
+            else:
+                meta = jload(f.with_suffix(".json"), {}) or {}
+                n = int(meta.get("count", 0))
+                if not meta.get("checked"):
+                    bad.append(f"{f.with_suffix('.json').name} does not record a passed check: run "
+                               "scripts/make_fresh_starts.py --check-only (SETUP §5b)")
+                elif max(fresh) >= 1000 + n:
+                    bad.append(f"practice_starts go up to {max(fresh)} but {f.name} has layouts 1000-{999 + n}; "
+                               "run scripts/make_fresh_starts.py --check")
         if not self.dry:
             if not Path(c["python"]).exists() and not (ROOT / c["python"]).exists():
                 bad.append(f"python {c['python']} not found")
@@ -844,8 +894,7 @@ class LiveLoop:
                             baseline_succ=c["baseline_gate_succ"] + c["baseline_report_succ"],
                             planned_min=c["chart_min"], gate_margin=c["margin"], steady=c["steady"],
                             student_machine=c["student_machine"], teacher_machine=c["teacher_machine"],
-                            splits={k: [min(parse_starts(c[f"{k}_starts"])), max(parse_starts(c[f"{k}_starts"]))]
-                                    for k in ("practice", "gate", "report")})
+                            splits={k: str(c[f"{k}_starts"]) for k in ("practice", "gate", "report")})
         cap = self.st["t0"] + c["max_minutes"] * 60 if c.get("max_minutes") else None
         n_stop = int(c["stop_after_steady_rounds"])
         why = ""

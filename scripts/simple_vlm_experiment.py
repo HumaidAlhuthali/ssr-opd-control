@@ -212,6 +212,7 @@ def evaluate(plan, output):
                 suite="libero_object", task_id=case["task_id"], timeout=120,
                 teacher_context_mode="one_transition", action_contract="upstream",
                 progress_target="task_object" if plan.get("measure_progress", False) else None,
+                fresh_starts=plan.get("fresh_starts"),
                 record_dir=(str(directory) if case["trial_id"] in plan.get(
                     "video_trial_ids", [c["trial_id"] for c in plan["cases"]]) else None))
             success, done, trace = False, False, []

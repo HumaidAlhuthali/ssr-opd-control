@@ -32,11 +32,87 @@ def environment_class():
     return MacLiberoEnv
 
 
+# ---- extra starting layouts ------------------------------------------------------------------
+# LIBERO ships 50 fixed starting layouts per task (starts 0-49). Starts FRESH_BASE+k use layout k of a
+# file made by scripts/make_fresh_starts.py: object placements sampled by LIBERO itself, from the same
+# regions as the shipped 50. Only practice and teacher demos use them; gate/report stay on 10-49.
+FRESH_BASE = 1000
+_FRESH = {"path": None, "cache": {}, "patched": False}
+
+
+def _fresh_states(path):
+    if path not in _FRESH["cache"]:
+        _FRESH["cache"][path] = np.load(path)
+    return _FRESH["cache"][path]
+
+
+def use_fresh_starts(path):
+    """Starts >= FRESH_BASE read their layout from `path`; None restores LIBERO's own lookup exactly.
+
+    Works by wrapping LIBERO's Benchmark.get_task_init_states, which is how PEAR's LiberoEnv gets a start's
+    layout. scripts/make_fresh_starts.py --check confirms that on the machine before a run uses it.
+    """
+    from libero.libero.benchmark import Benchmark
+
+    if not _FRESH["patched"]:
+        original = Benchmark.get_task_init_states
+
+        def get_task_init_states(self, i):
+            states = original(self, i)
+            if not _FRESH["path"]:
+                return states
+            extra = _fresh_states(_FRESH["path"])
+            base = np.asarray(states)
+            if extra.ndim != 2 or extra.shape[1] != base.shape[1]:
+                raise ValueError(f"fresh layouts have shape {extra.shape}; LIBERO's are {base.shape}")
+            out = np.full((FRESH_BASE + len(extra), base.shape[1]), np.nan, dtype=base.dtype)
+            out[:len(base)], out[FRESH_BASE:] = base, extra       # 50..999 stay NaN: never valid starts
+            return out
+
+        Benchmark.get_task_init_states = get_task_init_states
+        _FRESH["patched"] = True
+    _FRESH["path"] = str(path) if path else None
+
+
+def sim_state(env):
+    """Flattened MuJoCo state of an open PEAR LiberoEnv scene."""
+    scene = env.scene
+    if hasattr(scene, "get_sim_state"):
+        return np.asarray(scene.get_sim_state(), dtype=float)
+    sim = scene.sim if hasattr(scene, "sim") else scene.env.sim
+    return np.asarray(sim.get_state().flatten(), dtype=float)
+
+
+def make_fresh_starts(suite, task_id, seeds):
+    """New starting layouts for one task: LIBERO's own reset-time placement sampling, one seed each."""
+    import os
+
+    from libero.libero import benchmark, get_libero_path
+
+    probe = environment_class()(suite, task_id, 0)
+    render_env = probe._bind_rendering()
+    task = benchmark.get_benchmark_dict()[suite]().get_task(task_id)
+    bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
+    env = render_env(bddl_file_name=bddl, camera_heights=128, camera_widths=128)
+    states = []
+    try:
+        for seed in seeds:
+            np.random.seed(seed)
+            env.seed(seed)
+            env.reset()
+            states.append(np.asarray(env.get_sim_state(), dtype=np.float64))
+    finally:
+        env.close()
+    return np.stack(states)
+
+
 class RobotSimulation:
     """Persistent scene; each macro command advances the real MuJoCo physics."""
 
-    def __init__(self, suite, task_id, trial_id, record_path=None, progress_target=None):
+    def __init__(self, suite, task_id, trial_id, record_path=None, progress_target=None, native_step_limit=None):
         self.env = environment_class()(suite, task_id, trial_id)
+        if native_step_limit:                  # longer teacher demos only; student episodes keep the suite's limit
+            self.env.MAX_STEP_N_BY_SUITE = {**type(self.env).MAX_STEP_N_BY_SUITE, suite: int(native_step_limit)}
         self.writer = None
         self.native_steps = 0
         self.done = False

@@ -30,6 +30,13 @@
   "demo_share": 0.75,
   "demos_in_flight": 1,
   "demo_retry_same_start": true,
+  "demo_native_steps": 336,
+  "demo_max_macros": 30,
+  "demo_episode_wall_s": 2880,
+  "demo_wall_s": 3180,
+  "_fresh_starts_note": "SETUP §5b: after make_fresh_starts.py passes its check, set practice_starts 2-9,1000-1199, practice_batch_size 8, fresh_starts runs/live/fresh-starts/object1.npy, demo_retry_same_start false",
+  "practice_batch_size": null,
+  "fresh_starts": null,
   "labels_in_flight": 2,
   "label_timeout_s": 900,
 

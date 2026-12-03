@@ -35,7 +35,7 @@ def start_run(tel, *, run_id: str, task: str, baseline_succ: int, planned_min: f
              machines={"student": student_machine, "teacher": teacher_machine},
              baseline={"succ": int(baseline_succ), "n": 40, "label": "warm start"},
              deadline_ms=deadline_ms, gate_margin=gate_margin, steady=steady or STEADY,
-             splits={k: list(v) for k, v in (splits or SPLITS).items()}, **extra)
+             splits={k: (v if isinstance(v, str) else list(v)) for k, v in (splits or SPLITS).items()}, **extra)
 
 
 def end_run(tel, **fields: Any) -> None:

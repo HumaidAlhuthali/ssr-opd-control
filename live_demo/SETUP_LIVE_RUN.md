@@ -156,7 +156,7 @@ Expect the following, and explain it this way at the poster:
    - Warm start: `docs/assets/multi-budget-opd/warm/22b-forward_kl.pt` and `22b-forward_kl-features.pt`.
 3. **Templates.** Build them exactly as in `docs/full-system-4090.md` §3 step 2:
    - `runs/live/eval-template.json` (`live_loop.py` automatically sets `archive_observations: true` for practice plans and `false` for gate/report plans)
-   - `runs/live/demo-template.json`, with `server_ready` pointing at `runs/live/ready.json`. On an L40S (~60–90 s/turn), bump `episode_wall_seconds` / `wall_seconds` from the B200 values (`1100` / `1200`) to `2400` / `2700` so multi-turn demos do not stop early at `episode_time_limit`
+   - `runs/live/demo-template.json`, with `server_ready` pointing at `runs/live/ready.json`. On an L40S (~60–90 s/turn), bump `episode_wall_seconds` / `wall_seconds` from the B200 values (`1100` / `1200`) to `2400` / `2700` so multi-turn demos do not stop early at `episode_time_limit` (the loop now also applies 2880 / 3180 as floors, see `demo_native_steps` in §5)
    - `runs/live/corr-template.json`, likewise
    - Reuse the 12-02 ones if they still exist on the 4090: `runs/fullsystem-20261202/runs/live/*.json`.
 4. **Clock sync and clean 4090 GPU.**
@@ -266,7 +266,9 @@ Edit it. These keys matter; the defaults are the 12-02 values.
 - `max_demos_round1` / `max_demos`: 3 and 2.
 - `demo_share`: 0.75.
 - `demos_in_flight`: 1. Set 0 for labels only.
-- `demo_retry_same_start`: true (12-02 behavior).
+- `demo_retry_same_start`: true (12-02 behavior). With new layouts (§5b) set it to false: every batch brings new failed starts, so a demo never needs to repeat one.
+- `demo_native_steps`: 336. Teacher demos may run up to 336 simulator steps, 20% past the 280-step student limit, so a teacher that is close to finishing is not cut off. Student practice, gate and report keep 280. A demo that succeeds after step 280 shows a slower path than the student is scored on; set null to keep demos at 280.
+- `demo_max_macros` (30), `demo_episode_wall_s` (2880), `demo_wall_s` (3180): floors applied over `demo_template`, sized for 336 steps at L40S speed. The template's own values win if they are larger.
 - `labels_in_flight`: 2. `demos_in_flight + labels_in_flight` must be ≤ PEAR `max_num_seqs`.
 
 **4090 load**
@@ -281,6 +283,33 @@ Edit it. These keys matter; the defaults are the 12-02 values.
 - `min_round_s`: 480, so an idle round still lasts 8 minutes. Reaching steady state takes at least 2 rounds, and ending takes 6 steady rounds, so after the last change the session runs at least about 50 more minutes.
 - `chart_min`: 120. This is only the page's time axis at the start; it stretches once the run goes longer. (Older configs with `planned_min` are read as `chart_min`.)
 - To end early by hand: Ctrl-C the loop. The page keeps the last state but gets no `run_end`, so its clock keeps running.
+
+### 5b. More practice starts: new layouts (optional, recommended)
+
+LIBERO has 50 starting layouts per task. Gate and report use 10–49 and the warm start used 0–1, which leaves practice only 2–9. The student's practice is deterministic, so after round 1 it fails the same few starts every time: the 2026-12-03 runs asked nothing new after round 1, and every demo after round 1 went to start 4.
+
+`scripts/make_fresh_starts.py` makes more layouts the way LIBERO made its 50: LIBERO places the objects at random in the task's allowed regions, one seed per layout. Start 1000+k is layout k. Only practice and teacher demos use them; gate and report stay on 10–49, so the page's numbers are measured exactly as before.
+
+1. Make 200 layouts and check them (about 5–15 min, CPU; the PEAR server is not needed):
+   ```bash
+   .venv/bin/python scripts/make_fresh_starts.py --template runs/live/eval-template.json --task 1 \
+       --count 200 --out runs/live/fresh-starts/object1.npy
+   ```
+   It must print `check passed`. The check confirms that start 3 is identical with the new layouts switched on, and that starts 1000–1004 open and differ from each other and from 0–9. If it fails, stop and report: PEAR's `LiberoEnv` then reads layouts some other way than LIBERO's `Benchmark.get_task_init_states`, which `use_fresh_starts` in `src/ssr_opd/robot_sim.py` relies on. Open `runs/live/fresh-starts/check/trial-1000.mp4` and `trial-1001.mp4` and confirm they show the same table with the objects moved.
+2. In `live_config.json`:
+   ```json
+   "practice_starts": "2-9,1000-1199",
+   "practice_batch_size": 8,
+   "fresh_starts": "runs/live/fresh-starts/object1.npy",
+   "demo_retry_same_start": false
+   ```
+   Each practice batch is the next 8 starts of the pool in a fixed shuffled order, so one batch still takes as long as before and every round sees starts it has not seen yet. Preflight refuses practice starts that overlap 10–49, starts 50–999, and a layouts file whose check did not pass.
+3. Run the dry run (§6.1) once with this config, then the rehearsal.
+
+What to expect, and what this does not change:
+- Teacher demos and labels now go to many different starts instead of start 4 over and over.
+- Demos still run one at a time on the L40S, about 15–40 min each, so a session gets about the same **number** of demos. This changes where they are, not how many.
+- Practice success on the page is now over different starts each batch, so it moves around more. The success-rate chart (gate + report) is unaffected.
 
 ---
 
