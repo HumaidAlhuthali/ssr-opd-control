@@ -44,8 +44,10 @@ Source: [docs/assets/full-system-4090/stress/stress.md](assets/full-system-4090/
 | Round | Pool (demos / corr, `demo_share`) | PEAR calls (demos ok/att, corr acc/att) | Candidates on `VAL 10–29` (vs current) | Gate Decision (`margin=2`) | Deployed `VAL 10–29` | Deployed `30–49` |
 |---:|---|---|---|---|---:|---:|
 | **R0 (`warm18`)** | 18 / 0 (`100%`) | — | baseline | — | **5/20** | **5/20** *(Phase 3)* |
-| **R1** | 18 / 3 (`85.7%`) | 66 (`0/3` demos on starts 9,8,6; `3/3` Tier C corr on starts 5,7) | `fresh_u400_s7`: **10/20** (`+7/-2`, $p=0.090$)<br>`fresh_u400_s11`: **2/20** (`+1/-4`, $p=0.969$, blocked)<br>**`fresh_u1600_s7`: 11/20** (`+8/-2`, $p=0.055$) | **DEPLOY `fresh_u1600_s7`** | **11/20** | *(updating live)* |
-| **R2** | *(running next)* | *(running next)* | *(running next)* | *(running next)* | — | — |
+| **R1** | 18 / 3 (`85.7%`) | 66 (`0/3` demos on starts 9,8,6; `3/3` Tier C corr on starts 5,7) | `fresh_u400_s7`: **10/20** (`+7/-2`, $p=0.090$)<br>`fresh_u400_s11`: **2/20** (`+1/-4`, $p=0.969$, blocked)<br>**`fresh_u1600_s7`: 11/20** (`+8/-2`, $p=0.055$) | **DEPLOY `fresh_u1600_s7`** | **11/20** | **13/20** (`24/40` combined) |
+| **R2** | *(running now on deployed R1 head)* | *(Modal B200 live)* | *(running now)* | *(pending)* | — | — |
+
+- **Round 1 highlight:** Deployed `fresh_u1600_s7` jumped **`5/20 → 11/20`** on `VAL 10–29` (`+8/−2`, McNemar $p = 0.055$) and generalized to **`13/20`** on the held-out `30–49` report split (up from `5/20` `warm18`; **`24/40 = 60%`** combined vs **`10/40 = 25%`** `warm18`, `+14/40` in one live round). Teacher-driven macro share in Round 1: `63 / (63 + 127) = 33.2%`. Raw receipt: [rounds.jsonl](assets/full-system-4090/live/rounds.jsonl), [r1_report_30_49_summary.json](assets/full-system-4090/live/r1_report_30_49_summary.json).
 
 ---
 
