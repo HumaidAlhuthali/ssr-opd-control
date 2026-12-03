@@ -74,9 +74,9 @@ DEFAULTS = {
     "practice_continuous": True,
     "practice_keep_batches": 3,                   # prune older practice/b* folders to avoid ~39 GB/hr disk growth (0 = keep all)
     "min_round_s": 480,
-    "stop_after_steady_rounds": 5,                # end the session once the page's steady-state rule has held for MORE
-                                                  # than this many rounds in a row (no fixed end time)
-    "max_minutes": None,                          # optional safety cap in minutes (None = no time limit; --minutes sets it)
+    "stop_after_steady_rounds": 3,                # end the session once the page's steady-state rule has held for MORE
+                                                  # than this many rounds in a row (i.e. 4 steady rounds)
+    "max_minutes": 120,                           # safety cap in minutes (None = no time limit; --minutes overrides)
     "chart_min": 120,                             # the page's time axis at the start only; it stretches if the run is longer
     "no_new_round_if_left_min": 12,               # only used with max_minutes
     "pear_models_url": "http://127.0.0.1:8000/v1/models",

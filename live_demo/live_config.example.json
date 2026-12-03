@@ -37,14 +37,14 @@
   "practice_continuous": true,
   "practice_keep_batches": 3,
   "min_round_s": 480,
-  "stop_after_steady_rounds": 5,
-  "max_minutes": null,
+  "stop_after_steady_rounds": 3,
+  "max_minutes": 120,
   "chart_min": 120,
   "no_new_round_if_left_min": 12,
 
   "pear_models_url": "http://127.0.0.1:8000/v1/models",
   "pear_model": "pear-27b-nvfp4-550e58fc-low",
-  "steady": {"rounds_without_deploy": 2, "max_teacher_calls": 10, "max_change": 2},
+  "steady": {"rounds_without_deploy": 2, "max_teacher_calls": 25, "max_change": 2},
   "student_machine": "RTX 4090",
   "teacher_machine": "L40S"
 }

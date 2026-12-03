@@ -23,7 +23,7 @@ import time
 from typing import Any, Callable, Iterable
 
 SPLITS = {"practice": (2, 9), "demo": (2, 9), "gate": (10, 29), "report": (30, 49)}
-STEADY = {"rounds_without_deploy": 2, "max_teacher_calls": 10, "max_change": 2}
+STEADY = {"rounds_without_deploy": 2, "max_teacher_calls": 25, "max_change": 2}
 
 
 def start_run(tel, *, run_id: str, task: str, baseline_succ: int, planned_min: float = 120, deadline_ms: float = 100,

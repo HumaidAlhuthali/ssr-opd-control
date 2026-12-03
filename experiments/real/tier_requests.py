@@ -93,11 +93,13 @@ def main() -> None:
     demo_states_after = a.pool_demo_states + a.states_per_demo * len(demos)
     corr_cap = int(np.floor(demo_states_after * (1 - a.demo_share) / a.demo_share)) - a.pool_corrections
     corr_cap = max(corr_cap, 0)
+    rem_scores = [e["scores"] for e in eps if e["dir"] not in demo_dirs]
+    tau_c_rem = float(np.quantile(np.concatenate(rem_scores), a.corr_q)) if rem_scores else tau_c
     picks = []
     for e in failed:
         if e["dir"] in demo_dirs:
             continue
-        order = [i for i in np.argsort(-e["scores"]) if e["scores"][i] > tau_c]
+        order = [i for i in np.argsort(-e["scores"]) if e["scores"][i] > tau_c_rem]
         chosen = []
         for i in order:
             if len(chosen) >= a.per_episode:
@@ -118,7 +120,8 @@ def main() -> None:
         c["turns"] = [c["turns"][i] for i in order]
         c["scores"] = [c["scores"][i] for i in order]
     out = dict(
-        thresholds=dict(tau_corr=tau_c, tau_demo=tau_d, corr_q=a.corr_q, demo_q=a.demo_q, n_states=int(len(allsc))),
+        thresholds=dict(tau_corr=tau_c, tau_corr_remaining=tau_c_rem, tau_demo=tau_d, corr_q=a.corr_q, demo_q=a.demo_q,
+                        n_states=int(len(allsc))),
         episodes=dict(total=len(eps), failed=len(failed), success=len(eps) - len(failed)),
         demos=demos, demo_candidates_not_requested=demo_cands[a.max_demos:],
         corrections=list(corr.values()),
