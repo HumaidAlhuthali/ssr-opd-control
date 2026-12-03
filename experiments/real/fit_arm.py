@@ -11,6 +11,10 @@ Arm keys (defaults in DEFAULT_ARM):
   replay      all | fifo:N | balanced:N | lepig:N                        -> which stored states are kept
   decision    fixed | calibrated  (chunked fitting; stop when fresh-label loss stops improving)
   promotion   gated | none        (promote only if fresh held-out labels improve, paired t > 1)
+  demo_weight 2.0 = team recipe (demonstration states weigh 2x corrections; works with or without --parent)
+  training    passed to the team's train_head, e.g. the team recipe:
+              {"batch_size":16,"optimizer_kind":"adamw","weight_decay":0.01,"lr":3e-4,"min_lr":1e-5,
+               "dropout":0.1,"input_jitter_std":0.02}   (dropout/jitter only apply to fresh fits)
 Fresh labels: the newest `fresh_frac` of NON-demonstration states are held out from fitting and
 used only for the train/stop decision and the promotion gate (test-then-train). After the gate,
 `--refit-all` retrains on everything (fixed update count) for the arm's final checkpoint.
@@ -35,7 +39,8 @@ DEFAULT_ARM = dict(name="arm", objective="forward_kl", selection="uniform", repl
                    updates_per_new_label=None,   # if set: updates = round(k * new fitted states) (overrides max_updates)
                    draws=2,                      # 1: supervise on the first PEAR draw only (one-draw labels)
                    state_subsample=1.0,          # <1: keep this fraction of new states (matched-PEAR-cost arms)
-                   gate_mode="noninferior")
+                   gate_mode="noninferior",
+                   demo_weight=1.0)              # >1: demonstration states weigh more (team recipe: 2.0)
 
 
 def replay_keep(rows, policy: str, head, feats) -> np.ndarray:
@@ -157,6 +162,9 @@ def main() -> None:
     objective = "mse" if arm["objective"] in ("mse", "accept_self_mse") else "forward_kl"
     tgt = load_features(a.target_features)["features"].float() if a.target_features else X[fresh] if len(fresh) else x
     w = state_weights(arm["selection"], ref, x, y, v, tgt, arm["weight_floor"]) if ref is not None else np.ones(len(x))
+    if arm["demo_weight"] != 1.0:
+        is_demo = np.array([rows[i].get("origin") == "demonstration" for i in fit_idx])
+        w = w * np.where(is_demo, float(arm["demo_weight"]), 1.0)
     fresh_parent = state_losses(ref, X[fresh], Y[fresh], V[fresh]) if (ref is not None and len(fresh)) else None
     head, history, done = ref, [], 0
     chunk = arm["max_updates"] if arm["decision"] == "fixed" else arm["chunk"]
@@ -202,7 +210,12 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     save_portable_checkpoint(out / "head.pt", head, d["encoder_manifest"], label_count=int(len(keep)),
                              round_name=arm["name"], objective=objective,
-                             extra=dict(arm=arm, training_indices=[int(i) for i in keep]))
+                             extra=dict(arm=arm, training_indices=[int(i) for i in keep],
+                                        # fields the team's evaluate / correction scripts read
+                                        training_features=str(Path(a.features).resolve()),
+                                        encoder_device=d.get("encoder_device", "cuda"),
+                                        seed=arm["seed"], updates=used, training_recipe=arm["training"],
+                                        demo_weight=arm["demo_weight"]))
     write_json(out / "fit.json", dict(arm=arm, kept=len(keep), fresh_held_out=len(fresh), accepted_self=n_acc,
                                       updates_used=used, history=history, gate=gate,
                                       weights=dict(min=float(w.min()), max=float(w.max())),

@@ -1,0 +1,21 @@
+{
+ "objective": "forward_kl",
+ "selection": "uniform",
+ "replay": "all",
+ "decision": "fixed",
+ "promotion": "none",
+ "fresh_frac": 0.0,
+ "demo_weight": 2.0,
+ "training": {
+  "batch_size": 16,
+  "optimizer_kind": "adamw",
+  "weight_decay": 0.01,
+  "lr": 0.0003,
+  "min_lr": 1e-05,
+  "dropout": 0.1,
+  "input_jitter_std": 0.02
+ },
+ "name": "fresh_u1600_s7",
+ "max_updates": 1600,
+ "seed": 7
+}
